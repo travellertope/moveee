@@ -101,9 +101,7 @@ const nextConfig = {
 
       // ── Permanent structural redirects ──────────────────────────────────
       { source: '/literary/submit/new', destination: '/literary/submit/form',     permanent: true },
-      { source: '/origins',             destination: '/journeys',                 permanent: true },
-      { source: '/origins/:slug*',      destination: '/journeys/:slug*',          permanent: true },
-      { source: '/cat/:slug*',        destination: '/magazine/category/:slug*', permanent: true },
+{ source: '/cat/:slug*',        destination: '/magazine/category/:slug*', permanent: true },
       { source: '/tag/:slug*',        destination: '/magazine/tag/:slug*',      permanent: true },
       { source: '/series/:slug*',     destination: '/magazine/series/:slug*',   permanent: true },
       { source: '/industries/:slug*', destination: '/magazine/industry/:slug*', permanent: true },
