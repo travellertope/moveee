@@ -8,13 +8,17 @@ import CommonsFooter from "@/components/CommonsFooter";
 // Literary's Bodoni Moda/Cormorant Garamond/EB Garamond and Lifestyle's
 // Bricolage Grotesque, so this vertical reads as its own public-journal
 // register rather than either sibling's.
+// Newsreader is a variable font on Google Fonts — omit weight to request the
+// variable font file (covers all weights), same workaround as IBM Plex Sans below.
+// Split into two calls (one per style) since Turbopack requires exactly one entry
+// per next/font/google query.
 const newsreader = Newsreader({
   subsets: ["latin"],
-  style: ["normal", "italic"],
-  weight: ["400", "500", "600", "700"],
+  style: "normal",
   variable: "--font-comm-display",
   display: "swap",
 });
+Newsreader({ subsets: ["latin"], style: "italic", display: "swap" });
 // IBM Plex Sans: omit weight to request the variable font from Google Fonts,
 // avoiding a Turbopack bug in Next.js 16 where multi-weight non-variable fonts
 // generate multiple CSS module entries that Turbopack can't resolve.
