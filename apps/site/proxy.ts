@@ -76,6 +76,7 @@ const APP_ROUTES = new Set([
   'author',
   'services',
   'stoop',
+  'origins',
   'about',
   'contact',
   'privacy',

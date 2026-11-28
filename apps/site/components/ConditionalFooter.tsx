@@ -61,6 +61,12 @@ function isStoopPath(pathname: string): boolean {
   return pathname === "/stoop" || pathname.startsWith("/stoop/");
 }
 
+// /origins (Tour Origins) has its own embedded nav and footer components
+// — same reasoning as Stoop above.
+function isOriginsPath(pathname: string): boolean {
+  return pathname === "/origins" || pathname.startsWith("/origins/");
+}
+
 export default function ConditionalFooter() {
   const pathname = usePathname();
   if (
@@ -69,7 +75,8 @@ export default function ConditionalFooter() {
       isLiteraryPath(pathname) ||
       isLifestylePath(pathname) ||
       isCommonsPath(pathname) ||
-      isStoopPath(pathname))
+      isStoopPath(pathname) ||
+      isOriginsPath(pathname))
   )
     return null;
   return <Footer />;
