@@ -59,6 +59,9 @@ const Header = () => {
   // sitewide pill here too, same reasoning as Literary/Commons above, just
   // for one page rather than a whole vertical.
   const isStoopLandingPage = pathname === "/stoop" || pathname.startsWith("/stoop/");
+  // /origins is the Tour Origins vertical — its own nav/footer are embedded
+  // in the landing page and dashboard components (same standalone pattern as Stoop).
+  const isOriginsPage = pathname === "/origins" || pathname.startsWith("/origins/");
   // All /newsletter pages (listing + reader) get their own full-width header;
   // hide the floating pill so each newsletter page owns its top edge.
   const isNewsletterReaderPage = pathname === "/newsletter" || pathname.startsWith("/newsletter/");
@@ -273,7 +276,7 @@ const Header = () => {
   // own standalone masthead/nav/footer (see the comments above) — every
   // hook above still runs unconditionally (Rules of Hooks), only the
   // render is skipped.
-  if (isLiteraryPage || isLifestylePage || isMakersPage || isCommonsPage || isStoopLandingPage || isNewsletterReaderPage) return null;
+  if (isLiteraryPage || isLifestylePage || isMakersPage || isCommonsPage || isStoopLandingPage || isNewsletterReaderPage || isOriginsPage) return null;
 
   return (
     <>
