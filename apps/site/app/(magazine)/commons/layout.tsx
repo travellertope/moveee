@@ -18,7 +18,7 @@ const newsreader = Newsreader({
   variable: "--font-comm-display",
   display: "swap",
 });
-Newsreader({ subsets: ["latin"], style: "italic", display: "swap" });
+const _newsreaderItalic = Newsreader({ subsets: ["latin"], style: "italic", display: "swap" });
 // IBM Plex Sans: omit weight to request the variable font from Google Fonts,
 // avoiding a Turbopack bug in Next.js 16 where multi-weight non-variable fonts
 // generate multiple CSS module entries that Turbopack can't resolve.
