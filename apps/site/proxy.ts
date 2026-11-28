@@ -230,15 +230,20 @@ export async function proxy(request: NextRequest) {
   //   }
   // }
 
-  // ── WP Admin redirect manager (checked first, highest priority) ──
-  const wpRedirects = await getWPRedirects()
-  const wpMatch = wpRedirects.find((r) => r.from === pathname)
-  if (wpMatch) {
-    const status = wpMatch.permanent ? 308 : 307
-    if (wpMatch.to.startsWith('http')) {
-      return NextResponse.redirect(wpMatch.to, { status })
+  // ── WP Admin redirect manager ────────────────────────────────
+  // Skip for any path whose first segment is a known Next.js app route —
+  // prevents the WP redirects manager from accidentally overriding live pages
+  // (e.g. a stale /origins → /journeys rule breaking the Tour Origins vertical).
+  if (!APP_ROUTES.has(firstSeg.toLowerCase())) {
+    const wpRedirects = await getWPRedirects()
+    const wpMatch = wpRedirects.find((r) => r.from === pathname)
+    if (wpMatch) {
+      const status = wpMatch.permanent ? 308 : 307
+      if (wpMatch.to.startsWith('http')) {
+        return NextResponse.redirect(wpMatch.to, { status })
+      }
+      return NextResponse.redirect(new URL(wpMatch.to, request.url), { status })
     }
-    return NextResponse.redirect(new URL(wpMatch.to, request.url), { status })
   }
 
   // ── /hub archive retired — individual hub pages still work ──
