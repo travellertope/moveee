@@ -101,7 +101,7 @@ const ARTICLES = [
     author: "Damilola Fashola",
     readTime: "5 min read",
     excerpt:
-      "Every year I read about Osogbo and thought "next year." Then next year finally came, and I realised I had been wildly underprepared.",
+      "Every year I read about Osogbo and thought “next year.” Then next year finally came, and I realised I had been wildly underprepared.",
     img: "",
   },
   {
