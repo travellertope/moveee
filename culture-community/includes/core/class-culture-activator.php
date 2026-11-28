@@ -275,6 +275,44 @@ class Culture_Activator {
         // Sponsored Content, Content Amplification, etc. (October 2026).
         Culture_Services_Payment::create_table();
 
+        // Tour Origins — Naira-denominated travel wallet + installment bookings
+        // (November 2026). Amounts stored in kobo (₦1 = 100 kobo).
+        $tour_bookings_table = $wpdb->prefix . 'culture_tour_bookings';
+        dbDelta( "CREATE TABLE {$tour_bookings_table} (
+            id bigint(20) NOT NULL AUTO_INCREMENT,
+            user_id bigint(20) NOT NULL,
+            tour_title varchar(255) NOT NULL DEFAULT '',
+            planner varchar(100) NOT NULL DEFAULT '',
+            departure_date date DEFAULT NULL,
+            balance_deadline date DEFAULT NULL,
+            total_price_kobo bigint(20) NOT NULL DEFAULT 0,
+            paid_kobo bigint(20) NOT NULL DEFAULT 0,
+            status varchar(20) NOT NULL DEFAULT 'active',
+            tour_post_id bigint(20) NOT NULL DEFAULT 0,
+            departure_string varchar(100) NOT NULL DEFAULT '',
+            transfer_to_user_id bigint(20) NOT NULL DEFAULT 0,
+            created_at datetime DEFAULT CURRENT_TIMESTAMP,
+            updated_at datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+            PRIMARY KEY  (id),
+            KEY user_status (user_id, status),
+            KEY user_created (user_id, created_at)
+        ) {$charset_collate};" );
+
+        $tour_wallet_table = $wpdb->prefix . 'culture_tour_wallet';
+        dbDelta( "CREATE TABLE {$tour_wallet_table} (
+            id bigint(20) NOT NULL AUTO_INCREMENT,
+            user_id bigint(20) NOT NULL,
+            type varchar(25) NOT NULL DEFAULT 'credit',
+            amount_kobo bigint(20) NOT NULL DEFAULT 0,
+            source varchar(50) NOT NULL DEFAULT '',
+            booking_id bigint(20) NOT NULL DEFAULT 0,
+            description varchar(255) NOT NULL DEFAULT '',
+            created_at datetime DEFAULT CURRENT_TIMESTAMP,
+            PRIMARY KEY  (id),
+            KEY user_created (user_id, created_at),
+            KEY user_type (user_id, type)
+        ) {$charset_collate};" );
+
         update_option( 'culture_db_version', CULTURE_VERSION );
 
         // ── Badge threshold migration (v2.0+) ────────────────────────────────
