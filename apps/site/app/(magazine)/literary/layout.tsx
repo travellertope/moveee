@@ -21,9 +21,9 @@ const cormorant = Cormorant_Garamond({
   variable: "--font-lit-italic",
   display: "swap",
 });
-// 500 and 600 called separately for preload side-effect; className intentionally unused.
-Cormorant_Garamond({ subsets: ["latin"], weight: "500", style: "italic", display: "swap" });
-Cormorant_Garamond({ subsets: ["latin"], weight: "600", style: "italic", display: "swap" });
+// 500 and 600 loaded for preload side-effect; _ prefix = intentionally unused.
+const _cormorant500 = Cormorant_Garamond({ subsets: ["latin"], weight: "500", style: "italic", display: "swap" });
+const _cormorant600 = Cormorant_Garamond({ subsets: ["latin"], weight: "600", style: "italic", display: "swap" });
 const ebGaramond = EB_Garamond({
   subsets: ["latin"],
   variable: "--font-lit-body",

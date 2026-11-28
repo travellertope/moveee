@@ -20,7 +20,7 @@ const syne = Syne({
   variable: "--font-stp-display",
   display: "swap",
 });
-Syne({ subsets: ["latin"], weight: "800", display: "swap" });
+const _syne800 = Syne({ subsets: ["latin"], weight: "800", display: "swap" });
 
 // This is the Stoop feature's own marketing/explainer page on Site A
 // (themoveee.com/stoop) — the real interactive browse/join/host flow lives
