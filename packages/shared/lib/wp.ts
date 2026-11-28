@@ -1450,6 +1450,80 @@ export async function getCommonsCategoryPieces(tagSlug?: string, first = 24): Pr
   }
 }
 
+// ── Tour Origins ─────────────────────────────────────────────────────────────
+// Origins Journal uses the standard `post` type filtered by this category.
+// Tours and Stays are dedicated CPTs (origins_tour / origins_stay).
+
+export const ORIGINS_JOURNAL_CATEGORY_SLUG = "origins-journal";
+
+export async function getOriginsJournalPieces(first = 6): Promise<any[]> {
+  try {
+    const data = await getWPData(GET_STORIES, { first, categoryName: ORIGINS_JOURNAL_CATEGORY_SLUG });
+    return data?.posts?.nodes || [];
+  } catch (err: any) {
+    console.error("[origins] getOriginsJournalPieces failed:", err?.message || err);
+    return [];
+  }
+}
+
+export const GET_ORIGINS_TOURS = `
+  query GetOriginsTours($first: Int = 20, $after: String) {
+    originsTours(first: $first, after: $after, where: { status: PUBLISH, orderby: { field: MENU_ORDER, order: ASC } }) {
+      nodes {
+        databaseId
+        title
+        tourPlanner
+        tourDates
+        tourLocation
+        tourPrice
+        tourDeposit
+        tourDiscount
+        tourType
+        tourSpots
+        tourFeaturedImageUrl
+      }
+    }
+  }
+`;
+
+export async function getOriginsTours(first = 20): Promise<any[]> {
+  try {
+    const data = await getWPData(GET_ORIGINS_TOURS, { first });
+    return data?.originsTours?.nodes || [];
+  } catch (err: any) {
+    console.error("[origins] getOriginsTours failed:", err?.message || err);
+    return [];
+  }
+}
+
+export const GET_ORIGINS_STAYS = `
+  query GetOriginsStays($first: Int = 20, $after: String) {
+    originsStays(first: $first, after: $after, where: { status: PUBLISH, orderby: { field: MENU_ORDER, order: ASC } }) {
+      nodes {
+        databaseId
+        title
+        stayLocation
+        stayTier
+        stayTierLabel
+        stayPerks
+        stayPrice
+        stayLocked
+        stayFeaturedImageUrl
+      }
+    }
+  }
+`;
+
+export async function getOriginsStays(first = 20): Promise<any[]> {
+  try {
+    const data = await getWPData(GET_ORIGINS_STAYS, { first });
+    return data?.originsStays?.nodes || [];
+  } catch (err: any) {
+    console.error("[origins] getOriginsStays failed:", err?.message || err);
+    return [];
+  }
+}
+
 // Kept for reference but no longer used directly — see GET_SERIES_STORIES etc.
 export const GET_TAX_STORIES = `
   query GetTaxStories($category: String, $series: ID, $industry: ID, $country: ID) {

@@ -4,9 +4,9 @@ import Link from "next/link";
 import { signIn } from "next-auth/react";
 import { useRouter } from "next/navigation";
 
-/* ── Static data ─────────────────────────────────────────── */
+/* ── Static fallback data (shown when CMS has no content yet) ────────────── */
 
-const TOURS = [
+const FALLBACK_TOURS = [
   {
     id: "1",
     title: "Idanre Hills Sunrise Hike & Cultural Walk",
@@ -48,7 +48,7 @@ const TOURS = [
   },
 ];
 
-const STAYS = [
+const FALLBACK_STAYS = [
   {
     id: "1",
     title: "The Palms Minimalist Studio",
@@ -81,41 +81,98 @@ const STAYS = [
   },
 ];
 
-const ARTICLES = [
+const FALLBACK_ARTICLES = [
   {
-    id: “1”,
-    tag: “CURATED GUIDE”,
-    tagStyle: “ori-article-tag--guide”,
-    title: “7 Aesthetic Saturday Hangouts Under ₦10,000 You Didn’t Know Existed”,
-    author: “Origins Editorial”,
-    readTime: “6 min read”,
+    id: "1",
+    tag: "CURATED GUIDE",
+    tagStyle: "ori-article-tag--guide",
+    title: "7 Aesthetic Saturday Hangouts Under ₦10,000 You Didn’t Know Existed",
+    author: "Origins Editorial",
+    readTime: "6 min read",
     excerpt:
-      “Tired of the same loud lounges? From quiet botanical gardens to hidden pottery studios and lakeside picnics, here is your exact Saturday blueprint...”,
-    previewBody: “Most people think going out requires ₦50k minimum. In this issue of Moveee Origins, we mapped out 7 serene, aesthetic spots where transport, entry, and good food stay strictly under ₦10,000...”,
+      "Tired of the same loud lounges? From quiet botanical gardens to hidden pottery studios and lakeside picnics, here is your exact Saturday blueprint...",
+    previewBody: "Most people think going out requires ₦50k minimum. In this issue of Moveee Origins, we mapped out 7 serene, aesthetic spots where transport, entry, and good food stay strictly under ₦10,000...",
   },
   {
-    id: “2”,
-    tag: “COMMUNITY MEMOIR”,
-    tagStyle: “ori-article-tag--memoir”,
-    title: “\”I Took a Solo Bus to Osogbo Sacred Grove After Burning Out at Work\””,
-    author: “Temi O. (Member)”,
-    readTime: “8 min read”,
+    id: "2",
+    tag: "COMMUNITY MEMOIR",
+    tagStyle: "ori-article-tag--memoir",
+    title: "\"I Took a Solo Bus to Osogbo Sacred Grove After Burning Out at Work\"",
+    author: "Temi O. (Member)",
+    readTime: "8 min read",
     excerpt:
-      “For eight months, my life was Slack notifications and traffic. Here is what happened when I finally packed a small backpack and spent 48 hours offline...”,
-    previewBody: “For eight months, my life was Slack notifications, generator noise, and staring at my ceiling on Sundays. Joining Tour Origins gave me the push to finally book a weekend out of town...”,
+      "For eight months, my life was Slack notifications and traffic. Here is what happened when I finally packed a small backpack and spent 48 hours offline...",
+    previewBody: "For eight months, my life was Slack notifications, generator noise, and staring at my ceiling on Sundays. Joining Tour Origins gave me the push to finally book a weekend out of town...",
   },
   {
-    id: “3”,
-    tag: “TRAVEL BLUEPRINT”,
-    tagStyle: “ori-article-tag--blueprint”,
-    title: “How to Plan a 3-Day West Africa Road Trip Without Losing Your Mind”,
-    author: “Origins Editorial”,
-    readTime: “5 min read”,
+    id: "3",
+    tag: "TRAVEL BLUEPRINT",
+    tagStyle: "ori-article-tag--blueprint",
+    title: "How to Plan a 3-Day West Africa Road Trip Without Losing Your Mind",
+    author: "Origins Editorial",
+    readTime: "5 min read",
     excerpt:
-      “Border crossing tips, realistic currency budgets, safety checklists, and the exact coastal towns worth visiting from Lagos to Cotonou and Accra...”,
-    previewBody: “Crossing borders in West Africa sounds intimidating until you have the right checklist. Here is our step-by-step breakdown of documents, safe transit hubs, and budget stays...”,
+      "Border crossing tips, realistic currency budgets, safety checklists, and the exact coastal towns worth visiting from Lagos to Cotonou and Accra...",
+    previewBody: "Crossing borders in West Africa sounds intimidating until you have the right checklist. Here is our step-by-step breakdown of documents, safe transit hubs, and budget stays...",
   },
 ];
+
+/* ── CMS → component shape normalisers ───────────────────────────────────── */
+
+type TourItem = { id: string; title: string; planner: string; dates: string; location: string; price: string; deposit: string; discount: string; type: string; spots: string; img: string };
+type StayItem = { id: string; title: string; location: string; tier: string; tierLabel: string; perks: string; price: string; locked: boolean };
+type ArticleItem = { id: string; tag: string; tagStyle: string; title: string; author: string; readTime: string; excerpt: string; previewBody: string };
+
+function normaliseTour(node: any): TourItem {
+  return {
+    id: String(node.databaseId),
+    title: node.title || "",
+    planner: node.tourPlanner || "",
+    dates: node.tourDates || "",
+    location: node.tourLocation || "",
+    price: node.tourPrice || "",
+    deposit: node.tourDeposit || "",
+    discount: node.tourDiscount || "",
+    type: node.tourType || "Day Trip",
+    spots: node.tourSpots || "",
+    img: node.tourFeaturedImageUrl || "",
+  };
+}
+
+function normaliseStay(node: any): StayItem {
+  return {
+    id: String(node.databaseId),
+    title: node.title || "",
+    location: node.stayLocation || "",
+    tier: node.stayTier || "budget",
+    tierLabel: node.stayTierLabel || "",
+    perks: node.stayPerks || "",
+    price: node.stayPrice || "",
+    locked: Boolean(node.stayLocked),
+  };
+}
+
+// WP tag slugs → display label + CSS modifier for the article tag chip
+const TAG_SLUG_MAP: Record<string, { label: string; style: string }> = {
+  "curated-guide":    { label: "CURATED GUIDE",    style: "ori-article-tag--guide" },
+  "community-memoir": { label: "COMMUNITY MEMOIR",  style: "ori-article-tag--memoir" },
+  "travel-blueprint": { label: "TRAVEL BLUEPRINT",  style: "ori-article-tag--blueprint" },
+};
+
+function normaliseJournalPost(node: any): ArticleItem {
+  const firstTag = node.tags?.nodes?.[0]?.slug || "";
+  const tagCfg = TAG_SLUG_MAP[firstTag] ?? { label: firstTag.toUpperCase().replace(/-/g, " ") || "ORIGINS JOURNAL", style: "ori-article-tag--guide" };
+  return {
+    id: String(node.databaseId || node.id),
+    tag: tagCfg.label,
+    tagStyle: tagCfg.style,
+    title: node.title || "",
+    author: node.author?.node?.name || "Origins Editorial",
+    readTime: node.readTime || "",
+    excerpt: node.excerpt ? node.excerpt.replace(/<[^>]+>/g, "").trim() : "",
+    previewBody: node.excerpt ? node.excerpt.replace(/<[^>]+>/g, "").trim() : "",
+  };
+}
 
 const PILLARS = [
   {
@@ -299,7 +356,17 @@ function IconSuccess({ size = 36 }: { size?: number }) {
 }
 
 /* ── Component ───────────────────────────────────────────── */
-export default function OriginsLandingClient() {
+interface OriginsLandingClientProps {
+  tours?: any[];
+  stays?: any[];
+  journalPosts?: any[];
+}
+
+export default function OriginsLandingClient({ tours: toursProp, stays: staysProp, journalPosts: journalProp }: OriginsLandingClientProps = {}) {
+  const TOURS: TourItem[] = toursProp?.length ? toursProp.map(normaliseTour) : FALLBACK_TOURS;
+  const STAYS: StayItem[] = staysProp?.length ? staysProp.map(normaliseStay) : FALLBACK_STAYS;
+  const ARTICLES: ArticleItem[] = journalProp?.length ? journalProp.map(normaliseJournalPost) : FALLBACK_ARTICLES;
+
   const router = useRouter();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [modal, setModal] = useState<ModalState>("none");
@@ -308,7 +375,7 @@ export default function OriginsLandingClient() {
   const [yearly, setYearly] = useState(false);
   const [tourFilter, setTourFilter] = useState<TourFilter>("All");
   const [stayFilter, setStayFilter] = useState<StayFilter>("All");
-  const [activeArticle, setActiveArticle] = useState<typeof ARTICLES[0] | null>(null);
+  const [activeArticle, setActiveArticle] = useState<ArticleItem | null>(null);
   const [openFaq, setOpenFaq] = useState<number | null>(null);
 
   /* Join form state */

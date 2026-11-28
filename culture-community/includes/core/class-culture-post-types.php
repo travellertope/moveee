@@ -1200,6 +1200,63 @@ class Culture_Post_Types {
             }
         }
 
+        // ── Origins Tour GraphQL fields ──────────────────────────────────────
+        $tour_gql_fields = array(
+            'tourPlanner'  => '_origins_tour_planner',
+            'tourDates'    => '_origins_tour_dates',
+            'tourLocation' => '_origins_tour_location',
+            'tourPrice'    => '_origins_tour_price',
+            'tourDeposit'  => '_origins_tour_deposit',
+            'tourDiscount' => '_origins_tour_discount',
+            'tourType'     => '_origins_tour_type',
+            'tourSpots'    => '_origins_tour_spots',
+        );
+        foreach ( $tour_gql_fields as $gql_field => $meta_key ) {
+            register_graphql_field( 'OriginsTour', $gql_field, array(
+                'type'    => 'String',
+                'resolve' => function( $post ) use ( $meta_key ) {
+                    return (string) ( get_post_meta( $post->databaseId, $meta_key, true ) ?: '' );
+                },
+            ) );
+        }
+        register_graphql_field( 'OriginsTour', 'tourFeaturedImageUrl', array(
+            'type'    => 'String',
+            'resolve' => function( $post ) {
+                $thumb_id = get_post_thumbnail_id( $post->databaseId );
+                return $thumb_id ? (string) wp_get_attachment_url( $thumb_id ) : '';
+            },
+        ) );
+
+        // ── Origins Stay GraphQL fields ──────────────────────────────────────
+        $stay_gql_fields = array(
+            'stayLocation'  => '_origins_stay_location',
+            'stayTier'      => '_origins_stay_tier',
+            'stayTierLabel' => '_origins_stay_tier_label',
+            'stayPerks'     => '_origins_stay_perks',
+            'stayPrice'     => '_origins_stay_price',
+        );
+        foreach ( $stay_gql_fields as $gql_field => $meta_key ) {
+            register_graphql_field( 'OriginsStay', $gql_field, array(
+                'type'    => 'String',
+                'resolve' => function( $post ) use ( $meta_key ) {
+                    return (string) ( get_post_meta( $post->databaseId, $meta_key, true ) ?: '' );
+                },
+            ) );
+        }
+        register_graphql_field( 'OriginsStay', 'stayLocked', array(
+            'type'    => 'Boolean',
+            'resolve' => function( $post ) {
+                return (bool) get_post_meta( $post->databaseId, '_origins_stay_locked', true );
+            },
+        ) );
+        register_graphql_field( 'OriginsStay', 'stayFeaturedImageUrl', array(
+            'type'    => 'String',
+            'resolve' => function( $post ) {
+                $thumb_id = get_post_thumbnail_id( $post->databaseId );
+                return $thumb_id ? (string) wp_get_attachment_url( $thumb_id ) : '';
+            },
+        ) );
+
         error_log( 'Culture Community: GraphQL fields registration completed.' );
     }
 
@@ -1851,6 +1908,105 @@ class Culture_Post_Types {
             'show_in_rest'      => true,
             'sanitize_callback' => 'esc_url_raw',
         ) );
+
+        // ── Origins Tour CPT ─────────────────────────────────────────────────
+        register_post_type( 'origins_tour', array(
+            'labels' => array(
+                'name'          => __( 'Vetted Tours', 'culture-community' ),
+                'singular_name' => __( 'Tour', 'culture-community' ),
+                'add_new'       => __( 'Add New', 'culture-community' ),
+                'add_new_item'  => __( 'Add New Tour', 'culture-community' ),
+                'edit_item'     => __( 'Edit Tour', 'culture-community' ),
+                'view_item'     => __( 'View Tour', 'culture-community' ),
+                'all_items'     => __( 'All Tours', 'culture-community' ),
+                'search_items'  => __( 'Search Tours', 'culture-community' ),
+                'not_found'     => __( 'No tours found', 'culture-community' ),
+            ),
+            'public'              => false,
+            'show_ui'             => true,
+            'show_in_menu'        => 'culture-content-manager',
+            'menu_icon'           => 'dashicons-palmtree',
+            // 'custom-fields' required for register_post_meta() to reach REST.
+            'supports'            => array( 'title', 'thumbnail', 'custom-fields' ),
+            'show_in_rest'        => true,
+            'rest_base'           => 'origins-tours',
+            'capability_type'     => 'post',
+            'show_in_graphql'     => true,
+            'graphql_single_name' => 'originsTour',
+            'graphql_plural_name' => 'originsTours',
+        ) );
+
+        $tour_meta_keys = array(
+            '_origins_tour_planner'  => 'sanitize_text_field',
+            '_origins_tour_dates'    => 'sanitize_text_field',
+            '_origins_tour_location' => 'sanitize_text_field',
+            '_origins_tour_price'    => 'sanitize_text_field',
+            '_origins_tour_deposit'  => 'sanitize_text_field',
+            '_origins_tour_discount' => 'sanitize_text_field',
+            '_origins_tour_type'     => 'sanitize_text_field',
+            '_origins_tour_spots'    => 'sanitize_text_field',
+        );
+        foreach ( $tour_meta_keys as $meta_key => $sanitize ) {
+            register_post_meta( 'origins_tour', $meta_key, array(
+                'type'              => 'string',
+                'single'            => true,
+                'show_in_rest'      => true,
+                'default'           => '',
+                'sanitize_callback' => $sanitize,
+                'auth_callback'     => function() { return current_user_can( 'edit_posts' ); },
+            ) );
+        }
+
+        // ── Origins Stay CPT ─────────────────────────────────────────────────
+        register_post_type( 'origins_stay', array(
+            'labels' => array(
+                'name'          => __( 'Short-Stay Vault', 'culture-community' ),
+                'singular_name' => __( 'Stay', 'culture-community' ),
+                'add_new'       => __( 'Add New', 'culture-community' ),
+                'add_new_item'  => __( 'Add New Stay', 'culture-community' ),
+                'edit_item'     => __( 'Edit Stay', 'culture-community' ),
+                'view_item'     => __( 'View Stay', 'culture-community' ),
+                'all_items'     => __( 'All Stays', 'culture-community' ),
+                'search_items'  => __( 'Search Stays', 'culture-community' ),
+                'not_found'     => __( 'No stays found', 'culture-community' ),
+            ),
+            'public'              => false,
+            'show_ui'             => true,
+            'show_in_menu'        => 'culture-content-manager',
+            'menu_icon'           => 'dashicons-admin-home',
+            'supports'            => array( 'title', 'thumbnail', 'custom-fields' ),
+            'show_in_rest'        => true,
+            'rest_base'           => 'origins-stays',
+            'capability_type'     => 'post',
+            'show_in_graphql'     => true,
+            'graphql_single_name' => 'originsStay',
+            'graphql_plural_name' => 'originsStays',
+        ) );
+
+        $stay_meta_keys = array(
+            '_origins_stay_location'   => 'sanitize_text_field',
+            '_origins_stay_tier'       => 'sanitize_text_field',
+            '_origins_stay_tier_label' => 'sanitize_text_field',
+            '_origins_stay_perks'      => 'sanitize_text_field',
+            '_origins_stay_price'      => 'sanitize_text_field',
+        );
+        foreach ( $stay_meta_keys as $meta_key => $sanitize ) {
+            register_post_meta( 'origins_stay', $meta_key, array(
+                'type'              => 'string',
+                'single'            => true,
+                'show_in_rest'      => true,
+                'default'           => '',
+                'sanitize_callback' => $sanitize,
+                'auth_callback'     => function() { return current_user_can( 'edit_posts' ); },
+            ) );
+        }
+        register_post_meta( 'origins_stay', '_origins_stay_locked', array(
+            'type'          => 'boolean',
+            'single'        => true,
+            'show_in_rest'  => true,
+            'default'       => false,
+            'auth_callback' => function() { return current_user_can( 'edit_posts' ); },
+        ) );
     }
 
     /**
@@ -1864,6 +2020,10 @@ class Culture_Post_Types {
         add_meta_box( 'culture_quote_meta', __( 'Quote Details', 'culture-community' ), array( __CLASS__, 'render_quote_meta_box' ), 'culture_quote', 'normal', 'high' );
         add_meta_box( 'culture_as_told_to', __( 'As-Told-To', 'culture-community' ), array( __CLASS__, 'render_as_told_to_meta_box' ), 'post', 'side', 'high' );
         add_meta_box( 'culture_layout_guide', __( 'Article Layout Guide', 'culture-community' ), array( __CLASS__, 'render_layout_guide_meta_box' ), 'post', 'side', 'low' );
+        add_meta_box( 'origins_tour_meta', __( 'Tour Details', 'culture-community' ), array( __CLASS__, 'render_origins_tour_meta_box' ), 'origins_tour', 'normal', 'high' );
+        add_meta_box( 'origins_stay_meta', __( 'Stay Details', 'culture-community' ), array( __CLASS__, 'render_origins_stay_meta_box' ), 'origins_stay', 'normal', 'high' );
+        add_action( 'save_post_origins_tour', array( __CLASS__, 'save_origins_tour_meta' ), 10, 2 );
+        add_action( 'save_post_origins_stay', array( __CLASS__, 'save_origins_stay_meta' ), 10, 2 );
     }
 
     /**
@@ -2012,6 +2172,81 @@ class Culture_Post_Types {
             'sanitize_callback' => 'esc_url_raw',
             'auth_callback'     => function() { return current_user_can( 'edit_posts' ); },
         ) );
+    }
+
+    public static function render_origins_tour_meta_box( $post ) {
+        wp_nonce_field( 'origins_tour_meta', 'origins_tour_meta_nonce' );
+        $fields = array(
+            '_origins_tour_planner'  => array( 'label' => 'Planner / Host',       'placeholder' => 'e.g. Hosted by Ondo Roamers' ),
+            '_origins_tour_dates'    => array( 'label' => 'Dates / Departs',       'placeholder' => 'e.g. In 3 Weeks · Departs Ibadan & Akure' ),
+            '_origins_tour_location' => array( 'label' => 'Location',              'placeholder' => 'e.g. Ondo State' ),
+            '_origins_tour_price'    => array( 'label' => 'Full Price',             'placeholder' => 'e.g. ₦18,500' ),
+            '_origins_tour_deposit'  => array( 'label' => 'Deposit Line',          'placeholder' => 'e.g. Lock with ₦3,700 deposit' ),
+            '_origins_tour_discount' => array( 'label' => 'Discount / Badge',      'placeholder' => 'e.g. 12% Member Off' ),
+            '_origins_tour_type'     => array( 'label' => 'Type (filter tab)',     'placeholder' => 'Day Trip | Weekend | West Africa' ),
+            '_origins_tour_spots'    => array( 'label' => 'Spots Remaining',       'placeholder' => 'e.g. 6 spots left' ),
+        );
+        echo '<table class="form-table" style="margin:0"><tbody>';
+        foreach ( $fields as $key => $cfg ) {
+            $val = esc_attr( get_post_meta( $post->ID, $key, true ) );
+            printf(
+                '<tr><th scope="row" style="width:160px;padding:8px 10px"><label for="%1$s">%2$s</label></th><td style="padding:8px 0"><input type="text" id="%1$s" name="%1$s" value="%3$s" placeholder="%4$s" class="widefat" /></td></tr>',
+                esc_attr( $key ), esc_html( $cfg['label'] ), $val, esc_attr( $cfg['placeholder'] )
+            );
+        }
+        echo '</tbody></table>';
+        echo '<p style="margin:8px 0 0;font-size:11px;color:#646970;">Set the Featured Image above to add a tour photo.</p>';
+    }
+
+    public static function save_origins_tour_meta( $post_id, $post ) {
+        if ( ! isset( $_POST['origins_tour_meta_nonce'] ) || ! wp_verify_nonce( $_POST['origins_tour_meta_nonce'], 'origins_tour_meta' ) ) return;
+        if ( defined( 'DOING_AUTOSAVE' ) && DOING_AUTOSAVE ) return;
+        if ( ! current_user_can( 'edit_post', $post_id ) ) return;
+        $keys = array( '_origins_tour_planner', '_origins_tour_dates', '_origins_tour_location', '_origins_tour_price', '_origins_tour_deposit', '_origins_tour_discount', '_origins_tour_type', '_origins_tour_spots' );
+        foreach ( $keys as $key ) {
+            if ( isset( $_POST[ $key ] ) ) {
+                update_post_meta( $post_id, $key, sanitize_text_field( wp_unslash( $_POST[ $key ] ) ) );
+            }
+        }
+    }
+
+    public static function render_origins_stay_meta_box( $post ) {
+        wp_nonce_field( 'origins_stay_meta', 'origins_stay_meta_nonce' );
+        $fields = array(
+            '_origins_stay_location'   => array( 'label' => 'Location',      'placeholder' => 'e.g. Yaba, Lagos' ),
+            '_origins_stay_tier'       => array( 'label' => 'Tier (slug)',   'placeholder' => 'budget | mid | group' ),
+            '_origins_stay_tier_label' => array( 'label' => 'Tier Label',    'placeholder' => 'e.g. Under ₦25k/night' ),
+            '_origins_stay_perks'      => array( 'label' => 'Perks',         'placeholder' => 'e.g. 24/7 Inverter · Fast Wi-Fi · Aesthetic Workspace' ),
+            '_origins_stay_price'      => array( 'label' => 'Price',         'placeholder' => 'e.g. ₦22,000 / night' ),
+        );
+        echo '<table class="form-table" style="margin:0"><tbody>';
+        foreach ( $fields as $key => $cfg ) {
+            $val = esc_attr( get_post_meta( $post->ID, $key, true ) );
+            printf(
+                '<tr><th scope="row" style="width:160px;padding:8px 10px"><label for="%1$s">%2$s</label></th><td style="padding:8px 0"><input type="text" id="%1$s" name="%1$s" value="%3$s" placeholder="%4$s" class="widefat" /></td></tr>',
+                esc_attr( $key ), esc_html( $cfg['label'] ), $val, esc_attr( $cfg['placeholder'] )
+            );
+        }
+        $locked = (bool) get_post_meta( $post->ID, '_origins_stay_locked', true );
+        printf(
+            '<tr><th scope="row" style="padding:8px 10px"><label for="_origins_stay_locked">Members Only</label></th><td style="padding:8px 0"><input type="checkbox" id="_origins_stay_locked" name="_origins_stay_locked" value="1" %s /> <span style="font-size:12px;color:#646970">Tick to show a lock and hide contact details from non-members</span></td></tr>',
+            checked( $locked, true, false )
+        );
+        echo '</tbody></table>';
+        echo '<p style="margin:8px 0 0;font-size:11px;color:#646970;">Set the Featured Image above to add a stay photo.</p>';
+    }
+
+    public static function save_origins_stay_meta( $post_id, $post ) {
+        if ( ! isset( $_POST['origins_stay_meta_nonce'] ) || ! wp_verify_nonce( $_POST['origins_stay_meta_nonce'], 'origins_stay_meta' ) ) return;
+        if ( defined( 'DOING_AUTOSAVE' ) && DOING_AUTOSAVE ) return;
+        if ( ! current_user_can( 'edit_post', $post_id ) ) return;
+        $str_keys = array( '_origins_stay_location', '_origins_stay_tier', '_origins_stay_tier_label', '_origins_stay_perks', '_origins_stay_price' );
+        foreach ( $str_keys as $key ) {
+            if ( isset( $_POST[ $key ] ) ) {
+                update_post_meta( $post_id, $key, sanitize_text_field( wp_unslash( $_POST[ $key ] ) ) );
+            }
+        }
+        update_post_meta( $post_id, '_origins_stay_locked', isset( $_POST['_origins_stay_locked'] ) ? 1 : 0 );
     }
 
     public static function render_as_told_to_meta_box( $post ) {
