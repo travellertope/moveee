@@ -23,7 +23,7 @@ export default async function OriginsDashboard() {
   const session = await getServerSession(authOptions);
   if (!session?.user) redirect("/login?redirect=/origins/dashboard");
 
-  const userId = (session.user as { id?: number }).id ?? 0;
+  const userId = parseInt((session.user as { id?: string }).id ?? "0", 10) || 0;
   const displayName = session.user.name ?? session.user.email ?? "Member";
   const initials = displayName
     .split(" ")
