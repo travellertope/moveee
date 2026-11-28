@@ -668,13 +668,7 @@ export default function OriginsLandingClient() {
       <section className="ori-problem">
         <div className="ori-section-inner">
           <div className="ori-problem-heading">
-            <span className="ori-section-label ori-section-label--brand">
-              <svg width="12" height="12" viewBox="0 0 20 20" fill="currentColor">
-                <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
-              </svg>
-              Why Origins?
-            </span>
-            <h2 style={{ fontFamily: "\"Fraunces\", serif", fontSize: "clamp(1.875rem, 4vw, 3rem)", fontWeight: 700, lineHeight: 1.15, margin: "0.5rem 0 1rem", color: "white" }}>
+            <h2 style={{ fontFamily: "\"Fraunces\", serif", fontSize: "clamp(1.875rem, 4vw, 3rem)", fontWeight: 700, lineHeight: 1.15, margin: "0 0 1rem", color: "white" }}>
               Built for people who travel differently
             </h2>
             <p style={{ color: "rgba(253,251,247,.65)", fontSize: "1.0625rem", lineHeight: 1.65, maxWidth: "40rem", margin: "0 auto" }}>
@@ -698,12 +692,6 @@ export default function OriginsLandingClient() {
         <div className="ori-section-inner">
           <div style={{ display: "flex", flexDirection: "column", gap: "1.5rem", marginBottom: "2rem" }}>
             <div>
-              <span className="ori-section-label ori-section-label--emerald">
-                <svg width="12" height="12" viewBox="0 0 20 20" fill="currentColor">
-                  <path fillRule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clipRule="evenodd" />
-                </svg>
-                Upcoming Trips
-              </span>
               <h2 className="ori-section-h2">Vetted Origins Tours</h2>
               <p className="ori-section-lead">Each experience is planned and led by a community-vetted trip planner. Small groups. Clear itineraries. Zero surprises.</p>
             </div>
@@ -799,12 +787,6 @@ export default function OriginsLandingClient() {
         <div className="ori-section-inner">
           <div style={{ display: "flex", flexDirection: "column", gap: "1.5rem", marginBottom: "2rem" }}>
             <div>
-              <span className="ori-section-label ori-section-label--brand">
-                <svg width="12" height="12" viewBox="0 0 20 20" fill="currentColor">
-                  <path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z" />
-                </svg>
-                Short-Stay Vault
-              </span>
               <h2 className="ori-section-h2">Member-only accommodation picks</h2>
               <p className="ori-section-lead">Every listing in the Vault has been reviewed by an Origins member. No spam, no ghostings — real places, real feedback.</p>
             </div>
@@ -877,12 +859,6 @@ export default function OriginsLandingClient() {
       <section className="ori-section" id="journal">
         <div className="ori-section-inner">
           <div style={{ marginBottom: "2rem" }}>
-            <span className="ori-section-label ori-section-label--brand">
-              <svg width="12" height="12" viewBox="0 0 20 20" fill="currentColor">
-                <path d="M9 4.804A7.968 7.968 0 005.5 4c-1.255 0-2.443.29-3.5.804v10A7.969 7.969 0 015.5 14c1.669 0 3.218.51 4.5 1.385A7.962 7.962 0 0114.5 14c1.255 0 2.443.29 3.5.804v-10A7.968 7.968 0 0014.5 4c-1.255 0-2.443.29-3.5.804V12a1 1 0 11-2 0V4.804z" />
-              </svg>
-              Origins Journal
-            </span>
             <h2 className="ori-section-h2">Travel writing worth reading</h2>
             <p className="ori-section-lead">City insider guides, trip memoirs, and practical travel blueprints — written by community members and editors who actually live there.</p>
           </div>
@@ -917,8 +893,7 @@ export default function OriginsLandingClient() {
       <section className="ori-section ori-section--alt" id="pricing">
         <div className="ori-section-inner">
           <div style={{ textAlign: "center", marginBottom: "0.5rem" }}>
-            <span className="ori-section-label ori-section-label--brand">Membership</span>
-            <h2 style={{ fontFamily: "\"Fraunces\", serif", fontSize: "clamp(1.75rem, 3.5vw, 2.5rem)", fontWeight: 700, color: "var(--ori-forest-950)", margin: "0.375rem 0 0.5rem", lineHeight: 1.2 }}>
+            <h2 style={{ fontFamily: "\"Fraunces\", serif", fontSize: "clamp(1.75rem, 3.5vw, 2.5rem)", fontWeight: 700, color: "var(--ori-forest-950)", margin: "0 0 0.5rem", lineHeight: 1.2 }}>
               Pick your level
             </h2>
             <p style={{ fontSize: "0.9375rem", color: "var(--ori-stone-600)" }}>Start free, upgrade any time. No lock-in.</p>
