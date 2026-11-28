@@ -331,14 +331,6 @@ export async function proxy(request: NextRequest) {
     )
   }
 
-  // ── Origins renamed to Journeys (Nov 2026) — covers /origins, /origins/dashboard etc. ──
-  if (pathname === '/origins' || pathname.startsWith('/origins/')) {
-    return NextResponse.redirect(
-      new URL(pathname.replace(/^\/origins/, '/journeys'), request.url),
-      301
-    )
-  }
-
   // ── Route aliases (e.g. /tours → /journeys) ──
   const cleanPath = pathname.replace(/^\/|\/$/g, '')
   const aliasTarget = ROUTE_ALIASES[cleanPath.toLowerCase()]
