@@ -45,8 +45,8 @@ const CATEGORY_DEFS: Omit<TrendingCategory, "entries">[] = [
 ];
 
 const PER_CATEGORY = 6;
-// Fetch more than needed so we have enough after filtering to thumbnail-only.
-const FETCH_PER_CATEGORY = 18;
+// Fetch a large pool so the thumbnail filter has plenty to pick from.
+const FETCH_PER_CATEGORY = 50;
 
 async function fetchRecentWithThumbnails(type: string, genre?: string): Promise<TrendingDirectoryEntry[]> {
   try {

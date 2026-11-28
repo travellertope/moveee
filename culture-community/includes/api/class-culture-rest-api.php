@@ -1464,6 +1464,85 @@ class Culture_REST_API {
             ),
         ) );
 
+        // ── Tour Origins routes (November 2026) ──────────────────────────
+        register_rest_route( 'culture/v1', '/origins/wallet', array(
+            'methods'             => 'GET',
+            'callback'            => array( __CLASS__, 'handle_origins_wallet' ),
+            'permission_callback' => array( __CLASS__, 'api_key_permission' ),
+            'args'                => array(
+                'user_id' => array( 'required' => true, 'type' => 'integer', 'sanitize_callback' => 'absint' ),
+            ),
+        ) );
+        register_rest_route( 'culture/v1', '/origins/bookings', array(
+            'methods'             => 'GET',
+            'callback'            => array( __CLASS__, 'handle_origins_bookings' ),
+            'permission_callback' => array( __CLASS__, 'api_key_permission' ),
+            'args'                => array(
+                'user_id' => array( 'required' => true, 'type' => 'integer', 'sanitize_callback' => 'absint' ),
+            ),
+        ) );
+        register_rest_route( 'culture/v1', '/origins/wallet/history', array(
+            'methods'             => 'GET',
+            'callback'            => array( __CLASS__, 'handle_origins_wallet_history' ),
+            'permission_callback' => array( __CLASS__, 'api_key_permission' ),
+            'args'                => array(
+                'user_id'  => array( 'required' => true,  'type' => 'integer', 'sanitize_callback' => 'absint' ),
+                'per_page' => array( 'required' => false, 'type' => 'integer', 'default' => 20, 'sanitize_callback' => 'absint' ),
+            ),
+        ) );
+        register_rest_route( 'culture/v1', '/origins/wallet/fund', array(
+            'methods'             => 'POST',
+            'callback'            => array( __CLASS__, 'handle_origins_wallet_fund' ),
+            'permission_callback' => array( __CLASS__, 'api_key_permission' ),
+            'args'                => array(
+                'user_id'      => array( 'required' => true,  'type' => 'integer', 'sanitize_callback' => 'absint' ),
+                'amount_kobo'  => array( 'required' => true,  'type' => 'integer', 'sanitize_callback' => 'absint' ),
+                'paystack_ref' => array( 'required' => false, 'type' => 'string',  'sanitize_callback' => 'sanitize_text_field' ),
+            ),
+        ) );
+        register_rest_route( 'culture/v1', '/origins/bookings/(?P<id>\d+)/topup', array(
+            'methods'             => 'POST',
+            'callback'            => array( __CLASS__, 'handle_origins_booking_topup' ),
+            'permission_callback' => array( __CLASS__, 'api_key_permission' ),
+            'args'                => array(
+                'user_id'     => array( 'required' => true,  'type' => 'integer', 'sanitize_callback' => 'absint' ),
+                'amount_kobo' => array( 'required' => true,  'type' => 'integer', 'sanitize_callback' => 'absint' ),
+                'source'      => array( 'required' => false, 'type' => 'string',  'default' => 'card', 'sanitize_callback' => 'sanitize_key' ),
+            ),
+        ) );
+        register_rest_route( 'culture/v1', '/origins/bookings/(?P<id>\d+)/cancel', array(
+            'methods'             => 'POST',
+            'callback'            => array( __CLASS__, 'handle_origins_booking_cancel' ),
+            'permission_callback' => array( __CLASS__, 'api_key_permission' ),
+            'args'                => array(
+                'user_id' => array( 'required' => true, 'type' => 'integer', 'sanitize_callback' => 'absint' ),
+            ),
+        ) );
+        register_rest_route( 'culture/v1', '/origins/join', array(
+            'methods'             => 'POST',
+            'callback'            => array( __CLASS__, 'handle_origins_join' ),
+            'permission_callback' => array( __CLASS__, 'api_key_permission' ),
+            'args'                => array(
+                'name'  => array( 'required' => true,  'type' => 'string',  'sanitize_callback' => 'sanitize_text_field' ),
+                'email' => array( 'required' => true,  'type' => 'string',  'sanitize_callback' => 'sanitize_email' ),
+                'city'  => array( 'required' => false, 'type' => 'string',  'sanitize_callback' => 'sanitize_text_field', 'default' => '' ),
+                'tier'  => array( 'required' => false, 'type' => 'string',  'sanitize_callback' => 'sanitize_key',         'default' => 'insider' ),
+            ),
+        ) );
+
+        register_rest_route( 'culture/v1', '/origins/membership-init', array(
+            'methods'             => 'POST',
+            'callback'            => array( __CLASS__, 'handle_origins_membership_init' ),
+            'permission_callback' => array( __CLASS__, 'api_key_permission' ),
+            'args'                => array(
+                'user_id'     => array( 'required' => true,  'type' => 'integer', 'sanitize_callback' => 'absint' ),
+                'tier'        => array( 'required' => false, 'type' => 'string',  'sanitize_callback' => 'sanitize_key',        'default' => 'insider' ),
+                'cycle'       => array( 'required' => false, 'type' => 'string',  'sanitize_callback' => 'sanitize_key',        'default' => 'monthly' ),
+                'currency'    => array( 'required' => false, 'type' => 'string',  'sanitize_callback' => 'sanitize_key',        'default' => 'ngn' ),
+                'return_path' => array( 'required' => false, 'type' => 'string',  'sanitize_callback' => 'sanitize_text_field', 'default' => '/origins/dashboard' ),
+            ),
+        ) );
+
         register_rest_route( 'culture/v1', '/wallet/balance', array(
             'methods'             => 'GET',
             'callback'            => array( __CLASS__, 'handle_wallet_balance' ),
@@ -7754,5 +7833,328 @@ class Culture_REST_API {
         }
 
         return rest_ensure_response( $result );
+    }
+
+    // ── Tour Origins handlers (November 2026) ─────────────────────────────
+
+    public static function handle_origins_wallet( $request ) {
+        global $wpdb;
+        $user_id = (int) $request->get_param( 'user_id' );
+        if ( ! get_userdata( $user_id ) ) {
+            return new WP_Error( 'not_found', 'User not found.', array( 'status' => 404 ) );
+        }
+
+        $wallet_table   = $wpdb->prefix . 'culture_tour_wallet';
+        $bookings_table = $wpdb->prefix . 'culture_tour_bookings';
+
+        $credit = (int) $wpdb->get_var( $wpdb->prepare(
+            "SELECT COALESCE(SUM(amount_kobo),0) FROM {$wallet_table}
+             WHERE user_id = %d AND type IN ('credit','cancellation_credit')",
+            $user_id
+        ) );
+        $debit = (int) $wpdb->get_var( $wpdb->prepare(
+            "SELECT COALESCE(SUM(amount_kobo),0) FROM {$wallet_table}
+             WHERE user_id = %d AND type = 'debit'",
+            $user_id
+        ) );
+        $balance_kobo = max( 0, $credit - $debit );
+
+        $locked_kobo = (int) $wpdb->get_var( $wpdb->prepare(
+            "SELECT COALESCE(SUM(paid_kobo),0) FROM {$bookings_table}
+             WHERE user_id = %d AND status = 'active'",
+            $user_id
+        ) );
+
+        $stamps = (int) $wpdb->get_var( $wpdb->prepare(
+            "SELECT COUNT(*) FROM {$bookings_table} WHERE user_id = %d AND status = 'completed'",
+            $user_id
+        ) );
+
+        $tier = get_user_meta( $user_id, 'origins_tier', true ) ?: 'insider';
+
+        return rest_ensure_response( array(
+            'balance_kobo' => $balance_kobo,
+            'locked_kobo'  => $locked_kobo,
+            'stamps'       => $stamps,
+            'tier'         => $tier,
+            'deposit_rate' => in_array( $tier, array( 'explorer', 'nomad' ), true ) ? 20 : 40,
+            'discount_pct' => in_array( $tier, array( 'explorer', 'nomad' ), true ) ? 15 : 0,
+        ) );
+    }
+
+    public static function handle_origins_bookings( $request ) {
+        global $wpdb;
+        $user_id = (int) $request->get_param( 'user_id' );
+        if ( ! get_userdata( $user_id ) ) {
+            return new WP_Error( 'not_found', 'User not found.', array( 'status' => 404 ) );
+        }
+
+        $table = $wpdb->prefix . 'culture_tour_bookings';
+        $rows  = $wpdb->get_results( $wpdb->prepare(
+            "SELECT id, tour_title, planner, departure_date, balance_deadline,
+                    total_price_kobo, paid_kobo, status, departure_string, created_at
+             FROM {$table}
+             WHERE user_id = %d AND status IN ('active','completed')
+             ORDER BY created_at DESC
+             LIMIT 20",
+            $user_id
+        ), ARRAY_A ) ?: array();
+
+        return rest_ensure_response( array( 'bookings' => $rows ) );
+    }
+
+    public static function handle_origins_wallet_history( $request ) {
+        global $wpdb;
+        $user_id  = (int) $request->get_param( 'user_id' );
+        $per_page = min( (int) $request->get_param( 'per_page' ), 50 );
+        if ( ! get_userdata( $user_id ) ) {
+            return new WP_Error( 'not_found', 'User not found.', array( 'status' => 404 ) );
+        }
+
+        $table = $wpdb->prefix . 'culture_tour_wallet';
+        $rows  = $wpdb->get_results( $wpdb->prepare(
+            "SELECT id, type, amount_kobo, source, description, created_at
+             FROM {$table}
+             WHERE user_id = %d
+             ORDER BY created_at DESC
+             LIMIT %d",
+            $user_id, $per_page
+        ), ARRAY_A ) ?: array();
+
+        return rest_ensure_response( array( 'entries' => $rows ) );
+    }
+
+    public static function handle_origins_wallet_fund( $request ) {
+        global $wpdb;
+        $user_id      = (int) $request->get_param( 'user_id' );
+        $amount_kobo  = (int) $request->get_param( 'amount_kobo' );
+        $paystack_ref = sanitize_text_field( $request->get_param( 'paystack_ref' ) );
+
+        if ( ! get_userdata( $user_id ) ) {
+            return new WP_Error( 'not_found', 'User not found.', array( 'status' => 404 ) );
+        }
+        if ( $amount_kobo < 100000 ) {
+            return new WP_Error( 'too_small', 'Minimum wallet top-up is ₦1,000.', array( 'status' => 400 ) );
+        }
+
+        $table = $wpdb->prefix . 'culture_tour_wallet';
+        $wpdb->insert( $table, array(
+            'user_id'     => $user_id,
+            'type'        => 'credit',
+            'amount_kobo' => $amount_kobo,
+            'source'      => 'direct_fund',
+            'description' => 'Travel Wallet top-up' . ( $paystack_ref ? " (ref: {$paystack_ref})" : '' ),
+        ) );
+
+        return rest_ensure_response( array( 'success' => true, 'id' => $wpdb->insert_id ) );
+    }
+
+    public static function handle_origins_booking_topup( $request ) {
+        global $wpdb;
+        $user_id     = (int) $request->get_param( 'user_id' );
+        $booking_id  = (int) $request->get_param( 'id' );
+        $amount_kobo = (int) $request->get_param( 'amount_kobo' );
+        $source      = sanitize_key( $request->get_param( 'source' ) ?: 'card' );
+
+        $bookings_table = $wpdb->prefix . 'culture_tour_bookings';
+        $wallet_table   = $wpdb->prefix . 'culture_tour_wallet';
+
+        $booking = $wpdb->get_row( $wpdb->prepare(
+            "SELECT * FROM {$bookings_table} WHERE id = %d AND user_id = %d AND status = 'active'",
+            $booking_id, $user_id
+        ), ARRAY_A );
+
+        if ( ! $booking ) {
+            return new WP_Error( 'not_found', 'Booking not found.', array( 'status' => 404 ) );
+        }
+        if ( $amount_kobo < 50000 ) {
+            return new WP_Error( 'too_small', 'Minimum installment is ₦500.', array( 'status' => 400 ) );
+        }
+
+        $remaining   = max( 0, (int) $booking['total_price_kobo'] - (int) $booking['paid_kobo'] );
+        $amount_kobo = min( $amount_kobo, $remaining );
+
+        if ( $source === 'wallet' ) {
+            $credit = (int) $wpdb->get_var( $wpdb->prepare(
+                "SELECT COALESCE(SUM(amount_kobo),0) FROM {$wallet_table}
+                 WHERE user_id = %d AND type IN ('credit','cancellation_credit')",
+                $user_id
+            ) );
+            $debit = (int) $wpdb->get_var( $wpdb->prepare(
+                "SELECT COALESCE(SUM(amount_kobo),0) FROM {$wallet_table}
+                 WHERE user_id = %d AND type = 'debit'",
+                $user_id
+            ) );
+            if ( max( 0, $credit - $debit ) < $amount_kobo ) {
+                return new WP_Error( 'insufficient_funds', 'Insufficient wallet balance.', array( 'status' => 400 ) );
+            }
+            $wpdb->insert( $wallet_table, array(
+                'user_id'     => $user_id,
+                'type'        => 'debit',
+                'amount_kobo' => $amount_kobo,
+                'source'      => 'booking_installment',
+                'booking_id'  => $booking_id,
+                'description' => "Installment — {$booking['tour_title']}",
+            ) );
+        }
+
+        $new_paid   = (int) $booking['paid_kobo'] + $amount_kobo;
+        $new_status = $new_paid >= (int) $booking['total_price_kobo'] ? 'completed' : 'active';
+
+        $wpdb->update( $bookings_table, array(
+            'paid_kobo'  => $new_paid,
+            'status'     => $new_status,
+            'updated_at' => current_time( 'mysql' ),
+        ), array( 'id' => $booking_id ) );
+
+        $wpdb->insert( $wallet_table, array(
+            'user_id'     => $user_id,
+            'type'        => 'escrow_lock',
+            'amount_kobo' => $amount_kobo,
+            'source'      => 'booking_installment',
+            'booking_id'  => $booking_id,
+            'description' => "Escrow lock — {$booking['tour_title']}",
+        ) );
+
+        return rest_ensure_response( array(
+            'success'   => true,
+            'paid_kobo' => $new_paid,
+            'status'    => $new_status,
+        ) );
+    }
+
+    public static function handle_origins_booking_cancel( $request ) {
+        global $wpdb;
+        $user_id    = (int) $request->get_param( 'user_id' );
+        $booking_id = (int) $request->get_param( 'id' );
+
+        $bookings_table = $wpdb->prefix . 'culture_tour_bookings';
+        $wallet_table   = $wpdb->prefix . 'culture_tour_wallet';
+
+        $booking = $wpdb->get_row( $wpdb->prepare(
+            "SELECT * FROM {$bookings_table} WHERE id = %d AND user_id = %d AND status = 'active'",
+            $booking_id, $user_id
+        ), ARRAY_A );
+
+        if ( ! $booking ) {
+            return new WP_Error( 'not_found', 'Booking not found.', array( 'status' => 404 ) );
+        }
+
+        $paid_kobo = (int) $booking['paid_kobo'];
+
+        $wpdb->update( $bookings_table, array(
+            'status'     => 'cancelled',
+            'updated_at' => current_time( 'mysql' ),
+        ), array( 'id' => $booking_id ) );
+
+        if ( $paid_kobo > 0 ) {
+            $wpdb->insert( $wallet_table, array(
+                'user_id'     => $user_id,
+                'type'        => 'cancellation_credit',
+                'amount_kobo' => $paid_kobo,
+                'source'      => 'cancellation',
+                'booking_id'  => $booking_id,
+                'description' => "Cancellation credit — {$booking['tour_title']}",
+            ) );
+        }
+
+        return rest_ensure_response( array(
+            'success'     => true,
+            'credit_kobo' => $paid_kobo,
+        ) );
+    }
+
+    public static function handle_origins_join( $request ) {
+        $name  = $request->get_param( 'name' );
+        $email = $request->get_param( 'email' );
+        $city  = $request->get_param( 'city' );
+        $tier  = $request->get_param( 'tier' );
+
+        $valid_tiers = array( 'insider', 'explorer', 'nomad' );
+        if ( ! in_array( $tier, $valid_tiers, true ) ) {
+            $tier = 'insider';
+        }
+
+        $is_new = false;
+        $user   = get_user_by( 'email', $email );
+
+        if ( ! $user ) {
+            $is_new   = true;
+            $base     = sanitize_user( strtolower( preg_replace( '/\s+/', '', $name ) ) );
+            $username = $base . '_' . substr( md5( $email ), 0, 6 );
+            $user_id  = wp_create_user( $username, wp_generate_password( 16 ), $email );
+            if ( is_wp_error( $user_id ) ) {
+                return new WP_Error( 'create_failed', $user_id->get_error_message(), array( 'status' => 500 ) );
+            }
+            $parts = explode( ' ', trim( $name ), 2 );
+            wp_update_user( array(
+                'ID'           => $user_id,
+                'display_name' => $name,
+                'first_name'   => $parts[0],
+                'last_name'    => isset( $parts[1] ) ? $parts[1] : '',
+            ) );
+            $user = get_user_by( 'id', $user_id );
+        }
+
+        update_user_meta( $user->ID, 'origins_tier', $tier );
+        if ( $city ) {
+            update_user_meta( $user->ID, 'origins_city', $city );
+        }
+
+        return rest_ensure_response( array(
+            'success'  => true,
+            'is_new'   => $is_new,
+            'user_id'  => $user->ID,
+            'email'    => $user->user_email,
+            'tier'     => $tier,
+        ) );
+    }
+
+    public static function handle_origins_membership_init( $request ) {
+        $user_id     = $request->get_param( 'user_id' );
+        $tier_slug   = $request->get_param( 'tier' );
+        $cycle       = $request->get_param( 'cycle' );
+        $currency    = $request->get_param( 'currency' );
+        $return_path = $request->get_param( 'return_path' );
+
+        if ( ! in_array( $tier_slug, array( 'insider', 'explorer', 'nomad' ), true ) ) {
+            $tier_slug = 'insider';
+        }
+        if ( ! in_array( $cycle, array( 'monthly', 'yearly' ), true ) ) {
+            $cycle = 'monthly';
+        }
+        if ( ! in_array( $currency, array( 'ngn', 'usd' ), true ) ) {
+            $currency = 'ngn';
+        }
+
+        $user = get_userdata( $user_id );
+        if ( ! $user ) {
+            return new WP_Error( 'not_found', 'User not found.', array( 'status' => 404 ) );
+        }
+
+        $origins_tier = 'origins_' . $tier_slug;
+        $plan_key     = $cycle . '_' . $currency;
+        $checkout_url = '';
+
+        if ( 'ngn' === $currency && class_exists( 'Culture_Flutterwave_Subscriptions' ) ) {
+            $checkout_url = Culture_Flutterwave_Subscriptions::init_checkout_session( $user_id, $plan_key, $origins_tier, $return_path );
+        } elseif ( 'usd' === $currency && class_exists( 'Culture_Stripe' ) ) {
+            $checkout_url = Culture_Stripe::get_checkout_url( $user_id, $plan_key, $origins_tier, $return_path );
+        } else {
+            return new WP_Error( 'gateway_unavailable', 'Payment gateway not configured for currency: ' . $currency, array( 'status' => 500 ) );
+        }
+
+        if ( is_wp_error( $checkout_url ) ) {
+            return $checkout_url;
+        }
+
+        if ( ! $checkout_url ) {
+            return new WP_Error( 'checkout_failed', 'Checkout could not be initiated.', array( 'status' => 500 ) );
+        }
+
+        return rest_ensure_response( array(
+            'success'      => true,
+            'checkout_url' => $checkout_url,
+        ) );
     }
 }
