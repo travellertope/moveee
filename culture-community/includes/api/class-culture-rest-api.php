@@ -1518,6 +1518,17 @@ class Culture_REST_API {
                 'user_id' => array( 'required' => true, 'type' => 'integer', 'sanitize_callback' => 'absint' ),
             ),
         ) );
+        register_rest_route( 'culture/v1', '/origins/join', array(
+            'methods'             => 'POST',
+            'callback'            => array( __CLASS__, 'handle_origins_join' ),
+            'permission_callback' => array( __CLASS__, 'api_key_permission' ),
+            'args'                => array(
+                'name'  => array( 'required' => true,  'type' => 'string',  'sanitize_callback' => 'sanitize_text_field' ),
+                'email' => array( 'required' => true,  'type' => 'string',  'sanitize_callback' => 'sanitize_email' ),
+                'city'  => array( 'required' => false, 'type' => 'string',  'sanitize_callback' => 'sanitize_text_field', 'default' => '' ),
+                'tier'  => array( 'required' => false, 'type' => 'string',  'sanitize_callback' => 'sanitize_key',         'default' => 'insider' ),
+            ),
+        ) );
 
         register_rest_route( 'culture/v1', '/wallet/balance', array(
             'methods'             => 'GET',
@@ -8037,6 +8048,52 @@ class Culture_REST_API {
         return rest_ensure_response( array(
             'success'     => true,
             'credit_kobo' => $paid_kobo,
+        ) );
+    }
+
+    public static function handle_origins_join( $request ) {
+        $name  = $request->get_param( 'name' );
+        $email = $request->get_param( 'email' );
+        $city  = $request->get_param( 'city' );
+        $tier  = $request->get_param( 'tier' );
+
+        $valid_tiers = array( 'insider', 'explorer', 'nomad' );
+        if ( ! in_array( $tier, $valid_tiers, true ) ) {
+            $tier = 'insider';
+        }
+
+        $is_new = false;
+        $user   = get_user_by( 'email', $email );
+
+        if ( ! $user ) {
+            $is_new   = true;
+            $base     = sanitize_user( strtolower( preg_replace( '/\s+/', '', $name ) ) );
+            $username = $base . '_' . substr( md5( $email ), 0, 6 );
+            $user_id  = wp_create_user( $username, wp_generate_password( 16 ), $email );
+            if ( is_wp_error( $user_id ) ) {
+                return new WP_Error( 'create_failed', $user_id->get_error_message(), array( 'status' => 500 ) );
+            }
+            $parts = explode( ' ', trim( $name ), 2 );
+            wp_update_user( array(
+                'ID'           => $user_id,
+                'display_name' => $name,
+                'first_name'   => $parts[0],
+                'last_name'    => isset( $parts[1] ) ? $parts[1] : '',
+            ) );
+            $user = get_user_by( 'id', $user_id );
+        }
+
+        update_user_meta( $user->ID, 'origins_tier', $tier );
+        if ( $city ) {
+            update_user_meta( $user->ID, 'origins_city', $city );
+        }
+
+        return rest_ensure_response( array(
+            'success'  => true,
+            'is_new'   => $is_new,
+            'user_id'  => $user->ID,
+            'email'    => $user->user_email,
+            'tier'     => $tier,
         ) );
     }
 }
