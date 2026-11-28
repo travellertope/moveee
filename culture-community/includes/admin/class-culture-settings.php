@@ -53,10 +53,24 @@ class Culture_Settings {
         'culture_stripe_price_yearly_usd_lit'  => '',
 
         // Stripe subscription amounts (USD, major units — used for auto-provisioning Prices).
-        'culture_stripe_amount_monthly_usd'     => 4,
-        'culture_stripe_amount_yearly_usd'      => 40,
-        'culture_stripe_amount_monthly_usd_lit' => 1,
-        'culture_stripe_amount_yearly_usd_lit'  => 13,
+        'culture_stripe_amount_monthly_usd'                     => 4,
+        'culture_stripe_amount_yearly_usd'                      => 40,
+        'culture_stripe_amount_monthly_usd_lit'                 => 1,
+        'culture_stripe_amount_yearly_usd_lit'                  => 13,
+        'culture_stripe_amount_monthly_usd_origins_insider'     => 1,
+        'culture_stripe_amount_yearly_usd_origins_insider'      => 10,
+        'culture_stripe_amount_monthly_usd_origins_explorer'    => 3,
+        'culture_stripe_amount_yearly_usd_origins_explorer'     => 30,
+        'culture_stripe_amount_monthly_usd_origins_nomad'       => 12,
+        'culture_stripe_amount_yearly_usd_origins_nomad'        => 120,
+
+        // Stripe Price IDs for Origins tiers (auto-provisioned on first checkout).
+        'culture_stripe_price_monthly_usd_origins_insider'      => '',
+        'culture_stripe_price_yearly_usd_origins_insider'       => '',
+        'culture_stripe_price_monthly_usd_origins_explorer'     => '',
+        'culture_stripe_price_yearly_usd_origins_explorer'      => '',
+        'culture_stripe_price_monthly_usd_origins_nomad'        => '',
+        'culture_stripe_price_yearly_usd_origins_nomad'         => '',
 
         // Payment (Google Play Billing — Android app Moveee Pro upgrade).
         'culture_google_play_package_name'              => 'com.moveee.connect',
@@ -69,10 +83,16 @@ class Culture_Settings {
         'culture_flutterwave_webhook_hash'     => '',
 
         // Flutterwave membership subscription amounts (major NGN units).
-        'culture_flw_amount_monthly_ngn'       => 5000,
-        'culture_flw_amount_yearly_ngn'        => 50000,
-        'culture_flw_amount_monthly_ngn_lit'   => 2000,
-        'culture_flw_amount_yearly_ngn_lit'    => 20000,
+        'culture_flw_amount_monthly_ngn'                        => 5000,
+        'culture_flw_amount_yearly_ngn'                         => 50000,
+        'culture_flw_amount_monthly_ngn_lit'                    => 2000,
+        'culture_flw_amount_yearly_ngn_lit'                     => 20000,
+        'culture_flw_amount_monthly_ngn_origins_insider'        => 900,
+        'culture_flw_amount_yearly_ngn_origins_insider'         => 9000,
+        'culture_flw_amount_monthly_ngn_origins_explorer'       => 3500,
+        'culture_flw_amount_yearly_ngn_origins_explorer'        => 35000,
+        'culture_flw_amount_monthly_ngn_origins_nomad'          => 15000,
+        'culture_flw_amount_yearly_ngn_origins_nomad'           => 145000,
 
         // Shop.
         'culture_shop_fx_ngn_per_gbp'          => 1900,
@@ -276,6 +296,19 @@ class Culture_Settings {
         register_setting( 'culture_settings_payment', 'culture_stripe_amount_yearly_usd', array( 'sanitize_callback' => 'floatval' ) );
         register_setting( 'culture_settings_payment', 'culture_stripe_amount_monthly_usd_lit', array( 'sanitize_callback' => 'floatval' ) );
         register_setting( 'culture_settings_payment', 'culture_stripe_amount_yearly_usd_lit', array( 'sanitize_callback' => 'floatval' ) );
+        // Stripe — Origins tiers.
+        register_setting( 'culture_settings_payment', 'culture_stripe_amount_monthly_usd_origins_insider', array( 'sanitize_callback' => 'floatval' ) );
+        register_setting( 'culture_settings_payment', 'culture_stripe_amount_yearly_usd_origins_insider', array( 'sanitize_callback' => 'floatval' ) );
+        register_setting( 'culture_settings_payment', 'culture_stripe_amount_monthly_usd_origins_explorer', array( 'sanitize_callback' => 'floatval' ) );
+        register_setting( 'culture_settings_payment', 'culture_stripe_amount_yearly_usd_origins_explorer', array( 'sanitize_callback' => 'floatval' ) );
+        register_setting( 'culture_settings_payment', 'culture_stripe_amount_monthly_usd_origins_nomad', array( 'sanitize_callback' => 'floatval' ) );
+        register_setting( 'culture_settings_payment', 'culture_stripe_amount_yearly_usd_origins_nomad', array( 'sanitize_callback' => 'floatval' ) );
+        register_setting( 'culture_settings_payment', 'culture_stripe_price_monthly_usd_origins_insider', $text );
+        register_setting( 'culture_settings_payment', 'culture_stripe_price_yearly_usd_origins_insider', $text );
+        register_setting( 'culture_settings_payment', 'culture_stripe_price_monthly_usd_origins_explorer', $text );
+        register_setting( 'culture_settings_payment', 'culture_stripe_price_yearly_usd_origins_explorer', $text );
+        register_setting( 'culture_settings_payment', 'culture_stripe_price_monthly_usd_origins_nomad', $text );
+        register_setting( 'culture_settings_payment', 'culture_stripe_price_yearly_usd_origins_nomad', $text );
 
         // Google Play Billing (Android app Moveee Pro upgrade).
         register_setting( 'culture_settings_payment', 'culture_google_play_package_name', $text );
@@ -292,6 +325,13 @@ class Culture_Settings {
         register_setting( 'culture_settings_payment', 'culture_flw_amount_yearly_ngn', $int );
         register_setting( 'culture_settings_payment', 'culture_flw_amount_monthly_ngn_lit', $int );
         register_setting( 'culture_settings_payment', 'culture_flw_amount_yearly_ngn_lit', $int );
+        // Flutterwave — Origins tiers.
+        register_setting( 'culture_settings_payment', 'culture_flw_amount_monthly_ngn_origins_insider', $int );
+        register_setting( 'culture_settings_payment', 'culture_flw_amount_yearly_ngn_origins_insider', $int );
+        register_setting( 'culture_settings_payment', 'culture_flw_amount_monthly_ngn_origins_explorer', $int );
+        register_setting( 'culture_settings_payment', 'culture_flw_amount_yearly_ngn_origins_explorer', $int );
+        register_setting( 'culture_settings_payment', 'culture_flw_amount_monthly_ngn_origins_nomad', $int );
+        register_setting( 'culture_settings_payment', 'culture_flw_amount_yearly_ngn_origins_nomad', $int );
 
         // Creator payout platform fee rate (decimal, e.g. 0.10 = 10%).
         register_setting( 'culture_settings_payment', 'culture_creator_fee_rate', array( 'sanitize_callback' => 'floatval' ) );
@@ -580,10 +620,16 @@ class Culture_Settings {
             <table class="form-table" style="margin-top:4px;">
                 <?php
                 $stripe_fields = array(
-                    array( 'amount_key' => 'culture_stripe_amount_monthly_usd',     'price_key' => 'culture_stripe_price_monthly_usd',     'label' => __( 'Pro — Monthly ($)',  'culture-community' ) ),
-                    array( 'amount_key' => 'culture_stripe_amount_yearly_usd',      'price_key' => 'culture_stripe_price_yearly_usd',      'label' => __( 'Pro — Yearly ($)',   'culture-community' ) ),
-                    array( 'amount_key' => 'culture_stripe_amount_monthly_usd_lit', 'price_key' => 'culture_stripe_price_monthly_usd_lit', 'label' => __( 'Lit — Monthly ($)',  'culture-community' ) ),
-                    array( 'amount_key' => 'culture_stripe_amount_yearly_usd_lit',  'price_key' => 'culture_stripe_price_yearly_usd_lit',  'label' => __( 'Lit — Yearly ($)',   'culture-community' ) ),
+                    array( 'amount_key' => 'culture_stripe_amount_monthly_usd',                     'price_key' => 'culture_stripe_price_monthly_usd',                     'label' => __( 'Pro — Monthly ($)',               'culture-community' ) ),
+                    array( 'amount_key' => 'culture_stripe_amount_yearly_usd',                      'price_key' => 'culture_stripe_price_yearly_usd',                      'label' => __( 'Pro — Yearly ($)',                'culture-community' ) ),
+                    array( 'amount_key' => 'culture_stripe_amount_monthly_usd_lit',                 'price_key' => 'culture_stripe_price_monthly_usd_lit',                 'label' => __( 'Lit — Monthly ($)',               'culture-community' ) ),
+                    array( 'amount_key' => 'culture_stripe_amount_yearly_usd_lit',                  'price_key' => 'culture_stripe_price_yearly_usd_lit',                  'label' => __( 'Lit — Yearly ($)',                'culture-community' ) ),
+                    array( 'amount_key' => 'culture_stripe_amount_monthly_usd_origins_insider',     'price_key' => 'culture_stripe_price_monthly_usd_origins_insider',     'label' => __( 'Origins Insider — Monthly ($)',   'culture-community' ) ),
+                    array( 'amount_key' => 'culture_stripe_amount_yearly_usd_origins_insider',      'price_key' => 'culture_stripe_price_yearly_usd_origins_insider',      'label' => __( 'Origins Insider — Yearly ($)',    'culture-community' ) ),
+                    array( 'amount_key' => 'culture_stripe_amount_monthly_usd_origins_explorer',    'price_key' => 'culture_stripe_price_monthly_usd_origins_explorer',    'label' => __( 'Origins Explorer — Monthly ($)',  'culture-community' ) ),
+                    array( 'amount_key' => 'culture_stripe_amount_yearly_usd_origins_explorer',     'price_key' => 'culture_stripe_price_yearly_usd_origins_explorer',     'label' => __( 'Origins Explorer — Yearly ($)',   'culture-community' ) ),
+                    array( 'amount_key' => 'culture_stripe_amount_monthly_usd_origins_nomad',       'price_key' => 'culture_stripe_price_monthly_usd_origins_nomad',       'label' => __( 'Origins Nomad — Monthly ($)',     'culture-community' ) ),
+                    array( 'amount_key' => 'culture_stripe_amount_yearly_usd_origins_nomad',        'price_key' => 'culture_stripe_price_yearly_usd_origins_nomad',        'label' => __( 'Origins Nomad — Yearly ($)',      'culture-community' ) ),
                 );
                 foreach ( $stripe_fields as $sf ) :
                     $price_id = (string) get_option( $sf['price_key'], '' );
@@ -728,10 +774,16 @@ class Culture_Settings {
         <table class="form-table">
             <?php
             $sub_fields = array(
-                array( 'id' => 'culture_flw_amount_monthly_ngn',     'label' => __( 'Pro — Monthly (₦)',  'culture-community' ), 'default' => 5000  ),
-                array( 'id' => 'culture_flw_amount_yearly_ngn',      'label' => __( 'Pro — Yearly (₦)',   'culture-community' ), 'default' => 50000 ),
-                array( 'id' => 'culture_flw_amount_monthly_ngn_lit', 'label' => __( 'Lit — Monthly (₦)',  'culture-community' ), 'default' => 2000  ),
-                array( 'id' => 'culture_flw_amount_yearly_ngn_lit',  'label' => __( 'Lit — Yearly (₦)',   'culture-community' ), 'default' => 20000 ),
+                array( 'id' => 'culture_flw_amount_monthly_ngn',                     'label' => __( 'Pro — Monthly (₦)',               'culture-community' ), 'default' => 5000   ),
+                array( 'id' => 'culture_flw_amount_yearly_ngn',                      'label' => __( 'Pro — Yearly (₦)',                'culture-community' ), 'default' => 50000  ),
+                array( 'id' => 'culture_flw_amount_monthly_ngn_lit',                 'label' => __( 'Lit — Monthly (₦)',               'culture-community' ), 'default' => 2000   ),
+                array( 'id' => 'culture_flw_amount_yearly_ngn_lit',                  'label' => __( 'Lit — Yearly (₦)',                'culture-community' ), 'default' => 20000  ),
+                array( 'id' => 'culture_flw_amount_monthly_ngn_origins_insider',     'label' => __( 'Origins Insider — Monthly (₦)',   'culture-community' ), 'default' => 900    ),
+                array( 'id' => 'culture_flw_amount_yearly_ngn_origins_insider',      'label' => __( 'Origins Insider — Yearly (₦)',    'culture-community' ), 'default' => 9000   ),
+                array( 'id' => 'culture_flw_amount_monthly_ngn_origins_explorer',    'label' => __( 'Origins Explorer — Monthly (₦)',  'culture-community' ), 'default' => 3500   ),
+                array( 'id' => 'culture_flw_amount_yearly_ngn_origins_explorer',     'label' => __( 'Origins Explorer — Yearly (₦)',   'culture-community' ), 'default' => 35000  ),
+                array( 'id' => 'culture_flw_amount_monthly_ngn_origins_nomad',       'label' => __( 'Origins Nomad — Monthly (₦)',     'culture-community' ), 'default' => 15000  ),
+                array( 'id' => 'culture_flw_amount_yearly_ngn_origins_nomad',        'label' => __( 'Origins Nomad — Yearly (₦)',      'culture-community' ), 'default' => 145000 ),
             );
             foreach ( $sub_fields as $f ) :
                 $plan_cache_key = str_replace( 'culture_flw_amount_', 'culture_flw_plan_', $f['id'] );

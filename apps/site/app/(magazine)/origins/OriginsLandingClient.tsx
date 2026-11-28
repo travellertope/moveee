@@ -402,6 +402,7 @@ export default function OriginsLandingClient() {
           user_id: data.user_id,
           tier: joinTier,
           cycle: yearly ? "yearly" : "monthly",
+          currency: "ngn",
           return_path: "/origins/dashboard",
         }),
       });

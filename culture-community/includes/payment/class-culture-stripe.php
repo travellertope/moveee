@@ -21,8 +21,11 @@ class Culture_Stripe {
     /* ── Subscription amounts (USD, major units) ─────────────────────── */
 
     private static $amount_defaults = array(
-        'patron' => array( 'monthly' => 4,  'yearly' => 40  ),
-        'lit'    => array( 'monthly' => 1,  'yearly' => 13  ),
+        'patron'           => array( 'monthly' => 4,  'yearly' => 40  ),
+        'lit'              => array( 'monthly' => 1,  'yearly' => 13  ),
+        'origins_insider'  => array( 'monthly' => 1,  'yearly' => 10  ),
+        'origins_explorer' => array( 'monthly' => 3,  'yearly' => 30  ),
+        'origins_nomad'    => array( 'monthly' => 12, 'yearly' => 120 ),
     );
 
     private static function get_amount_usd( string $cycle, string $tier ): float {
@@ -30,6 +33,10 @@ class Culture_Stripe {
         $key      = 'culture_stripe_amount_' . strtolower( $cycle ) . '_usd' . $suffix;
         $fallback = self::$amount_defaults[ $tier ][ $cycle ] ?? 4;
         return (float) get_option( $key, $fallback );
+    }
+
+    private static function is_origins_tier( string $tier ): bool {
+        return in_array( $tier, array( 'origins_insider', 'origins_explorer', 'origins_nomad' ), true );
     }
 
     /* ── Price provisioning ───────────────────────────────────────────── */
@@ -51,7 +58,14 @@ class Culture_Stripe {
         }
 
         // Auto-create via Stripe API.
-        $tier_label = ( 'patron' === $tier ) ? 'Moveee Pro' : 'Moveee Lit';
+        $origins_labels = array( 'origins_insider' => 'Origins Insider', 'origins_explorer' => 'Origins Explorer', 'origins_nomad' => 'Origins Nomad' );
+        if ( 'patron' === $tier ) {
+            $tier_label = 'Moveee Pro';
+        } elseif ( self::is_origins_tier( $tier ) ) {
+            $tier_label = 'Tour ' . ( $origins_labels[ $tier ] ?? 'Origins' );
+        } else {
+            $tier_label = 'Moveee Lit';
+        }
         $interval   = ( 'yearly' === $cycle ) ? 'year' : 'month';
         $name       = $tier_label . ' ' . ucfirst( $cycle ) . ' USD';
         $amount_usd = self::get_amount_usd( $cycle, $tier );
@@ -88,7 +102,7 @@ class Culture_Stripe {
      * @return string|WP_Error
      */
     public static function get_checkout_url( $user_id, $plan_key = 'monthly_usd', $tier = 'patron', $return_path = '' ) {
-        $tier     = in_array( $tier, array( 'patron', 'lit' ), true ) ? $tier : 'patron';
+        $tier     = ( in_array( $tier, array( 'patron', 'lit' ), true ) || self::is_origins_tier( $tier ) ) ? $tier : 'patron';
         $cycle    = strpos( $plan_key, 'yearly' ) !== false ? 'yearly' : 'monthly';
         $price_id = self::get_or_create_price_id( $cycle, $tier );
 
@@ -177,10 +191,15 @@ class Culture_Stripe {
      * @param array $session Stripe Session object.
      */
     private static function upgrade_user( $user_id, $session ) {
-        $tier = $session['metadata']['tier'] ?? 'patron';
-        $tier = in_array( $tier, array( 'patron', 'lit' ), true ) ? $tier : 'patron';
+        $tier        = $session['metadata']['tier'] ?? 'patron';
+        $valid_tiers = array( 'patron', 'lit', 'origins_insider', 'origins_explorer', 'origins_nomad' );
+        $tier        = in_array( $tier, $valid_tiers, true ) ? $tier : 'patron';
 
-        update_user_meta( $user_id, '_culture_membership_tier', $tier );
+        if ( self::is_origins_tier( $tier ) ) {
+            update_user_meta( $user_id, 'origins_tier', str_replace( 'origins_', '', $tier ) );
+        } else {
+            update_user_meta( $user_id, '_culture_membership_tier', $tier );
+        }
         update_user_meta( $user_id, '_culture_stripe_customer_id', $session['customer'] ?? '' );
         update_user_meta( $user_id, '_culture_stripe_subscription_id', $session['subscription'] ?? '' );
         update_user_meta( $user_id, '_culture_subscription_status', 'active' );

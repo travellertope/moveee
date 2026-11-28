@@ -1536,9 +1536,10 @@ class Culture_REST_API {
             'permission_callback' => array( __CLASS__, 'api_key_permission' ),
             'args'                => array(
                 'user_id'     => array( 'required' => true,  'type' => 'integer', 'sanitize_callback' => 'absint' ),
-                'tier'        => array( 'required' => false, 'type' => 'string',  'sanitize_callback' => 'sanitize_key',          'default' => 'insider' ),
-                'cycle'       => array( 'required' => false, 'type' => 'string',  'sanitize_callback' => 'sanitize_key',          'default' => 'monthly' ),
-                'return_path' => array( 'required' => false, 'type' => 'string',  'sanitize_callback' => 'sanitize_text_field',   'default' => '/origins/dashboard' ),
+                'tier'        => array( 'required' => false, 'type' => 'string',  'sanitize_callback' => 'sanitize_key',        'default' => 'insider' ),
+                'cycle'       => array( 'required' => false, 'type' => 'string',  'sanitize_callback' => 'sanitize_key',        'default' => 'monthly' ),
+                'currency'    => array( 'required' => false, 'type' => 'string',  'sanitize_callback' => 'sanitize_key',        'default' => 'ngn' ),
+                'return_path' => array( 'required' => false, 'type' => 'string',  'sanitize_callback' => 'sanitize_text_field', 'default' => '/origins/dashboard' ),
             ),
         ) );
 
@@ -8113,6 +8114,7 @@ class Culture_REST_API {
         $user_id     = $request->get_param( 'user_id' );
         $tier_slug   = $request->get_param( 'tier' );
         $cycle       = $request->get_param( 'cycle' );
+        $currency    = $request->get_param( 'currency' );
         $return_path = $request->get_param( 'return_path' );
 
         if ( ! in_array( $tier_slug, array( 'insider', 'explorer', 'nomad' ), true ) ) {
@@ -8121,22 +8123,33 @@ class Culture_REST_API {
         if ( ! in_array( $cycle, array( 'monthly', 'yearly' ), true ) ) {
             $cycle = 'monthly';
         }
+        if ( ! in_array( $currency, array( 'ngn', 'usd' ), true ) ) {
+            $currency = 'ngn';
+        }
 
         $user = get_userdata( $user_id );
         if ( ! $user ) {
             return new WP_Error( 'not_found', 'User not found.', array( 'status' => 404 ) );
         }
 
-        if ( ! class_exists( 'Culture_Flutterwave_Subscriptions' ) ) {
-            return new WP_Error( 'gateway_unavailable', 'Payment gateway not configured.', array( 'status' => 500 ) );
-        }
+        $origins_tier = 'origins_' . $tier_slug;
+        $plan_key     = $cycle . '_' . $currency;
+        $checkout_url = '';
 
-        $flw_tier     = 'origins_' . $tier_slug;
-        $plan_key     = $cycle . '_ngn';
-        $checkout_url = Culture_Flutterwave_Subscriptions::init_checkout_session( $user_id, $plan_key, $flw_tier, $return_path );
+        if ( 'ngn' === $currency && class_exists( 'Culture_Flutterwave_Subscriptions' ) ) {
+            $checkout_url = Culture_Flutterwave_Subscriptions::init_checkout_session( $user_id, $plan_key, $origins_tier, $return_path );
+        } elseif ( 'usd' === $currency && class_exists( 'Culture_Stripe' ) ) {
+            $checkout_url = Culture_Stripe::get_checkout_url( $user_id, $plan_key, $origins_tier, $return_path );
+        } else {
+            return new WP_Error( 'gateway_unavailable', 'Payment gateway not configured for currency: ' . $currency, array( 'status' => 500 ) );
+        }
 
         if ( is_wp_error( $checkout_url ) ) {
             return $checkout_url;
+        }
+
+        if ( ! $checkout_url ) {
+            return new WP_Error( 'checkout_failed', 'Checkout could not be initiated.', array( 'status' => 500 ) );
         }
 
         return rest_ensure_response( array(
