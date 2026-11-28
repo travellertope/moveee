@@ -13,13 +13,17 @@ const bodoniModa = Bodoni_Moda({
   variable: "--font-lit-display",
   display: "swap",
 });
+// Turbopack requires exactly one weight per next/font/google call — split into 3.
 const cormorant = Cormorant_Garamond({
   subsets: ["latin"],
-  weight: ["400", "500", "600"],
-  style: ["italic"],
+  weight: "400",
+  style: "italic",
   variable: "--font-lit-italic",
   display: "swap",
 });
+// 500 and 600 called separately for preload side-effect; className intentionally unused.
+Cormorant_Garamond({ subsets: ["latin"], weight: "500", style: "italic", display: "swap" });
+Cormorant_Garamond({ subsets: ["latin"], weight: "600", style: "italic", display: "swap" });
 const ebGaramond = EB_Garamond({
   subsets: ["latin"],
   variable: "--font-lit-body",

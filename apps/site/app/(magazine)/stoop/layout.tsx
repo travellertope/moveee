@@ -13,12 +13,14 @@ import "./stoop.css";
 // there's no need to risk it when the one italic use on this page
 // (.stp-week-note) is fine falling back to the browser's own synthesized
 // italic, same as any other web page.
+// Turbopack requires exactly one weight per next/font/google call — split into 2.
 const syne = Syne({
   subsets: ["latin"],
-  weight: ["700", "800"],
+  weight: "700",
   variable: "--font-stp-display",
   display: "swap",
 });
+Syne({ subsets: ["latin"], weight: "800", display: "swap" });
 
 // This is the Stoop feature's own marketing/explainer page on Site A
 // (themoveee.com/stoop) — the real interactive browse/join/host flow lives
