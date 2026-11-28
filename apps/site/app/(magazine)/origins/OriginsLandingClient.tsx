@@ -579,12 +579,7 @@ export default function OriginsLandingClient() {
       <section className="ori-hero">
         <div className="ori-hero-inner">
           <div>
-            <div>
-              <span className="ori-hero-badge">
-                <span className="ori-hero-badge-dot" />
-                Now open for 2026–27 season
-              </span>
-            </div>
+
 
             <h1 className="ori-hero-h1">
               Travel Nigeria{" "}
