@@ -1,6 +1,8 @@
 "use client";
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
+import { signIn } from "next-auth/react";
+import { useRouter } from "next/navigation";
 
 /* ── Static data ─────────────────────────────────────────── */
 
@@ -222,8 +224,10 @@ type StayFilter = "All" | "Budget" | "Mid" | "Group";
 
 /* ── Component ───────────────────────────────────────────── */
 export default function OriginsLandingClient() {
+  const router = useRouter();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [modal, setModal] = useState<ModalState>("none");
+  const [modalTab, setModalTab] = useState<"join" | "signin">("join");
   const [joinTier, setJoinTier] = useState<JoinTier>("insider");
   const [yearly, setYearly] = useState(false);
   const [tourFilter, setTourFilter] = useState<TourFilter>("All");
@@ -238,16 +242,142 @@ export default function OriginsLandingClient() {
   const [joinError, setJoinError] = useState("");
   const [joinSuccess, setJoinSuccess] = useState(false);
 
+  /* Sign-in (magic OTP) state */
+  const [siStage, setSiStage] = useState<"email" | "code">("email");
+  const [siEmail, setSiEmail] = useState("");
+  const [siCode, setSiCode] = useState("");
+  const [siLoading, setSiLoading] = useState(false);
+  const [siError, setSiError] = useState("");
+  const [siNotice, setSiNotice] = useState("");
+  const [siResendIn, setSiResendIn] = useState(0);
+  const [siSuccess, setSiSuccess] = useState(false);
+  const siCodeRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (siStage === "code") siCodeRef.current?.focus();
+  }, [siStage]);
+
+  useEffect(() => {
+    if (siResendIn <= 0) return;
+    const t = setTimeout(() => setSiResendIn((n) => n - 1), 1000);
+    return () => clearTimeout(t);
+  }, [siResendIn]);
+
   const openJoin = (tier: JoinTier = "insider") => {
     setJoinTier(tier);
     setJoinError("");
     setJoinSuccess(false);
+    setModalTab("join");
     setModal("join");
   };
   const closeModal = () => {
     setModal("none");
     setActiveArticle(null);
   };
+
+  function switchTab(tab: "join" | "signin") {
+    setModalTab(tab);
+    if (tab === "signin") {
+      setSiStage("email");
+      setSiEmail("");
+      setSiCode("");
+      setSiError("");
+      setSiNotice("");
+      setSiSuccess(false);
+    } else {
+      setJoinError("");
+      setJoinSuccess(false);
+    }
+  }
+
+  async function siRequestCode(addr: string, isResend = false) {
+    setSiError("");
+    setSiLoading(true);
+    try {
+      const res = await fetch("/api/auth/magic-otp/request", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: addr }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setSiError(data?.error || "Couldn't send a code — try again.");
+        return false;
+      }
+      setSiResendIn(30);
+      if (isResend) setSiNotice("A new code is on its way.");
+      return true;
+    } catch {
+      setSiError("Couldn't reach the server — check your connection.");
+      return false;
+    } finally {
+      setSiLoading(false);
+    }
+  }
+
+  async function handleSiEmail(e: React.FormEvent) {
+    e.preventDefault();
+    if (siLoading) return;
+    const addr = siEmail.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(addr)) {
+      setSiError("Enter a valid email address.");
+      return;
+    }
+    setSiNotice("");
+    if (await siRequestCode(addr)) setSiStage("code");
+  }
+
+  async function handleSiCode(e: React.FormEvent) {
+    e.preventDefault();
+    if (siLoading) return;
+    const entered = siCode.replace(/\D/g, "");
+    if (entered.length !== 6) {
+      setSiError("Enter the 6-digit code from your email.");
+      return;
+    }
+    setSiError("");
+    setSiNotice("");
+    setSiLoading(true);
+
+    let token: string;
+    try {
+      const vRes = await fetch("/api/auth/magic-otp/verify", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ code: entered, list: "", referral: "" }),
+      });
+      const vData = await vRes.json().catch(() => ({}));
+      if (!vRes.ok) {
+        setSiLoading(false);
+        const errCode = vData?.code ?? "";
+        if (errCode === "code_expired") {
+          setSiError("That code has expired. Hit 'Send a new code' to get a fresh one.");
+        } else if (errCode === "too_many_attempts") {
+          setSiError("Too many incorrect attempts. Request a new code to try again.");
+        } else {
+          setSiError(vData?.error || "That code didn't work. Check it, or send a new one.");
+        }
+        return;
+      }
+      token = vData.token;
+    } catch {
+      setSiLoading(false);
+      setSiError("Couldn't reach the server — check your connection.");
+      return;
+    }
+
+    const result = await signIn("credentials", {
+      otpVerifiedJwt: token,
+      redirect: false,
+    });
+    setSiLoading(false);
+    if (result?.error) {
+      setSiError("Sign-in failed — try again.");
+      return;
+    }
+    setSiSuccess(true);
+    router.refresh();
+  }
 
   async function handleJoin(e: React.FormEvent) {
     e.preventDefault();
@@ -906,127 +1036,257 @@ export default function OriginsLandingClient() {
             </svg>
           </button>
 
-          {joinSuccess ? (
-            <div className="orl-success-state">
-              <div className="orl-success-icon">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                </svg>
-              </div>
-              <h3 className="orl-success-title">Welcome to Origins</h3>
-              <p className="orl-success-body">
-                You&apos;re in as a <strong>{tierLabel[joinTier]}</strong>. Check your email for a sign-in link — no password needed. Your Moveee account is ready.
-              </p>
-              <button className="orl-submit-btn orl-submit-btn--forest" style={{ marginTop: "0.5rem" }} onClick={closeModal}>
-                Done
-              </button>
-            </div>
-          ) : (
-            <>
-              <span className="orl-modal-eyebrow">Joining as {tierLabel[joinTier]}</span>
-              <h2 className="orl-modal-title">Join Tour Origins</h2>
-              <p className="orl-modal-sub">
-                {yearly
-                  ? `${tierYearly[joinTier]}/year — billed annually. Cancel any time.`
-                  : `${tierMonthly[joinTier]}/month — cancel any time.`}
-              </p>
-
-              {/* Tier selector */}
-              <div style={{ display: "flex", gap: "0.5rem", marginBottom: "1rem" }}>
-                {(["insider", "explorer", "nomad"] as JoinTier[]).map((t) => (
-                  <button
-                    key={t}
-                    onClick={() => setJoinTier(t)}
-                    style={{
-                      flex: 1,
-                      padding: "0.5rem 0.25rem",
-                      borderRadius: "0.75rem",
-                      border: joinTier === t ? "2px solid var(--ori-brand)" : "1px solid rgba(28,25,23,0.15)",
-                      background: joinTier === t ? "var(--ori-brand-50)" : "#fff",
-                      color: joinTier === t ? "var(--ori-brand-900)" : "var(--ori-stone-700)",
-                      fontWeight: 700,
-                      fontSize: "0.6875rem",
-                      cursor: "pointer",
-                      lineHeight: 1.3,
-                      textAlign: "center",
-                    }}
-                  >
-                    {tierLabel[t]}
-                    <div style={{ fontWeight: 400, opacity: 0.8, marginTop: "0.125rem" }}>{tierMonthly[t]}/mo</div>
-                  </button>
-                ))}
-              </div>
-
-              <form className="orl-form" onSubmit={handleJoin}>
-                <div>
-                  <label className="orl-label" htmlFor="ori-name">Full name</label>
-                  <input
-                    id="ori-name"
-                    className="orl-input"
-                    type="text"
-                    placeholder="Your name"
-                    value={joinName}
-                    onChange={(e) => setJoinName(e.target.value)}
-                    required
-                    autoComplete="name"
-                  />
-                </div>
-                <div>
-                  <label className="orl-label" htmlFor="ori-email">Email address</label>
-                  <input
-                    id="ori-email"
-                    className="orl-input"
-                    type="email"
-                    placeholder="you@example.com"
-                    value={joinEmail}
-                    onChange={(e) => setJoinEmail(e.target.value)}
-                    required
-                    autoComplete="email"
-                  />
-                </div>
-                <div>
-                  <label className="orl-label" htmlFor="ori-city">Your city <span style={{ fontWeight: 400, opacity: 0.7 }}>(optional)</span></label>
-                  <select
-                    id="ori-city"
-                    className="orl-select"
-                    value={joinCity}
-                    onChange={(e) => setJoinCity(e.target.value)}
-                  >
-                    <option value="">Select a city…</option>
-                    <optgroup label="Nigeria">
-                      {NIGERIA_CITIES.map((c) => <option key={c} value={c}>{c}</option>)}
-                    </optgroup>
-                    <optgroup label="West Africa">
-                      {OTHER_CITIES.map((c) => <option key={c} value={c}>{c}</option>)}
-                    </optgroup>
-                  </select>
-                </div>
-
-                {joinError && (
-                  <p style={{ color: "#b91c1c", fontSize: "0.875rem", margin: 0 }}>{joinError}</p>
-                )}
-
+          {/* Tab switcher */}
+          {!joinSuccess && !siSuccess && (
+            <div style={{ display: "flex", gap: 0, marginBottom: "1.25rem", background: "var(--ori-sand-100)", borderRadius: "0.75rem", padding: "0.25rem" }}>
+              {(["join", "signin"] as const).map((tab) => (
                 <button
-                  type="submit"
-                  className="orl-submit-btn orl-submit-btn--brand"
-                  disabled={joinLoading}
+                  key={tab}
+                  onClick={() => switchTab(tab)}
+                  style={{
+                    flex: 1,
+                    padding: "0.5rem",
+                    borderRadius: "0.5rem",
+                    border: "none",
+                    background: modalTab === tab ? "#fff" : "transparent",
+                    color: modalTab === tab ? "var(--ori-forest-950)" : "var(--ori-stone-500)",
+                    fontWeight: 700,
+                    fontSize: "0.8125rem",
+                    cursor: "pointer",
+                    boxShadow: modalTab === tab ? "0 1px 4px rgba(0,0,0,0.08)" : "none",
+                    transition: "all 0.15s",
+                    fontFamily: "'Plus Jakarta Sans', sans-serif",
+                  }}
                 >
-                  {joinLoading ? "Creating your account…" : `Join as ${tierLabel[joinTier]}`}
+                  {tab === "join" ? "New member" : "Sign in"}
                 </button>
+              ))}
+            </div>
+          )}
 
-                <p style={{ fontSize: "0.75rem", color: "#a8a29e", textAlign: "center", margin: 0 }}>
-                  By joining you agree to the{" "}
-                  <button
-                    type="button"
-                    onClick={() => setModal("policy")}
-                    style={{ color: "var(--ori-brand-deep)", background: "none", border: "none", cursor: "pointer", padding: 0, textDecoration: "underline", fontSize: "inherit" }}
-                  >
-                    Origins payment policy
-                  </button>
-                  . A sign-in link will be emailed to you.
+          {/* ─ JOIN tab ─ */}
+          {modalTab === "join" && (
+            joinSuccess ? (
+              <div className="orl-success-state">
+                <div className="orl-success-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  </svg>
+                </div>
+                <h3 className="orl-success-title">Welcome to Origins</h3>
+                <p className="orl-success-body">
+                  You&apos;re in as a <strong>{tierLabel[joinTier]}</strong>. Check your email for a sign-in link — no password needed. Your Moveee account is ready.
                 </p>
-              </form>
-            </>
+                <button className="orl-submit-btn orl-submit-btn--forest" style={{ marginTop: "0.5rem" }} onClick={closeModal}>
+                  Done
+                </button>
+              </div>
+            ) : (
+              <>
+                <span className="orl-modal-eyebrow">Joining as {tierLabel[joinTier]}</span>
+                <h2 className="orl-modal-title">Join Tour Origins</h2>
+                <p className="orl-modal-sub">
+                  {yearly
+                    ? `${tierYearly[joinTier]}/year — billed annually. Cancel any time.`
+                    : `${tierMonthly[joinTier]}/month — cancel any time.`}
+                </p>
+
+                {/* Tier selector */}
+                <div style={{ display: "flex", gap: "0.5rem", marginBottom: "1rem" }}>
+                  {(["insider", "explorer", "nomad"] as JoinTier[]).map((t) => (
+                    <button
+                      key={t}
+                      onClick={() => setJoinTier(t)}
+                      style={{
+                        flex: 1,
+                        padding: "0.5rem 0.25rem",
+                        borderRadius: "0.75rem",
+                        border: joinTier === t ? "2px solid var(--ori-brand)" : "1px solid rgba(28,25,23,0.15)",
+                        background: joinTier === t ? "var(--ori-brand-50)" : "#fff",
+                        color: joinTier === t ? "var(--ori-brand-900)" : "var(--ori-stone-700)",
+                        fontWeight: 700,
+                        fontSize: "0.6875rem",
+                        cursor: "pointer",
+                        lineHeight: 1.3,
+                        textAlign: "center",
+                        fontFamily: "'Plus Jakarta Sans', sans-serif",
+                      }}
+                    >
+                      {tierLabel[t]}
+                      <div style={{ fontWeight: 400, opacity: 0.8, marginTop: "0.125rem" }}>{tierMonthly[t]}/mo</div>
+                    </button>
+                  ))}
+                </div>
+
+                <form className="orl-form" onSubmit={handleJoin}>
+                  <div>
+                    <label className="orl-label" htmlFor="ori-name">Full name</label>
+                    <input
+                      id="ori-name"
+                      className="orl-input"
+                      type="text"
+                      placeholder="Your name"
+                      value={joinName}
+                      onChange={(e) => setJoinName(e.target.value)}
+                      required
+                      autoComplete="name"
+                    />
+                  </div>
+                  <div>
+                    <label className="orl-label" htmlFor="ori-email">Email address</label>
+                    <input
+                      id="ori-email"
+                      className="orl-input"
+                      type="email"
+                      placeholder="you@example.com"
+                      value={joinEmail}
+                      onChange={(e) => setJoinEmail(e.target.value)}
+                      required
+                      autoComplete="email"
+                    />
+                  </div>
+                  <div>
+                    <label className="orl-label" htmlFor="ori-city">Your city <span style={{ fontWeight: 400, opacity: 0.7 }}>(optional)</span></label>
+                    <select
+                      id="ori-city"
+                      className="orl-select"
+                      value={joinCity}
+                      onChange={(e) => setJoinCity(e.target.value)}
+                    >
+                      <option value="">Select a city…</option>
+                      <optgroup label="Nigeria">
+                        {NIGERIA_CITIES.map((c) => <option key={c} value={c}>{c}</option>)}
+                      </optgroup>
+                      <optgroup label="West Africa">
+                        {OTHER_CITIES.map((c) => <option key={c} value={c}>{c}</option>)}
+                      </optgroup>
+                    </select>
+                  </div>
+
+                  {joinError && (
+                    <p style={{ color: "#b91c1c", fontSize: "0.875rem", margin: 0 }}>{joinError}</p>
+                  )}
+
+                  <button
+                    type="submit"
+                    className="orl-submit-btn orl-submit-btn--brand"
+                    disabled={joinLoading}
+                  >
+                    {joinLoading ? "Creating your account…" : `Join as ${tierLabel[joinTier]}`}
+                  </button>
+
+                  <p style={{ fontSize: "0.75rem", color: "#a8a29e", textAlign: "center", margin: 0 }}>
+                    By joining you agree to the{" "}
+                    <button
+                      type="button"
+                      onClick={() => setModal("policy")}
+                      style={{ color: "var(--ori-brand-deep)", background: "none", border: "none", cursor: "pointer", padding: 0, textDecoration: "underline", fontSize: "inherit" }}
+                    >
+                      Origins payment policy
+                    </button>
+                    . A sign-in link will be emailed to you.
+                  </p>
+                </form>
+              </>
+            )
+          )}
+
+          {/* ─ SIGN IN tab ─ */}
+          {modalTab === "signin" && (
+            siSuccess ? (
+              <div className="orl-success-state">
+                <div className="orl-success-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  </svg>
+                </div>
+                <h3 className="orl-success-title">You&apos;re signed in</h3>
+                <p className="orl-success-body">Welcome back to Origins. Your session is ready.</p>
+                <button className="orl-submit-btn orl-submit-btn--forest" style={{ marginTop: "0.5rem" }} onClick={closeModal}>
+                  Done
+                </button>
+              </div>
+            ) : siStage === "email" ? (
+              <>
+                <h2 className="orl-modal-title">Sign in to Origins</h2>
+                <p className="orl-modal-sub">We&apos;ll email you a 6-digit code — no password needed.</p>
+                <form className="orl-form" onSubmit={handleSiEmail} noValidate>
+                  <div>
+                    <label className="orl-label" htmlFor="si-email">Email address</label>
+                    <input
+                      id="si-email"
+                      className="orl-input"
+                      type="email"
+                      placeholder="you@example.com"
+                      value={siEmail}
+                      onChange={(e) => setSiEmail(e.target.value)}
+                      required
+                      autoComplete="email"
+                      disabled={siLoading}
+                    />
+                  </div>
+                  {siError && <p style={{ color: "#b91c1c", fontSize: "0.875rem", margin: 0 }}>{siError}</p>}
+                  <button type="submit" className="orl-submit-btn orl-submit-btn--forest" disabled={siLoading}>
+                    {siLoading ? "Sending code…" : "Send sign-in code →"}
+                  </button>
+                  <p style={{ fontSize: "0.75rem", color: "#a8a29e", textAlign: "center", margin: 0 }}>
+                    Don&apos;t have an account?{" "}
+                    <button type="button" onClick={() => switchTab("join")} style={{ color: "var(--ori-brand-deep)", background: "none", border: "none", cursor: "pointer", padding: 0, textDecoration: "underline", fontSize: "inherit" }}>
+                      Join Origins
+                    </button>
+                  </p>
+                </form>
+              </>
+            ) : (
+              <>
+                <h2 className="orl-modal-title">Enter your code</h2>
+                <p className="orl-modal-sub">
+                  We sent a 6-digit code to <strong>{siEmail.trim()}</strong>
+                </p>
+                <form className="orl-form" onSubmit={handleSiCode} noValidate>
+                  <div>
+                    <label className="orl-label" htmlFor="si-code">6-digit code</label>
+                    <input
+                      id="si-code"
+                      ref={siCodeRef}
+                      className="orl-input"
+                      type="text"
+                      inputMode="numeric"
+                      autoComplete="one-time-code"
+                      maxLength={6}
+                      placeholder="123456"
+                      value={siCode}
+                      onChange={(e) => setSiCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
+                      disabled={siLoading}
+                      style={{ fontSize: "1.5rem", letterSpacing: "0.25em", textAlign: "center" }}
+                    />
+                  </div>
+                  {siError && <p style={{ color: "#b91c1c", fontSize: "0.875rem", margin: 0 }}>{siError}</p>}
+                  {siNotice && !siError && <p style={{ color: "#059669", fontSize: "0.875rem", margin: 0 }}>{siNotice}</p>}
+                  <button type="submit" className="orl-submit-btn orl-submit-btn--forest" disabled={siLoading}>
+                    {siLoading ? "Verifying…" : "Sign in →"}
+                  </button>
+                  <div style={{ display: "flex", justifyContent: "space-between", gap: "1rem" }}>
+                    <button
+                      type="button"
+                      onClick={() => siRequestCode(siEmail.trim(), true)}
+                      disabled={siLoading || siResendIn > 0}
+                      style={{ background: "none", border: "none", cursor: siResendIn > 0 ? "default" : "pointer", color: siResendIn > 0 ? "#a8a29e" : "var(--ori-brand-deep)", fontSize: "0.75rem", fontWeight: 700, padding: 0, textDecoration: siResendIn > 0 ? "none" : "underline" }}
+                    >
+                      {siResendIn > 0 ? `Resend in ${siResendIn}s` : "Send a new code"}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => { setSiStage("email"); setSiCode(""); setSiError(""); setSiNotice(""); }}
+                      disabled={siLoading}
+                      style={{ background: "none", border: "none", cursor: "pointer", color: "#a8a29e", fontSize: "0.75rem", fontWeight: 700, padding: 0, textDecoration: "underline" }}
+                    >
+                      Use a different email
+                    </button>
+                  </div>
+                </form>
+              </>
+            )
           )}
         </div>
       </div>
