@@ -1530,6 +1530,18 @@ class Culture_REST_API {
             ),
         ) );
 
+        register_rest_route( 'culture/v1', '/origins/membership-init', array(
+            'methods'             => 'POST',
+            'callback'            => array( __CLASS__, 'handle_origins_membership_init' ),
+            'permission_callback' => array( __CLASS__, 'api_key_permission' ),
+            'args'                => array(
+                'user_id'     => array( 'required' => true,  'type' => 'integer', 'sanitize_callback' => 'absint' ),
+                'tier'        => array( 'required' => false, 'type' => 'string',  'sanitize_callback' => 'sanitize_key',          'default' => 'insider' ),
+                'cycle'       => array( 'required' => false, 'type' => 'string',  'sanitize_callback' => 'sanitize_key',          'default' => 'monthly' ),
+                'return_path' => array( 'required' => false, 'type' => 'string',  'sanitize_callback' => 'sanitize_text_field',   'default' => '/origins/dashboard' ),
+            ),
+        ) );
+
         register_rest_route( 'culture/v1', '/wallet/balance', array(
             'methods'             => 'GET',
             'callback'            => array( __CLASS__, 'handle_wallet_balance' ),
@@ -8094,6 +8106,42 @@ class Culture_REST_API {
             'user_id'  => $user->ID,
             'email'    => $user->user_email,
             'tier'     => $tier,
+        ) );
+    }
+
+    public static function handle_origins_membership_init( $request ) {
+        $user_id     = $request->get_param( 'user_id' );
+        $tier_slug   = $request->get_param( 'tier' );
+        $cycle       = $request->get_param( 'cycle' );
+        $return_path = $request->get_param( 'return_path' );
+
+        if ( ! in_array( $tier_slug, array( 'insider', 'explorer', 'nomad' ), true ) ) {
+            $tier_slug = 'insider';
+        }
+        if ( ! in_array( $cycle, array( 'monthly', 'yearly' ), true ) ) {
+            $cycle = 'monthly';
+        }
+
+        $user = get_userdata( $user_id );
+        if ( ! $user ) {
+            return new WP_Error( 'not_found', 'User not found.', array( 'status' => 404 ) );
+        }
+
+        if ( ! class_exists( 'Culture_Flutterwave_Subscriptions' ) ) {
+            return new WP_Error( 'gateway_unavailable', 'Payment gateway not configured.', array( 'status' => 500 ) );
+        }
+
+        $flw_tier     = 'origins_' . $tier_slug;
+        $plan_key     = $cycle . '_ngn';
+        $checkout_url = Culture_Flutterwave_Subscriptions::init_checkout_session( $user_id, $plan_key, $flw_tier, $return_path );
+
+        if ( is_wp_error( $checkout_url ) ) {
+            return $checkout_url;
+        }
+
+        return rest_ensure_response( array(
+            'success'      => true,
+            'checkout_url' => $checkout_url,
         ) );
     }
 }

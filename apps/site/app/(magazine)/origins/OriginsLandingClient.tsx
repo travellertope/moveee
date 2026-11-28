@@ -385,6 +385,7 @@ export default function OriginsLandingClient() {
     setJoinLoading(true);
     setJoinError("");
     try {
+      // Step 1: create / find Moveee account
       const res = await fetch("/api/origins/join", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -392,10 +393,25 @@ export default function OriginsLandingClient() {
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data?.error ?? "Something went wrong");
-      setJoinSuccess(true);
+
+      // Step 2: start Flutterwave checkout — keep loading while redirecting
+      const initRes = await fetch("/api/origins/membership-init", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          user_id: data.user_id,
+          tier: joinTier,
+          cycle: yearly ? "yearly" : "monthly",
+          return_path: "/origins/dashboard",
+        }),
+      });
+      const initData = await initRes.json();
+      if (!initRes.ok) throw new Error(initData?.error ?? "Couldn't start checkout");
+
+      // Redirect to Flutterwave (don't clear loading — page is navigating)
+      window.location.href = initData.checkout_url;
     } catch (err) {
       setJoinError(err instanceof Error ? err.message : "Something went wrong");
-    } finally {
       setJoinLoading(false);
     }
   }
@@ -1172,7 +1188,7 @@ export default function OriginsLandingClient() {
                     className="orl-submit-btn orl-submit-btn--brand"
                     disabled={joinLoading}
                   >
-                    {joinLoading ? "Creating your account…" : `Join as ${tierLabel[joinTier]}`}
+                    {joinLoading ? "Setting up your membership…" : `Join as ${tierLabel[joinTier]}`}
                   </button>
 
                   <p style={{ fontSize: "0.75rem", color: "#a8a29e", textAlign: "center", margin: 0 }}>

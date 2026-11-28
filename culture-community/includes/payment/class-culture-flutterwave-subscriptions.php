@@ -15,12 +15,24 @@
  *   culture_flw_amount_yearly_ngn
  *   culture_flw_amount_monthly_ngn_lit
  *   culture_flw_amount_yearly_ngn_lit
+ *   culture_flw_amount_monthly_ngn_origins_insider
+ *   culture_flw_amount_yearly_ngn_origins_insider
+ *   culture_flw_amount_monthly_ngn_origins_explorer
+ *   culture_flw_amount_yearly_ngn_origins_explorer
+ *   culture_flw_amount_monthly_ngn_origins_nomad
+ *   culture_flw_amount_yearly_ngn_origins_nomad
  *
  * Plan ID cache keys (written automatically — do not edit manually):
  *   culture_flw_plan_monthly_ngn
  *   culture_flw_plan_yearly_ngn
  *   culture_flw_plan_monthly_ngn_lit
  *   culture_flw_plan_yearly_ngn_lit
+ *   culture_flw_plan_monthly_ngn_origins_insider
+ *   culture_flw_plan_yearly_ngn_origins_insider
+ *   culture_flw_plan_monthly_ngn_origins_explorer
+ *   culture_flw_plan_yearly_ngn_origins_explorer
+ *   culture_flw_plan_monthly_ngn_origins_nomad
+ *   culture_flw_plan_yearly_ngn_origins_nomad
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -34,8 +46,11 @@ class Culture_Flutterwave_Subscriptions {
     /* ── Defaults (major NGN units) ───────────────────────────────────── */
 
     private static $defaults = array(
-        'patron' => array( 'monthly' => 5000, 'yearly' => 50000 ),
-        'lit'    => array( 'monthly' => 2000, 'yearly' => 20000 ),
+        'patron'           => array( 'monthly' => 5000,  'yearly' => 50000  ),
+        'lit'              => array( 'monthly' => 2000,  'yearly' => 20000  ),
+        'origins_insider'  => array( 'monthly' => 900,   'yearly' => 9000   ),
+        'origins_explorer' => array( 'monthly' => 3500,  'yearly' => 35000  ),
+        'origins_nomad'    => array( 'monthly' => 15000, 'yearly' => 145000 ),
     );
 
     /* ── Bootstrap ────────────────────────────────────────────────────── */
@@ -61,6 +76,12 @@ class Culture_Flutterwave_Subscriptions {
         $key      = 'culture_flw_amount_' . strtolower( $cycle ) . '_ngn' . $suffix;
         $fallback = self::$defaults[ $tier ][ $cycle ] ?? 5000;
         return (float) get_option( $key, $fallback );
+    }
+
+    /* ── Origins tier helper ─────────────────────────────────────────── */
+
+    private static function is_origins_tier( string $tier ): bool {
+        return in_array( $tier, array( 'origins_insider', 'origins_explorer', 'origins_nomad' ), true );
     }
 
     /* ── Plan provisioning ────────────────────────────────────────────── */
@@ -136,7 +157,7 @@ class Culture_Flutterwave_Subscriptions {
      * @return string
      */
     public static function get_checkout_url( int $user_id, string $plan_key = 'monthly_ngn', string $tier = 'patron' ): string {
-        $tier = in_array( $tier, array( 'patron', 'lit' ), true ) ? $tier : 'patron';
+        $tier = ( in_array( $tier, array( 'patron', 'lit' ), true ) || self::is_origins_tier( $tier ) ) ? $tier : 'patron';
         return add_query_arg( array(
             'culture_action' => 'flw_checkout',
             'user_id'        => $user_id,
@@ -176,7 +197,7 @@ class Culture_Flutterwave_Subscriptions {
             return new WP_Error( 'not_found', 'User not found.', array( 'status' => 404 ) );
         }
 
-        $tier  = in_array( $tier, array( 'patron', 'lit' ), true ) ? $tier : 'patron';
+        $tier  = ( in_array( $tier, array( 'patron', 'lit' ), true ) || self::is_origins_tier( $tier ) ) ? $tier : 'patron';
         $parts = explode( '_', $plan_key );
         $cycle = $parts[0] ?? 'monthly';
 
@@ -199,7 +220,9 @@ class Culture_Flutterwave_Subscriptions {
             'email'        => $user->user_email,
             'name'         => trim( $user->first_name . ' ' . $user->last_name ) ?: $user->display_name,
             'phone'        => get_user_meta( $user_id, '_culture_phone', true ) ?: '',
-            'description'  => 'Moveee membership — ' . ucfirst( $cycle ),
+            'description'  => self::is_origins_tier( $tier )
+                ? 'Tour Origins membership — ' . ucfirst( $cycle )
+                : 'Moveee membership — ' . ucfirst( $cycle ),
             'title'        => 'Moveee',
             'payment_plan' => $plan_id,
             'meta'         => array(
@@ -269,12 +292,18 @@ class Culture_Flutterwave_Subscriptions {
             wp_die( esc_html__( 'Could not identify member for this payment.', 'culture-community' ) );
         }
 
-        $tier = in_array( $tier, array( 'patron', 'lit' ), true )
+        $valid_tiers = array( 'patron', 'lit', 'origins_insider', 'origins_explorer', 'origins_nomad' );
+        $tier = in_array( $tier, $valid_tiers, true )
             ? $tier
             : ( get_user_meta( $user_id, '_culture_pending_tier', true ) ?: 'patron' );
-        $tier = in_array( $tier, array( 'patron', 'lit' ), true ) ? $tier : 'patron';
+        $tier = in_array( $tier, $valid_tiers, true ) ? $tier : 'patron';
 
-        update_user_meta( $user_id, '_culture_membership_tier', $tier );
+        if ( self::is_origins_tier( $tier ) ) {
+            // Store short slug (insider/explorer/nomad) — same as handle_origins_join.
+            update_user_meta( $user_id, 'origins_tier', str_replace( 'origins_', '', $tier ) );
+        } else {
+            update_user_meta( $user_id, '_culture_membership_tier', $tier );
+        }
         update_user_meta( $user_id, '_culture_flw_customer_id', (int) ( $data['customer']['id'] ?? 0 ) );
         delete_user_meta( $user_id, '_culture_pending_tier' );
         delete_user_meta( $user_id, '_culture_flw_tx_ref' );
@@ -330,8 +359,9 @@ class Culture_Flutterwave_Subscriptions {
             wp_die( esc_html__( 'User not found.', 'culture-community' ) );
         }
 
-        $plan_key = sanitize_key( $_GET['plan_key'] ?? 'monthly_ngn' );
-        $tier     = in_array( $_GET['tier'] ?? '', array( 'patron', 'lit' ), true ) ? $_GET['tier'] : 'patron';
+        $plan_key  = sanitize_key( $_GET['plan_key'] ?? 'monthly_ngn' );
+        $_tier_raw = sanitize_key( $_GET['tier'] ?? '' );
+        $tier      = ( in_array( $_tier_raw, array( 'patron', 'lit' ), true ) || self::is_origins_tier( $_tier_raw ) ) ? $_tier_raw : 'patron';
         $parts    = explode( '_', $plan_key );
         $cycle    = $parts[0] ?? 'monthly';
 
