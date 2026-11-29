@@ -2324,6 +2324,176 @@ class Culture_Post_Types {
         }
         echo '</tbody></table>';
         echo '<p style="margin:8px 0 0;font-size:11px;color:#646970;">Set the Featured Image to add a tour photo.</p>';
+
+        // ── Repeater fields: Hosts + Itinerary ──────────────────────────────
+        $hosts_json = esc_attr( get_post_meta( $post->ID, '_origins_tour_hosts',     true ) ?: '[]' );
+        $itin_json  = esc_attr( get_post_meta( $post->ID, '_origins_tour_itinerary', true ) ?: '[]' );
+        ?>
+
+        <hr style="margin:16px 0;border:none;border-top:1px solid #ddd">
+        <div style="margin-bottom:4px">
+            <strong style="display:block;margin-bottom:6px;font-size:13px">Hosts</strong>
+            <input type="hidden" name="_origins_tour_hosts" id="origins-hosts-json" value="<?php echo $hosts_json; ?>">
+            <div id="origins-hosts-wrap"></div>
+            <button type="button" id="origins-add-host" class="button" style="margin-top:8px">+ Add Host</button>
+        </div>
+
+        <hr style="margin:16px 0;border:none;border-top:1px solid #ddd">
+        <div style="margin-bottom:4px">
+            <strong style="display:block;margin-bottom:6px;font-size:13px">Itinerary</strong>
+            <input type="hidden" name="_origins_tour_itinerary" id="origins-itinerary-json" value="<?php echo $itin_json; ?>">
+            <div id="origins-itinerary-wrap"></div>
+            <button type="button" id="origins-add-day" class="button" style="margin-top:8px">+ Add Day</button>
+        </div>
+
+        <style>
+        .orep-row{background:#f9f9f9;border:1px solid #ddd;border-radius:4px;padding:12px 14px;margin-bottom:8px;position:relative}
+        .orep-row h4{margin:0 0 10px;font-size:12px;font-weight:600;color:#333}
+        .orep-remove{position:absolute;top:8px;right:8px;background:#cc1818;color:#fff;border:none;border-radius:3px;padding:2px 7px;font-size:11px;cursor:pointer;line-height:1.6}
+        .orep-grid2{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px}
+        .orep-grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:6px}
+        .orep-field label{display:block;font-size:11px;color:#555;margin-bottom:2px}
+        .orep-field input,.orep-field textarea,.orep-field select{width:100%;box-sizing:border-box;font-size:12px}
+        .orep-acts{margin-top:10px;padding-top:10px;border-top:1px solid #e0e0e0}
+        .orep-acts h5{margin:0 0 6px;font-size:11px;font-weight:600;color:#444;text-transform:uppercase;letter-spacing:.04em}
+        .orep-act-row{background:#fff;border:1px solid #e0e0e0;border-radius:3px;padding:8px;margin-bottom:6px;position:relative}
+        .orep-act-remove{position:absolute;top:6px;right:6px;background:#cc1818;color:#fff;border:none;border-radius:3px;padding:1px 6px;font-size:11px;cursor:pointer}
+        </style>
+
+        <script>
+        (function(){
+            var hosts     = [];
+            var itinerary = [];
+
+            try { hosts     = JSON.parse(document.getElementById('origins-hosts-json').value)    || []; } catch(e){}
+            try { itinerary = JSON.parse(document.getElementById('origins-itinerary-json').value) || []; } catch(e){}
+
+            /* ── helpers ── */
+            function h(s){ return String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+            function inp(label,id,val,ph){
+                return '<div class="orep-field"><label>'+label+'</label>'+
+                    '<input type="text" id="'+id+'" value="'+h(val)+'" placeholder="'+h(ph)+'"></div>';
+            }
+            function sel(label,id,val,opts){
+                var o=''; opts.forEach(function(v){ o+='<option value="'+v+'"'+(val===v?' selected':'')+'>'+v+'</option>'; });
+                return '<div class="orep-field"><label>'+label+'</label><select id="'+id+'">'+o+'</select></div>';
+            }
+            function txta(label,id,val,ph,rows){
+                return '<div class="orep-field"><label>'+label+'</label>'+
+                    '<textarea id="'+id+'" rows="'+(rows||2)+'" placeholder="'+h(ph)+'">'+h(val)+'</textarea></div>';
+            }
+            function serialize(){
+                document.getElementById('origins-hosts-json').value     = JSON.stringify(hosts);
+                document.getElementById('origins-itinerary-json').value = JSON.stringify(itinerary);
+            }
+            function live(id,fn){
+                var el=document.getElementById(id);
+                if(!el) return;
+                var ev = el.tagName==='SELECT'?'change':'input';
+                el.addEventListener(ev,function(){ fn(el.value); serialize(); });
+            }
+
+            /* ── hosts ── */
+            function renderHosts(){
+                var w=document.getElementById('origins-hosts-wrap'); w.innerHTML='';
+                hosts.forEach(function(hst,hi){
+                    var d=document.createElement('div'); d.className='orep-row';
+                    d.innerHTML='<h4>Host '+(hi+1)+'</h4>'+
+                        '<button type="button" class="orep-remove" data-t="host" data-i="'+hi+'">Remove</button>'+
+                        '<div class="orep-grid2">'+
+                            inp('Name','oh-'+hi+'-n', hst.hostName||'','Full name')+
+                            inp('Role','oh-'+hi+'-r', hst.hostRole||'','e.g. Culture Guide')+
+                        '</div>'+
+                        inp('Image URL','oh-'+hi+'-u', hst.hostImageUrl||'','https://')+
+                        txta('Bio','oh-'+hi+'-b', hst.hostBio||'','Short bio...',2);
+                    w.appendChild(d);
+                    live('oh-'+hi+'-n',function(v){hosts[hi].hostName=v;});
+                    live('oh-'+hi+'-r',function(v){hosts[hi].hostRole=v;});
+                    live('oh-'+hi+'-u',function(v){hosts[hi].hostImageUrl=v;});
+                    live('oh-'+hi+'-b',function(v){hosts[hi].hostBio=v;});
+                });
+            }
+
+            /* ── itinerary ── */
+            function renderItinerary(){
+                var w=document.getElementById('origins-itinerary-wrap'); w.innerHTML='';
+                itinerary.forEach(function(day,di){
+                    var acts=day.activities||[];
+                    var actsHtml='<div class="orep-acts"><h5>Activities</h5>';
+                    acts.forEach(function(act,ai){
+                        actsHtml+='<div class="orep-act-row">'+
+                            '<button type="button" class="orep-act-remove" data-di="'+di+'" data-ai="'+ai+'">×</button>'+
+                            '<div class="orep-grid3">'+
+                                inp('Time','oa-'+di+'-'+ai+'-t', act.activityTime||'','09:00')+
+                                inp('Title','oa-'+di+'-'+ai+'-n', act.activityTitle||'','Activity name')+
+                                sel('Type','oa-'+di+'-'+ai+'-y', act.activityType||'cultural',['cultural','food','leisure','travel','accommodation'])+
+                            '</div>'+
+                            inp('Description','oa-'+di+'-'+ai+'-d', act.activityDescription||'','Brief description')+
+                        '</div>';
+                    });
+                    actsHtml+='<button type="button" class="button button-small orep-add-act" data-di="'+di+'" style="margin-top:4px">+ Add Activity</button></div>';
+
+                    var d=document.createElement('div'); d.className='orep-row';
+                    d.innerHTML='<h4>Day '+(di+1)+'</h4>'+
+                        '<button type="button" class="orep-remove" data-t="day" data-i="'+di+'">Remove Day</button>'+
+                        '<div class="orep-grid2">'+
+                            inp('Day #','od-'+di+'-num', day.dayNumber||String(di+1),String(di+1))+
+                            inp('Title','od-'+di+'-ttl', day.dayTitle||'','e.g. Arrival in Lagos')+
+                        '</div>'+
+                        inp('Location','od-'+di+'-loc', day.dayLocation||'','e.g. Lagos Island')+
+                        txta('Description','od-'+di+'-dsc', day.dayDescription||'','Overview of this day...',2)+
+                        actsHtml;
+                    w.appendChild(d);
+
+                    live('od-'+di+'-num',function(v){itinerary[di].dayNumber=v;});
+                    live('od-'+di+'-ttl',function(v){itinerary[di].dayTitle=v;});
+                    live('od-'+di+'-loc',function(v){itinerary[di].dayLocation=v;});
+                    live('od-'+di+'-dsc',function(v){itinerary[di].dayDescription=v;});
+                    acts.forEach(function(_,ai){
+                        live('oa-'+di+'-'+ai+'-t',function(v){itinerary[di].activities[ai].activityTime=v;});
+                        live('oa-'+di+'-'+ai+'-n',function(v){itinerary[di].activities[ai].activityTitle=v;});
+                        live('oa-'+di+'-'+ai+'-y',function(v){itinerary[di].activities[ai].activityType=v;});
+                        live('oa-'+di+'-'+ai+'-d',function(v){itinerary[di].activities[ai].activityDescription=v;});
+                    });
+                });
+            }
+
+            /* ── delegation ── */
+            document.addEventListener('click',function(e){
+                var t=e.target;
+                if(t.classList.contains('orep-remove')){
+                    var idx=parseInt(t.dataset.i,10);
+                    if(t.dataset.t==='host'){ hosts.splice(idx,1); renderHosts(); }
+                    if(t.dataset.t==='day') { itinerary.splice(idx,1); renderItinerary(); }
+                    serialize(); return;
+                }
+                if(t.classList.contains('orep-act-remove')){
+                    var di=parseInt(t.dataset.di,10), ai=parseInt(t.dataset.ai,10);
+                    itinerary[di].activities.splice(ai,1); renderItinerary(); serialize(); return;
+                }
+                if(t.classList.contains('orep-add-act')){
+                    var di=parseInt(t.dataset.di,10);
+                    if(!itinerary[di].activities) itinerary[di].activities=[];
+                    itinerary[di].activities.push({activityTime:'',activityTitle:'',activityDescription:'',activityType:'cultural'});
+                    renderItinerary(); serialize(); return;
+                }
+                if(t.id==='origins-add-host'){
+                    hosts.push({hostName:'',hostRole:'',hostBio:'',hostImageUrl:''});
+                    renderHosts(); serialize(); return;
+                }
+                if(t.id==='origins-add-day'){
+                    itinerary.push({dayNumber:String(itinerary.length+1),dayTitle:'',dayLocation:'',dayDescription:'',activities:[]});
+                    renderItinerary(); serialize(); return;
+                }
+            });
+
+            /* ── init ── */
+            function init(){ renderHosts(); renderItinerary(); }
+            if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init);
+            else init();
+        })();
+        </script>
+        <?php
     }
 
     public static function save_origins_tour_meta( $post_id, $post ) {
@@ -2352,6 +2522,17 @@ class Culture_Post_Types {
         foreach ( $textarea_keys as $key ) {
             if ( isset( $_POST[ $key ] ) ) {
                 update_post_meta( $post_id, $key, sanitize_textarea_field( wp_unslash( $_POST[ $key ] ) ) );
+            }
+        }
+        // JSON repeater fields (hidden inputs serialised by the repeater JS)
+        foreach ( array( '_origins_tour_itinerary', '_origins_tour_hosts' ) as $key ) {
+            if ( isset( $_POST[ $key ] ) ) {
+                $decoded = json_decode( wp_unslash( $_POST[ $key ] ), true );
+                if ( is_array( $decoded ) ) {
+                    update_post_meta( $post_id, $key, wp_slash( wp_json_encode( $decoded ) ) );
+                } elseif ( '' === trim( wp_unslash( $_POST[ $key ] ) ) ) {
+                    update_post_meta( $post_id, $key, '[]' );
+                }
             }
         }
     }
