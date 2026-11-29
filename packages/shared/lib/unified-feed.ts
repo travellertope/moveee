@@ -435,7 +435,7 @@ export async function getUnifiedFeed(): Promise<FeedItem[]> {
         href: `/quotes/${quote.databaseId}-${quote.slug}`,
         wpId: String(quote.databaseId),
         quoteSource: quote.quoteSource ?? "",
-        quoteAuthor: quote.quoteAuthors?.nodes?.[0]?.name ?? "",
+        quoteAuthor: quote.quoteAuthorName || quote.quoteAuthors?.nodes?.[0]?.name || "",
         quoteSharingReason: quote.quoteSharingReason ?? "",
         quoteType: quote.quoteType ?? "",
         communityAuthor: quote.communityAuthor || "",

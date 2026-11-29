@@ -4978,8 +4978,10 @@ class Culture_REST_API {
             return $post_id;
         }
 
-        // Set author taxonomy.
+        // Set author taxonomy and also mirror it to meta so mobile REST + GraphQL
+        // meta-based fields can resolve the author without a taxonomy join.
         wp_set_object_terms( $post_id, $author, 'culture_quote_author' );
+        update_post_meta( $post_id, '_quote_author', sanitize_text_field( $author ) );
 
         // Set meta.
         update_post_meta( $post_id, '_quote_source', $source );
@@ -5939,7 +5941,13 @@ class Culture_REST_API {
         );
 
         if ( $is_quote ) {
-            $base['quoteAuthor'] = get_post_meta( $post->ID, '_quote_author', true ) ?: '';
+            $quote_author = get_post_meta( $post->ID, '_quote_author', true ) ?: '';
+            if ( ! $quote_author ) {
+                // Fall back to taxonomy for quotes created before meta mirroring was added.
+                $terms = wp_get_object_terms( $post->ID, 'culture_quote_author', array( 'fields' => 'names' ) );
+                $quote_author = ( ! is_wp_error( $terms ) && ! empty( $terms ) ) ? $terms[0] : '';
+            }
+            $base['quoteAuthor'] = $quote_author;
             $base['quoteSource'] = get_post_meta( $post->ID, '_quote_source', true ) ?: '';
         }
 

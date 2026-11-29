@@ -440,7 +440,22 @@ class Culture_Post_Types {
             ) );
         }
 
-        // 1b. Quotes — community submitter identity (post_author). Mirrors
+        // 1b. Quotes — author name with meta-first / taxonomy fallback.
+        // Covers quotes created before meta mirroring was added (taxonomy-only)
+        // as well as quotes where only _quote_author meta was set directly.
+        register_graphql_field( 'CultureQuote', 'quoteAuthorName', array(
+            'type'    => 'String',
+            'resolve' => function( $post ) {
+                $meta = get_post_meta( $post->databaseId, '_quote_author', true );
+                if ( $meta ) {
+                    return (string) $meta;
+                }
+                $terms = wp_get_object_terms( $post->databaseId, 'culture_quote_author', array( 'fields' => 'names' ) );
+                return ( ! is_wp_error( $terms ) && ! empty( $terms ) ) ? $terms[0] : '';
+            },
+        ) );
+
+        // 1c. Quotes — community submitter identity (post_author). Mirrors
         // the exact resolution mobile's REST get_quote_feed_items() already
         // uses (display_name/user_login/_culture_avatar_url off post_author),
         // so the web quote drawer can show who submitted a culture_quote the

@@ -2961,6 +2961,7 @@ const QUOTE_FIELDS_FRAGMENT = `
     quoteLikes
     quoteSharingReason
     quoteType
+    quoteAuthorName
     quoteAuthors {
       nodes {
         name
