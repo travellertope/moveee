@@ -127,7 +127,7 @@ export default function StoopPage() {
           <div className="stp2-hero-grid">
             <div className="stp2-hero-copy">
               <h1 className="stp2-hero-h1">
-                A small group of people near you, <em>meeting every week.</em>
+                A small group of culture lovers near you, <em>meeting every week.</em>
               </h1>
               <p className="stp2-hero-p">
                 Stoop brings together neighbors to connect in person and engage with culture. No algorithms, no rigid agendas — just good conversation, shared recommendations, and local plans.
