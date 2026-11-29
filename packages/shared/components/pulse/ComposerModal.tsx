@@ -381,7 +381,7 @@ export default function ComposerModal({ open, onClose, onSuccess, initialTab = "
           "book-review": "book", "music-review": "music",
           "film-review": "film", "food-review": "food", "hidden-gem": "place",
         };
-        const sub = (subtypeMap[editItem.templateType ?? ""] ?? "place") as ReviewSubtype;
+        const sub = (subtypeMap[editItem.templateType ?? ""] ?? "film") as ReviewSubtype;
         setRevSubtype(sub);
         const subjectTitle = sub === "film" ? (editItem.filmTitle ?? "")
           : sub === "music" ? (editItem.musicTitle ?? "")
@@ -452,7 +452,7 @@ export default function ComposerModal({ open, onClose, onSuccess, initialTab = "
 
   const resetAll = useCallback(() => {
     setUpdContent("");
-    setRevTitle(""); setRevContent(""); setRevRating(5); setRevSubtype("place"); setRevEntry(null);
+    setRevTitle(""); setRevContent(""); setRevRating(5); setRevSubtype("film"); setRevEntry(null);
     setArtTitle(""); setArtContent("");
     setPollQ(""); setPollOpts(["", ""]);
     setQText(""); setQAuthorEntry(null); setQSource(""); setQSourceEntry(null); setQType(""); setQReflection("");
