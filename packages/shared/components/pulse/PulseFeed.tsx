@@ -403,7 +403,7 @@ export default function PulseFeed({ initialItems }: PulseFeedProps) {
                 position: "sticky", top: 8, zIndex: 100, margin: "8px 0",
                 display: "flex", alignItems: "center", justifyContent: "space-between",
                 gap: 8, padding: "10px 14px",
-                background: "var(--ink)", color: "#fff",
+                background: "var(--ink)", color: "var(--paper)",
                 borderRadius: "var(--radius-lg)",
                 fontSize: "0.82rem", fontWeight: 600, letterSpacing: "0.01em",
                 boxShadow: "0 2px 12px rgba(0,0,0,.18)",
@@ -414,7 +414,7 @@ export default function PulseFeed({ initialItems }: PulseFeedProps) {
                 type="button"
                 onClick={() => setNewPostBanner(false)}
                 aria-label="Dismiss"
-                style={{ background: "none", border: "none", color: "rgba(255,255,255,.7)", cursor: "pointer", fontSize: "1rem", lineHeight: 1, padding: 0 }}
+                style={{ background: "none", border: "none", color: "var(--paper)", opacity: 0.7, cursor: "pointer", fontSize: "1rem", lineHeight: 1, padding: 0 }}
               >✕</button>
             </div>
           )}

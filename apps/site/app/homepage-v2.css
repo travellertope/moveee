@@ -38,7 +38,7 @@
      content on a phone — cap it to a shorter, fixed max so at least a
      sliver of the section below is visible without scrolling, instead of
      the hero alone filling the entire first viewport. */
-  .hero-full { max-height: 640px; }
+  .hero-full { min-height: 680px; max-height: 820px; }
   /* Clamp the excerpt to 3 lines on mobile so it never gets clipped
      mid-sentence by the shorter max-height + overflow:hidden. */
   .hero-full-byline { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }

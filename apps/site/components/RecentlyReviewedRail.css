@@ -5,6 +5,7 @@
 
 .rrr-section { padding-top: 48px; padding-bottom: 0; }
 .rrr-section:first-of-type { padding-top: 56px; }
+.rrr-section:last-of-type { padding-bottom: 56px; }
 
 .rrr-hdr {
   display: flex;
@@ -159,7 +160,8 @@
   font-style: italic;
 }
 
-/* ── Dark mode ── */
-[data-theme="dark"] .rrr-card-info h3   { color: var(--paper); }
-[data-theme="dark"] .rrr-card-img      { background: rgba(255, 255, 255, .06); }
-[data-theme="dark"] .rrr-review-tease  { border-top-color: rgba(255,255,255,.1); }
+/* ── Dark mode — scoped to .cw-shell so the magazine homepage (always light,
+   but with data-theme="dark" set by default in layout.tsx) is unaffected. ── */
+[data-theme="dark"] .cw-shell .rrr-card-info h3  { color: var(--paper); }
+[data-theme="dark"] .cw-shell .rrr-card-img      { background: rgba(255, 255, 255, .06); }
+[data-theme="dark"] .cw-shell .rrr-review-tease  { border-top-color: rgba(255,255,255,.1); }
