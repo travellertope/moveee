@@ -418,6 +418,7 @@ const Header = () => {
                 <Link href="/stoop" data-active={active("/stoop") || undefined}>Stoop</Link>
                 <Link href="/magazine" data-active={active("/magazine") || undefined}>Magazine</Link>
                 <Link href="/literary" data-active={active("/literary") || undefined}>Literary</Link>
+                <Link href="/origins" data-active={active("/origins") || undefined}>Origins</Link>
                 <Link href="/lifestyle" data-active={active("/lifestyle") || undefined}>Lifestyle</Link>
               </nav>
             </div>
