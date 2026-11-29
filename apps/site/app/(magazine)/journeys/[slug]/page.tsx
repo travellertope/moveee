@@ -130,7 +130,7 @@ export default async function JourneyPage({ params }: { params: Promise<{ slug: 
         <div className="journey-intro-right">
           <div className="journey-intro-stat-grid">
             <div className="journey-intro-stat"><div className="num">{dates}</div><div className="desc">Dates</div></div>
-            <div className="journey-intro-stat"><div className="num">12</div><div className="desc">Travellers max</div></div>
+            <div className="journey-intro-stat"><div className="num">{Math.max(0, tourCapacity - tourSpotsBooked)}</div><div className="desc">Spots left</div></div>
             <div className="journey-intro-stat"><div className="num">{location}</div><div className="desc">Location</div></div>
             <div className="journey-intro-stat"><div className="num">{price}</div><div className="desc">Price</div></div>
           </div>

@@ -415,10 +415,15 @@ class Culture_Tour_Booking_Payment {
             'payment_gateway'   => $gateway,
         ], [ 'booking_code' => $code ], [ '%s','%s','%s','%s' ], [ '%s' ] );
 
-        // Decrement spots on the tour post
+        // Track spots and auto-flip status when sold out.
         if ( $booking->tour_post_id ) {
-            $booked = (int) get_post_meta( $booking->tour_post_id, '_origins_tour_spots_booked', true );
-            update_post_meta( $booking->tour_post_id, '_origins_tour_spots_booked', $booked + 1 );
+            $booked   = (int) get_post_meta( $booking->tour_post_id, '_origins_tour_spots_booked', true );
+            $capacity = (int) get_post_meta( $booking->tour_post_id, '_origins_tour_capacity', true );
+            $new_booked = $booked + 1;
+            update_post_meta( $booking->tour_post_id, '_origins_tour_spots_booked', $new_booked );
+            if ( $capacity > 0 && $new_booked >= $capacity ) {
+                update_post_meta( $booking->tour_post_id, '_origins_tour_status', 'sold-out' );
+            }
         }
 
         // Creator earnings — Option B payout model.
