@@ -102,8 +102,8 @@ function inferCategories(text: string): string[] {
 }
 
 const TABS: { key: ComposerTab; label: string; icon: string }[] = [
-  { key: "update",    label: "Update",       icon: "✏️" },
   { key: "review",    label: "Review",       icon: "⭐" },
+  { key: "update",    label: "Update",       icon: "✏️" },
   { key: "art",       label: "Project",        icon: "🎨" },
   { key: "poll",      label: "Poll",         icon: "📊" },
   { key: "quote",     label: "Quote",        icon: "💬" },
@@ -235,7 +235,7 @@ function MultiImageUpload({ gallery, onUpload, onRemove, max = 4 }: {
   );
 }
 
-export default function ComposerModal({ open, onClose, onSuccess, initialTab = "update", hubId, initialQuote, initialReview, editItem }: Props) {
+export default function ComposerModal({ open, onClose, onSuccess, initialTab = "review", hubId, initialQuote, initialReview, editItem }: Props) {
   const { data: session } = useSession();
   const [activeTab, setActiveTab] = useState<ComposerTab>(initialTab);
 
