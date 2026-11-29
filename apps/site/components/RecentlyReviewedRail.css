@@ -5,6 +5,7 @@
 
 .rrr-section { padding-top: 48px; padding-bottom: 0; }
 .rrr-section:first-of-type { padding-top: 56px; }
+.rrr-section:last-of-type { padding-bottom: 56px; }
 
 .rrr-hdr {
   display: flex;
