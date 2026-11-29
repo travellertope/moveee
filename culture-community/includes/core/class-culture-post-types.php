@@ -1229,11 +1229,15 @@ class Culture_Post_Types {
 
         // ── Origins Tour extended fields (merged from culture_journey) ────────
         $tour_extended_fields = array(
-            'tourSource'     => '_origins_tour_source',     // 'moveee' | 'partner'
-            'tourEdition'    => '_origins_tour_edition',    // e.g. "N°04"
-            'tourStatus'     => '_origins_tour_status',     // active | upcoming | completed
-            'tourInclusions' => '_origins_tour_inclusions',
-            'tourExclusions' => '_origins_tour_exclusions',
+            'tourSource'        => '_origins_tour_source',        // 'moveee' | 'partner'
+            'tourEdition'       => '_origins_tour_edition',       // e.g. "N°04"
+            'tourStatus'        => '_origins_tour_status',        // active | upcoming | completed
+            'tourInclusions'    => '_origins_tour_inclusions',
+            'tourExclusions'    => '_origins_tour_exclusions',
+            'tourCurrency'      => '_origins_tour_currency',      // NGN | USD | GBP
+            'tourCapacity'      => '_origins_tour_capacity',      // integer: total spots
+            'tourDepositAmount' => '_origins_tour_deposit_amount',// integer: deposit in major units
+            'tourSpotsBooked'   => '_origins_tour_spots_booked',  // integer: auto-managed
         );
         foreach ( $tour_extended_fields as $gql_field => $meta_key ) {
             register_graphql_field( 'OriginsTour', $gql_field, array(
@@ -2030,8 +2034,12 @@ class Culture_Post_Types {
             '_origins_tour_source'      => 'sanitize_text_field', // 'moveee' | 'partner'
             '_origins_tour_edition'     => 'sanitize_text_field', // e.g. "N°04"
             '_origins_tour_status'      => 'sanitize_text_field', // active | upcoming | completed
-            '_origins_tour_inclusions'  => 'sanitize_textarea_field',
-            '_origins_tour_exclusions'  => 'sanitize_textarea_field',
+            '_origins_tour_inclusions'     => 'sanitize_textarea_field',
+            '_origins_tour_exclusions'     => 'sanitize_textarea_field',
+            '_origins_tour_currency'       => 'sanitize_text_field',   // NGN | USD | GBP
+            '_origins_tour_capacity'       => 'sanitize_text_field',   // integer: total spots
+            '_origins_tour_deposit_amount' => 'sanitize_text_field',   // integer: deposit in major units
+            '_origins_tour_spots_booked'   => 'sanitize_text_field',   // integer: auto-managed by booking system
         );
         foreach ( $tour_meta_keys as $meta_key => $sanitize ) {
             register_post_meta( 'origins_tour', $meta_key, array(
@@ -2290,6 +2298,23 @@ class Culture_Post_Types {
             selected( $status, 'active', false ),
             selected( $status, 'completed', false )
         );
+        $currency = get_post_meta( $post->ID, '_origins_tour_currency', true ) ?: 'NGN';
+        printf(
+            '<tr><th scope="row" style="padding:8px 10px"><label for="_origins_tour_currency">Payment Currency</label></th><td style="padding:8px 0"><select id="_origins_tour_currency" name="_origins_tour_currency"><option value="NGN"%s>NGN — Nigerian Naira (Flutterwave)</option><option value="USD"%s>USD — US Dollar (Stripe)</option><option value="GBP"%s>GBP — British Pound (Stripe)</option></select></td></tr>',
+            selected( $currency, 'NGN', false ),
+            selected( $currency, 'USD', false ),
+            selected( $currency, 'GBP', false )
+        );
+        // Read-only: confirmed bookings count
+        global $wpdb;
+        $bookings_table  = $wpdb->prefix . 'culture_tour_booking_requests';
+        $confirmed_count = (int) $wpdb->get_var( $wpdb->prepare(
+            "SELECT COUNT(*) FROM {$bookings_table} WHERE tour_post_id = %d AND status = 'confirmed'",
+            $post->ID
+        ) );
+        $capacity = (int) get_post_meta( $post->ID, '_origins_tour_capacity', true );
+        $booked   = (int) get_post_meta( $post->ID, '_origins_tour_spots_booked', true );
+        echo '<tr><th scope="row" style="padding:8px 10px">Confirmed Bookings</th><td style="padding:8px 0;font-size:13px"><strong>' . $confirmed_count . '</strong>' . ( $capacity ? ' of ' . $capacity . ' capacity' : '' ) . ( $booked ? ' &nbsp;·&nbsp; <span style="color:#646970">' . $booked . ' spots consumed</span>' : '' ) . '</td></tr>';
 
         $fields = array(
             '_origins_tour_planner'  => array( 'label' => 'Planner / Host',       'placeholder' => 'e.g. Hosted by Ondo Roamers' ),
@@ -2299,8 +2324,10 @@ class Culture_Post_Types {
             '_origins_tour_deposit'  => array( 'label' => 'Deposit Line',          'placeholder' => 'e.g. Lock with ₦3,700 deposit' ),
             '_origins_tour_discount' => array( 'label' => 'Discount / Badge',      'placeholder' => 'e.g. 12% Member Off' ),
             '_origins_tour_type'     => array( 'label' => 'Type (filter tab)',     'placeholder' => 'Day Trip | Weekend | West Africa' ),
-            '_origins_tour_spots'    => array( 'label' => 'Spots Remaining',       'placeholder' => 'e.g. 6 spots left' ),
-            '_origins_tour_edition'  => array( 'label' => 'Edition',               'placeholder' => 'e.g. N°04' ),
+            '_origins_tour_spots'          => array( 'label' => 'Spots Remaining (display)', 'placeholder' => 'e.g. 6 spots left — updated manually' ),
+            '_origins_tour_capacity'       => array( 'label' => 'Capacity (integer)',        'placeholder' => 'e.g. 12 — total spots for booking gate' ),
+            '_origins_tour_deposit_amount' => array( 'label' => 'Deposit Amount',            'placeholder' => 'e.g. 3700 — number only, no currency symbol' ),
+            '_origins_tour_edition'        => array( 'label' => 'Edition',                   'placeholder' => 'e.g. N°04' ),
         );
         foreach ( $fields as $key => $cfg ) {
             $val = esc_attr( get_post_meta( $post->ID, $key, true ) );
@@ -2501,7 +2528,7 @@ class Culture_Post_Types {
         if ( defined( 'DOING_AUTOSAVE' ) && DOING_AUTOSAVE ) return;
         if ( ! current_user_can( 'edit_post', $post_id ) ) return;
 
-        $str_keys = array( '_origins_tour_planner', '_origins_tour_dates', '_origins_tour_location', '_origins_tour_price', '_origins_tour_deposit', '_origins_tour_discount', '_origins_tour_type', '_origins_tour_spots', '_origins_tour_edition' );
+        $str_keys = array( '_origins_tour_planner', '_origins_tour_dates', '_origins_tour_location', '_origins_tour_price', '_origins_tour_deposit', '_origins_tour_discount', '_origins_tour_type', '_origins_tour_spots', '_origins_tour_edition', '_origins_tour_capacity', '_origins_tour_deposit_amount' );
         foreach ( $str_keys as $key ) {
             if ( isset( $_POST[ $key ] ) ) {
                 update_post_meta( $post_id, $key, sanitize_text_field( wp_unslash( $_POST[ $key ] ) ) );
@@ -2509,8 +2536,9 @@ class Culture_Post_Types {
         }
         // Dropdowns
         $selects = array(
-            '_origins_tour_source' => array( 'moveee', 'partner' ),
-            '_origins_tour_status' => array( 'upcoming', 'active', 'completed' ),
+            '_origins_tour_source'   => array( 'moveee', 'partner' ),
+            '_origins_tour_status'   => array( 'upcoming', 'active', 'completed' ),
+            '_origins_tour_currency' => array( 'NGN', 'USD', 'GBP' ),
         );
         foreach ( $selects as $key => $allowed ) {
             if ( isset( $_POST[ $key ] ) && in_array( $_POST[ $key ], $allowed, true ) ) {

@@ -103,6 +103,7 @@ require_once CULTURE_PLUGIN_DIR . 'includes/payment/class-culture-paystack.php';
 require_once CULTURE_PLUGIN_DIR . 'includes/payment/class-culture-flutterwave-subscriptions.php';
 require_once CULTURE_PLUGIN_DIR . 'includes/payment/class-culture-stripe.php';
 require_once CULTURE_PLUGIN_DIR . 'includes/payment/class-culture-ticket-payment.php';
+require_once CULTURE_PLUGIN_DIR . 'includes/payment/class-culture-tour-booking-payment.php';
 require_once CULTURE_PLUGIN_DIR . 'includes/payment/class-culture-creator-earnings.php';
 require_once CULTURE_PLUGIN_DIR . 'includes/payment/class-culture-community-rsvp-payment.php';
 require_once CULTURE_PLUGIN_DIR . 'includes/payment/class-culture-shop-checkout.php';
@@ -193,6 +194,7 @@ function culture_community_init() {
     Culture_Hubs_Admin::init();
     Culture_Perks_Admin::init();
     Culture_Ticket_Payment::init();
+    Culture_Tour_Booking_Payment::init();
     Culture_Community_RSVP_Payment::init();
     Culture_Flutterwave::init();
     Culture_Shop_Checkout::init();

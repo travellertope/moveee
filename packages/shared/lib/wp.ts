@@ -1482,6 +1482,10 @@ export const ORIGINS_TOUR_CORE_FIELDS = `
   tourEdition
   tourStatus
   tourFeaturedImageUrl
+  tourCurrency
+  tourCapacity
+  tourDepositAmount
+  tourSpotsBooked
 `;
 
 export const GET_ORIGINS_TOURS = `

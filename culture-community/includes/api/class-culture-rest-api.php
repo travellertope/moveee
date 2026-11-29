@@ -3995,6 +3995,10 @@ class Culture_REST_API {
             if ( class_exists( 'Culture_Flutterwave_Subscriptions' ) ) {
                 Culture_Flutterwave_Subscriptions::dispatch_flutterwave_event( $payload );
             }
+        } elseif ( str_starts_with( $tx_ref, 'TOUR-' ) ) {
+            if ( class_exists( 'Culture_Tour_Booking_Payment' ) ) {
+                Culture_Tour_Booking_Payment::dispatch_flutterwave_event( $payload );
+            }
         }
 
         return rest_ensure_response( array( 'status' => 'ok' ) );
