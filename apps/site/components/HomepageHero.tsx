@@ -1,7 +1,10 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { useSession } from "next-auth/react";
 import "./HomepageHero.css";
+
+const FEED_URL = "https://themoveee.com/connect/feed";
 
 export interface HeroSlide {
   image: string;
@@ -14,6 +17,8 @@ interface Props {
 
 export default function HomepageHero({ slides }: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
+  const { data: session, status } = useSession();
+  const signedIn = status === "authenticated" && !!session?.user;
 
   useEffect(() => {
     const container = containerRef.current;
@@ -69,7 +74,11 @@ export default function HomepageHero({ slides }: Props) {
           engaging in the film, music, experiences, and books you enjoy.
         </p>
         <div className="hphero-ctas">
-          <a href="/connect/register" className="hphero-cta hphero-cta--primary">Start your diary — it&apos;s free</a>
+          {signedIn ? (
+            <a href={FEED_URL} className="hphero-cta hphero-cta--primary">Go to your feed</a>
+          ) : (
+            <a href="/connect/register" className="hphero-cta hphero-cta--primary">Start your diary — it&apos;s free</a>
+          )}
           <a href="/#mainMasthead" className="hphero-cta hphero-cta--ghost">Explore the magazine</a>
         </div>
       </div>
