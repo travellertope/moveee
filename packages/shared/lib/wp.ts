@@ -1466,21 +1466,59 @@ export async function getOriginsJournalPieces(first = 6): Promise<any[]> {
   }
 }
 
+export const ORIGINS_TOUR_CORE_FIELDS = `
+  databaseId
+  slug
+  title
+  tourSource
+  tourPlanner
+  tourDates
+  tourLocation
+  tourPrice
+  tourDeposit
+  tourDiscount
+  tourType
+  tourSpots
+  tourEdition
+  tourStatus
+  tourFeaturedImageUrl
+`;
+
 export const GET_ORIGINS_TOURS = `
   query GetOriginsTours($first: Int = 20, $after: String) {
     originsTours(first: $first, after: $after, where: { status: PUBLISH, orderby: { field: MENU_ORDER, order: ASC } }) {
       nodes {
-        databaseId
-        title
-        tourPlanner
-        tourDates
-        tourLocation
-        tourPrice
-        tourDeposit
-        tourDiscount
-        tourType
-        tourSpots
-        tourFeaturedImageUrl
+        ${ORIGINS_TOUR_CORE_FIELDS}
+      }
+    }
+  }
+`;
+
+export const GET_ORIGINS_TOUR_BY_SLUG = `
+  query GetOriginsTourBySlug($slug: ID!) {
+    originsTour(id: $slug, idType: SLUG) {
+      ${ORIGINS_TOUR_CORE_FIELDS}
+      tourExcerpt
+      tourContent
+      tourInclusions
+      tourExclusions
+      tourItinerary {
+        dayNumber
+        dayTitle
+        dayLocation
+        dayDescription
+        activities {
+          activityTime
+          activityTitle
+          activityDescription
+          activityType
+        }
+      }
+      tourHosts {
+        hostName
+        hostRole
+        hostBio
+        hostImageUrl
       }
     }
   }
@@ -1493,6 +1531,16 @@ export async function getOriginsTours(first = 20): Promise<any[]> {
   } catch (err: any) {
     console.error("[origins] getOriginsTours failed:", err?.message || err);
     return [];
+  }
+}
+
+export async function getOriginsTourBySlug(slug: string): Promise<any | null> {
+  try {
+    const data = await getWPData(GET_ORIGINS_TOUR_BY_SLUG, { slug });
+    return data?.originsTour ?? null;
+  } catch (err: any) {
+    console.error("[origins] getOriginsTourBySlug failed:", err?.message || err);
+    return null;
   }
 }
 

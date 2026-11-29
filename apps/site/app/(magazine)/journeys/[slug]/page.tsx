@@ -1,4 +1,4 @@
-import { getWPData, GET_JOURNEY_BY_SLUG, GET_JOURNEYS } from "@/lib/wp";
+import { getOriginsTours, getOriginsTourBySlug } from "@/lib/wp";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -10,9 +10,8 @@ export const dynamic = 'force-dynamic';
 
 export async function generateStaticParams() {
   try {
-    const data = await getWPData(GET_JOURNEYS, { first: 50 }, { revalidate: 3600 });
-    const nodes: { slug: string }[] = data?.cultureJourneys?.nodes ?? [];
-    return nodes.map((n) => ({ slug: n.slug }));
+    const tours = await getOriginsTours(50);
+    return tours.filter(t => t.slug).map((t) => ({ slug: t.slug as string }));
   } catch {
     return [];
   }
@@ -20,23 +19,22 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
-  let journey: any = null;
+  let tour: any = null;
   try {
-    const data = await getWPData(GET_JOURNEY_BY_SLUG, { slug }, { revalidate: 3600 });
-    journey = data?.cultureJourney ?? null;
+    tour = await getOriginsTourBySlug(slug);
   } catch { /* CMS unreachable */ }
 
-  if (!journey) {
+  if (!tour) {
     return {
       title: { absolute: "Journey Not Found | Moveee" },
       description: "This journey could not be found.",
     };
   }
 
-  const excerpt = journey.excerpt?.replace(/<[^>]*>/g, "") || "Explore a curated cultural journey with Origins.";
-  const title = `${journey.title} · Origins · The Moveee`;
-  const images = journey.featuredImage?.node?.sourceUrl
-    ? [{ url: journey.featuredImage.node.sourceUrl, width: 1200, height: 630 }]
+  const excerpt = tour.tourExcerpt || "Explore a curated cultural journey with Origins.";
+  const title = `${tour.title} · Origins · The Moveee`;
+  const images = tour.tourFeaturedImageUrl
+    ? [{ url: tour.tourFeaturedImageUrl, width: 1200, height: 630 }]
     : [];
 
   return {
@@ -61,22 +59,21 @@ export default async function JourneyPage({ params }: { params: Promise<{ slug: 
   const { slug } = await params;
   let journey: any = null;
   try {
-    const data = await getWPData(GET_JOURNEY_BY_SLUG, { slug }, { revalidate: 3600 });
-    journey = data?.cultureJourney ?? null;
+    journey = await getOriginsTourBySlug(slug);
   } catch (error) {
     console.error('Error fetching journey:', error);
   }
 
   if (!journey) notFound();
 
-  const dates = journey.journeyDates || "TBA";
-  const location = journey.journeyLocation || "TBA";
-  const price = journey.journeyPrice || "TBA";
-  const spots = journey.journeySpots || "7";
-  const itinerary = journey.journeyItinerary || [];
-  const hosts = journey.journeyHosts || [];
-  const inclusions = journey.journeyInclusions || "";
-  const exclusions = journey.journeyExclusions || "";
+  const dates = journey.tourDates || "TBA";
+  const location = journey.tourLocation || "TBA";
+  const price = journey.tourPrice || "TBA";
+  const spots = journey.tourSpots || "7";
+  const itinerary = journey.tourItinerary || [];
+  const hosts = journey.tourHosts || [];
+  const inclusions = journey.tourInclusions || "";
+  const exclusions = journey.tourExclusions || "";
 
   return (
     <div className="journey-page bg-paper">
@@ -281,7 +278,7 @@ export default async function JourneyPage({ params }: { params: Promise<{ slug: 
 
           <div className="journey-booking-card">
             <div className="journey-bc-header">
-              <div className="journey-bc-edition">Reservation · {journey.journeyEdition || "N°04"}</div>
+              <div className="journey-bc-edition">Reservation · {journey.tourEdition || "N°04"}</div>
               <div className="journey-bc-price-large">{price}</div>
               <div className="journey-bc-pricing-note">per person · all inclusive (exc. flights)</div>
             </div>

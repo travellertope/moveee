@@ -1227,6 +1227,83 @@ class Culture_Post_Types {
             },
         ) );
 
+        // ── Origins Tour extended fields (merged from culture_journey) ────────
+        $tour_extended_fields = array(
+            'tourSource'     => '_origins_tour_source',     // 'moveee' | 'partner'
+            'tourEdition'    => '_origins_tour_edition',    // e.g. "N°04"
+            'tourStatus'     => '_origins_tour_status',     // active | upcoming | completed
+            'tourInclusions' => '_origins_tour_inclusions',
+            'tourExclusions' => '_origins_tour_exclusions',
+        );
+        foreach ( $tour_extended_fields as $gql_field => $meta_key ) {
+            register_graphql_field( 'OriginsTour', $gql_field, array(
+                'type'    => 'String',
+                'resolve' => function( $post ) use ( $meta_key ) {
+                    return (string) ( get_post_meta( $post->databaseId, $meta_key, true ) ?: '' );
+                },
+            ) );
+        }
+
+        // Register nested object types for tour itinerary / hosts
+        register_graphql_object_type( 'OriginsTourActivity', array(
+            'fields' => array(
+                'activityTime'        => array( 'type' => 'String' ),
+                'activityTitle'       => array( 'type' => 'String' ),
+                'activityDescription' => array( 'type' => 'String' ),
+                'activityType'        => array( 'type' => 'String' ),
+            ),
+        ) );
+        register_graphql_object_type( 'OriginsTourDay', array(
+            'fields' => array(
+                'dayNumber'      => array( 'type' => 'String' ),
+                'dayTitle'       => array( 'type' => 'String' ),
+                'dayLocation'    => array( 'type' => 'String' ),
+                'dayDescription' => array( 'type' => 'String' ),
+                'activities'     => array( 'type' => array( 'list_of' => 'OriginsTourActivity' ) ),
+            ),
+        ) );
+        register_graphql_object_type( 'OriginsTourHost', array(
+            'fields' => array(
+                'hostName'     => array( 'type' => 'String' ),
+                'hostRole'     => array( 'type' => 'String' ),
+                'hostBio'      => array( 'type' => 'String' ),
+                'hostImageUrl' => array( 'type' => 'String' ),
+            ),
+        ) );
+
+        register_graphql_field( 'OriginsTour', 'tourItinerary', array(
+            'type'    => array( 'list_of' => 'OriginsTourDay' ),
+            'resolve' => function( $post ) {
+                $raw = get_post_meta( $post->databaseId, '_origins_tour_itinerary', true );
+                if ( ! $raw ) return array();
+                $decoded = json_decode( $raw, true );
+                return is_array( $decoded ) ? $decoded : array();
+            },
+        ) );
+        register_graphql_field( 'OriginsTour', 'tourHosts', array(
+            'type'    => array( 'list_of' => 'OriginsTourHost' ),
+            'resolve' => function( $post ) {
+                $raw = get_post_meta( $post->databaseId, '_origins_tour_hosts', true );
+                if ( ! $raw ) return array();
+                $decoded = json_decode( $raw, true );
+                return is_array( $decoded ) ? $decoded : array();
+            },
+        ) );
+        register_graphql_field( 'OriginsTour', 'tourExcerpt', array(
+            'type'    => 'String',
+            'resolve' => function( $post ) {
+                $p = get_post( $post->databaseId );
+                return $p ? wp_strip_all_tags( $p->post_excerpt ) : '';
+            },
+        ) );
+        register_graphql_field( 'OriginsTour', 'tourContent', array(
+            'type'    => 'String',
+            'resolve' => function( $post ) {
+                $p = get_post( $post->databaseId );
+                return $p ? apply_filters( 'the_content', $p->post_content ) : '';
+            },
+        ) );
+
         // ── Origins Stay GraphQL fields ──────────────────────────────────────
         $stay_gql_fields = array(
             'stayLocation'  => '_origins_stay_location',
@@ -1571,9 +1648,11 @@ class Culture_Post_Types {
 
         // Journey CPT – curated cultural journeys, nested under the Moveee
         // Content top-level menu (September 2026; was Culture Community).
+        // culture_journey is kept registered (for data integrity / migration)
+        // but hidden from WP Admin — all new tours use origins_tour instead.
         register_post_type( 'culture_journey', array(
             'labels' => array(
-                'name'               => __( 'Journeys', 'culture-community' ),
+                'name'               => __( 'Journeys (Legacy)', 'culture-community' ),
                 'singular_name'      => __( 'Journey', 'culture-community' ),
                 'add_new'            => __( 'Add New', 'culture-community' ),
                 'add_new_item'       => __( 'Add New Journey', 'culture-community' ),
@@ -1583,15 +1662,16 @@ class Culture_Post_Types {
                 'search_items'       => __( 'Search Journeys', 'culture-community' ),
                 'not_found'          => __( 'No journeys found', 'culture-community' ),
             ),
-            'public'              => true,
-            'has_archive'         => true,
-            'show_in_menu'        => 'culture-content-manager',
+            'public'              => false,
+            'show_ui'             => false,
+            'show_in_menu'        => false,
+            'has_archive'         => false,
             'menu_icon'           => 'dashicons-palmtree',
             'supports'            => array( 'title', 'editor', 'thumbnail', 'excerpt' ),
-            'rewrite'             => array( 'slug' => 'journeys' ),
-            'show_in_rest'        => true,
+            'rewrite'             => false,
+            'show_in_rest'        => false,
             'capability_type'     => 'post',
-            'show_in_graphql'     => true,
+            'show_in_graphql'     => true,  // keep for migration queries
             'graphql_single_name' => 'cultureJourney',
             'graphql_plural_name' => 'cultureJourneys',
         ) );
@@ -1927,7 +2007,8 @@ class Culture_Post_Types {
             'show_in_menu'        => 'culture-content-manager',
             'menu_icon'           => 'dashicons-palmtree',
             // 'custom-fields' required for register_post_meta() to reach REST.
-            'supports'            => array( 'title', 'thumbnail', 'custom-fields' ),
+            // 'editor' and 'excerpt' needed for Moveee-produced journey content.
+            'supports'            => array( 'title', 'editor', 'excerpt', 'thumbnail', 'custom-fields' ),
             'show_in_rest'        => true,
             'rest_base'           => 'origins-tours',
             'capability_type'     => 'post',
@@ -1937,14 +2018,20 @@ class Culture_Post_Types {
         ) );
 
         $tour_meta_keys = array(
-            '_origins_tour_planner'  => 'sanitize_text_field',
-            '_origins_tour_dates'    => 'sanitize_text_field',
-            '_origins_tour_location' => 'sanitize_text_field',
-            '_origins_tour_price'    => 'sanitize_text_field',
-            '_origins_tour_deposit'  => 'sanitize_text_field',
-            '_origins_tour_discount' => 'sanitize_text_field',
-            '_origins_tour_type'     => 'sanitize_text_field',
-            '_origins_tour_spots'    => 'sanitize_text_field',
+            '_origins_tour_planner'     => 'sanitize_text_field',
+            '_origins_tour_dates'       => 'sanitize_text_field',
+            '_origins_tour_location'    => 'sanitize_text_field',
+            '_origins_tour_price'       => 'sanitize_text_field',
+            '_origins_tour_deposit'     => 'sanitize_text_field',
+            '_origins_tour_discount'    => 'sanitize_text_field',
+            '_origins_tour_type'        => 'sanitize_text_field',
+            '_origins_tour_spots'       => 'sanitize_text_field',
+            // Merged from culture_journey:
+            '_origins_tour_source'      => 'sanitize_text_field', // 'moveee' | 'partner'
+            '_origins_tour_edition'     => 'sanitize_text_field', // e.g. "N°04"
+            '_origins_tour_status'      => 'sanitize_text_field', // active | upcoming | completed
+            '_origins_tour_inclusions'  => 'sanitize_textarea_field',
+            '_origins_tour_exclusions'  => 'sanitize_textarea_field',
         );
         foreach ( $tour_meta_keys as $meta_key => $sanitize ) {
             register_post_meta( 'origins_tour', $meta_key, array(
@@ -1954,6 +2041,16 @@ class Culture_Post_Types {
                 'default'           => '',
                 'sanitize_callback' => $sanitize,
                 'auth_callback'     => function() { return current_user_can( 'edit_posts' ); },
+            ) );
+        }
+        // JSON fields for itinerary and hosts (stored as serialized JSON strings)
+        foreach ( array( '_origins_tour_itinerary', '_origins_tour_hosts' ) as $json_key ) {
+            register_post_meta( 'origins_tour', $json_key, array(
+                'type'          => 'string',
+                'single'        => true,
+                'show_in_rest'  => true,
+                'default'       => '',
+                'auth_callback' => function() { return current_user_can( 'edit_posts' ); },
             ) );
         }
 
@@ -2176,6 +2273,24 @@ class Culture_Post_Types {
 
     public static function render_origins_tour_meta_box( $post ) {
         wp_nonce_field( 'origins_tour_meta', 'origins_tour_meta_nonce' );
+
+        // Source dropdown
+        $source = get_post_meta( $post->ID, '_origins_tour_source', true ) ?: 'partner';
+        $status = get_post_meta( $post->ID, '_origins_tour_status', true ) ?: 'upcoming';
+
+        echo '<table class="form-table" style="margin:0"><tbody>';
+        printf(
+            '<tr><th scope="row" style="padding:8px 10px"><label for="_origins_tour_source">Source</label></th><td style="padding:8px 0"><select id="_origins_tour_source" name="_origins_tour_source"><option value="partner"%s>Partner Tour</option><option value="moveee"%s>Moveee Journey</option></select> <span style="font-size:12px;color:#646970">Moveee = Moveee-produced journey; Partner = external partner tour</span></td></tr>',
+            selected( $source, 'partner', false ),
+            selected( $source, 'moveee', false )
+        );
+        printf(
+            '<tr><th scope="row" style="padding:8px 10px"><label for="_origins_tour_status">Status</label></th><td style="padding:8px 0"><select id="_origins_tour_status" name="_origins_tour_status"><option value="upcoming"%s>Upcoming</option><option value="active"%s>Active / Open</option><option value="completed"%s>Completed</option></select></td></tr>',
+            selected( $status, 'upcoming', false ),
+            selected( $status, 'active', false ),
+            selected( $status, 'completed', false )
+        );
+
         $fields = array(
             '_origins_tour_planner'  => array( 'label' => 'Planner / Host',       'placeholder' => 'e.g. Hosted by Ondo Roamers' ),
             '_origins_tour_dates'    => array( 'label' => 'Dates / Departs',       'placeholder' => 'e.g. In 3 Weeks · Departs Ibadan & Akure' ),
@@ -2185,8 +2300,8 @@ class Culture_Post_Types {
             '_origins_tour_discount' => array( 'label' => 'Discount / Badge',      'placeholder' => 'e.g. 12% Member Off' ),
             '_origins_tour_type'     => array( 'label' => 'Type (filter tab)',     'placeholder' => 'Day Trip | Weekend | West Africa' ),
             '_origins_tour_spots'    => array( 'label' => 'Spots Remaining',       'placeholder' => 'e.g. 6 spots left' ),
+            '_origins_tour_edition'  => array( 'label' => 'Edition',               'placeholder' => 'e.g. N°04' ),
         );
-        echo '<table class="form-table" style="margin:0"><tbody>';
         foreach ( $fields as $key => $cfg ) {
             $val = esc_attr( get_post_meta( $post->ID, $key, true ) );
             printf(
@@ -2194,18 +2309,51 @@ class Culture_Post_Types {
                 esc_attr( $key ), esc_html( $cfg['label'] ), $val, esc_attr( $cfg['placeholder'] )
             );
         }
+
+        // Textarea fields (Moveee-journey-specific)
+        $textarea_fields = array(
+            '_origins_tour_inclusions' => array( 'label' => 'What&#39;s Included',  'rows' => 3, 'placeholder' => 'What is included in the tour price' ),
+            '_origins_tour_exclusions' => array( 'label' => 'Not Included',          'rows' => 3, 'placeholder' => 'What is NOT included (flights, etc.)' ),
+            '_origins_tour_itinerary'  => array( 'label' => 'Itinerary (JSON)',      'rows' => 8, 'placeholder' => '[{"dayNumber":"1","dayTitle":"Arrival","dayLocation":"Lagos","dayDescription":"...","activities":[{"activityTime":"14:00","activityTitle":"...","activityDescription":"...","activityType":"cultural"}]}]' ),
+            '_origins_tour_hosts'      => array( 'label' => 'Hosts (JSON)',          'rows' => 5, 'placeholder' => '[{"hostName":"...","hostRole":"Guide","hostBio":"...","hostImageUrl":"https://..."}]' ),
+        );
+        foreach ( $textarea_fields as $key => $cfg ) {
+            $val = esc_textarea( get_post_meta( $post->ID, $key, true ) );
+            printf(
+                '<tr><th scope="row" style="width:160px;padding:8px 10px;vertical-align:top"><label for="%1$s">%2$s</label></th><td style="padding:8px 0"><textarea id="%1$s" name="%1$s" rows="%3$d" placeholder="%4$s" class="widefat" style="font-family:monospace;font-size:12px">%5$s</textarea></td></tr>',
+                esc_attr( $key ), $cfg['label'], (int) $cfg['rows'], esc_attr( $cfg['placeholder'] ), $val
+            );
+        }
         echo '</tbody></table>';
-        echo '<p style="margin:8px 0 0;font-size:11px;color:#646970;">Set the Featured Image above to add a tour photo.</p>';
+        echo '<p style="margin:8px 0 0;font-size:11px;color:#646970;">Set the Featured Image to add a tour photo. Itinerary and Hosts are only needed for Moveee-produced journeys (source = Moveee Journey).</p>';
     }
 
     public static function save_origins_tour_meta( $post_id, $post ) {
         if ( ! isset( $_POST['origins_tour_meta_nonce'] ) || ! wp_verify_nonce( $_POST['origins_tour_meta_nonce'], 'origins_tour_meta' ) ) return;
         if ( defined( 'DOING_AUTOSAVE' ) && DOING_AUTOSAVE ) return;
         if ( ! current_user_can( 'edit_post', $post_id ) ) return;
-        $keys = array( '_origins_tour_planner', '_origins_tour_dates', '_origins_tour_location', '_origins_tour_price', '_origins_tour_deposit', '_origins_tour_discount', '_origins_tour_type', '_origins_tour_spots' );
-        foreach ( $keys as $key ) {
+
+        $str_keys = array( '_origins_tour_planner', '_origins_tour_dates', '_origins_tour_location', '_origins_tour_price', '_origins_tour_deposit', '_origins_tour_discount', '_origins_tour_type', '_origins_tour_spots', '_origins_tour_edition' );
+        foreach ( $str_keys as $key ) {
             if ( isset( $_POST[ $key ] ) ) {
                 update_post_meta( $post_id, $key, sanitize_text_field( wp_unslash( $_POST[ $key ] ) ) );
+            }
+        }
+        // Dropdowns
+        $selects = array(
+            '_origins_tour_source' => array( 'moveee', 'partner' ),
+            '_origins_tour_status' => array( 'upcoming', 'active', 'completed' ),
+        );
+        foreach ( $selects as $key => $allowed ) {
+            if ( isset( $_POST[ $key ] ) && in_array( $_POST[ $key ], $allowed, true ) ) {
+                update_post_meta( $post_id, $key, $_POST[ $key ] );
+            }
+        }
+        // Textarea / JSON fields
+        $textarea_keys = array( '_origins_tour_inclusions', '_origins_tour_exclusions', '_origins_tour_itinerary', '_origins_tour_hosts' );
+        foreach ( $textarea_keys as $key ) {
+            if ( isset( $_POST[ $key ] ) ) {
+                update_post_meta( $post_id, $key, sanitize_textarea_field( wp_unslash( $_POST[ $key ] ) ) );
             }
         }
     }
