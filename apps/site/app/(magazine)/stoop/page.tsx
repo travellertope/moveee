@@ -126,10 +126,6 @@ export default function StoopPage() {
         <div className="stp2-container">
           <div className="stp2-hero-grid">
             <div className="stp2-hero-copy">
-              <div className="stp2-pill">
-                <span className="stp2-pulse" />
-                Free to join &bull; 4–12 neighbors per group
-              </div>
               <h1 className="stp2-hero-h1">
                 A small group of people near you, <em>meeting every week.</em>
               </h1>
@@ -180,7 +176,6 @@ export default function StoopPage() {
       <section id="how-it-works" className="stp2-how">
         <div className="stp2-container">
           <div className="stp2-how-header">
-            <span className="stp2-eyebrow">How it works</span>
             <h2 className="stp2-section-h2">What a week looks like.</h2>
             <p className="stp2-section-sub">Designed to remove the friction of modern socialising. Consistency makes friendships effortless.</p>
           </div>
@@ -208,7 +203,6 @@ export default function StoopPage() {
         <div className="stp2-container">
           <div className="stp2-explore-top">
             <div>
-              <span className="stp2-eyebrow">Neighbourhood Directory</span>
               <h2 className="stp2-section-h2">Find a group near you.</h2>
               <p className="stp2-section-sub stp2-section-sub--narrow">Browse active circles in your area or start your own. Exact addresses stay private until you join.</p>
             </div>
@@ -285,7 +279,6 @@ export default function StoopPage() {
         <div className="stp2-container">
           <div className="stp2-hosting-grid">
             <div className="stp2-hosting-left">
-              <span className="stp2-eyebrow stp2-eyebrow--light">Community Led</span>
               <h2 className="stp2-section-h2 stp2-h2-light">One member hosts the group.</h2>
               <p className="stp2-hosting-p">
                 Every group has one volunteer host who sets the time, place, and capacity. If a host ever needs to step back, the group simply chooses someone else and carries on.
@@ -316,7 +309,6 @@ export default function StoopPage() {
       <section id="faq" className="stp2-faq">
         <div className="stp2-container stp2-container--narrow">
           <div className="stp2-faq-header">
-            <span className="stp2-eyebrow">Common Questions</span>
             <h2 className="stp2-section-h2">Questions people ask.</h2>
           </div>
           <div className="stp2-faq-list">
@@ -378,7 +370,6 @@ export default function StoopPage() {
 
             {modal.type === "join" && (
               <>
-                <span className="stp2-eyebrow">Free Membership</span>
                 <h3 className="stp2-modal-h3">Join {modal.group}</h3>
                 <p className="stp2-modal-p">Once approved by the host, you'll receive the exact meeting address and access to the group's weekly chat.</p>
                 <form className="stp2-modal-form" onSubmit={e => handleModalSubmit(e, "Request sent! The host will share the address shortly.")}>
@@ -392,7 +383,6 @@ export default function StoopPage() {
 
             {modal.type === "start-group" && (
               <>
-                <span className="stp2-eyebrow">Host a Stoop</span>
                 <h3 className="stp2-modal-h3">Start a group near you</h3>
                 <p className="stp2-modal-p">Your exact address stays hidden by default. Your group opens as soon as 4 neighbours join.</p>
                 <form className="stp2-modal-form" onSubmit={e => handleModalSubmit(e, "Your Stoop has been created! Share your link to reach 4 members.")}>
