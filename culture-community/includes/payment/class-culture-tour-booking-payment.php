@@ -421,6 +421,22 @@ class Culture_Tour_Booking_Payment {
             update_post_meta( $booking->tour_post_id, '_origins_tour_spots_booked', $booked + 1 );
         }
 
+        // Creator earnings — Option B payout model.
+        // The post author of the tour post is treated as the creator/planner.
+        if ( $booking->tour_post_id && class_exists( 'Culture_Creator_Earnings' ) ) {
+            $creator_id = (int) get_post_field( 'post_author', $booking->tour_post_id );
+            $gross      = (float) $booking->price_amount;
+            Culture_Creator_Earnings::record_tour_earning(
+                (int) $booking->id,
+                (int) $booking->tour_post_id,
+                $creator_id,
+                $gross,
+                (string) $booking->price_currency,
+                $gateway,
+                $reference
+            );
+        }
+
         // Gamification
         $user = get_user_by( 'email', $booking->attendee_email );
         if ( $user && class_exists( 'Culture_Gamification' ) ) {

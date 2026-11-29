@@ -144,6 +144,61 @@ class Culture_Creator_Earnings {
         );
     }
 
+    /**
+     * Record an earning for a confirmed tour booking (Option B payout model).
+     *
+     * Uses payment_reference for idempotency so it can coexist with RSVP
+     * earnings in the same table without hitting the UNIQUE KEY on rsvp_id.
+     * The rsvp_id column is reused as a source_id with a large offset
+     * (1 000 000 000 + booking_id) to keep it unique.
+     */
+    public static function record_tour_earning(
+        int    $booking_id,
+        int    $tour_post_id,
+        int    $creator_id,
+        float  $gross,
+        string $currency,
+        string $gateway,
+        string $tx_ref
+    ): void {
+        global $wpdb;
+
+        if ( $creator_id <= 0 || $gross <= 0 ) {
+            return;
+        }
+
+        // Idempotent by payment_reference.
+        $exists = $wpdb->get_var( $wpdb->prepare(
+            'SELECT id FROM ' . self::earnings_table() . ' WHERE payment_reference = %s LIMIT 1',
+            $tx_ref
+        ) );
+        if ( $exists ) {
+            return;
+        }
+
+        $fee_rate = self::platform_fee_rate();
+        $fee      = round( $gross * $fee_rate, 2 );
+        $net      = round( $gross - $fee, 2 );
+
+        $wpdb->insert(
+            self::earnings_table(),
+            [
+                'creator_id'        => $creator_id,
+                'event_id'          => $tour_post_id,
+                'rsvp_id'           => 1000000000 + $booking_id,
+                'payment_reference' => $tx_ref,
+                'gross_amount'      => $gross,
+                'platform_fee'      => $fee,
+                'net_amount'        => $net,
+                'currency'          => strtoupper( $currency ),
+                'gateway'           => $gateway,
+                'status'            => 'available',
+                'created_at'        => current_time( 'mysql' ),
+            ],
+            [ '%d', '%d', '%d', '%s', '%f', '%f', '%f', '%s', '%s', '%s', '%s' ]
+        );
+    }
+
     /* ── Balance ─────────────────────────────────────────────────────── */
 
     /**
