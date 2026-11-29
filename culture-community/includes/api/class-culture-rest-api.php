@@ -60,6 +60,9 @@ class Culture_REST_API {
         if ( is_array( $req_meta ) ) {
             $safe_meta_keys = array(
                 '_template_type'               => 'string',
+                '_linked_directory_id'         => 'int',
+                '_linked_directory_slug'       => 'string',
+                '_star_rating'                 => 'int',
                 '_event_date'                  => 'string',
                 '_event_end_date'              => 'string',
                 '_event_venue'                 => 'string',
