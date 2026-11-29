@@ -76,6 +76,44 @@
   --shadow-3: 0 34px 60px -18px rgba(20, 17, 13, .20), 0 14px 26px -12px rgba(197, 73, 31, .12);
 }
 
+/* ── Dark mode — mirrors the .cw-shell block in connect-globals.css so the
+   magazine section also responds to data-theme="dark". Both sides use the
+   same token names; the .cw-shell override in connect-globals is more
+   specific and wins within the connect shell, keeping values identical. ── */
+:root[data-theme="dark"] {
+  --paper:       #242018;
+  --paper-warm:  #1a1612;
+  --paper-deep:  #2d2820;
+  --ink:         #f3ece0;
+  --ink-soft:    #d4c9b8;
+  --mute:        #9e9288;
+  --rule:        rgba(61, 53, 48, 0.6);
+  --rule-strong: rgba(243, 236, 224, .15);
+  --ochre:       #954f49;
+  --ochre-deep:  #7d4944;
+  --gold:        #c9963f;
+  color-scheme: dark;
+}
+
+/* System dark preference — fires before React sets data-theme, preventing
+   a light flash on first load for users who have never visited before. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper:       #242018;
+    --paper-warm:  #1a1612;
+    --paper-deep:  #2d2820;
+    --ink:         #f3ece0;
+    --ink-soft:    #d4c9b8;
+    --mute:        #9e9288;
+    --rule:        rgba(61, 53, 48, 0.6);
+    --rule-strong: rgba(243, 236, 224, .15);
+    --ochre:       #954f49;
+    --ochre-deep:  #7d4944;
+    --gold:        #c9963f;
+    color-scheme: dark;
+  }
+}
+
 @layer base {
   * { margin: 0; padding: 0; box-sizing: border-box; }
   html { scroll-behavior: smooth; font-size: 15px; }
