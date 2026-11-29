@@ -2310,22 +2310,20 @@ class Culture_Post_Types {
             );
         }
 
-        // Textarea fields (Moveee-journey-specific)
+        // Plain-text textarea fields
         $textarea_fields = array(
-            '_origins_tour_inclusions' => array( 'label' => 'What&#39;s Included',  'rows' => 3, 'placeholder' => 'What is included in the tour price' ),
-            '_origins_tour_exclusions' => array( 'label' => 'Not Included',          'rows' => 3, 'placeholder' => 'What is NOT included (flights, etc.)' ),
-            '_origins_tour_itinerary'  => array( 'label' => 'Itinerary (JSON)',      'rows' => 8, 'placeholder' => '[{"dayNumber":"1","dayTitle":"Arrival","dayLocation":"Lagos","dayDescription":"...","activities":[{"activityTime":"14:00","activityTitle":"...","activityDescription":"...","activityType":"cultural"}]}]' ),
-            '_origins_tour_hosts'      => array( 'label' => 'Hosts (JSON)',          'rows' => 5, 'placeholder' => '[{"hostName":"...","hostRole":"Guide","hostBio":"...","hostImageUrl":"https://..."}]' ),
+            '_origins_tour_inclusions' => array( 'label' => "What's Included", 'rows' => 3, 'placeholder' => 'What is included in the tour price' ),
+            '_origins_tour_exclusions' => array( 'label' => 'Not Included',     'rows' => 3, 'placeholder' => 'What is NOT included (e.g. flights, visa fees)' ),
         );
         foreach ( $textarea_fields as $key => $cfg ) {
             $val = esc_textarea( get_post_meta( $post->ID, $key, true ) );
             printf(
-                '<tr><th scope="row" style="width:160px;padding:8px 10px;vertical-align:top"><label for="%1$s">%2$s</label></th><td style="padding:8px 0"><textarea id="%1$s" name="%1$s" rows="%3$d" placeholder="%4$s" class="widefat" style="font-family:monospace;font-size:12px">%5$s</textarea></td></tr>',
-                esc_attr( $key ), $cfg['label'], (int) $cfg['rows'], esc_attr( $cfg['placeholder'] ), $val
+                '<tr><th scope="row" style="width:160px;padding:8px 10px;vertical-align:top"><label for="%1$s">%2$s</label></th><td style="padding:8px 0"><textarea id="%1$s" name="%1$s" rows="%3$d" placeholder="%4$s" class="widefat">%5$s</textarea></td></tr>',
+                esc_attr( $key ), esc_html( $cfg['label'] ), (int) $cfg['rows'], esc_attr( $cfg['placeholder'] ), $val
             );
         }
         echo '</tbody></table>';
-        echo '<p style="margin:8px 0 0;font-size:11px;color:#646970;">Set the Featured Image to add a tour photo. Itinerary and Hosts are only needed for Moveee-produced journeys (source = Moveee Journey).</p>';
+        echo '<p style="margin:8px 0 0;font-size:11px;color:#646970;">Set the Featured Image to add a tour photo.</p>';
     }
 
     public static function save_origins_tour_meta( $post_id, $post ) {
@@ -2350,7 +2348,7 @@ class Culture_Post_Types {
             }
         }
         // Textarea / JSON fields
-        $textarea_keys = array( '_origins_tour_inclusions', '_origins_tour_exclusions', '_origins_tour_itinerary', '_origins_tour_hosts' );
+        $textarea_keys = array( '_origins_tour_inclusions', '_origins_tour_exclusions' );
         foreach ( $textarea_keys as $key ) {
             if ( isset( $_POST[ $key ] ) ) {
                 update_post_meta( $post_id, $key, sanitize_textarea_field( wp_unslash( $_POST[ $key ] ) ) );
