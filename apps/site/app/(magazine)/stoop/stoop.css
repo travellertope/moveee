@@ -744,6 +744,64 @@
 .stp2-form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .stp2-checkbox-label { flex-direction: row !important; align-items: center !important; gap: 8px !important; font-weight: 400 !important; }
 
+/* Auth modal extras */
+.stp2-otp-error {
+  font-size: 0.875rem;
+  color: #c0392b;
+  margin: -8px 0 0;
+}
+.stp2-otp-input {
+  letter-spacing: 0.15em;
+  font-size: 1.25rem !important;
+  text-align: center;
+}
+.stp2-modal-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 20px 0 16px;
+  color: var(--stp2-stone-300);
+  font-size: 0.8125rem;
+}
+.stp2-modal-divider::before,
+.stp2-modal-divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--stp2-stone-200);
+}
+.stp2-btn-google {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  padding: 11px 20px;
+  border: 1.5px solid var(--stp2-stone-200);
+  border-radius: var(--radius-lg, 6px);
+  background: #fff;
+  color: var(--stp2-stone-900);
+  font-family: inherit;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+}
+.stp2-btn-google:hover { border-color: var(--stp2-stone-300); background: var(--stp2-stone-100); }
+.stp2-modal-back {
+  display: block;
+  margin-top: 16px;
+  background: none;
+  border: none;
+  color: var(--stp2-muted);
+  font-family: inherit;
+  font-size: 0.875rem;
+  cursor: pointer;
+  padding: 0;
+  text-align: left;
+}
+.stp2-modal-back:hover { color: var(--stp2-stone-900); }
+
 /* ── TOAST ── */
 .stp2-toast {
   position: fixed;

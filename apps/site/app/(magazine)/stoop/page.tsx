@@ -1,6 +1,8 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
+import { useSession, signIn } from "next-auth/react";
+import { useRouter } from "next/navigation";
 import {
   ArrowRight, ArrowUpRight, CalendarCheck, Disc3, Sparkles,
   Home, Users, ShieldCheck, Accessibility, MapPin, Search,
@@ -26,9 +28,12 @@ const faqs = [
   { q: "What happens between meetings?", a: "Each Stoop has its own dedicated space in the app where members share links, book recommendations, recipes, and organise weekend outings until the next weekly meetup." },
 ];
 
-type ModalType = "join" | "start-group" | "signin" | null;
+type ModalType = "join" | "start-group" | "auth" | null;
 
 export default function StoopPage() {
+  const { data: session } = useSession();
+  const router = useRouter();
+
   const [mobileOpen, setMobileOpen] = useState(false);
   const [modal, setModal] = useState<{ type: ModalType; group?: string }>({ type: null });
   const [openFaqs, setOpenFaqs] = useState<Set<number>>(new Set());
@@ -36,6 +41,14 @@ export default function StoopPage() {
   const [dayFilter, setDayFilter] = useState("all");
   const [toast, setToast] = useState("");
   const [toastVisible, setToastVisible] = useState(false);
+
+  // OTP auth state
+  const [otpStep, setOtpStep] = useState<"email" | "code">("email");
+  const [otpEmail, setOtpEmail] = useState("");
+  const [otpCode, setOtpCode] = useState("");
+  const [otpLoading, setOtpLoading] = useState(false);
+  const [otpError, setOtpError] = useState("");
+  const [pendingUrl, setPendingUrl] = useState<string | null>(null);
 
   const showToast = useCallback((msg: string) => {
     setToast(msg);
@@ -49,6 +62,20 @@ export default function StoopPage() {
 
   function closeModal() {
     setModal({ type: null });
+    setOtpStep("email");
+    setOtpEmail("");
+    setOtpCode("");
+    setOtpError("");
+    setPendingUrl(null);
+  }
+
+  function openAuthModal(afterUrl?: string) {
+    setPendingUrl(afterUrl ?? null);
+    setOtpStep("email");
+    setOtpEmail("");
+    setOtpCode("");
+    setOtpError("");
+    setModal({ type: "auth" });
   }
 
   function toggleFaq(i: number) {
@@ -59,10 +86,52 @@ export default function StoopPage() {
     });
   }
 
-  function handleModalSubmit(e: React.FormEvent, msg: string) {
+  async function handleOtpRequest(e: React.FormEvent) {
     e.preventDefault();
-    closeModal();
-    showToast(msg);
+    setOtpError("");
+    setOtpLoading(true);
+    try {
+      const res = await fetch("/api/auth/magic-otp/request", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: otpEmail.trim() }),
+      });
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        throw new Error((data as any).message ?? "Failed to send code. Try again.");
+      }
+      setOtpStep("code");
+    } catch (err: any) {
+      setOtpError(err.message ?? "Something went wrong.");
+    } finally {
+      setOtpLoading(false);
+    }
+  }
+
+  async function handleOtpVerify(e: React.FormEvent) {
+    e.preventDefault();
+    setOtpError("");
+    setOtpLoading(true);
+    try {
+      const result = await signIn("credentials", {
+        otpEmail: otpEmail.trim(),
+        otpCode: otpCode.trim(),
+        redirect: false,
+      });
+      if (result?.error || !result?.ok) {
+        throw new Error("That code didn't match. Check your email and try again.");
+      }
+      if (pendingUrl) {
+        router.push(pendingUrl);
+      } else {
+        closeModal();
+        showToast("You're in! Welcome to Stoop.");
+      }
+    } catch (err: any) {
+      setOtpError(err.message ?? "Sign-in failed. Try again.");
+    } finally {
+      setOtpLoading(false);
+    }
   }
 
   const filtered = stoopGroups.filter(g => {
@@ -98,8 +167,8 @@ export default function StoopPage() {
           </nav>
 
           <div className="stp2-nav-actions">
-            <button className="stp2-btn-ghost" onClick={() => openModal("signin")}>Sign in</button>
-            <button className="stp2-btn-dark" onClick={() => openModal("start-group")}>Get Started</button>
+            <button className="stp2-btn-ghost" onClick={() => session ? router.push("/stoop") : openAuthModal()}>Sign in</button>
+            <button className="stp2-btn-dark" onClick={() => session ? router.push("/cluster/create") : openModal("start-group")}>Get Started</button>
           </div>
 
           <button className="stp2-mobile-toggle" onClick={() => setMobileOpen(v => !v)} aria-label="Menu">
@@ -114,8 +183,8 @@ export default function StoopPage() {
             <a href="#hosting" className="stp-mobile-link">Hosting</a>
             <a href="#faq" className="stp-mobile-link">FAQ</a>
             <div className="stp2-mobile-actions">
-              <button onClick={() => { openModal("signin"); setMobileOpen(false); }}>Sign in</button>
-              <button className="dark" onClick={() => { openModal("start-group"); setMobileOpen(false); }}>Get Started</button>
+              <button onClick={() => { setMobileOpen(false); session ? router.push("/stoop") : openAuthModal(); }}>Sign in</button>
+              <button className="dark" onClick={() => { setMobileOpen(false); session ? router.push("/cluster/create") : openModal("start-group"); }}>Get Started</button>
             </div>
           </div>
         )}
@@ -136,7 +205,7 @@ export default function StoopPage() {
                 <a href="#explore" className="stp2-btn-dark stp2-btn-lg">
                   Find a group near you <ArrowRight size={16} />
                 </a>
-                <button className="stp2-btn-outline stp2-btn-lg" onClick={() => openModal("start-group")}>
+                <button className="stp2-btn-outline stp2-btn-lg" onClick={() => session ? router.push("/cluster/create") : openModal("start-group")}>
                   Start a Stoop
                 </button>
               </div>
@@ -231,7 +300,7 @@ export default function StoopPage() {
             {filtered.length === 0 ? (
               <div className="stp2-empty-state">
                 <p>No matching groups found.</p>
-                <button onClick={() => openModal("start-group")}>Start this group yourself →</button>
+                <button onClick={() => session ? router.push("/cluster/create") : openModal("start-group")}>Start this group yourself →</button>
               </div>
             ) : filtered.map(g => {
               const forming = g.spotsFilled < 4;
@@ -255,7 +324,7 @@ export default function StoopPage() {
                       <span>{g.venueType}</span>
                       {g.stepFree && <span className="stp2-step-free">Step-free</span>}
                     </div>
-                    <button className="stp2-btn-dark stp2-btn-sm" onClick={() => openModal("join", g.name)}>
+                    <button className="stp2-btn-dark stp2-btn-sm" onClick={() => session ? router.push("/stoop") : openModal("join", g.name)}>
                       Request Spot
                     </button>
                   </div>
@@ -269,7 +338,7 @@ export default function StoopPage() {
               <h3>Don't see a Stoop in your immediate area?</h3>
               <p>Start a new group in under two minutes. It stays private until at least 4 neighbors join.</p>
             </div>
-            <button className="stp2-btn-dark" onClick={() => openModal("start-group")}>Start a Group</button>
+            <button className="stp2-btn-dark" onClick={() => session ? router.push("/cluster/create") : openModal("start-group")}>Start a Group</button>
           </div>
         </div>
       </section>
@@ -283,7 +352,7 @@ export default function StoopPage() {
               <p className="stp2-hosting-p">
                 Every group has one volunteer host who sets the time, place, and capacity. If a host ever needs to step back, the group simply chooses someone else and carries on.
               </p>
-              <button className="stp2-btn-terra" onClick={() => openModal("start-group")}>
+              <button className="stp2-btn-terra" onClick={() => session ? router.push("/cluster/create") : openModal("start-group")}>
                 Become a Host <ArrowUpRight size={16} />
               </button>
             </div>
@@ -371,42 +440,107 @@ export default function StoopPage() {
             {modal.type === "join" && (
               <>
                 <h3 className="stp2-modal-h3">Join {modal.group}</h3>
-                <p className="stp2-modal-p">Once approved by the host, you'll receive the exact meeting address and access to the group's weekly chat.</p>
-                <form className="stp2-modal-form" onSubmit={e => handleModalSubmit(e, "Request sent! The host will share the address shortly.")}>
-                  <label>Your Name<input type="text" required placeholder="Alex Rivera" /></label>
-                  <label>Email Address<input type="email" required placeholder="alex@example.com" /></label>
-                  <label>What have you been reading, watching, or listening to lately?<textarea rows={2} required placeholder="Say hello to the group..." /></label>
-                  <button type="submit" className="stp2-btn-dark stp2-btn-full">Send Join Request</button>
-                </form>
+                <p className="stp2-modal-p">Once a host approves your request you'll get the exact meeting address and access to the group's weekly space in the app.</p>
+                <button
+                  className="stp2-btn-dark stp2-btn-full"
+                  style={{ marginTop: 20 }}
+                  onClick={() => openAuthModal("/stoop")}
+                >
+                  Sign in to continue <ArrowRight size={16} />
+                </button>
               </>
             )}
 
             {modal.type === "start-group" && (
               <>
-                <h3 className="stp2-modal-h3">Start a group near you</h3>
-                <p className="stp2-modal-p">Your exact address stays hidden by default. Your group opens as soon as 4 neighbours join.</p>
-                <form className="stp2-modal-form" onSubmit={e => handleModalSubmit(e, "Your Stoop has been created! Share your link to reach 4 members.")}>
-                  <label>Group Name<input type="text" required placeholder="e.g. Cedar Park Sunday Coffee" /></label>
-                  <div className="stp2-form-row">
-                    <label>Neighbourhood<input type="text" required placeholder="e.g. Downtown" /></label>
-                    <label>Max Capacity (2–20)<input type="number" min={2} max={20} defaultValue={8} required /></label>
-                  </div>
-                  <label className="stp2-checkbox-label">
-                    <input type="checkbox" /> This space has step-free access
-                  </label>
-                  <button type="submit" className="stp2-btn-dark stp2-btn-full">Create Stoop</button>
-                </form>
+                <h3 className="stp2-modal-h3">Start a Stoop near you</h3>
+                <p className="stp2-modal-p">You'll walk through a quick setup — your group name, meeting day, neighbourhood, and capacity. Your exact address stays hidden unless you choose to share it.</p>
+                <p className="stp2-modal-p" style={{ marginTop: 0 }}>Your group opens once at least 4 neighbours join.</p>
+                <button
+                  className="stp2-btn-dark stp2-btn-full"
+                  style={{ marginTop: 16 }}
+                  onClick={() => openAuthModal("/cluster/create")}
+                >
+                  Sign in to continue <ArrowRight size={16} />
+                </button>
               </>
             )}
 
-            {modal.type === "signin" && (
+            {modal.type === "auth" && (
               <>
-                <h3 className="stp2-modal-h3">Welcome back</h3>
-                <p className="stp2-modal-p">Sign in to view your weekly Stoop and group plans.</p>
-                <form className="stp2-modal-form" onSubmit={e => handleModalSubmit(e, "Magic sign-in link sent to your email!")}>
-                  <label>Email Address<input type="email" required placeholder="you@example.com" /></label>
-                  <button type="submit" className="stp2-btn-dark stp2-btn-full">Continue with Email</button>
-                </form>
+                <h3 className="stp2-modal-h3">
+                  {otpStep === "email" ? "Continue with email" : "Enter your code"}
+                </h3>
+                {otpStep === "email" ? (
+                  <>
+                    <p className="stp2-modal-p">Enter your email and we'll send you a 6-digit code. New to Moveee? We'll create your account automatically.</p>
+                    <form className="stp2-modal-form" onSubmit={handleOtpRequest}>
+                      <label>
+                        Email Address
+                        <input
+                          type="email"
+                          required
+                          autoFocus
+                          placeholder="you@example.com"
+                          value={otpEmail}
+                          onChange={e => setOtpEmail(e.target.value)}
+                          disabled={otpLoading}
+                        />
+                      </label>
+                      {otpError && <p className="stp2-otp-error">{otpError}</p>}
+                      <button type="submit" className="stp2-btn-dark stp2-btn-full" disabled={otpLoading}>
+                        {otpLoading ? "Sending…" : "Email me a code →"}
+                      </button>
+                    </form>
+                    <div className="stp2-modal-divider"><span>or</span></div>
+                    <button
+                      type="button"
+                      className="stp2-btn-google"
+                      onClick={() => signIn("google", { callbackUrl: pendingUrl ?? "/stoop" })}
+                    >
+                      <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
+                        <path fill="#4285F4" d="M17.64 9.2045c0-.6381-.0573-1.2518-.1636-1.8409H9v3.4814h4.8436c-.2086 1.125-.8427 2.0782-1.7959 2.7164v2.2581h2.9087c1.7018-1.5668 2.6836-3.874 2.6836-6.615z"/>
+                        <path fill="#34A853" d="M9 18c2.43 0 4.4673-.8059 5.9564-2.1818l-2.9087-2.2581c-.8059.54-1.8368.8591-3.0477.8591-2.3436 0-4.3282-1.5831-5.0359-3.7104H.9573v2.3318C2.4382 15.9832 5.4818 18 9 18z"/>
+                        <path fill="#FBBC05" d="M3.9641 10.71c-.18-.54-.2823-1.1168-.2823-1.71s.1023-1.17.2823-1.71V4.9582H.9573C.3477 6.1731 0 7.5477 0 9s.3477 2.8268.9573 4.0418L3.9641 10.71z"/>
+                        <path fill="#EA4335" d="M9 3.5795c1.3214 0 2.5077.4541 3.4405 1.346l2.5813-2.5814C13.4632.8918 11.43 0 9 0 5.4818 0 2.4382 2.0168.9573 4.9582L3.9641 7.29C4.6718 5.1627 6.6564 3.5795 9 3.5795z"/>
+                      </svg>
+                      Continue with Google
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    <p className="stp2-modal-p">We sent a 6-digit code to <strong>{otpEmail}</strong>. It's valid for 10 minutes.</p>
+                    <form className="stp2-modal-form" onSubmit={handleOtpVerify}>
+                      <label>
+                        6-digit code
+                        <input
+                          type="text"
+                          inputMode="numeric"
+                          pattern="[0-9]*"
+                          maxLength={6}
+                          required
+                          autoFocus
+                          placeholder="123456"
+                          value={otpCode}
+                          onChange={e => setOtpCode(e.target.value.replace(/\D/g, ""))}
+                          disabled={otpLoading}
+                          className="stp2-otp-input"
+                        />
+                      </label>
+                      {otpError && <p className="stp2-otp-error">{otpError}</p>}
+                      <button type="submit" className="stp2-btn-dark stp2-btn-full" disabled={otpLoading}>
+                        {otpLoading ? "Signing in…" : "Sign in →"}
+                      </button>
+                    </form>
+                    <button
+                      type="button"
+                      className="stp2-modal-back"
+                      onClick={() => { setOtpStep("email"); setOtpError(""); setOtpCode(""); }}
+                    >
+                      ← Use a different email
+                    </button>
+                  </>
+                )}
               </>
             )}
           </div>
