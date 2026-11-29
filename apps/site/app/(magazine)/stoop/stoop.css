@@ -288,7 +288,7 @@
   max-width: 480px;
   margin: 0 0 32px;
 }
-.stp2-hero-ctas { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 20px; }
+.stp2-hero-ctas { display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-start; margin-bottom: 20px; }
 .stp2-hero-checks {
   display: flex;
   gap: 20px;
@@ -779,6 +779,8 @@
   .stp2-mobile-toggle { display: flex; }
   .stp2-hero { padding: 48px 0 64px; }
   .stp2-hero-grid { grid-template-columns: 1fr; gap: 40px; }
+  .stp2-hero-ctas { flex-direction: column; align-items: flex-start; }
+  .stp2-btn-dark, .stp2-btn-outline { width: auto; align-self: flex-start; }
   .stp2-steps { grid-template-columns: 1fr; }
   .stp2-groups-grid { grid-template-columns: 1fr; }
   .stp2-hosting-cards { grid-template-columns: 1fr 1fr; }
