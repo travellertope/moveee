@@ -168,7 +168,9 @@ export default function StoopPage() {
 
           <div className="stp2-nav-actions">
             <button className="stp2-btn-ghost" onClick={() => session ? router.push("/stoop") : openAuthModal()}>Sign in</button>
-            {!session && (
+            {session ? (
+              <button className="stp2-btn-dark" onClick={() => router.push("/stoop")}>Find Your Stoop</button>
+            ) : (
               <button className="stp2-btn-dark" onClick={() => openAuthModal("/stoop")}>Get Started</button>
             )}
           </div>
@@ -186,7 +188,9 @@ export default function StoopPage() {
             <a href="#faq" className="stp-mobile-link">FAQ</a>
             <div className="stp2-mobile-actions">
               <button onClick={() => { setMobileOpen(false); session ? router.push("/stoop") : openAuthModal(); }}>Sign in</button>
-              {!session && (
+              {session ? (
+                <button className="dark" onClick={() => { setMobileOpen(false); router.push("/stoop"); }}>Find Your Stoop</button>
+              ) : (
                 <button className="dark" onClick={() => { setMobileOpen(false); openAuthModal("/stoop"); }}>Get Started</button>
               )}
             </div>
