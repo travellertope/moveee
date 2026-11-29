@@ -251,6 +251,12 @@ export async function proxy(request: NextRequest) {
     return NextResponse.redirect(new URL('/feed', request.url), 301)
   }
 
+  // ── /journeys list retired → /origins (the unified Tours landing) ──
+  // Individual tour detail pages (/journeys/[slug]) are kept working.
+  if (pathname === '/journeys' || pathname === '/journeys/') {
+    return NextResponse.redirect(new URL('/origins', request.url), { status: 301 })
+  }
+
   // ── WordPress taxonomy archives ──────────────────────────────
   // /category/slug → /magazine?category=slug
   if (pathname.startsWith('/category/')) {

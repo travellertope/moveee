@@ -1761,6 +1761,59 @@
   background: var(--ochre);
 }
 
+.journey-bc-submit:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.journey-bc-error {
+  color: #c0392b;
+  font-size: 13px;
+  padding: 10px 14px;
+  background: rgba(192,57,43,0.08);
+  border-radius: var(--radius-md);
+  margin-top: 4px;
+}
+
+.journey-bc-terms {
+  font-size: 11px;
+  color: rgba(58,52,43,0.5);
+  line-height: 1.5;
+  margin-top: 12px;
+  text-align: center;
+}
+
+.journey-bc-deposit-toggle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  color: var(--ink);
+  cursor: pointer;
+  padding: 10px 0 2px;
+}
+
+.journey-bc-deposit-toggle input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--ochre);
+  flex-shrink: 0;
+}
+
+.journey-bc-sold-out {
+  background: rgba(58,52,43,0.06);
+  border-radius: var(--radius-lg);
+  padding: 28px 24px;
+  text-align: center;
+  margin: 16px 0;
+}
+
+.journey-bc-sold-out p {
+  margin: 0 0 8px;
+  font-size: 15px;
+  color: var(--ink);
+}
+
 .journey-bc-small {
   font-family: 'JetBrains Mono', monospace;
   font-size: 9px;

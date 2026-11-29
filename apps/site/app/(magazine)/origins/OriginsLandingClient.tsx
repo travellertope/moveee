@@ -4,118 +4,181 @@ import Link from "next/link";
 import { signIn } from "next-auth/react";
 import { useRouter } from "next/navigation";
 
-/* ── Static data ─────────────────────────────────────────── */
+/* ── Static fallback data (shown when CMS has no content yet) ────────────── */
 
-const TOURS = [
+const FALLBACK_TOURS = [
   {
     id: "1",
-    title: "Calabar Carnival & Cross River Expedition",
-    planner: "Tobi Oyelaran",
-    dates: "Dec 20–28, 2026",
-    location: "Calabar, Cross River",
-    price: "₦185,000",
-    deposit: "₦46,250",
-    type: "Weekend",
-    spots: "3 spots left",
+    title: "Idanre Hills Sunrise Hike & Cultural Walk",
+    planner: "Hosted by Ondo Roamers",
+    dates: "In 3 Weeks · Departs Ibadan & Akure",
+    location: "Ondo State",
+    price: "₦18,500",
+    deposit: "Lock with ₦3,700 deposit",
+    discount: "12% Member Off",
+    type: "Day Trip",
+    spots: "6 spots left",
     img: "",
   },
   {
     id: "2",
-    title: "Oke-Idanre Hills & Akure Heritage Trail",
-    planner: "Adaeze Chukwu",
-    dates: "Jan 10–12, 2027",
-    location: "Ondo / Akure",
-    price: "₦68,000",
-    deposit: "₦17,000",
-    type: "Day Trip",
-    spots: "8 spots left",
+    title: "Ikogosi Warm Springs & Arinta Waterfall Camp",
+    planner: "Hosted by Ekiti Trailblazers",
+    dates: "2 Days / 1 Night · Ekiti State",
+    location: "Ekiti State",
+    price: "₦45,000",
+    deposit: "Lock with ₦9,000 deposit",
+    discount: "15% Member Off",
+    type: "Weekend",
+    spots: "4 spots left",
     img: "",
   },
   {
     id: "3",
-    title: "Lagos Island Art Crawl + Lekki Market",
-    planner: "Femi Adeyemi",
-    dates: "Every 1st Saturday",
-    location: "Lagos Island",
-    price: "₦22,000",
-    deposit: "₦5,500",
-    type: "Day Trip",
-    spots: "12 spots left",
+    title: "Ouidah & Cotonou Coastal Road Escape",
+    planner: "Hosted by WestCoast Nomads",
+    dates: "3 Days · Departs Mile 2, Lagos",
+    location: "Benin / Cotonou",
+    price: "₦115,000",
+    deposit: "Lock with ₦23,000 deposit",
+    discount: "Pay Small-Small",
+    type: "West Africa",
+    spots: "8 spots left",
     img: "",
   },
 ];
 
-const STAYS = [
+const FALLBACK_STAYS = [
   {
     id: "1",
-    title: "Lagos Island Loft — Artsy En-Suite",
-    location: "Victoria Island, Lagos",
-    tier: "mid",
-    tierLabel: "Mid-range",
-    perks: "Air-con \xb7 Fast Wi-Fi \xb7 2 guests",
-    price: "₦28,000/night",
+    title: "The Palms Minimalist Studio",
+    location: "Yaba, Lagos",
+    tier: "budget",
+    tierLabel: "Under ₦25k/night",
+    perks: "24/7 Inverter · Fast Wi-Fi · Aesthetic Workspace",
+    price: "₦22,000 / night",
     locked: false,
   },
   {
     id: "2",
-    title: "Calabar Riverview Guesthouse",
-    location: "Calabar, Cross River",
-    tier: "budget",
-    tierLabel: "Budget",
-    perks: "Air-con \xb7 Self-catering \xb7 2 guests",
-    price: "₦14,500/night",
+    title: "Hilltop Terracotta Loft",
+    location: "Jericho, Ibadan",
+    tier: "mid",
+    tierLabel: "₦25k – ₦50k/night",
+    perks: "Sunset Balcony · Smart TV · Free Breakfast",
+    price: "₦35,000 / night",
     locked: false,
   },
   {
     id: "3",
-    title: "Abuja Group House — Nomad Special",
-    location: "Wuse 2, Abuja",
+    title: "Creekside 3-Bed Villa & Pool",
+    location: "Lekki Phase 1, Lagos",
     tier: "group",
-    tierLabel: "Group",
-    perks: "Air-con \xb7 Full kitchen \xb7 8+ guests",
-    price: "₦95,000/night",
+    tierLabel: "Group Staycation (6 Guests)",
+    perks: "Private Pool · PS5 · Board Games Included",
+    price: "₦85,000 / night (₦14k/person)",
     locked: true,
   },
 ];
 
-const ARTICLES = [
+const FALLBACK_ARTICLES = [
   {
     id: "1",
-    tag: "GUIDE",
+    tag: "CURATED GUIDE",
     tagStyle: "ori-article-tag--guide",
-    title: "How to Plan a 10-Day West Africa Trip Without a Travel Agent",
-    author: "Chinwe Obi",
-    readTime: "8 min read",
+    title: "7 Aesthetic Saturday Hangouts Under ₦10,000 You Didn’t Know Existed",
+    author: "Origins Editorial",
+    readTime: "6 min read",
     excerpt:
-      "From Accra to Dakar, the new wave of independent travel is about knowing the right people, not the right agencies. Here’s what actually works.",
+      "Tired of the same loud lounges? From quiet botanical gardens to hidden pottery studios and lakeside picnics, here is your exact Saturday blueprint...",
+    previewBody: "Most people think going out requires ₦50k minimum. In this issue of Moveee Origins, we mapped out 7 serene, aesthetic spots where transport, entry, and good food stay strictly under ₦10,000...",
   },
   {
     id: "2",
-    tag: "MEMOIR",
+    tag: "COMMUNITY MEMOIR",
     tagStyle: "ori-article-tag--memoir",
-    title: "My First Time at the Osun-Osogbo Festival — Nothing Could Have Prepared Me",
-    author: "Damilola Fashola",
-    readTime: "5 min read",
+    title: "\"I Took a Solo Bus to Osogbo Sacred Grove After Burning Out at Work\"",
+    author: "Temi O. (Member)",
+    readTime: "8 min read",
     excerpt:
-      "Every year I read about Osogbo and thought “next year.” Then next year finally came, and I realised I had been wildly underprepared.",
+      "For eight months, my life was Slack notifications and traffic. Here is what happened when I finally packed a small backpack and spent 48 hours offline...",
+    previewBody: "For eight months, my life was Slack notifications, generator noise, and staring at my ceiling on Sundays. Joining Tour Origins gave me the push to finally book a weekend out of town...",
   },
   {
     id: "3",
-    tag: "BLUEPRINT",
+    tag: "TRAVEL BLUEPRINT",
     tagStyle: "ori-article-tag--blueprint",
-    title: "The Origins City Insider Playbook: Calabar Edition",
+    title: "How to Plan a 3-Day West Africa Road Trip Without Losing Your Mind",
     author: "Origins Editorial",
-    readTime: "12 min read",
+    readTime: "5 min read",
     excerpt:
-      "The guesthouses the locals actually use. The spots that don’t make TripAdvisor. The contacts you’ll want saved before you land.",
+      "Border crossing tips, realistic currency budgets, safety checklists, and the exact coastal towns worth visiting from Lagos to Cotonou and Accra...",
+    previewBody: "Crossing borders in West Africa sounds intimidating until you have the right checklist. Here is our step-by-step breakdown of documents, safe transit hubs, and budget stays...",
   },
 ];
+
+/* ── CMS → component shape normalisers ───────────────────────────────────── */
+
+type TourItem = { id: string; title: string; planner: string; dates: string; location: string; price: string; deposit: string; discount: string; type: string; spots: string; img: string };
+type StayItem = { id: string; title: string; location: string; tier: string; tierLabel: string; perks: string; price: string; locked: boolean };
+type ArticleItem = { id: string; tag: string; tagStyle: string; title: string; author: string; readTime: string; excerpt: string; previewBody: string };
+
+function normaliseTour(node: any): TourItem {
+  return {
+    id: String(node.databaseId),
+    title: node.title || "",
+    planner: node.tourPlanner || "",
+    dates: node.tourDates || "",
+    location: node.tourLocation || "",
+    price: node.tourPrice || "",
+    deposit: node.tourDeposit || "",
+    discount: node.tourDiscount || "",
+    type: node.tourType || "Day Trip",
+    spots: node.tourSpots || "",
+    img: node.tourFeaturedImageUrl || "",
+  };
+}
+
+function normaliseStay(node: any): StayItem {
+  return {
+    id: String(node.databaseId),
+    title: node.title || "",
+    location: node.stayLocation || "",
+    tier: node.stayTier || "budget",
+    tierLabel: node.stayTierLabel || "",
+    perks: node.stayPerks || "",
+    price: node.stayPrice || "",
+    locked: Boolean(node.stayLocked),
+  };
+}
+
+// WP tag slugs → display label + CSS modifier for the article tag chip
+const TAG_SLUG_MAP: Record<string, { label: string; style: string }> = {
+  "curated-guide":    { label: "CURATED GUIDE",    style: "ori-article-tag--guide" },
+  "community-memoir": { label: "COMMUNITY MEMOIR",  style: "ori-article-tag--memoir" },
+  "travel-blueprint": { label: "TRAVEL BLUEPRINT",  style: "ori-article-tag--blueprint" },
+};
+
+function normaliseJournalPost(node: any): ArticleItem {
+  const firstTag = node.tags?.nodes?.[0]?.slug || "";
+  const tagCfg = TAG_SLUG_MAP[firstTag] ?? { label: firstTag.toUpperCase().replace(/-/g, " ") || "ORIGINS JOURNAL", style: "ori-article-tag--guide" };
+  return {
+    id: String(node.databaseId || node.id),
+    tag: tagCfg.label,
+    tagStyle: tagCfg.style,
+    title: node.title || "",
+    author: node.author?.node?.name || "Origins Editorial",
+    readTime: node.readTime || "",
+    excerpt: node.excerpt ? node.excerpt.replace(/<[^>]+>/g, "").trim() : "",
+    previewBody: node.excerpt ? node.excerpt.replace(/<[^>]+>/g, "").trim() : "",
+  };
+}
 
 const PILLARS = [
   {
     iconClass: "ori-pillar-icon--emerald",
-    title: "Vetted by people who travel",
-    body: "Every tour and stay on Origins passes a human review by community members who have been there. No bots, no paid placements.",
+    title: "Vetted Partner Tours",
+    body: "No risky random Instagram planners. Book curated hikes, beach camps & road trips hosted by Moveee-verified tour partners with member discounts.",
     icon: (
       <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.75}>
         <path strokeLinecap="round" strokeLinejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -124,18 +187,8 @@ const PILLARS = [
   },
   {
     iconClass: "ori-pillar-icon--brand",
-    title: "Travel with your people",
-    body: "Origins trips are small-group, culture-led experiences. The people around the table will get the references, share the playlist, and understand the vibe.",
-    icon: (
-      <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.75}>
-        <path strokeLinecap="round" strokeLinejoin="round" d="M15 19.128a9.38 9.38 0 002.625.372 9.337 9.337 0 004.121-.952 4.125 4.125 0 00-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 018.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0111.964-3.07M12 6.375a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zm8.25 2.25a2.625 2.625 0 11-5.25 0 2.625 2.625 0 015.25 0z" />
-      </svg>
-    ),
-  },
-  {
-    iconClass: "ori-pillar-icon--amber",
-    title: "Pay as you go",
-    body: "Lock in your spot with 25% down. Pay the rest in installments before the trip. No big upfront commitment, no stress.",
+    title: "Pay Small-Small Wallet",
+    body: "Don't let lump-sum costs stop you. Lock in your seat on any vetted partner tour with a 20%–40% deposit and pay bit by bit before departure.",
     icon: (
       <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.75}>
         <path strokeLinecap="round" strokeLinejoin="round" d="M2.25 18.75a60.07 60.07 0 0115.797 2.101c.727.198 1.453-.342 1.453-1.096V18.75M3.75 4.5v.75A.75.75 0 013 6h-.75m0 0v-.375c0-.621.504-1.125 1.125-1.125H20.25M2.25 6v9m18-10.5v.75c0 .414.336.75.75.75h.75m-1.5-1.5h.375c.621 0 1.125.504 1.125 1.125v9.75c0 .621-.504 1.125-1.125 1.125h-.375m1.5-1.5H21a.75.75 0 00-.75.75v.75m0 0H3.75m0 0h-.375a1.125 1.125 0 01-1.125-1.125V15m1.5 1.5v-.75A.75.75 0 003 15h-.75M15 10.5a3 3 0 11-6 0 3 3 0 016 0zm3 0h.008v.008H18V10.5zm-12 0h.008v.008H6V10.5z" />
@@ -143,9 +196,19 @@ const PILLARS = [
     ),
   },
   {
+    iconClass: "ori-pillar-icon--amber",
+    title: "Price-Filtered Short-Stays",
+    body: "Stop scrolling endlessly. Browse our vetted directory of aesthetic short-lets & boutique hotels filtered strictly by your budget.",
+    icon: (
+      <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.75}>
+        <path strokeLinecap="round" strokeLinejoin="round" d="M2.25 12l8.954-8.955c.44-.439 1.152-.439 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75M8.25 21h8.25" />
+      </svg>
+    ),
+  },
+  {
     iconClass: "ori-pillar-icon--sky",
-    title: "The Origins Journal",
-    body: "In-depth travel guides, city insider playbooks, and member stories. Practical knowledge, beautifully written.",
+    title: "Moveee Origins Journal",
+    body: "Get weekly insider city guides, hidden gem spotlights, and raw, inspiring travel memoirs written by fellow young explorers.",
     icon: (
       <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.75}>
         <path strokeLinecap="round" strokeLinejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25" />
@@ -156,51 +219,48 @@ const PILLARS = [
 
 const FAQS = [
   {
-    q: "What is Tour Origins?",
+    q: "How does \"Pay Small-Small\" work with Vetted Partner Tours?",
     a: (
       <div className="ori-faq-answer">
-        Tour Origins is a Moveee community for travellers who want curated, group travel experiences within Nigeria and West Africa — plus vetted short-stay accommodation and practical travel journalism. It’s not an agency; it’s a community run by and for people who actually travel.
+        For any Vetted Partner Tour departing at least 3 weeks out, you can lock in your seat with a 20%–40% initial deposit into your Tour Origins Travel Wallet, then top up weekly or on payday. Your funds stay safely in escrow with The Moveee until your balance is complete 7 days before departure.
       </div>
     ),
   },
   {
-    q: "How does the installment payment work?",
+    q: "What happens if I cancel or can’t complete my Pay Small-Small balance?",
     a: (
       <div className="ori-faq-answer">
-        <p>When you book a tour or stay, you pay a 25% deposit to lock in your spot. The remaining balance goes into instalments before the trip date:</p>
+        <p>We keep it fair for both you and our vetted planners:</p>
         <ul>
-          <li>Deposit (25%): paid at booking</li>
-          <li>Instalment 1 (25%): 60 days before the trip</li>
-          <li>Instalment 2 (25%): 30 days before the trip</li>
-          <li>Final balance (25%): 14 days before the trip</li>
+          <li><strong>14+ days before trip:</strong> Get <strong>100% Travel Wallet Credit</strong> (valid 12 months on any tour) or a <strong>90% cash refund</strong>.</li>
+          <li><strong>7–13 days before trip:</strong> Get <strong>75% Travel Wallet Credit</strong> (or 50% cash refund).</li>
+          <li><strong>Free Seat Transfer:</strong> Up to 48 hours before departure, transfer your spot to a friend or waitlist member at no cost!</li>
+          <li><strong>Planner Cancellation:</strong> Instant <strong>100% cash refund</strong> or <strong>105% Wallet Credit</strong> from escrow.</li>
         </ul>
-        <p>Exact schedules vary per trip and are shown at checkout.</p>
       </div>
     ),
   },
   {
-    q: "What are the Origins membership tiers?",
+    q: "How do you vet Partner Tours?",
     a: (
       <div className="ori-faq-answer">
-        <p><strong>Insider (₦900/month):</strong> Community access, the Origins Journal, and early access to new trips.</p>
-        <p><strong>City Explorer (₦3,500/month):</strong> Everything in Insider plus the Short-Stay Vault and discounted booking fees.</p>
-        <p><strong>All-Access Nomad (₦15,000/month):</strong> Everything in City Explorer plus a dedicated trip concierge, priority spot-holds, and an Origins goodie bag on your first trip.</p>
+        Before any partner planner is listed on Tour Origins, The Moveee verifies their past trip track record, transport safety standards, emergency protocols, and transparent pricing—and negotiates exclusive member perks on your behalf.
       </div>
     ),
   },
   {
-    q: "Can I join as a tour planner or accommodation host?",
+    q: "Do I have to live in Lagos to join Tour Origins?",
     a: (
       <div className="ori-faq-answer">
-        Yes. If you run vetted group travel experiences or manage quality short-stay accommodation and want to list on Origins, apply via the partner application form. We review all applications and get back within 10 business days.
+        Not at all! While we host physical hangouts across major hubs (Lagos, Abuja, Ibadan, Ado-Ekiti, Port Harcourt, and South-West road trips), our <strong>vetted partner tours, Moveee Origins articles, travel memoirs, and price-filtered short-stay directory</strong> cover cities across Nigeria and West Africa.
       </div>
     ),
   },
   {
-    q: "Is Origins only for travel within Nigeria?",
+    q: "What if I want to come on a trip alone?",
     a: (
       <div className="ori-faq-answer">
-        For now, Origins focuses on Nigeria and broader West Africa — Ghana, Senegal, C\xf4te d’Ivoire, Benin, and Togo. We’ll expand to East and Southern Africa based on community demand.
+        Over 70% of our members join solo! Every Tour Origins outing and partner trip is designed with icebreakers, group games, and warm community hosts so you leave with genuine new friends.
       </div>
     ),
   },
@@ -296,7 +356,17 @@ function IconSuccess({ size = 36 }: { size?: number }) {
 }
 
 /* ── Component ───────────────────────────────────────────── */
-export default function OriginsLandingClient() {
+interface OriginsLandingClientProps {
+  tours?: any[];
+  stays?: any[];
+  journalPosts?: any[];
+}
+
+export default function OriginsLandingClient({ tours: toursProp, stays: staysProp, journalPosts: journalProp }: OriginsLandingClientProps = {}) {
+  const TOURS: TourItem[] = toursProp?.length ? toursProp.map(normaliseTour) : FALLBACK_TOURS;
+  const STAYS: StayItem[] = staysProp?.length ? staysProp.map(normaliseStay) : FALLBACK_STAYS;
+  const ARTICLES: ArticleItem[] = journalProp?.length ? journalProp.map(normaliseJournalPost) : FALLBACK_ARTICLES;
+
   const router = useRouter();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [modal, setModal] = useState<ModalState>("none");
@@ -305,7 +375,7 @@ export default function OriginsLandingClient() {
   const [yearly, setYearly] = useState(false);
   const [tourFilter, setTourFilter] = useState<TourFilter>("All");
   const [stayFilter, setStayFilter] = useState<StayFilter>("All");
-  const [activeArticle, setActiveArticle] = useState<typeof ARTICLES[0] | null>(null);
+  const [activeArticle, setActiveArticle] = useState<ArticleItem | null>(null);
   const [openFaq, setOpenFaq] = useState<number | null>(null);
 
   /* Join form state */
@@ -533,9 +603,10 @@ export default function OriginsLandingClient() {
           </Link>
 
           <ul className="ori-nav-links">
-            <li><a href="#tours">Tours</a></li>
-            <li><a href="#stays">Short-Stays</a></li>
-            <li><a href="#journal">Journal</a></li>
+            <li><a href="#why-join">Why Join</a></li>
+            <li><a href="#tours">Vetted Tours</a></li>
+            <li><a href="#stays">Short-Stay Vault</a></li>
+            <li><a href="#journal">Origins Journal</a></li>
             <li><a href="#pricing">Membership</a></li>
           </ul>
 
@@ -561,10 +632,11 @@ export default function OriginsLandingClient() {
 
         {mobileMenuOpen && (
           <div className="ori-mobile-nav">
-            <a href="#tours" onClick={() => setMobileMenuOpen(false)}>Tours</a>
-            <a href="#stays" onClick={() => setMobileMenuOpen(false)}>Short-Stays</a>
-            <a href="#journal" onClick={() => setMobileMenuOpen(false)}>Journal</a>
-            <a href="#pricing" onClick={() => setMobileMenuOpen(false)}>Membership</a>
+            <a href="#why-join" onClick={() => setMobileMenuOpen(false)}>Why Join</a>
+            <a href="#tours" onClick={() => setMobileMenuOpen(false)}>Vetted Partner Tours</a>
+            <a href="#stays" onClick={() => setMobileMenuOpen(false)}>Short-Stay Vault</a>
+            <a href="#journal" onClick={() => setMobileMenuOpen(false)}>Origins Journal</a>
+            <a href="#pricing" onClick={() => setMobileMenuOpen(false)}>Membership Tiers</a>
             <button
               style={{ background: "none", border: "none", cursor: "pointer", textAlign: "left", padding: "0.625rem 0", fontWeight: 700, color: "var(--ori-brand-deep)", fontFamily: "inherit", fontSize: "1rem" }}
               onClick={() => { setMobileMenuOpen(false); openJoin("insider"); }}
@@ -579,34 +651,28 @@ export default function OriginsLandingClient() {
       <section className="ori-hero">
         <div className="ori-hero-inner">
           <div>
-            <div>
-              <span className="ori-hero-badge">
-                <span className="ori-hero-badge-dot" />
-                Now open for 2026–27 season
-              </span>
-            </div>
+
 
             <h1 className="ori-hero-h1">
-              Travel Nigeria{" "}
-              <em>and beyond</em>{" "}
-              — with people who get it
+              Life is too big to live between your{" "}
+              <em>bedroom</em>{" "}
+              and your{" "}
+              <em>desk.</em>
             </h1>
 
             <p className="ori-hero-lead">
-              <strong>Tour Origins</strong> is the <strong>Moveee</strong> community for culture-first travellers.{" "}
-              <strong>Vetted group trips.</strong> Member-only short-stays. A Travel Wallet that lets you{" "}
-              <strong>pay in instalments</strong>. And a magazine full of insider guides written by people who actually live there.
+              Break free from the monotonous <strong>&ldquo;work, eat, scroll, sleep&rdquo;</strong> cycle. Join <strong>Tour Origins</strong>—the discovery &amp; travel club giving young people vetted partner tours with <strong>Pay Small-Small</strong> installments, price-filtered short-stays, and inspiring travel stories.
             </p>
 
             <div className="ori-hero-ctas">
               <button className="ori-btn ori-btn-primary" onClick={() => openJoin("insider")}>
+                Join the Club — ₦900/mo
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5}>
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M5 3l14 9-14 9V3z" />
                 </svg>
-                Join Tour Origins
               </button>
               <a href="#tours" className="ori-btn ori-btn-outline">
-                Browse Trips
+                Browse Vetted Tours
               </a>
             </div>
 
@@ -630,7 +696,7 @@ export default function OriginsLandingClient() {
                   +12
                 </div>
               </div>
-              <span>Join 16+ members already on upcoming trips</span>
+              <span>Joined by <strong>420+ young explorers</strong> tired of staying indoors.</span>
             </div>
           </div>
 
@@ -653,10 +719,10 @@ export default function OriginsLandingClient() {
                   <span className="ori-float-pay">Filling fast</span>
                 </div>
                 <div style={{ fontWeight: 700, fontSize: "0.9375rem", color: "var(--ori-forest-950)", marginTop: "0.25rem" }}>
-                  Calabar Carnival &amp; Cross River Expedition
+                  Ikogosi Warm Springs &amp; Arinta Waterfall
                 </div>
                 <div style={{ fontSize: "0.75rem", color: "var(--ori-stone-500)", marginTop: "0.25rem" }}>
-                  Dec 20–28 \xb7 9 days \xb7 From ₦185,000
+                  Lock seat with ₦9,000 deposit · Ekiti Trailblazers
                 </div>
               </div>
             </div>
@@ -665,20 +731,14 @@ export default function OriginsLandingClient() {
       </section>
 
       {/* ── Why Join (dark) ── */}
-      <section className="ori-problem">
+      <section className="ori-problem" id="why-join">
         <div className="ori-section-inner">
           <div className="ori-problem-heading">
-            <span className="ori-section-label ori-section-label--brand">
-              <svg width="12" height="12" viewBox="0 0 20 20" fill="currentColor">
-                <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
-              </svg>
-              Why Origins?
-            </span>
-            <h2 style={{ fontFamily: "\"Fraunces\", serif", fontSize: "clamp(1.875rem, 4vw, 3rem)", fontWeight: 700, lineHeight: 1.15, margin: "0.5rem 0 1rem", color: "white" }}>
-              Built for people who travel differently
+            <h2 style={{ fontFamily: "\"Fraunces\", serif", fontSize: "clamp(1.875rem, 4vw, 3rem)", fontWeight: 700, lineHeight: 1.15, margin: "0 0 1rem", color: "white" }}>
+              There are insane spots 30 minutes from your house you&apos;ve never seen.
             </h2>
             <p style={{ color: "rgba(253,251,247,.65)", fontSize: "1.0625rem", lineHeight: 1.65, maxWidth: "40rem", margin: "0 auto" }}>
-              Origins is a community product, not a booking platform. The people recommending trips have done them. The hosts have been vetted by members. Everything is editorially independent.
+              Not because you hate fun—but because adulting is exhausting, lump-sum trip bills hit hard, and the group chat never leaves the planning stage.
             </p>
           </div>
           <div className="ori-pillars">
@@ -698,14 +758,8 @@ export default function OriginsLandingClient() {
         <div className="ori-section-inner">
           <div style={{ display: "flex", flexDirection: "column", gap: "1.5rem", marginBottom: "2rem" }}>
             <div>
-              <span className="ori-section-label ori-section-label--emerald">
-                <svg width="12" height="12" viewBox="0 0 20 20" fill="currentColor">
-                  <path fillRule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clipRule="evenodd" />
-                </svg>
-                Upcoming Trips
-              </span>
-              <h2 className="ori-section-h2">Vetted Origins Tours</h2>
-              <p className="ori-section-lead">Each experience is planned and led by a community-vetted trip planner. Small groups. Clear itineraries. Zero surprises.</p>
+              <h2 className="ori-section-h2">Vetted Partner Tours</h2>
+              <p className="ori-section-lead">We audit independent tour planners for safety and transparency—and let you lock in your seat with a <strong>Pay Small-Small</strong> deposit held safely in escrow until trip week.</p>
             </div>
             <div className="ori-filters">
               {(["All", "Day Trip", "Weekend", "West Africa"] as TourFilter[]).map((f) => (
@@ -722,25 +776,25 @@ export default function OriginsLandingClient() {
                 <div className="ori-card-img">
                   <div style={{ width: "100%", height: "100%", background: "linear-gradient(135deg, #163020 0%, #0f2318 100%)" }} />
                   <div className="ori-card-img-badge">
-                    <IconShield size={12} /> Vetted
+                    <IconShield size={12} /> Vetted Partner
                   </div>
-                  <div className="ori-card-discount-badge">{tour.type}</div>
+                  <div className="ori-card-discount-badge">{tour.discount}</div>
                 </div>
                 <div className="ori-card-body">
-                  <p className="ori-card-planner">Led by {tour.planner}</p>
+                  <p className="ori-card-planner">{tour.planner}</p>
                   <h3 className="ori-card-title">{tour.title}</h3>
                   <div className="ori-card-date">
                     <IconCal size={12} />
-                    {tour.dates} \xb7 {tour.location}
+                    {tour.dates}
                   </div>
                   <div className="ori-deposit-box">
                     <IconWallet size={12} />
-                    Book with {tour.deposit} deposit
+                    {tour.deposit}
                   </div>
                   <div className="ori-card-footer">
                     <div>
                       <div className="ori-card-price">{tour.price}</div>
-                      <div className="ori-card-spots">⚠ {tour.spots}</div>
+                      <div className="ori-card-spots">{tour.spots}</div>
                     </div>
                     <button className="ori-card-cta-btn" onClick={() => openJoin("insider")}>Book Trip</button>
                   </div>
@@ -756,10 +810,10 @@ export default function OriginsLandingClient() {
                 <IconWallet size={10} /> Origins Travel Wallet
               </span>
               <h3 style={{ fontFamily: "\"Fraunces\", serif", fontSize: "1.5rem", fontWeight: 700, color: "var(--ori-forest-950)", margin: "0.5rem 0 0.25rem" }}>
-                Pay Small-Small — not all at once
+                How Installments &amp; Refunds Work
               </h3>
               <button style={{ background: "none", border: "none", color: "var(--ori-brand-deep)", fontWeight: 700, cursor: "pointer", fontSize: "0.875rem", fontFamily: "inherit", padding: 0 }} onClick={() => setModal("policy")}>
-                Read the payment policy →
+                View Full Refund &amp; Escrow Rules →
               </button>
             </div>
             <div className="ori-pss-steps">
@@ -781,10 +835,10 @@ export default function OriginsLandingClient() {
           <div className="ori-partner-callout">
             <div>
               <p style={{ fontWeight: 700, fontSize: "0.875rem", color: "rgb(5,150,105)", margin: "0 0 0.25rem" }}>
-                Are you a trip planner or group travel organiser?
+                Are you an independent tour planner?
               </p>
               <p style={{ fontSize: "0.875rem", color: "var(--ori-stone-600)", margin: 0 }}>
-                List your experiences on Tour Origins and reach our community of culture-first travellers.
+                Apply to get Moveee-vetted, offer Pay Small-Small via our escrow, and reach 420+ active young travelers.
               </p>
             </div>
             <button className="ori-partner-callout-btn" onClick={() => setModal("partner")}>
@@ -799,14 +853,8 @@ export default function OriginsLandingClient() {
         <div className="ori-section-inner">
           <div style={{ display: "flex", flexDirection: "column", gap: "1.5rem", marginBottom: "2rem" }}>
             <div>
-              <span className="ori-section-label ori-section-label--brand">
-                <svg width="12" height="12" viewBox="0 0 20 20" fill="currentColor">
-                  <path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z" />
-                </svg>
-                Short-Stay Vault
-              </span>
-              <h2 className="ori-section-h2">Member-only accommodation picks</h2>
-              <p className="ori-section-lead">Every listing in the Vault has been reviewed by an Origins member. No spam, no ghostings — real places, real feedback.</p>
+              <h2 className="ori-section-h2">The Vetted Short-Stay Vault</h2>
+              <p className="ori-section-lead">Test-drive our price-point filter. Every stay is inspected for safety, aesthetics, power, and honest pricing—updated weekly for members.</p>
             </div>
             <div className="ori-filters">
               {(["All", "Budget", "Mid", "Group"] as StayFilter[]).map((f) => (
@@ -862,12 +910,12 @@ export default function OriginsLandingClient() {
                 <IconLock size={22} />
               </div>
               <div>
-                <p style={{ fontWeight: 700, fontSize: "1rem", color: "var(--ori-forest-950)", margin: "0 0 0.25rem" }}>Unlock the full Short-Stay Vault</p>
-                <p style={{ fontSize: "0.875rem", color: "var(--ori-stone-600)", margin: 0 }}>City Explorer membership gives you access to all 40+ vetted listings across Nigeria and West Africa.</p>
+                <p style={{ fontWeight: 700, fontSize: "1rem", color: "var(--ori-forest-950)", margin: "0 0 0.25rem" }}>Want direct host contacts + 150+ vetted stays across Nigeria?</p>
+                <p style={{ fontSize: "0.875rem", color: "var(--ori-stone-600)", margin: 0 }}>Unlock the full live database &amp; member discounts starting at just ₦900/month.</p>
               </div>
             </div>
-            <button className="ori-btn ori-btn-primary ori-btn-sm" style={{ borderRadius: "0.75rem", padding: "0.75rem 1.25rem", whiteSpace: "nowrap", flexShrink: 0 }} onClick={() => openJoin("explorer")}>
-              Join as City Explorer — ₦3,500/mo
+            <button className="ori-btn ori-btn-primary ori-btn-sm" style={{ borderRadius: "0.75rem", padding: "0.75rem 1.25rem", whiteSpace: "nowrap", flexShrink: 0 }} onClick={() => openJoin("insider")}>
+              Unlock Full Directory
             </button>
           </div>
         </div>
@@ -877,14 +925,8 @@ export default function OriginsLandingClient() {
       <section className="ori-section" id="journal">
         <div className="ori-section-inner">
           <div style={{ marginBottom: "2rem" }}>
-            <span className="ori-section-label ori-section-label--brand">
-              <svg width="12" height="12" viewBox="0 0 20 20" fill="currentColor">
-                <path d="M9 4.804A7.968 7.968 0 005.5 4c-1.255 0-2.443.29-3.5.804v10A7.969 7.969 0 015.5 14c1.669 0 3.218.51 4.5 1.385A7.962 7.962 0 0114.5 14c1.255 0 2.443.29 3.5.804v-10A7.968 7.968 0 0014.5 4c-1.255 0-2.443.29-3.5.804V12a1 1 0 11-2 0V4.804z" />
-              </svg>
-              Origins Journal
-            </span>
-            <h2 className="ori-section-h2">Travel writing worth reading</h2>
-            <p className="ori-section-lead">City insider guides, trip memoirs, and practical travel blueprints — written by community members and editors who actually live there.</p>
+            <h2 className="ori-section-h2">Guides That Spark Action. Memoirs That Move You.</h2>
+            <p className="ori-section-lead">Every week, members receive exclusive city blueprints and personal travel essays written by young Nigerians exploring near and far.</p>
           </div>
 
           <div className="ori-grid-3">
@@ -901,7 +943,7 @@ export default function OriginsLandingClient() {
                     <p className="ori-article-excerpt">{article.excerpt}</p>
                   </div>
                   <button className="ori-article-read-btn" onClick={() => { setActiveArticle(article); setModal("article"); }}>
-                    Read more
+                    Read Sample Excerpt
                     <svg width="14" height="14" viewBox="0 0 20 20" fill="currentColor">
                       <path fillRule="evenodd" d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z" clipRule="evenodd" />
                     </svg>
@@ -917,11 +959,10 @@ export default function OriginsLandingClient() {
       <section className="ori-section ori-section--alt" id="pricing">
         <div className="ori-section-inner">
           <div style={{ textAlign: "center", marginBottom: "0.5rem" }}>
-            <span className="ori-section-label ori-section-label--brand">Membership</span>
-            <h2 style={{ fontFamily: "\"Fraunces\", serif", fontSize: "clamp(1.75rem, 3.5vw, 2.5rem)", fontWeight: 700, color: "var(--ori-forest-950)", margin: "0.375rem 0 0.5rem", lineHeight: 1.2 }}>
-              Pick your level
+            <h2 style={{ fontFamily: "\"Fraunces\", serif", fontSize: "clamp(1.75rem, 3.5vw, 2.5rem)", fontWeight: 700, color: "var(--ori-forest-950)", margin: "0 0 0.5rem", lineHeight: 1.2 }}>
+              Start Exploring for Less Than a Shawarma.
             </h2>
-            <p style={{ fontSize: "0.9375rem", color: "var(--ori-stone-600)" }}>Start free, upgrade any time. No lock-in.</p>
+            <p style={{ fontSize: "0.9375rem", color: "var(--ori-stone-600)" }}>Choose the level of adventure that fits your lifestyle. Upgrade, downgrade, or cancel anytime.</p>
           </div>
           <div className="ori-pricing-toggle">
             <span style={{ opacity: yearly ? 0.5 : 1 }}>Monthly</span>
@@ -936,10 +977,10 @@ export default function OriginsLandingClient() {
           <div className="ori-tier-cards">
             {/* Insider */}
             <div className="ori-tier-card ori-tier-card--insider">
-              <span className="ori-tier-popular-badge">Most Popular</span>
+              <span className="ori-tier-popular-badge">Most Popular Entry</span>
               <div>
-                <p className="ori-tier-name">Insider</p>
-                <p className="ori-tier-desc">Join the community. Read the Journal. Travel with us.</p>
+                <p className="ori-tier-name">The Origins Insider</p>
+                <p className="ori-tier-desc">Perfect for students, corpers &amp; curious minds ready to get inspired.</p>
                 <div className="ori-tier-price-row">
                   <span className="ori-tier-price">{yearly ? "₦9,000" : "₦900"}</span>
                   <span className="ori-tier-period">/{yearly ? "year" : "month"}</span>
@@ -947,11 +988,11 @@ export default function OriginsLandingClient() {
                 </div>
                 <ul className="ori-tier-features">
                   {[
-                    "Full access to Origins Journal",
-                    "Early access to new trip announcements",
-                    "Community discussion boards",
-                    "Waitlist priority on popular trips",
-                    "25% deposit booking on all tours",
+                    "Full access to Vetted Partner Tours Calendar",
+                    "Standard Pay Small-Small (40% deposit) on tours",
+                    "Unlimited Moveee Origins Articles & travel memoirs",
+                    "Access to Price-Filtered Short-Stay Directory (Budget & Mid-range)",
+                    "Entry into the Tour Origins Community Channel",
                   ].map((f, i) => (
                     <li key={i} className="ori-tier-feature">
                       <IconCheck size={14} style={{ color: "var(--ori-brand)", flexShrink: 0, marginTop: "0.0625rem" }} />
@@ -961,15 +1002,15 @@ export default function OriginsLandingClient() {
                 </ul>
               </div>
               <button className="ori-tier-cta ori-tier-cta--insider" onClick={() => openJoin("insider")}>
-                Join as Insider
+                Start as an Insider
               </button>
             </div>
 
             {/* City Explorer */}
             <div className="ori-tier-card ori-tier-card--explorer">
               <div>
-                <p className="ori-tier-name">City Explorer</p>
-                <p className="ori-tier-desc">Unlock the Short-Stay Vault and member discounts.</p>
+                <p className="ori-tier-name">The City Explorer</p>
+                <p className="ori-tier-desc">For weekend adventurers who book staycations &amp; want VIP perks.</p>
                 <div className="ori-tier-price-row">
                   <span className="ori-tier-price">{yearly ? "₦35,000" : "₦3,500"}</span>
                   <span className="ori-tier-period">/{yearly ? "year" : "month"}</span>
@@ -977,11 +1018,11 @@ export default function OriginsLandingClient() {
                 </div>
                 <ul className="ori-tier-features">
                   {[
-                    "Everything in Insider",
-                    "Full Short-Stay Vault access (40+ listings)",
-                    "Reduced booking fee (5% → 2.5%)",
-                    "Member-only last-minute deals",
-                    "City Explorer badge + community status",
+                    "Everything in Origins Insider",
+                    "VIP Pay Small-Small: Lock tours with just 20% down & 0% installment fee",
+                    "Up to 15% Member Discount on Vetted Partner Tours",
+                    "Full VIP Short-Stay Vault + direct host contacts",
+                    "48-Hour Early Bird Access to limited-spot road trips",
                   ].map((f, i) => (
                     <li key={i} className="ori-tier-feature">
                       <IconCheck size={14} style={{ color: "var(--ori-forest-900)", flexShrink: 0, marginTop: "0.0625rem" }} className="ori-tier-feature-check" />
@@ -991,7 +1032,7 @@ export default function OriginsLandingClient() {
                 </ul>
               </div>
               <button className="ori-tier-cta ori-tier-cta--explorer" onClick={() => openJoin("explorer")}>
-                Join as City Explorer
+                Become a City Explorer
               </button>
             </div>
 
@@ -999,7 +1040,7 @@ export default function OriginsLandingClient() {
             <div className="ori-tier-card ori-tier-card--nomad">
               <div>
                 <p className="ori-tier-name">All-Access Nomad</p>
-                <p className="ori-tier-desc">Your own trip concierge. Priority on every listing.</p>
+                <p className="ori-tier-desc">Automatic monthly experiences without lifting a finger to plan.</p>
                 <div className="ori-tier-price-row">
                   <span className="ori-tier-price">{yearly ? "₦145,000" : "₦15,000"}</span>
                   <span className="ori-tier-period">/{yearly ? "year" : "month"}</span>
@@ -1012,10 +1053,10 @@ export default function OriginsLandingClient() {
                 <ul className="ori-tier-features">
                   {[
                     "Everything in City Explorer",
-                    "Dedicated trip concierge (1:1 planning)",
-                    "Priority spot-holds — 72hr before public",
-                    "Origins welcome kit on your first trip",
-                    "Nomad Badge + featured directory listing",
+                    "1 Free Local Micro-Adventure every quarter",
+                    "Free entry to Secret Pop-Up Hangouts & bonfires",
+                    "Physical Explorer Passport & welcome merch kit",
+                    "Priority VIP seating on interstate & global trips",
                   ].map((f, i) => (
                     <li key={i} className="ori-tier-feature">
                       <IconCheck size={14} style={{ color: "var(--ori-brand)", flexShrink: 0, marginTop: "0.0625rem" }} />
@@ -1025,7 +1066,7 @@ export default function OriginsLandingClient() {
                 </ul>
               </div>
               <button className="ori-tier-cta ori-tier-cta--nomad" onClick={() => openJoin("nomad")}>
-                Join as Nomad
+                Go All-Access
               </button>
             </div>
           </div>
@@ -1037,7 +1078,7 @@ export default function OriginsLandingClient() {
         <div className="ori-section-inner">
           <div style={{ textAlign: "center", marginBottom: "2.5rem" }}>
             <h2 style={{ fontFamily: "\"Fraunces\", serif", fontSize: "clamp(1.75rem, 3.5vw, 2.5rem)", fontWeight: 700, color: "var(--ori-forest-950)" }}>
-              Frequently asked questions
+              Questions Before You Pack?
             </h2>
           </div>
           <div className="ori-faq-list">
@@ -1072,11 +1113,11 @@ export default function OriginsLandingClient() {
             </div>
           </div>
           <div className="ori-footer-links">
-            <button onClick={() => setModal("policy")}>Payment Policy</button>
+            <button onClick={() => setModal("policy")}>Cancellation &amp; Escrow Policy</button>
             <button onClick={() => setModal("partner")}>Partner with Us</button>
             <Link href="/origins/dashboard" style={{ color: "rgba(168,162,158,1)", textDecoration: "underline" }}>Member Dashboard</Link>
             <Link href="/" style={{ color: "rgba(168,162,158,1)", textDecoration: "underline" }}>Moveee Magazine</Link>
-            <span>\xa9 2026 Moveee</span>
+            <span>© 2026 Tour Origins by The Moveee.</span>
           </div>
         </div>
       </footer>
@@ -1307,7 +1348,7 @@ export default function OriginsLandingClient() {
             <p style={{ fontSize: "0.75rem", color: "var(--ori-stone-400)", margin: "0.25rem 0 1rem" }}>
               {activeArticle.author} \xb7 {activeArticle.readTime}
             </p>
-            <p style={{ fontSize: "0.9375rem", color: "var(--ori-stone-700)", lineHeight: 1.7 }}>{activeArticle.excerpt}</p>
+            <p style={{ fontSize: "0.9375rem", color: "var(--ori-stone-700)", lineHeight: 1.7 }}>{activeArticle.previewBody}</p>
             <div style={{ marginTop: "1.5rem", padding: "1rem", background: "var(--ori-brand-50)", border: "1px solid rgba(249,115,22,.2)", borderRadius: "0.75rem" }}>
               <p style={{ fontWeight: 700, color: "var(--ori-brand-900)", margin: "0 0 0.5rem", fontSize: "0.875rem" }}>Full article is available to Origins members.</p>
               <button className="ori-btn ori-btn-primary ori-btn-sm" onClick={() => { closeModal(); openJoin("insider"); }}>

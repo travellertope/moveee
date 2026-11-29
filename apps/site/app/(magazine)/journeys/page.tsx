@@ -1,6 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
-import { getWPData, GET_JOURNEYS } from "@/lib/wp";
+import { getOriginsTours } from "@/lib/wp";
 import { sanitizeHtml } from "@/lib/sanitize";
 import OriginHero from "./components/OriginHero";
 import "@/app/origins.css";
@@ -29,17 +29,18 @@ export const metadata = {
 };
 
 export default async function OriginsPage() {
-  let journeys: any[] = [];
+  // Fetch all origins_tour posts; Moveee-produced journeys have source = 'moveee'
+  let allTours: any[] = [];
   try {
-    const data = await getWPData(GET_JOURNEYS, { first: 24 }, { revalidate: 3600 });
-    journeys = data?.cultureJourneys?.nodes ?? [];
+    allTours = await getOriginsTours(50);
   } catch (error) {
     console.error("❌ Error fetching journeys:", error);
   }
+  const journeys = allTours.filter(t => !t.tourSource || t.tourSource === "moveee");
 
   // Featured = first active, otherwise first journey. Grid shows ALL journeys.
-  const featuredJourney = journeys.find(j => j.journeyStatus === "active") || journeys[0];
-  const completedCount = journeys.filter(j => j.journeyStatus === "completed").length;
+  const featuredJourney = journeys.find(j => j.tourStatus === "active") || journeys[0];
+  const completedCount = journeys.filter(j => j.tourStatus === "completed").length;
 
   // `?.` only guards null/undefined — a truthy non-string `html` (seen from
   // the CMS in production, see CLAUDE.md's homepage-crash entry) would
@@ -94,9 +95,9 @@ export default async function OriginsPage() {
         <section className="origins-current-journey">
           <div className="origins-cj-inner">
             <div className="origins-cj-img">
-              {featuredJourney.featuredImage?.node?.sourceUrl ? (
+              {featuredJourney.tourFeaturedImageUrl ? (
                 <Image
-                  src={featuredJourney.featuredImage.node.sourceUrl}
+                  src={featuredJourney.tourFeaturedImageUrl}
                   alt={featuredJourney.title}
                   fill
                   sizes="50vw"
@@ -110,34 +111,34 @@ export default async function OriginsPage() {
             </div>
             <div className="origins-cj-content">
               <div className="origins-cj-label">
-                <span className="live">● {featuredJourney.journeyStatus === "active" ? "Now Booking" : "Upcoming"}</span>
-                <span>{featuredJourney.journeyEdition || "N°01"}</span>
+                <span className="live">● {featuredJourney.tourStatus === "active" ? "Now Booking" : "Upcoming"}</span>
+                <span>{featuredJourney.tourEdition || "N°01"}</span>
               </div>
               <h2 className="origins-cj-title" dangerouslySetInnerHTML={{ __html: sanitizeHtml(featuredJourney.title) }} />
-              <p className="origins-cj-sub">{stripHtml(featuredJourney.excerpt || "").slice(0, 160)}</p>
+              <p className="origins-cj-sub">{stripHtml(featuredJourney.tourExcerpt || "").slice(0, 160)}</p>
               <div className="origins-cj-details">
                 <div className="origins-cj-det">
                   <div className="dl">Dates</div>
-                  <div className="dv">{featuredJourney.journeyDates || "TBA"}</div>
+                  <div className="dv">{featuredJourney.tourDates || "TBA"}</div>
                 </div>
                 <div className="origins-cj-det">
                   <div className="dl">Location</div>
-                  <div className="dv">{featuredJourney.journeyLocation || "TBA"}</div>
+                  <div className="dv">{featuredJourney.tourLocation || "TBA"}</div>
                 </div>
                 <div className="origins-cj-det">
                   <div className="dl">Price</div>
-                  <div className="dv">{featuredJourney.journeyPrice || "TBA"}</div>
+                  <div className="dv">{featuredJourney.tourPrice || "TBA"}</div>
                 </div>
                 <div className="origins-cj-det">
                   <div className="dl">Group Size</div>
                   <div className="dv">Max 12 travellers</div>
                 </div>
               </div>
-              {featuredJourney.journeySpots && (
+              {featuredJourney.tourSpots && (
                 <>
                   <div className="origins-cj-bar-label">
                     <span>Availability</span>
-                    <span className="spots">{featuredJourney.journeySpots} spots remaining</span>
+                    <span className="spots">{featuredJourney.tourSpots} spots remaining</span>
                   </div>
                   <div className="origins-cj-bar">
                     <div className="origins-cj-bar-fill" />
@@ -167,16 +168,16 @@ export default async function OriginsPage() {
         ) : (
           <div className="origins-journey-grid">
             {journeys.slice(0, 6).map((j: any) => {
-              const statusClass = j.journeyStatus === "completed" ? "sold" : j.journeyStatus === "upcoming" ? "upcoming" : "open";
-              const statusLabel = j.journeyStatus === "completed" ? "Completed" : j.journeyStatus === "upcoming" ? "Upcoming" : `● ${j.journeySpots || "7"} spots`;
+              const statusClass = j.tourStatus === "completed" ? "sold" : j.tourStatus === "upcoming" ? "upcoming" : "open";
+              const statusLabel = j.tourStatus === "completed" ? "Completed" : j.tourStatus === "upcoming" ? "Upcoming" : `● ${j.tourSpots || "7"} spots`;
               return (
                 <Link key={j.id} href={`/journeys/${j.slug}`} className="origins-jcard">
                   <div className="origins-ji">
                     <div className={`origins-ji-status ${statusClass}`}>{statusLabel}</div>
-                    <div className="origins-ji-num">{j.journeyEdition || "N°01"}</div>
-                    {j.featuredImage?.node?.sourceUrl ? (
+                    <div className="origins-ji-num">{j.tourEdition || "N°01"}</div>
+                    {j.tourFeaturedImageUrl ? (
                       <Image
-                        src={j.featuredImage.node.sourceUrl}
+                        src={j.tourFeaturedImageUrl}
                         alt={j.title}
                         fill
                         sizes="(max-width: 768px) 100vw, 33vw"
@@ -187,17 +188,17 @@ export default async function OriginsPage() {
                     )}
                   </div>
                   <div className="origins-jcard-body">
-                    <div className="origins-j-num-tag">{j.journeyEdition || "Origins"}</div>
+                    <div className="origins-j-num-tag">{j.tourEdition || "Origins"}</div>
                     <h4 dangerouslySetInnerHTML={{ __html: sanitizeHtml(j.title) }} />
-                    {j.excerpt && (
-                      <p className="origins-j-desc">{stripHtml(j.excerpt).slice(0, 100)}</p>
+                    {j.tourExcerpt && (
+                      <p className="origins-j-desc">{stripHtml(j.tourExcerpt).slice(0, 100)}</p>
                     )}
                     <div className="origins-j-meta-row">
-                      {j.journeyLocation && (
-                        <div className="origins-jm">Location<strong>{j.journeyLocation}</strong></div>
+                      {j.tourLocation && (
+                        <div className="origins-jm">Location<strong>{j.tourLocation}</strong></div>
                       )}
-                      {j.journeyPrice && (
-                        <div className="origins-jm">Price<strong>{j.journeyPrice}</strong></div>
+                      {j.tourPrice && (
+                        <div className="origins-jm">Price<strong>{j.tourPrice}</strong></div>
                       )}
                     </div>
                     <span className="origins-j-cta">View journey →</span>
