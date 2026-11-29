@@ -168,7 +168,9 @@ export default function StoopPage() {
 
           <div className="stp2-nav-actions">
             <button className="stp2-btn-ghost" onClick={() => session ? router.push("/stoop") : openAuthModal()}>Sign in</button>
-            <button className="stp2-btn-dark" onClick={() => session ? router.push("/cluster/create") : openModal("start-group")}>Get Started</button>
+            {!session && (
+              <button className="stp2-btn-dark" onClick={() => openAuthModal("/stoop")}>Get Started</button>
+            )}
           </div>
 
           <button className="stp2-mobile-toggle" onClick={() => setMobileOpen(v => !v)} aria-label="Menu">
@@ -184,7 +186,9 @@ export default function StoopPage() {
             <a href="#faq" className="stp-mobile-link">FAQ</a>
             <div className="stp2-mobile-actions">
               <button onClick={() => { setMobileOpen(false); session ? router.push("/stoop") : openAuthModal(); }}>Sign in</button>
-              <button className="dark" onClick={() => { setMobileOpen(false); session ? router.push("/cluster/create") : openModal("start-group"); }}>Get Started</button>
+              {!session && (
+                <button className="dark" onClick={() => { setMobileOpen(false); openAuthModal("/stoop"); }}>Get Started</button>
+              )}
             </div>
           </div>
         )}
@@ -338,7 +342,7 @@ export default function StoopPage() {
               <h3>Don't see a Stoop in your immediate area?</h3>
               <p>Start a new group in under two minutes. It stays private until at least 4 neighbors join.</p>
             </div>
-            <button className="stp2-btn-dark" onClick={() => session ? router.push("/cluster/create") : openModal("start-group")}>Start a Group</button>
+            <button className="stp2-btn-dark" onClick={() => session ? router.push("/cluster/create") : openModal("start-group")}>Start a Stoop</button>
           </div>
         </div>
       </section>
