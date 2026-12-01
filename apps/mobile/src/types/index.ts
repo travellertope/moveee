@@ -288,7 +288,6 @@ export interface FeedItem {
   bookRatingCharacters?: number;
   bookRatingPacing?: number;
   bookFavQuote?: string;
-  bookRecommend?: boolean;
   bookGenres?: string[];
   // Music Review
   musicTitle?: string;
@@ -299,7 +298,6 @@ export interface FeedItem {
   musicRatingReplay?: number;
   musicRatingVibe?: number;
   musicFavLyric?: string;
-  musicRecommend?: boolean;
   musicGenres?: string[];
   musicPreviewUrl?: string;
   musicCoverUrl?: string;
@@ -314,7 +312,6 @@ export interface FeedItem {
   filmRatingVisuals?: number;
   filmRatingPacing?: number;
   filmFavLine?: string;
-  filmRecommend?: boolean;
   filmGenres?: string[];
   // Itinerary
   itineraryStops?: ItineraryStop[];

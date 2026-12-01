@@ -4308,7 +4308,6 @@ class Culture_Mobile_API {
                 'bookRatingCharacters'    => (int) get_post_meta( $post->ID, '_book_rating_characters', true ),
                 'bookRatingPacing'        => (int) get_post_meta( $post->ID, '_book_rating_pacing', true ),
                 'bookFavQuote'            => get_post_meta( $post->ID, '_book_fav_quote', true ) ?: '',
-                'bookRecommend'           => ( get_post_meta( $post->ID, '_book_recommend', true ) === '' ) ? null : ( get_post_meta( $post->ID, '_book_recommend', true ) === '1' ),
                 'bookGenres'              => json_decode( get_post_meta( $post->ID, '_book_genres', true ) ?: '[]', true ),
                 'musicTitle'              => get_post_meta( $post->ID, '_music_title', true ) ?: '',
                 'musicArtist'             => get_post_meta( $post->ID, '_music_artist', true ) ?: '',
@@ -4318,7 +4317,6 @@ class Culture_Mobile_API {
                 'musicRatingReplay'       => (int) get_post_meta( $post->ID, '_music_rating_replay', true ),
                 'musicRatingVibe'         => (int) get_post_meta( $post->ID, '_music_rating_vibe', true ),
                 'musicFavLyric'           => get_post_meta( $post->ID, '_music_fav_lyric', true ) ?: '',
-                'musicRecommend'          => ( get_post_meta( $post->ID, '_music_recommend', true ) === '' ) ? null : ( get_post_meta( $post->ID, '_music_recommend', true ) === '1' ),
                 'musicGenres'             => json_decode( get_post_meta( $post->ID, '_music_genres', true ) ?: '[]', true ),
                 'musicPreviewUrl'         => get_post_meta( $post->ID, '_music_preview_url', true ) ?: '',
                 'musicCoverUrl'           => get_post_meta( $post->ID, '_music_cover_url', true ) ?: '',
@@ -4331,7 +4329,6 @@ class Culture_Mobile_API {
                 'filmRatingVisuals'       => (int) get_post_meta( $post->ID, '_film_rating_visuals', true ),
                 'filmRatingPacing'        => (int) get_post_meta( $post->ID, '_film_rating_pacing', true ),
                 'filmFavLine'             => get_post_meta( $post->ID, '_film_fav_line', true ) ?: '',
-                'filmRecommend'           => ( get_post_meta( $post->ID, '_film_recommend', true ) === '' ) ? null : ( get_post_meta( $post->ID, '_film_recommend', true ) === '1' ),
                 'filmGenres'              => json_decode( get_post_meta( $post->ID, '_film_genres', true ) ?: '[]', true ),
                 'filmCoverUrl'            => get_post_meta( $post->ID, '_film_cover_url', true ) ?: '',
                 // Quote template fields

@@ -28,7 +28,6 @@ interface Post {
   music_preview_url?: string;
   music_genres?: string[];
   music_fav_lyric?: string;
-  music_recommend?: boolean;
   music_rating_production?: number;
   music_rating_lyrics?: number;
   music_rating_replay?: number;
@@ -41,7 +40,6 @@ interface Post {
   book_cover_url?: string;
   book_genres?: string[];
   book_fav_quote?: string;
-  book_recommend?: boolean;
   book_rating_writing?: number;
   book_rating_story?: number;
   book_rating_characters?: number;
@@ -53,7 +51,6 @@ interface Post {
   film_cover_url?: string;
   film_genres?: string[];
   film_fav_line?: string;
-  film_recommend?: boolean;
   film_rating_story?: number;
   film_rating_acting?: number;
   film_rating_visuals?: number;
@@ -110,7 +107,6 @@ function toFeedItem(post: Post, username: string, displayName: string, avatarUrl
     musicPreviewUrl: post.music_preview_url || undefined,
     musicGenres: post.music_genres || undefined,
     musicFavLyric: post.music_fav_lyric || undefined,
-    musicRecommend: post.music_recommend,
     musicRatingProduction: post.music_rating_production || undefined,
     musicRatingLyrics: post.music_rating_lyrics || undefined,
     musicRatingReplay: post.music_rating_replay || undefined,
@@ -123,7 +119,6 @@ function toFeedItem(post: Post, username: string, displayName: string, avatarUrl
     bookCoverUrl: post.book_cover_url || undefined,
     bookGenres: post.book_genres || undefined,
     bookFavQuote: post.book_fav_quote || undefined,
-    bookRecommend: post.book_recommend,
     bookRatingWriting: post.book_rating_writing || undefined,
     bookRatingStory: post.book_rating_story || undefined,
     bookRatingCharacters: post.book_rating_characters || undefined,
@@ -135,7 +130,6 @@ function toFeedItem(post: Post, username: string, displayName: string, avatarUrl
     filmCoverUrl: post.film_cover_url || undefined,
     filmGenres: post.film_genres || undefined,
     filmFavLine: post.film_fav_line || undefined,
-    filmRecommend: post.film_recommend,
     filmRatingStory: post.film_rating_story || undefined,
     filmRatingActing: post.film_rating_acting || undefined,
     filmRatingVisuals: post.film_rating_visuals || undefined,

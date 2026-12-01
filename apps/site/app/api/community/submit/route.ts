@@ -32,15 +32,15 @@ export async function POST(req: NextRequest) {
     food_dish_name, food_rating_taste, food_rating_value, food_rating_vibe,
     book_title, book_author, book_status, book_overall_rating,
     book_rating_writing, book_rating_story, book_rating_characters, book_rating_pacing,
-    book_fav_quote, book_recommend, book_genres,
+    book_fav_quote, book_genres,
     book_progress_pages, book_progress_total, book_reading_pace, book_reading_mood,
     music_title, music_artist, music_shelf_status, music_overall_rating,
     music_rating_production, music_rating_lyrics, music_rating_replay, music_rating_vibe,
-    music_fav_lyric, music_recommend, music_genres, music_preview_url, music_cover_url,
+    music_fav_lyric, music_genres, music_preview_url, music_cover_url,
     book_cover_url,
     film_title, film_director, film_shelf_status, film_overall_rating,
     film_rating_story, film_rating_acting, film_rating_visuals, film_rating_pacing,
-    film_fav_line, film_recommend, film_genres, film_cover_url,
+    film_fav_line, film_genres, film_cover_url,
     event_title, event_date, event_end_date, event_venue, event_city, event_address,
     event_admission, ticket_url, event_category, organiser_directory_id,
     rsvp_enabled, rsvp_capacity, rsvp_price, rsvp_price_currency, hub_id,
@@ -79,7 +79,6 @@ export async function POST(req: NextRequest) {
     book_rating_characters?: number;
     book_rating_pacing?: number;
     book_fav_quote?: string;
-    book_recommend?: boolean;
     book_genres?: string[];
     book_progress_pages?: number;
     book_progress_total?: number;
@@ -94,7 +93,6 @@ export async function POST(req: NextRequest) {
     music_rating_replay?: number;
     music_rating_vibe?: number;
     music_fav_lyric?: string;
-    music_recommend?: boolean;
     music_genres?: string[];
     music_preview_url?: string;
     music_cover_url?: string;
@@ -108,7 +106,6 @@ export async function POST(req: NextRequest) {
     film_rating_visuals?: number;
     film_rating_pacing?: number;
     film_fav_line?: string;
-    film_recommend?: boolean;
     film_genres?: string[];
     film_cover_url?: string;
     event_title?: string;
@@ -329,7 +326,6 @@ export async function POST(req: NextRequest) {
             _book_rating_characters: Math.max(0, Math.min(5, Number(book_rating_characters) || 0)),
             _book_rating_pacing:     Math.max(0, Math.min(5, Number(book_rating_pacing) || 0)),
             _book_fav_quote:         book_fav_quote?.trim() || "",
-            ...(book_recommend != null && { _book_recommend: book_recommend ? "1" : "0" }),
           }),
           ...(book_status === "Reading" && {
             ...(book_progress_pages != null && { _book_progress_pages: Math.max(0, Number(book_progress_pages)) }),
@@ -351,7 +347,6 @@ export async function POST(req: NextRequest) {
             _music_rating_replay:     Math.max(0, Math.min(5, Number(music_rating_replay) || 0)),
             _music_rating_vibe:       Math.max(0, Math.min(5, Number(music_rating_vibe) || 0)),
             _music_fav_lyric:         music_fav_lyric?.trim() || "",
-            ...(music_recommend != null && { _music_recommend: music_recommend ? "1" : "0" }),
           }),
           ...(Array.isArray(music_genres) && music_genres.length > 0 && { _music_genres: JSON.stringify(music_genres) }),
           ...(music_preview_url && { _music_preview_url: music_preview_url }),
@@ -368,7 +363,6 @@ export async function POST(req: NextRequest) {
             _film_rating_visuals:    Math.max(0, Math.min(5, Number(film_rating_visuals) || 0)),
             _film_rating_pacing:     Math.max(0, Math.min(5, Number(film_rating_pacing) || 0)),
             _film_fav_line:          film_fav_line?.trim() || "",
-            ...(film_recommend != null && { _film_recommend: film_recommend ? "1" : "0" }),
           }),
           ...(Array.isArray(film_genres) && film_genres.length > 0 && { _film_genres: JSON.stringify(film_genres) }),
           ...(film_cover_url && { _film_cover_url: film_cover_url }),

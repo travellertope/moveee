@@ -903,7 +903,7 @@ function TemplateBookReview({ item, c, styles }: { item: FeedItem; c: ColorPalet
         </View>
       </BookCardWrapper>
 
-      {/* Status + Recommend chips */}
+      {/* Status chip */}
       <View style={{ flexDirection: "row", gap: 8, flexWrap: "wrap", marginBottom: 12 }}>
         {item.bookStatus ? (
           <View style={[styles.tag, { backgroundColor: statusColor, borderColor: statusColor }]}>
@@ -913,11 +913,6 @@ function TemplateBookReview({ item, c, styles }: { item: FeedItem; c: ColorPalet
                 : item.bookStatus === "want-to-read" ? "Want to Read"
                 : item.bookStatus}
             </Text>
-          </View>
-        ) : null}
-        {item.bookRecommend === true ? (
-          <View style={[styles.tag, { backgroundColor: c.paperWarm, borderColor: c.gold }]}>
-            <Text style={[styles.tagText, { color: c.gold }]}>👍 Recommended</Text>
           </View>
         ) : null}
       </View>
@@ -980,14 +975,6 @@ function TemplateMusicReview({ item, c, styles }: { item: FeedItem; c: ColorPale
       {/* Review text — above the card */}
       {reviewText ? <Text style={styles.bodyText}>{reviewText}</Text> : null}
 
-      {/* Recommend chip */}
-      {item.musicRecommend === true ? (
-        <View style={{ flexDirection: "row", gap: 8, flexWrap: "wrap", marginBottom: 12 }}>
-          <View style={[styles.tag, { backgroundColor: c.paperWarm, borderColor: c.gold }]}>
-            <Text style={[styles.tagText, { color: c.gold }]}>👍 Recommended</Text>
-          </View>
-        </View>
-      ) : null}
 
       {/* Favourite lyric */}
       {item.musicFavLyric ? (
@@ -1092,14 +1079,6 @@ function TemplateFilmReview({ item, c, styles }: { item: FeedItem; c: ColorPalet
         </View>
       </BookCardWrapper>
 
-      {/* Recommend chip */}
-      {item.filmRecommend === true ? (
-        <View style={{ flexDirection: "row", gap: 8, flexWrap: "wrap", marginBottom: 12 }}>
-          <View style={[styles.tag, { backgroundColor: c.paperWarm, borderColor: c.gold }]}>
-            <Text style={[styles.tagText, { color: c.gold }]}>👍 Recommended</Text>
-          </View>
-        </View>
-      ) : null}
 
       {/* Ratings section */}
       {ratingRows.length > 0 ? (

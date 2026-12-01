@@ -1089,11 +1089,6 @@ export default function FeedCard({
                         <span style={{ fontSize: "0.72rem", color: "var(--mute)", marginLeft: "6px" }}>{item.musicOverallRating}/5</span>
                       </div>
                     )}
-                    {item.musicRecommend != null && (
-                      <div style={{ fontSize: "0.72rem", color: "var(--mute)", marginTop: "4px" }}>
-                        {item.musicRecommend ? "👍 Recommends" : "👎 Not for everyone"}
-                      </div>
-                    )}
                   </div>
                 </div>
               )}
@@ -1116,11 +1111,6 @@ export default function FeedCard({
                       </div>
                     )}
                     {item.bookStatus && <div style={{ fontSize: "0.72rem", color: "var(--mute)", marginTop: "4px" }}>{item.bookStatus}</div>}
-                    {item.bookRecommend != null && (
-                      <div style={{ fontSize: "0.72rem", color: "var(--mute)", marginTop: "2px" }}>
-                        {item.bookRecommend ? "👍 Recommends" : "👎 Not for everyone"}
-                      </div>
-                    )}
                   </div>
                 </div>
               )}
@@ -1140,11 +1130,6 @@ export default function FeedCard({
                       <div style={{ fontSize: "0.88rem", color: "var(--gold)", letterSpacing: "1px" }}>
                         {"★".repeat(item.filmOverallRating)}{"☆".repeat(5 - item.filmOverallRating)}
                         <span style={{ fontSize: "0.72rem", color: "var(--mute)", marginLeft: "6px" }}>{item.filmOverallRating}/5</span>
-                      </div>
-                    )}
-                    {item.filmRecommend != null && (
-                      <div style={{ fontSize: "0.72rem", color: "var(--mute)", marginTop: "4px" }}>
-                        {item.filmRecommend ? "👍 Recommends" : "👎 Not for everyone"}
                       </div>
                     )}
                   </div>

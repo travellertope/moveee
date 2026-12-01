@@ -2434,19 +2434,6 @@ function createStyles(c: ColorPalette) {
       color: c.ink, lineHeight: 22, minHeight: 60, textAlignVertical: "top",
     },
 
-    // Recommend
-    recommendRow: { flexDirection: "row", gap: 8 },
-    recommendYes: {
-      height: 32, paddingHorizontal: 16, borderRadius: radius.full,
-      backgroundColor: c.success, justifyContent: "center",
-    },
-    recommendNo: {
-      height: 32, paddingHorizontal: 16, borderRadius: radius.full,
-      borderWidth: 1, borderColor: c.rule, backgroundColor: c.paper, justifyContent: "center",
-    },
-    recommendNoActive: { backgroundColor: c.ochre, borderColor: c.ochre },
-    recommendText: { fontFamily: fonts.sansBold, fontSize: fontSize.sm, color: c.paper },
-    recommendNoText: { fontFamily: fonts.sans, fontSize: fontSize.sm, color: c.inkSoft },
 
     // Segmented (poll duration) — gapped pills, matching the price-chip/
     // section-tag pill language elsewhere on this screen, instead of a

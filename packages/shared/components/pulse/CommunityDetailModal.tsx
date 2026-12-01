@@ -788,7 +788,7 @@ export default function CommunityDetailModal({ item, onClose, onMentionClick, on
             </div>
           )}
 
-          {/* Book review rating/status/recommend/genres/favourite quote */}
+          {/* Book review rating/status/genres/favourite quote */}
           {item.templateType === "book-review" && item.bookOverallRating && (
             <CardLink slug={item.linkedDirectorySlug}>
             <div style={{ background: "var(--paper-deep)", border: "1px solid rgba(20,17,13,0.08)", borderRadius: "var(--radius-xl)", padding: "14px", marginBottom: "0.75rem", cursor: item.linkedDirectorySlug ? "pointer" : undefined }}>
@@ -802,7 +802,6 @@ export default function CommunityDetailModal({ item, onClose, onMentionClick, on
                   <div style={{ fontSize: "0.9rem", color: "var(--ochre)", marginBottom: "4px" }}>
                     {"★".repeat(item.bookOverallRating)}{"☆".repeat(5 - item.bookOverallRating)}
                   </div>
-                  {item.bookRecommend != null && <div style={{ fontSize: "0.8rem", color: "var(--mute)", marginBottom: "4px" }}>{item.bookRecommend ? "👍 Recommends" : "👎 Does not recommend"}</div>}
                   {item.bookStatus && <div style={{ fontSize: "0.8rem", color: "var(--mute)" }}>{item.bookStatus}</div>}
                   {(item.bookRatingWriting || item.bookRatingStory || item.bookRatingCharacters || item.bookRatingPacing) && (
                     <div style={{ display: "flex", flexDirection: "column", gap: "3px", marginTop: "6px", fontSize: "0.75rem", color: "var(--mute)" }}>
@@ -834,7 +833,7 @@ export default function CommunityDetailModal({ item, onClose, onMentionClick, on
             </CardLink>
           )}
 
-          {/* Music review rating/artist/recommend/genres/favourite lyric/preview */}
+          {/* Music review rating/artist/genres/favourite lyric/preview */}
           {item.templateType === "music-review" && item.musicOverallRating && (
             <div style={{ background: "var(--paper-deep)", border: "1px solid rgba(20,17,13,0.08)", borderRadius: "var(--radius-xl)", padding: "14px", marginBottom: "0.75rem" }}>
               <div style={{ display: "flex", gap: "12px", alignItems: "flex-start", marginBottom: "0.5rem" }}>
@@ -847,7 +846,6 @@ export default function CommunityDetailModal({ item, onClose, onMentionClick, on
                   <div style={{ fontSize: "0.9rem", color: "var(--ochre)", marginBottom: "4px" }}>
                     {"★".repeat(item.musicOverallRating)}{"☆".repeat(5 - item.musicOverallRating)}
                   </div>
-                  {item.musicRecommend != null && <div style={{ fontSize: "0.8rem", color: "var(--mute)", marginBottom: "4px" }}>{item.musicRecommend ? "👍 Recommends" : "👎 Does not recommend"}</div>}
                   {(item.musicRatingProduction || item.musicRatingLyrics || item.musicRatingReplay || item.musicRatingVibe) && (
                     <div style={{ display: "flex", flexDirection: "column", gap: "3px", marginTop: "6px", fontSize: "0.75rem", color: "var(--mute)" }}>
                       {item.musicRatingProduction && <span>Production {"★".repeat(item.musicRatingProduction)}{"☆".repeat(5 - item.musicRatingProduction)}</span>}
@@ -878,7 +876,7 @@ export default function CommunityDetailModal({ item, onClose, onMentionClick, on
             </div>
           )}
 
-          {/* Film review rating/director/recommend/genres/favourite line */}
+          {/* Film review rating/director/genres/favourite line */}
           {item.templateType === "film-review" && item.filmOverallRating && (
             <CardLink slug={item.linkedDirectorySlug}>
             <div style={{ background: "var(--paper-deep)", border: "1px solid rgba(20,17,13,0.08)", borderRadius: "var(--radius-xl)", padding: "14px", marginBottom: "0.75rem", cursor: item.linkedDirectorySlug ? "pointer" : undefined }}>
@@ -892,7 +890,6 @@ export default function CommunityDetailModal({ item, onClose, onMentionClick, on
                   <div style={{ fontSize: "0.9rem", color: "var(--ochre)", marginBottom: "4px" }}>
                     {"★".repeat(item.filmOverallRating)}{"☆".repeat(5 - item.filmOverallRating)}
                   </div>
-                  {item.filmRecommend != null && <div style={{ fontSize: "0.8rem", color: "var(--mute)", marginBottom: "4px" }}>{item.filmRecommend ? "👍 Recommends" : "👎 Does not recommend"}</div>}
                   {(item.filmRatingStory || item.filmRatingActing || item.filmRatingVisuals || item.filmRatingPacing) && (
                     <div style={{ display: "flex", flexDirection: "column", gap: "3px", marginTop: "6px", fontSize: "0.75rem", color: "var(--mute)" }}>
                       {item.filmRatingStory   && <span>Story {"★".repeat(item.filmRatingStory)}{"☆".repeat(5 - item.filmRatingStory)}</span>}

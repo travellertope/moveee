@@ -7071,7 +7071,6 @@ class Culture_REST_API {
             'music_rating_replay'       => (int) get_post_meta( $pid, '_music_rating_replay', true ),
             'music_rating_vibe'         => (int) get_post_meta( $pid, '_music_rating_vibe', true ),
             'music_fav_lyric'           => get_post_meta( $pid, '_music_fav_lyric', true ) ?: '',
-            'music_recommend'           => get_post_meta( $pid, '_music_recommend', true ) === '1',
             'music_genres'              => json_decode( get_post_meta( $pid, '_music_genres', true ) ?: '[]', true ),
             'music_preview_url'         => get_post_meta( $pid, '_music_preview_url', true ) ?: '',
             'music_cover_url'           => get_post_meta( $pid, '_music_cover_url', true ) ?: '',
@@ -7085,7 +7084,6 @@ class Culture_REST_API {
             'book_rating_characters'    => (int) get_post_meta( $pid, '_book_rating_characters', true ),
             'book_rating_pacing'        => (int) get_post_meta( $pid, '_book_rating_pacing', true ),
             'book_fav_quote'            => get_post_meta( $pid, '_book_fav_quote', true ) ?: '',
-            'book_recommend'            => get_post_meta( $pid, '_book_recommend', true ) === '1',
             'book_genres'               => json_decode( get_post_meta( $pid, '_book_genres', true ) ?: '[]', true ),
             'book_cover_url'            => get_post_meta( $pid, '_book_cover_url', true ) ?: '',
             // Film review fields
@@ -7097,7 +7095,6 @@ class Culture_REST_API {
             'film_rating_visuals'       => (int) get_post_meta( $pid, '_film_rating_visuals', true ),
             'film_rating_pacing'        => (int) get_post_meta( $pid, '_film_rating_pacing', true ),
             'film_fav_line'             => get_post_meta( $pid, '_film_fav_line', true ) ?: '',
-            'film_recommend'            => get_post_meta( $pid, '_film_recommend', true ) === '1',
             'film_genres'               => json_decode( get_post_meta( $pid, '_film_genres', true ) ?: '[]', true ),
             'film_cover_url'            => get_post_meta( $pid, '_film_cover_url', true ) ?: '',
         );
