@@ -3,7 +3,7 @@
 import { useState } from "react";
 import CommunityTab from "./CommunityTab";
 import PortfolioTab from "./PortfolioTab";
-import TastesTab from "./TastesTab";
+import ShelfTab from "./ShelfTab";
 
 interface Profile {
   id: number;
@@ -29,7 +29,7 @@ const TEMPLATE_FILTERS = [
 ];
 
 export default function ProfileTabs({ profile }: Props) {
-  const [tab, setTab] = useState<"community" | "portfolio" | "tastes">("community");
+  const [tab, setTab] = useState<"community" | "shelf" | "portfolio">("community");
   const [template, setTemplate] = useState("");
   const [dropdownOpen, setDropdownOpen] = useState(false);
 
@@ -53,16 +53,16 @@ export default function ProfileTabs({ profile }: Props) {
           Activity
         </button>
         <button
+          className={`prf-tab-btn${tab === "shelf" ? " prf-tab-btn--active" : ""}`}
+          onClick={() => setTab("shelf")}
+        >
+          Shelf
+        </button>
+        <button
           className={`prf-tab-btn${tab === "portfolio" ? " prf-tab-btn--active" : ""}`}
           onClick={() => setTab("portfolio")}
         >
           Portfolio
-        </button>
-        <button
-          className={`prf-tab-btn${tab === "tastes" ? " prf-tab-btn--active" : ""}`}
-          onClick={() => setTab("tastes")}
-        >
-          Tastes
         </button>
 
         {tab === "community" && (
@@ -117,15 +117,15 @@ export default function ProfileTabs({ profile }: Props) {
             template={template}
           />
         )}
+        {tab === "shelf" && (
+          <ShelfTab username={profile.username} />
+        )}
         {tab === "portfolio" && (
           <PortfolioTab
             username={profile.username}
             unlocked={portfolioUnlocked}
             reputationTier={profile.reputation_tier}
           />
-        )}
-        {tab === "tastes" && (
-          <TastesTab username={profile.username} />
         )}
       </div>
     </>

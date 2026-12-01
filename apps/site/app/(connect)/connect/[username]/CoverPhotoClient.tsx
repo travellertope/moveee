@@ -5,13 +5,14 @@ import { useState, useRef } from "react";
 interface Props {
   initialCoverUrl: string | null;
   isOwnProfile: boolean;
+  coverHeight?: number;
 }
 
 const DEFAULT_COVER_SRC = "/default-cover.avif";
 // Fallback if the static asset also fails to load
 const DEFAULT_COVER_GRADIENT = "linear-gradient(135deg, #14110d 0%, #2a1a08 35%, #4a2610 65%, #1a1612 100%)";
 
-export default function CoverPhotoClient({ initialCoverUrl, isOwnProfile }: Props) {
+export default function CoverPhotoClient({ initialCoverUrl, isOwnProfile, coverHeight = 220 }: Props) {
   const [coverUrl, setCoverUrl] = useState<string | null>(initialCoverUrl || DEFAULT_COVER_SRC);
   const [coverFailed, setCoverFailed] = useState(false);
   const [showModal, setShowModal] = useState(false);
@@ -40,7 +41,7 @@ export default function CoverPhotoClient({ initialCoverUrl, isOwnProfile }: Prop
   return (
     <>
       {/* Cover area */}
-      <div style={{ position: "relative", height: "220px", overflow: "hidden", background: DEFAULT_COVER_GRADIENT }}>
+      <div style={{ position: "relative", height: `${coverHeight}px`, overflow: "hidden", background: DEFAULT_COVER_GRADIENT }}>
         {!coverFailed ? (
           <img
             src={coverUrl ?? DEFAULT_COVER_SRC}

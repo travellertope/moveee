@@ -1,396 +1,437 @@
 "use client";
 
 import React, { useState } from "react";
-import Link from "next/link";
 import SubscribeForm from "@/components/SubscribeForm";
 import "./lifestyle-landing.css";
 
-const gatherings = [
-  {
-    id: 1,
-    day: "Wednesday",
-    time: "6:00 PM",
-    emoji: "📚",
-    title: "The Book Club",
-    desc: "One book, two hours, good company. BYOB (bring your own bookmark). Open to all — no prior reading required to attend.",
-  },
-  {
-    id: 2,
-    day: "Friday",
-    time: "7:00 PM",
-    emoji: "🎬",
-    title: "Film Screening",
-    desc: "An independent or overlooked film selected by the community each week. Followed by a brief discussion over drinks.",
-  },
-  {
-    id: 3,
-    day: "Sunday",
-    time: "5:00 PM",
-    emoji: "🎵",
-    title: "Album Listening",
-    desc: "One record, pressed and played. Bring a suggestion for the following week. Quiet listening, then conversation.",
-  },
-];
-
-const locations = [
-  {
-    id: 1,
-    name: "Akure",
-    desc: "Our first space — a shop, a café counter, and a room for evenings around culture.",
-    status: "open" as const,
-    ctaLabel: "Get Directions →",
-    ctaHref: "#contact",
-  },
-  {
-    id: 2,
-    name: "Lagos",
-    desc: "Opening 2026 — Yaba. Early-access list open.",
-    status: "coming" as const,
-    ctaLabel: "Join the list →",
-    ctaHref: "#newsletter",
-  },
-  {
-    id: 3,
-    name: "Ibadan",
-    desc: "Opening 2027. Interested in partnering on a space? Reach out.",
-    status: "coming" as const,
-    ctaLabel: "Get in touch →",
-    ctaHref: "#contact",
-  },
-  {
-    id: 4,
-    name: "Abuja",
-    desc: "On the roadmap. Subscribe for news.",
-    status: "coming" as const,
-    ctaLabel: "Subscribe →",
-    ctaHref: "#newsletter",
-  },
-];
-
-const shopPreview = [
-  {
-    id: 1,
-    maker: "Corin Studio",
-    name: "Handthrown Ceramic Mug",
-    price: "₦18,500",
-    emoji: "🏺",
-  },
-  {
-    id: 2,
-    maker: "Okonkwo Leatherworks",
-    name: "Vegetable-tanned Journal Cover",
-    price: "₦24,000",
-    emoji: "📓",
-  },
-  {
-    id: 3,
-    maker: "Àgò Textiles",
-    name: "Hand-dyed Linen Throw",
-    price: "₦42,000",
-    emoji: "🧵",
-  },
-];
-
-type RSVPEvent = {
-  title: string;
-  day: string;
-  time: string;
-};
+type RSVPContext = string;
 
 export default function LifestyleLandingClient() {
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [rsvpEvent, setRsvpEvent] = useState<RSVPEvent | null>(null);
+  const [rsvpContext, setRsvpContext] = useState<RSVPContext | null>(null);
   const [rsvpName, setRsvpName] = useState("");
-  const [rsvpEmail, setRsvpEmail] = useState("");
+  const [rsvpContact, setRsvpContact] = useState("");
   const [rsvpSubmitted, setRsvpSubmitted] = useState(false);
   const [rsvpLoading, setRsvpLoading] = useState(false);
 
-  function openRsvp(event: RSVPEvent) {
-    setRsvpEvent(event);
+  function openRsvp(context: RSVPContext) {
+    setRsvpContext(context);
     setRsvpName("");
-    setRsvpEmail("");
+    setRsvpContact("");
     setRsvpSubmitted(false);
   }
 
   function closeRsvp() {
-    setRsvpEvent(null);
+    setRsvpContext(null);
   }
 
   async function handleRsvpSubmit(e: React.FormEvent) {
     e.preventDefault();
     setRsvpLoading(true);
-    // Fire-and-forget: subscribe the email to the culture-drop list,
-    // which also captures interest in space events.
-    try {
-      await fetch("/api/subscribe", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          email: rsvpEmail.trim(),
-          list: "culture-drop",
-          source: `lifestyle-rsvp-${rsvpEvent?.title ?? "event"}`,
-        }),
-      });
-    } catch {
-      // Best-effort; show success regardless
+    const contact = rsvpContact.trim();
+    const isEmail = contact.includes("@");
+    if (isEmail) {
+      try {
+        await fetch("/api/subscribe", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            email: contact,
+            list: "culture-drop",
+            source: `lifestyle-rsvp-${rsvpContext ?? "event"}`,
+          }),
+        });
+      } catch {
+        // best-effort
+      }
     }
     setRsvpSubmitted(true);
     setRsvpLoading(false);
+    setTimeout(() => {
+      closeRsvp();
+    }, 1800);
   }
 
   return (
     <div className="lsl-root">
+
       {/* ── NAV ── */}
       <header className="lsl-nav">
         <div className="lsl-nav-inner">
-          <Link href="/lifestyle" className="lsl-nav-logo">
-            <span className="lsl-nav-logo-mark">L.</span>
-            <span className="lsl-nav-logo-name">Lifestyle</span>
-          </Link>
+          <a href="#" className="lsl-nav-logo">The Moveee Lifestyle</a>
 
           <nav className="lsl-nav-links">
-            <a href="#the-space">The Space</a>
-            <a href="#this-week">This Week</a>
+            <a href="#about">The Space</a>
+            <a href="#gatherings">This Week</a>
             <a href="#locations">Locations</a>
-            <a href="#shop-index">Shop Index</a>
+            <a href="#shop">Shop Index</a>
           </nav>
 
-          <a href="#this-week" className="lsl-nav-cta">
-            Visit a Space →
-          </a>
-
-          <button
-            className="lsl-mobile-toggle"
-            onClick={() => setMobileOpen(v => !v)}
-            aria-label={mobileOpen ? "Close menu" : "Open menu"}
-          >
-            {mobileOpen ? "✕" : "☰"}
-          </button>
+          <div className="lsl-nav-right">
+            <a href="#locations" className="lsl-nav-cta">Visit a Space</a>
+            <button
+              className="lsl-mobile-btn"
+              aria-label="Toggle Menu"
+              onClick={() => setMobileOpen(v => !v)}
+            >
+              <svg width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.75" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M4 7h16M4 12h16M4 17h16" />
+              </svg>
+            </button>
+          </div>
         </div>
 
         {mobileOpen && (
           <div className="lsl-mobile-menu">
-            <a href="#the-space" onClick={() => setMobileOpen(false)}>The Space</a>
-            <a href="#this-week" onClick={() => setMobileOpen(false)}>This Week</a>
+            <a href="#about" onClick={() => setMobileOpen(false)}>The Space</a>
+            <a href="#gatherings" onClick={() => setMobileOpen(false)}>This Week</a>
             <a href="#locations" onClick={() => setMobileOpen(false)}>Locations</a>
-            <a href="#shop-index" onClick={() => setMobileOpen(false)}>Shop Index</a>
-            <a href="#this-week" className="lsl-mobile-cta" onClick={() => setMobileOpen(false)}>
-              Visit a Space →
+            <a href="#shop" onClick={() => setMobileOpen(false)}>Shop Index</a>
+            <a href="#locations" className="lsl-mobile-cta" onClick={() => setMobileOpen(false)}>
+              Visit a Space
             </a>
           </div>
         )}
       </header>
 
-      {/* ── HERO ── */}
-      <section className="lsl-hero">
-        <div className="lsl-container">
-          <span className="lsl-hero-eyebrow">The Moveee Lifestyle</span>
-          <h1>Good objects.<br />Warm cups.<br />Great company.</h1>
-          <p className="lsl-hero-sub">
-            A physical space for people who live for culture — a shop of things
-            worth owning, a café counter, and a room for weekly gatherings
-            around books, film, and music.
-          </p>
-          <div className="lsl-hero-ctas">
-            <a href="#this-week" className="lsl-btn-primary">See what&apos;s on this week →</a>
-            <a href="#shop-index" className="lsl-btn-outline">Browse the shop</a>
-          </div>
-          <p className="lsl-hero-footnote">Now open in Akure · Lagos opening 2026</p>
-        </div>
-      </section>
-
-      {/* ── PILLARS ── */}
-      <section id="the-space" className="lsl-pillars">
-        <div className="lsl-pillars-grid">
-          <div className="lsl-pillar">
-            <div className="lsl-pillar-icon">🏺</div>
-            <div className="lsl-pillar-title">Things Worth Owning</div>
-            <p className="lsl-pillar-desc">
-              A curated shop of objects from vetted makers — ceramics,
-              textiles, leather, paper, and editions reviewed for craft
-              and lasting quality. No fast products.
-            </p>
-          </div>
-          <div className="lsl-pillar">
-            <div className="lsl-pillar-icon">☕</div>
-            <div className="lsl-pillar-title">Something Good on the Table</div>
-            <p className="lsl-pillar-desc">
-              A café counter with a short, changing menu of drinks and
-              something to eat. Designed to slow you down and give you
-              a reason to stay.
-            </p>
-          </div>
-          <div className="lsl-pillar">
-            <div className="lsl-pillar-icon">🕯️</div>
-            <div className="lsl-pillar-title">Evenings Around Culture</div>
-            <p className="lsl-pillar-desc">
-              Three recurring weekly gatherings — a book club, a film
-              screening, and an album listening session. Free to attend.
-              No sign-up required beyond an RSVP.
-            </p>
-          </div>
-        </div>
-      </section>
-
-      {/* ── THIS WEEK ── */}
-      <section id="this-week" className="lsl-section">
-        <div className="lsl-container">
-          <span className="lsl-section-eyebrow">Every week</span>
-          <h2 className="lsl-section-title">What&apos;s on</h2>
-          <p className="lsl-section-dek">
-            Three recurring evenings at the Akure space. Free to attend — just
-            reserve your spot so we know how many chairs to set out.
-          </p>
-
-          <div className="lsl-gatherings-grid">
-            {gatherings.map(g => (
-              <div key={g.id} className="lsl-gathering-card">
-                <span className="lsl-gathering-day">{g.day}</span>
-                <div className="lsl-gathering-title">{g.emoji} {g.title}</div>
-                <div className="lsl-gathering-time">{g.time} · Akure</div>
-                <p className="lsl-gathering-desc">{g.desc}</p>
-                <button
-                  className="lsl-gathering-rsvp"
-                  onClick={() => openRsvp({ title: g.title, day: g.day, time: g.time })}
-                >
-                  Reserve a spot →
-                </button>
+      <main>
+        {/* ── HERO ── */}
+        <section className="lsl-hero">
+          <div className="lsl-container lsl-hero-grid">
+            <div className="lsl-hero-text">
+              <h1>Good objects. Warm cups. Great company.</h1>
+              <p>
+                The Moveee Lifestyle is a home for everyday craft and shared culture. Drop in for a quiet morning parfait, pick up something made to last, or pull up a chair for an evening of films, books, and music with people who care about the same things you do.
+              </p>
+              <div className="lsl-hero-ctas">
+                <a href="#locations" className="lsl-btn-primary">Visit a Space</a>
+                <a href="#shop" className="lsl-btn-secondary">Browse the Shop</a>
               </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ── LOCATIONS ── */}
-      <section id="locations" className="lsl-locations">
-        <div className="lsl-container">
-          <span className="lsl-section-eyebrow">Where to find us</span>
-          <h2 className="lsl-section-title">Locations</h2>
-          <p className="lsl-section-dek">
-            One space open now, more on the way. Each location is its own
-            thing — same values, different character.
-          </p>
-
-          <div className="lsl-locations-grid">
-            {locations.map(loc => (
-              <div key={loc.id} className={`lsl-location-card${loc.status === "open" ? " open" : ""}`}>
-                <div className="lsl-location-status">
-                  <span className="dot" />
-                  {loc.status === "open" ? "Open now" : "Coming soon"}
-                </div>
-                <div className="lsl-location-name">{loc.name}</div>
-                <p className="lsl-location-desc">{loc.desc}</p>
-                <a href={loc.ctaHref} className="lsl-location-cta">{loc.ctaLabel}</a>
+            </div>
+            <div className="lsl-hero-visual">
+              <div className="lsl-hero-img-wrap">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="https://images.unsplash.com/photo-1554118811-1e0d58224f24?auto=format&fit=crop&w=1000&q=80"
+                  alt="Warm sunlit seating, books, and ceramic cups inside The Moveee Lifestyle"
+                />
               </div>
-            ))}
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* ── SHOP PREVIEW ── */}
-      <section id="shop-index" className="lsl-section">
-        <div className="lsl-container">
-          <span className="lsl-section-eyebrow">The shop</span>
-          <h2 className="lsl-section-title">Objects worth owning</h2>
-          <p className="lsl-section-dek">
-            Every item in the shop is by a maker we know and have vetted.
-            Ceramics, textiles, leather, objects, and editions — all with
-            a name and a story behind them.
-          </p>
+        {/* ── ABOUT / ESSENCE ── */}
+        <section id="about" className="lsl-about">
+          <div className="lsl-container">
+            <div className="lsl-about-intro">
+              <h2>Built for how we actually like to spend our time.</h2>
+              <div className="lsl-about-body">
+                <p>
+                  Some places feel like a store where you are afraid to touch anything. Others feel like an event you have to dress up for. We wanted something simpler: a neighborhood room that feels good to be in at two in the afternoon and just as alive at eight at night.
+                </p>
+                <p>
+                  Every object on our shelves is chosen with care. Every cup across the counter is made to slow your day down. And every week, the room opens up for screenings, listening sessions, book discussions, and easy conversations that turn strangers into regulars.
+                </p>
+              </div>
+            </div>
 
-          <div className="lsl-shop-grid">
-            {shopPreview.map(item => (
-              <Link key={item.id} href="/lifestyle" className="lsl-shop-card">
-                <div className="lsl-shop-card-img">
-                  <div className="lsl-shop-card-placeholder">{item.emoji}</div>
+            <div className="lsl-pillars">
+              <article className="lsl-pillar-card">
+                <div className="lsl-pillar-img">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src="https://images.unsplash.com/photo-1610701596007-11502861dcfa?auto=format&fit=crop&w=800&q=80"
+                    alt="Handcrafted clay vessels and everyday objects"
+                  />
                 </div>
-                <div className="lsl-shop-card-body">
-                  <div className="lsl-shop-card-maker">{item.maker}</div>
-                  <div className="lsl-shop-card-name">{item.name}</div>
-                  <div className="lsl-shop-card-price">{item.price}</div>
+                <h3>Things Worth Owning</h3>
+                <p>
+                  Small-batch homeware, books, prints, and everyday objects sourced from makers across the continent. Nothing mass-produced, nothing disposable—just pieces that earn their place in your home.
+                </p>
+              </article>
+
+              <article className="lsl-pillar-card">
+                <div className="lsl-pillar-img">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src="https://images.unsplash.com/photo-1488477181946-6428a0291777?auto=format&fit=crop&w=800&q=80"
+                    alt="Fresh yogurt parfait with fruit and warm coffee"
+                  />
                 </div>
-              </Link>
-            ))}
-          </div>
+                <h3>Something Good on the Table</h3>
+                <p>
+                  Thick yogurt parfaits, warm coffee and tea, and simple bites made fresh throughout the day. Come by to read, catch up with a friend, or take a quiet breather between errands.
+                </p>
+              </article>
 
-          <div className="lsl-shop-viewall">
-            <Link href="/lifestyle" className="lsl-btn-outline">
-              Browse all products in the shop →
-            </Link>
+              <article className="lsl-pillar-card">
+                <div className="lsl-pillar-img">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src="https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?auto=format&fit=crop&w=800&q=80"
+                    alt="Evening gathering with music listening and conversation"
+                  />
+                </div>
+                <h3>Evenings Around Culture</h3>
+                <p>
+                  Weekly film screenings, album listening nights, book clubs, and open mics. No velvet ropes or stiff lectures—just a good sound system, thoughtful programming, and a room full of curious people.
+                </p>
+              </article>
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* ── NEWSLETTER ── */}
-      <section id="newsletter" className="lsl-newsletter">
-        <div className="lsl-container">
-          <span className="lsl-section-eyebrow">Stay close</span>
-          <h2 className="lsl-section-title">New drops, new events.</h2>
-          <p className="lsl-section-dek">
-            New makers, new evenings, and early access to limited items —
-            delivered through Culture Drop, Moveee&apos;s weekly newsletter.
-          </p>
-          <SubscribeForm
-            list="culture-drop"
-            placeholder="your@email.com"
-            buttonLabel="Subscribe →"
-            inputClassName="lfs-email-input"
-            buttonClassName="lfs-email-btn"
-          />
+        {/* ── GATHERINGS ── */}
+        <section id="gatherings" className="lsl-gatherings">
+          <div className="lsl-container">
+            <div className="lsl-gatherings-header">
+              <div className="lsl-gatherings-intro">
+                <h2>In the room this week</h2>
+                <p>Doors open at 9:00 AM every day for parfaits, coffee, and browsing. In the evenings, we rearrange the chairs.</p>
+              </div>
+              <button className="lsl-btn-outline" onClick={() => openRsvp("Weekly Pass — Akure")}>
+                Reserve a Seat
+              </button>
+            </div>
+
+            <div className="lsl-event-list">
+              <div className="lsl-event-row">
+                <div className="lsl-event-info">
+                  <span className="lsl-event-time">Wednesdays · 6 PM</span>
+                  <div>
+                    <h3>Midweek Book Club &amp; Reading Hour</h3>
+                    <p>Bring whatever you are reading for forty minutes of quiet pages, followed by an open discussion on this month&apos;s pick.</p>
+                  </div>
+                </div>
+                <button className="lsl-save-spot" onClick={() => openRsvp("Midweek Book Club")}>Save Spot</button>
+              </div>
+
+              <div className="lsl-event-row">
+                <div className="lsl-event-info">
+                  <span className="lsl-event-time">Fridays · 7 PM</span>
+                  <div>
+                    <h3>Neighborhood Film Screening</h3>
+                    <p>Independent African cinema, classic shorts, and documentaries projected on the back wall with warm drinks and conversation after.</p>
+                  </div>
+                </div>
+                <button className="lsl-save-spot" onClick={() => openRsvp("Neighborhood Film Screening")}>Save Spot</button>
+              </div>
+
+              <div className="lsl-event-row">
+                <div className="lsl-event-info">
+                  <span className="lsl-event-time">Sundays · 5 PM</span>
+                  <div>
+                    <h3>Album Listening &amp; Open Mic Evening</h3>
+                    <p>Uninterrupted front-to-back record playback followed by acoustic sets, poetry, and stories from local voices.</p>
+                  </div>
+                </div>
+                <button className="lsl-save-spot" onClick={() => openRsvp("Album Listening & Open Mic")}>Save Spot</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* ── LOCATIONS ── */}
+        <section id="locations" className="lsl-locations">
+          <div className="lsl-container">
+            <div className="lsl-locations-intro">
+              <h2>One spirit, city by city.</h2>
+              <p>
+                We are building physical rooms across cities where culture feels close, unhurried, and genuinely welcoming. Each space carries the rhythm of its neighborhood while staying rooted in the same simple promise: good taste, warm hospitality, and open doors.
+              </p>
+            </div>
+
+            <div className="lsl-locations-grid">
+              <div className="lsl-location-card lsl-location-flagship">
+                <div className="lsl-location-top">
+                  <div className="lsl-location-name-row">
+                    <h3>Akure</h3>
+                    <span className="lsl-location-badge lsl-badge-open">Now Open</span>
+                  </div>
+                  <p className="lsl-location-address">39b Oba Adesida Road, Akure</p>
+                  <p className="lsl-location-desc">Open Monday to Sunday, 9:00 AM – 9:30 PM. Walk in for parfaits, coffee, handcrafted homeware, and our weekly evening gatherings.</p>
+                </div>
+                <div className="lsl-location-actions">
+                  <a
+                    href="https://maps.google.com/?q=39b+Oba+Adesida+Road+Akure"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="lsl-location-btn-primary"
+                  >
+                    Get Directions
+                  </a>
+                  <button className="lsl-location-btn-ghost" onClick={() => openRsvp("Akure Space Visit")}>
+                    See Hours &amp; Host Info
+                  </button>
+                </div>
+              </div>
+
+              <div className="lsl-location-card lsl-location-next">
+                <div className="lsl-location-top">
+                  <div className="lsl-location-name-row">
+                    <h3>Next Cities</h3>
+                    <span className="lsl-location-badge lsl-badge-progress">In Progress</span>
+                  </div>
+                  <p className="lsl-location-address">Lagos · Ibadan · Abuja</p>
+                  <p className="lsl-location-desc">We are scouting neighborhood spaces and meeting local curators, bakers, and hosts. Want to bring The Moveee Lifestyle to your street or collaborate on a pop-up?</p>
+                </div>
+                <div className="lsl-location-actions">
+                  <button className="lsl-location-btn-outline" onClick={() => openRsvp("City Partnership / Pop-Up Inquiry")}>
+                    Get in Touch
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* ── SHOP PREVIEW ── */}
+        <section id="shop" className="lsl-shop">
+          <div className="lsl-container">
+            <div className="lsl-shop-header">
+              <div className="lsl-shop-intro">
+                <h2>Can&apos;t make it to the room today?</h2>
+                <p>Explore our curated index of homeware, objects, and editions online—shipped straight to your door, with 10% off for Moveee Pro members.</p>
+              </div>
+              <a href="#newsletter" className="lsl-btn-primary">Explore the Online Index</a>
+            </div>
+
+            <div className="lsl-product-grid">
+              <div className="lsl-product-card">
+                <div className="lsl-product-img">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src="https://images.unsplash.com/photo-1578749556568-bc2c40e68b61?auto=format&fit=crop&w=800&q=80"
+                    alt="Hand-thrown Terracotta Tea Kettle"
+                  />
+                </div>
+                <div className="lsl-product-info">
+                  <div>
+                    <h3>Earthen Clay Kettle</h3>
+                    <p>The Eid Clay · Small Batch</p>
+                  </div>
+                  <span>₦28,500</span>
+                </div>
+              </div>
+
+              <div className="lsl-product-card">
+                <div className="lsl-product-img">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src="https://images.unsplash.com/photo-1616486029423-aaa4789e8c9a?auto=format&fit=crop&w=800&q=80"
+                    alt="Unglazed Terracotta Braiser Dish"
+                  />
+                </div>
+                <div className="lsl-product-info">
+                  <div>
+                    <h3>Terracotta Table Braiser</h3>
+                    <p>The Eid Clay · Oven &amp; Hearth</p>
+                  </div>
+                  <span>₦34,000</span>
+                </div>
+              </div>
+
+              <div className="lsl-product-card lsl-product-card-wide">
+                <div className="lsl-product-img">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src="https://images.unsplash.com/photo-1544947950-fa07a98d237f?auto=format&fit=crop&w=800&q=80"
+                    alt="Independent Literary Print Edition"
+                  />
+                </div>
+                <div className="lsl-product-info">
+                  <div>
+                    <h3>The Moveee Print Reader</h3>
+                    <p>Essays &amp; Photo Stories</p>
+                  </div>
+                  <span>₦12,000</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* ── NEWSLETTER ── */}
+        <section id="newsletter" className="lsl-newsletter">
+          <div className="lsl-newsletter-inner">
+            <h2>Pull up a chair.</h2>
+            <p>Get weekly notes on what is screening, what we are reading, new arrivals on the shelves, and what is happening in the room this week.</p>
+            <SubscribeForm
+              list="culture-drop"
+              placeholder="you@example.com"
+              buttonLabel="Join the List"
+              inputClassName="lsl-email-input"
+              buttonClassName="lsl-email-btn"
+            />
+          </div>
+        </section>
+      </main>
+
+      {/* ── FOOTER ── */}
+      <footer className="lsl-footer">
+        <div className="lsl-container lsl-footer-inner">
+          <div className="lsl-footer-brand">
+            <p className="lsl-footer-logo">The Moveee Lifestyle</p>
+            <p className="lsl-footer-address">39b Oba Adesida Road, Akure · Part of The Moveee</p>
+          </div>
+          <nav className="lsl-footer-links">
+            <a href="https://instagram.com/moveeelifestyle" target="_blank" rel="noopener noreferrer">Instagram</a>
+            <a href="#locations">Locations</a>
+            <a href="#gatherings">Schedule</a>
+            <a href="#shop">Shop Index</a>
+          </nav>
         </div>
-      </section>
+      </footer>
 
       {/* ── RSVP MODAL ── */}
-      {rsvpEvent && (
+      {rsvpContext && (
         <div className="lsl-modal-backdrop" onClick={closeRsvp}>
           <div className="lsl-modal" onClick={e => e.stopPropagation()}>
-            <button className="lsl-modal-close" onClick={closeRsvp} aria-label="Close">✕</button>
+            <div className="lsl-modal-head">
+              <div>
+                <h3>{rsvpContext}</h3>
+                <p>Leave your details and we will keep a seat warm for you.</p>
+              </div>
+              <button className="lsl-modal-close" onClick={closeRsvp} aria-label="Close modal">
+                <svg width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.75" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </button>
+            </div>
 
             {rsvpSubmitted ? (
-              <div className="lsl-modal-success">
-                <div className="lsl-modal-success-icon">✓</div>
-                <h3 className="lsl-modal-success-title">You&apos;re on the list.</h3>
-                <p className="lsl-modal-success-dek">
-                  We&apos;ve reserved your spot for {rsvpEvent.title} on {rsvpEvent.day} at {rsvpEvent.time}.
-                  See you there.
-                </p>
-              </div>
+              <p className="lsl-modal-feedback">
+                Received. We have noted your spot and will reach out shortly.
+              </p>
             ) : (
-              <>
-                <span className="lsl-modal-event">{rsvpEvent.day} · {rsvpEvent.time} · Akure</span>
-                <h3 className="lsl-modal-title">Reserve a spot — {rsvpEvent.title}</h3>
-                <p className="lsl-modal-dek">
-                  Free to attend. We just need a headcount so we can set out the
-                  right number of chairs.
-                </p>
-                <form className="lsl-modal-form" onSubmit={handleRsvpSubmit}>
+              <form className="lsl-modal-form" onSubmit={handleRsvpSubmit}>
+                <div>
+                  <label htmlFor="guest-name">Your Name</label>
                   <input
-                    className="lsl-modal-input"
+                    id="guest-name"
                     type="text"
-                    placeholder="Your name"
+                    required
+                    placeholder="Tunde Adeyemi"
                     value={rsvpName}
                     onChange={e => setRsvpName(e.target.value)}
-                    required
                     autoComplete="name"
                   />
+                </div>
+                <div>
+                  <label htmlFor="guest-contact">Email or Phone</label>
                   <input
-                    className="lsl-modal-input"
-                    type="email"
-                    placeholder="Your email"
-                    value={rsvpEmail}
-                    onChange={e => setRsvpEmail(e.target.value)}
+                    id="guest-contact"
+                    type="text"
                     required
-                    autoComplete="email"
+                    placeholder="tunde@example.com"
+                    value={rsvpContact}
+                    onChange={e => setRsvpContact(e.target.value)}
                   />
-                  <button
-                    type="submit"
-                    className="lsl-modal-submit"
-                    disabled={rsvpLoading}
-                  >
-                    {rsvpLoading ? "Reserving…" : "Reserve my spot →"}
-                  </button>
-                </form>
-              </>
+                </div>
+                <button type="submit" disabled={rsvpLoading}>
+                  {rsvpLoading ? "Confirming…" : "Confirm"}
+                </button>
+              </form>
             )}
           </div>
         </div>

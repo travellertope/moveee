@@ -9,6 +9,7 @@ import FollowButton from "./FollowButton";
 import BadgeShelf from "./BadgeShelf";
 import CoverPhotoClient from "./CoverPhotoClient";
 import AvatarClient from "./AvatarClient";
+import BioClamped from "./BioClamped";
 import "./profile.css";
 import "@/app/pulse-layout.css";
 
@@ -132,10 +133,11 @@ export default async function PublicProfilePage(
               boxShadow: "0 1px 4px rgba(20,17,13,0.06)",
               margin: "1rem 1.25rem 0",
             }}>
-              {/* Cover photo — client component handles upload modal + error fallback */}
+              {/* Cover photo — compact 80px height */}
               <CoverPhotoClient
                 initialCoverUrl={profile.cover_photo_url || null}
                 isOwnProfile={!!isOwnProfile}
+                coverHeight={80}
               />
 
               {/* Info section */}
@@ -144,7 +146,7 @@ export default async function PublicProfilePage(
                 <div style={{
                   display: "flex", alignItems: "flex-end",
                   justifyContent: "space-between", flexWrap: "wrap",
-                  marginTop: "-64px", marginBottom: "1.1rem", gap: "0.75rem",
+                  marginTop: "-36px", marginBottom: "0.9rem", gap: "0.5rem",
                 }}>
                   {/* Avatar — client component handles upload modal + onError fallback */}
                   <AvatarClient
@@ -154,19 +156,10 @@ export default async function PublicProfilePage(
                     isOwnProfile={!!isOwnProfile}
                   />
 
-                  {/* Action buttons */}
-                  <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap", paddingBottom: "4px" }}>
+                  {/* Action cluster — right-aligned compact pills + icon buttons */}
+                  <div style={{ display: "flex", alignItems: "center", gap: "6px", paddingBottom: "2px" }}>
                     {isOwnProfile ? (
-                      <Link href="/member/settings" style={{
-                        display: "inline-flex", alignItems: "center", gap: "6px",
-                        background: "var(--ochre, #7a241c)", color: "#fff",
-                        fontFamily: "var(--font-inter), 'Inter', sans-serif",
-                        fontSize: "13px", fontWeight: 600,
-                        padding: "9px 20px",
-                        borderRadius: "9999px",
-                        textDecoration: "none",
-                        letterSpacing: "0.01em",
-                      }}>
+                      <Link href="/member/settings" className="prf-follow-pill prf-follow-pill--edit">
                         Edit Profile
                       </Link>
                     ) : (
@@ -179,11 +172,11 @@ export default async function PublicProfilePage(
                   </div>
                 </div>
 
-                {/* Name + PRO badge */}
-                <div style={{ marginBottom: "0.35rem" }}>
+                {/* Name + tier badges inline */}
+                <div style={{ marginBottom: "0.3rem" }}>
                   <h1 style={{
-                    display: "flex", alignItems: "center", gap: "0.5rem", flexWrap: "wrap",
-                    fontSize: "clamp(1.35rem, 3vw, 1.85rem)",
+                    display: "flex", alignItems: "center", gap: "0.4rem", flexWrap: "wrap",
+                    fontSize: "clamp(1.2rem, 3vw, 1.6rem)",
                     fontFamily: "var(--font-fraunces), serif",
                     fontWeight: 700, letterSpacing: "-0.02em",
                     color: "var(--ink)", margin: 0, lineHeight: 1.15,
@@ -194,8 +187,8 @@ export default async function PublicProfilePage(
                         display: "inline-flex", alignItems: "center", gap: "4px",
                         background: "#fae4e1", color: "#c6452c",
                         border: "1px solid #f5bcb5",
-                        fontSize: "11px", fontWeight: 700,
-                        padding: "3px 10px",
+                        fontSize: "10px", fontWeight: 700,
+                        padding: "2px 8px",
                         borderRadius: "9999px",
                         letterSpacing: "0.04em",
                         fontFamily: "var(--font-inter), 'Inter', sans-serif",
@@ -209,8 +202,8 @@ export default async function PublicProfilePage(
                         display: "inline-flex", alignItems: "center", gap: "4px",
                         background: "#f3eeff", color: "#6b3fa0",
                         border: "1px solid #d9c8f5",
-                        fontSize: "11px", fontWeight: 700,
-                        padding: "3px 10px",
+                        fontSize: "10px", fontWeight: 700,
+                        padding: "2px 8px",
                         borderRadius: "9999px",
                         letterSpacing: "0.04em",
                         fontFamily: "var(--font-inter), 'Inter', sans-serif",
@@ -219,13 +212,16 @@ export default async function PublicProfilePage(
                         📖 LIT
                       </span>
                     )}
+                    {profile.reputation_tier !== "member" && (
+                      <span className="prf-rep-tier-inline">{repLabel}</span>
+                    )}
                   </h1>
                 </div>
 
                 {/* Handle · location · occupation */}
                 <p style={{
-                  fontSize: "0.82rem",
-                  color: "var(--mute, #7a6f5c)", margin: "0 0 0.85rem",
+                  fontSize: "0.78rem",
+                  color: "var(--mute, #7a6f5c)", margin: "0 0 0.7rem",
                   display: "flex", flexWrap: "wrap", gap: "0.35rem", alignItems: "center",
                   fontFamily: "var(--font-inter), 'Inter', sans-serif",
                 }}>
@@ -238,78 +234,23 @@ export default async function PublicProfilePage(
                   )}
                 </p>
 
-                {/* Reputation tier pill (non-member only) */}
-                {profile.reputation_tier !== "member" && (
-                  <div style={{ marginBottom: "0.75rem" }}>
-                    <span style={{
-                      display: "inline-block",
-                      background: "var(--ink, #14110d)", color: "var(--paper, #f3ece0)",
-                      fontSize: "0.6rem", fontWeight: 700, letterSpacing: "0.12em",
-                      textTransform: "uppercase", padding: "0.2rem 0.6rem",
-                      borderRadius: "var(--radius-full, 9999px)",
-                      fontFamily: "var(--font-inter), 'Inter', sans-serif",
-                    }}>
-                      {repLabel}
-                    </span>
-                  </div>
-                )}
-
                 {/* Badge shelf */}
                 <BadgeShelf badges={profile.badges} />
 
-                {/* Bio */}
-                {profile.bio && (
-                  <p style={{
-                    fontFamily: "var(--font-fraunces), serif",
-                    fontSize: "0.875rem", fontStyle: "italic",
-                    color: "var(--ink-soft, #3a342b)", lineHeight: 1.6,
-                    margin: "0 0 1rem",
-                    background: "rgba(42,36,28,0.04)",
-                    border: "1px solid var(--rule, #e8e2d8)",
-                    borderRadius: "var(--radius-lg, 6px)",
-                    padding: "0.75rem 1rem",
-                  }}>
-                    {profile.bio}
-                  </p>
-                )}
+                {/* Bio — 2-line clamp with expand toggle */}
+                {profile.bio && <BioClamped bio={profile.bio} />}
 
-                {/* Stats row */}
-                <div style={{
-                  display: "grid",
-                  gridTemplateColumns: "repeat(4, 1fr)",
-                  gap: "0.5rem",
-                  paddingTop: "1rem",
-                  borderTop: "1px solid var(--rule, #e8e2d8)",
-                }}>
+                {/* Stats strip — unified single bar */}
+                <div className="prf-stats-strip">
                   {[
                     { label: "Points", value: profile.reputation.toLocaleString() },
                     { label: "Posts", value: profile.post_count.toString() },
                     { label: "Followers", value: profile.followers_count.toString() },
                     { label: "Joined", value: formatJoined(profile.joined) },
                   ].map(stat => (
-                    <div key={stat.label} style={{
-                      background: "rgba(42,36,28,0.03)",
-                      borderRadius: "var(--radius-lg, 6px)",
-                      border: "1px solid var(--rule, #e8e2d8)",
-                      padding: "0.65rem 0.5rem",
-                      textAlign: "center",
-                    }}>
-                      <p style={{
-                        margin: "0 0 0.2rem",
-                        fontSize: "0.55rem", fontWeight: 700,
-                        letterSpacing: "0.12em", textTransform: "uppercase",
-                        color: "var(--mute, #7a6f5c)",
-                        fontFamily: "var(--font-inter), 'Inter', sans-serif",
-                      }}>
-                        {stat.label}
-                      </p>
-                      <p style={{
-                        margin: 0, fontSize: "1rem", fontWeight: 800,
-                        color: "var(--ink)", lineHeight: 1.1,
-                        fontFamily: "var(--font-inter), 'Inter', sans-serif",
-                      }}>
-                        {stat.value}
-                      </p>
+                    <div key={stat.label} className="prf-stats-strip-cell">
+                      <span className="prf-stats-label">{stat.label}</span>
+                      <strong className="prf-stats-value">{stat.value}</strong>
                     </div>
                   ))}
                 </div>
