@@ -1269,7 +1269,7 @@ export default function ComposerModal({ open, onClose, onSuccess, initialTab = "
                 <div className="cm-field">
                   <input
                     className="cm-input"
-                    placeholder="Source — speech, article, interview… (optional)"
+                    placeholder="Source title"
                     value={qSource}
                     onChange={e => setQSource(e.target.value)}
                   />

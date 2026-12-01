@@ -2048,7 +2048,7 @@ const uploadImages = async (): Promise<string[]> => {
             style={styles.input}
             value={quoteSource}
             onChangeText={setQuoteSource}
-            placeholder="Speech, article, somewhere else…"
+            placeholder="Source title"
             placeholderTextColor={c.ghost}
           />
         </View>
