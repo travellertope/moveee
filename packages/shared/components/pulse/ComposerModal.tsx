@@ -102,7 +102,7 @@ function inferCategories(text: string): string[] {
 }
 
 const TABS: { key: ComposerTab; label: string; icon: string }[] = [
-  { key: "review",    label: "Review",       icon: "⭐" },
+  { key: "review",    label: "Log",          icon: "⭐" },
   { key: "update",    label: "Update",       icon: "✏️" },
   { key: "art",       label: "Project",        icon: "🎨" },
   { key: "poll",      label: "Poll",         icon: "📊" },
@@ -307,11 +307,17 @@ export default function ComposerModal({ open, onClose, onSuccess, initialTab = "
   // Book review additions
   const [bookStatus, setBookStatus] = useState("");
   const [bookRatings, setBookRatings] = useState<Record<string, number>>({ writing: 0, story: 0, characters: 0, pacing: 0 });
+  const [bookProgressPages, setBookProgressPages] = useState("");
+  const [bookProgressTotal, setBookProgressTotal] = useState("");
+  const [bookReadingPace, setBookReadingPace] = useState("");
+  const [bookReadingMood, setBookReadingMood] = useState("");
 
   // Music review additions
+  const [musicShelfStatus, setMusicShelfStatus] = useState("");
   const [musicRatings, setMusicRatings] = useState<Record<string, number>>({ production: 0, lyrics: 0, replay: 0, vibe: 0 });
 
   // Film review additions
+  const [filmShelfStatus, setFilmShelfStatus] = useState("");
   const [filmRatings, setFilmRatings] = useState<Record<string, number>>({ story: 0, acting: 0, visuals: 0, pacing: 0 });
 
   // Food review additions
@@ -616,7 +622,11 @@ export default function ComposerModal({ open, onClose, onSuccess, initialTab = "
           if (uploaded.length > 0) { payload.imageUrl = uploaded[0]; payload.gallery_images = uploaded; }
         } else if (activeTab === "review") {
           template_type = REVIEW_TEMPLATE[revSubtype];
-          if (!revContent.trim()) throw new Error("Review content is required");
+          const isShelfPrivateWeb =
+            (revSubtype === "book"  && ["Want to Read", "Reading"].includes(bookStatus)) ||
+            (revSubtype === "music" && musicShelfStatus === "Want to Listen") ||
+            (revSubtype === "film"  && filmShelfStatus === "Want to Watch");
+          if (!isShelfPrivateWeb && !revContent.trim()) throw new Error("Review content is required");
           if (revSubtype === "place") {
             const placeName = revEntry?.title || revTitle.trim();
             payload.location_name = placeName;
@@ -654,24 +664,38 @@ export default function ComposerModal({ open, onClose, onSuccess, initialTab = "
           }
           // Extended per-subtype fields
           if (revSubtype === "book") {
-            payload.book_overall_rating = revRating;
             if (bookStatus) payload.book_status = bookStatus;
-            if (bookRatings.writing)    payload.book_rating_writing    = bookRatings.writing;
-            if (bookRatings.story)      payload.book_rating_story      = bookRatings.story;
-            if (bookRatings.characters) payload.book_rating_characters = bookRatings.characters;
-            if (bookRatings.pacing)     payload.book_rating_pacing     = bookRatings.pacing;
+            if (bookStatus === "Finished" || !bookStatus) {
+              payload.book_overall_rating = revRating;
+              if (bookRatings.writing)    payload.book_rating_writing    = bookRatings.writing;
+              if (bookRatings.story)      payload.book_rating_story      = bookRatings.story;
+              if (bookRatings.characters) payload.book_rating_characters = bookRatings.characters;
+              if (bookRatings.pacing)     payload.book_rating_pacing     = bookRatings.pacing;
+            }
+            if (bookStatus === "Reading") {
+              if (bookProgressPages) payload.book_progress_pages = Number(bookProgressPages);
+              if (bookProgressTotal) payload.book_progress_total = Number(bookProgressTotal);
+              if (bookReadingPace)   payload.book_reading_pace   = bookReadingPace;
+              if (bookReadingMood)   payload.book_reading_mood   = bookReadingMood;
+            }
           } else if (revSubtype === "music") {
-            payload.music_overall_rating = revRating;
-            if (musicRatings.production) payload.music_rating_production = musicRatings.production;
-            if (musicRatings.lyrics)     payload.music_rating_lyrics    = musicRatings.lyrics;
-            if (musicRatings.replay)     payload.music_rating_replay    = musicRatings.replay;
-            if (musicRatings.vibe)       payload.music_rating_vibe      = musicRatings.vibe;
+            if (musicShelfStatus) payload.music_shelf_status = musicShelfStatus;
+            if (musicShelfStatus === "Listened" || !musicShelfStatus) {
+              payload.music_overall_rating = revRating;
+              if (musicRatings.production) payload.music_rating_production = musicRatings.production;
+              if (musicRatings.lyrics)     payload.music_rating_lyrics    = musicRatings.lyrics;
+              if (musicRatings.replay)     payload.music_rating_replay    = musicRatings.replay;
+              if (musicRatings.vibe)       payload.music_rating_vibe      = musicRatings.vibe;
+            }
           } else if (revSubtype === "film") {
-            payload.film_overall_rating = revRating;
-            if (filmRatings.story)   payload.film_rating_story   = filmRatings.story;
-            if (filmRatings.acting)  payload.film_rating_acting  = filmRatings.acting;
-            if (filmRatings.visuals) payload.film_rating_visuals = filmRatings.visuals;
-            if (filmRatings.pacing)  payload.film_rating_pacing  = filmRatings.pacing;
+            if (filmShelfStatus) payload.film_shelf_status = filmShelfStatus;
+            if (filmShelfStatus === "Watched" || !filmShelfStatus) {
+              payload.film_overall_rating = revRating;
+              if (filmRatings.story)   payload.film_rating_story   = filmRatings.story;
+              if (filmRatings.acting)  payload.film_rating_acting  = filmRatings.acting;
+              if (filmRatings.visuals) payload.film_rating_visuals = filmRatings.visuals;
+              if (filmRatings.pacing)  payload.film_rating_pacing  = filmRatings.pacing;
+            }
           } else if (revSubtype === "food") {
             if (foodRatings.taste) payload.food_rating_taste = foodRatings.taste;
             if (foodRatings.value) payload.food_rating_value = foodRatings.value;
@@ -897,8 +921,83 @@ export default function ComposerModal({ open, onClose, onSuccess, initialTab = "
                     </div>
                   )}
 
-                  {/* Breakdown ratings */}
-                  {(revSubtype === "book" || revSubtype === "music" || revSubtype === "film" || revSubtype === "food") && (
+                  {/* Music shelf status selector */}
+                  {revSubtype === "music" && (
+                    <div className="cm-field">
+                      <label className="cm-label">Status</label>
+                      <div className="cm-review-pills">
+                        {["Want to Listen", "Listened"].map(s => (
+                          <button
+                            key={s}
+                            type="button"
+                            className={`cm-pill${musicShelfStatus === s ? " cm-pill--active" : ""}`}
+                            onClick={() => setMusicShelfStatus(musicShelfStatus === s ? "" : s)}
+                          >{s}</button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Film shelf status selector */}
+                  {revSubtype === "film" && (
+                    <div className="cm-field">
+                      <label className="cm-label">Status</label>
+                      <div className="cm-review-pills">
+                        {["Want to Watch", "Watched"].map(s => (
+                          <button
+                            key={s}
+                            type="button"
+                            className={`cm-pill${filmShelfStatus === s ? " cm-pill--active" : ""}`}
+                            onClick={() => setFilmShelfStatus(filmShelfStatus === s ? "" : s)}
+                          >{s}</button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Book progress fields — shown only when status is Reading */}
+                  {revSubtype === "book" && bookStatus === "Reading" && (
+                    <div className="cm-field">
+                      <label className="cm-label">Progress <span className="cm-label-opt">(optional)</span></label>
+                      <div style={{ display: "flex", gap: "8px" }}>
+                        <input
+                          className="cm-input"
+                          type="number"
+                          min="0"
+                          placeholder="Pages read"
+                          value={bookProgressPages}
+                          onChange={e => setBookProgressPages(e.target.value)}
+                          style={{ flex: 1 }}
+                        />
+                        <input
+                          className="cm-input"
+                          type="number"
+                          min="0"
+                          placeholder="Total pages"
+                          value={bookProgressTotal}
+                          onChange={e => setBookProgressTotal(e.target.value)}
+                          style={{ flex: 1 }}
+                        />
+                      </div>
+                      <div style={{ display: "flex", gap: "8px", marginTop: "8px" }}>
+                        <select className="cm-input" value={bookReadingPace} onChange={e => setBookReadingPace(e.target.value)} style={{ flex: 1 }}>
+                          <option value="">Pace…</option>
+                          {["Slow", "Steady", "Fast"].map(p => <option key={p} value={p}>{p}</option>)}
+                        </select>
+                        <select className="cm-input" value={bookReadingMood} onChange={e => setBookReadingMood(e.target.value)} style={{ flex: 1 }}>
+                          <option value="">Mood…</option>
+                          {["Loving it", "It's okay", "Struggling", "On hold"].map(m => <option key={m} value={m}>{m}</option>)}
+                        </select>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Breakdown ratings — hidden for private shelf states */}
+                  {(revSubtype === "food" ||
+                    (revSubtype === "book"  && (bookStatus === "Finished" || !bookStatus)) ||
+                    (revSubtype === "music" && (musicShelfStatus === "Listened" || !musicShelfStatus)) ||
+                    (revSubtype === "film"  && (filmShelfStatus === "Watched" || !filmShelfStatus))
+                  ) && (
                     <div className="cm-field">
                       <div className="cm-ratings-header">
                         <span className="cm-label">Ratings</span>
@@ -1010,17 +1109,28 @@ export default function ComposerModal({ open, onClose, onSuccess, initialTab = "
                 </>
               )}
 
-              <div className="cm-field">
-                <textarea
-                  className="cm-textarea"
-                  placeholder={
-                    ({ place: "What makes it worth visiting?", food: "What makes it worth visiting?", music: "What does this make you feel?", book: "What stayed with you?", film: "What made it memorable?" } as Record<ReviewSubtype, string>)[revSubtype]
-                  }
-                  value={revContent}
-                  onChange={e => setRevContent(e.target.value)}
-                  rows={5}
-                />
-              </div>
+              {(() => {
+                const isShelfLogOnly =
+                  (revSubtype === "book"  && ["Want to Read", "Reading"].includes(bookStatus)) ||
+                  (revSubtype === "music" && musicShelfStatus === "Want to Listen") ||
+                  (revSubtype === "film"  && filmShelfStatus === "Want to Watch");
+                return (
+                  <div className="cm-field">
+                    {isShelfLogOnly && (
+                      <label className="cm-label">Notes <span className="cm-label-opt">(optional)</span></label>
+                    )}
+                    <textarea
+                      className="cm-textarea"
+                      placeholder={
+                        ({ place: "What makes it worth visiting?", food: "What makes it worth visiting?", music: "What does this make you feel?", book: "What stayed with you?", film: "What made it memorable?" } as Record<ReviewSubtype, string>)[revSubtype]
+                      }
+                      value={revContent}
+                      onChange={e => setRevContent(e.target.value)}
+                      rows={5}
+                    />
+                  </div>
+                );
+              })()}
 
               {!editItem && (revSubtype === "place" || revSubtype === "food") && (
                 <div className="cm-field">

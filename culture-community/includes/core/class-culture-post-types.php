@@ -164,7 +164,6 @@ class Culture_Post_Types {
             '_book_rating_characters'  => 'integer',
             '_book_rating_pacing'      => 'integer',
             '_book_fav_quote'          => 'string',
-            '_book_recommend'          => 'string',
             '_book_genres'             => 'string', // JSON: string[]
             // Music Review template
             '_music_title'             => 'string',
@@ -175,7 +174,6 @@ class Culture_Post_Types {
             '_music_rating_replay'     => 'integer',
             '_music_rating_vibe'       => 'integer',
             '_music_fav_lyric'         => 'string',
-            '_music_recommend'         => 'string',
             '_music_genres'            => 'string', // JSON: string[]
             '_music_preview_url'       => 'string', // denormalized from the linked directory entry at submit time
             '_music_cover_url'         => 'string', // album art thumbnail URL
@@ -190,7 +188,6 @@ class Culture_Post_Types {
             '_film_rating_visuals'     => 'integer',
             '_film_rating_pacing'      => 'integer',
             '_film_fav_line'           => 'string',
-            '_film_recommend'          => 'string',
             '_film_genres'             => 'string', // JSON: string[]
             // Community-organiser event template (separate from the culture_event CPT above)
             '_event_date'              => 'string',

@@ -46,6 +46,7 @@ interface PublicProfile extends Member {
   reputationTier?: string;
   followersCount?: number;
   followingCount?: number;
+  postsCount?: number;
   isFollowing?: boolean;
 }
 
@@ -121,7 +122,6 @@ function mapPostToFeedItem(post: CommunityPost, profile: PublicProfile): FeedIte
     bookRatingCharacters: post.book_rating_characters || undefined,
     bookRatingPacing: post.book_rating_pacing || undefined,
     bookFavQuote: post.book_fav_quote || "",
-    bookRecommend: !!post.book_recommend,
     bookGenres: post.book_genres || [],
     bookCoverUrl: post.book_cover_url || undefined,
     // Music review fields
@@ -133,7 +133,6 @@ function mapPostToFeedItem(post: CommunityPost, profile: PublicProfile): FeedIte
     musicRatingReplay: post.music_rating_replay || undefined,
     musicRatingVibe: post.music_rating_vibe || undefined,
     musicFavLyric: post.music_fav_lyric || "",
-    musicRecommend: !!post.music_recommend,
     musicGenres: post.music_genres || [],
     musicPreviewUrl: post.music_preview_url || undefined,
     musicCoverUrl: post.music_cover_url || undefined,
@@ -146,7 +145,6 @@ function mapPostToFeedItem(post: CommunityPost, profile: PublicProfile): FeedIte
     filmRatingVisuals: post.film_rating_visuals || undefined,
     filmRatingPacing: post.film_rating_pacing || undefined,
     filmFavLine: post.film_fav_line || "",
-    filmRecommend: !!post.film_recommend,
     filmGenres: post.film_genres || [],
     filmCoverUrl: post.film_cover_url || undefined,
     // Quote fields
@@ -163,6 +161,25 @@ interface PortfolioItem {
   title: string;
   created_at: string;
   media?: Array<{ type: string; url: string }>;
+}
+
+interface TasteItem {
+  id: number;
+  slug: string;
+  date: string;
+  title: string;
+  creator: string;
+  cover_url: string;
+  rating: number;
+  shelf_status: string;
+}
+
+interface TastesData {
+  books: TasteItem[];
+  music: TasteItem[];
+  film: TasteItem[];
+  food: TasteItem[];
+  places: TasteItem[];
 }
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
@@ -194,11 +211,22 @@ function formatMemberSince(ts?: number): string {
   return `Member since ${d.toLocaleDateString("en-GB", { month: "long", year: "numeric" })}`;
 }
 
+function formatJoinedDate(ts?: number): string {
+  if (!ts) return "—";
+  const d = new Date(ts * 1000);
+  return `${d.toLocaleDateString("en-US", { month: "short" })} '${String(d.getFullYear()).slice(2)}`;
+}
+
+// "update" is a UI-only bucket that merges the "post" and "cultural-take" template types.
+const UPDATE_SLUGS = new Set(["post", "cultural-take"]);
+
 const TEMPLATE_META: Record<string, { emoji: string; label: string }> = {
-  post:                { emoji: "📝", label: "Post" },
+  update:              { emoji: "📝", label: "Update" },
   "hidden-gem":        { emoji: "💎", label: "Place" },
-  "cultural-take":     { emoji: "💬", label: "Cultural Take" },
   "food-review":       { emoji: "🍽", label: "Food Review" },
+  "book-review":       { emoji: "📚", label: "Book Review" },
+  "music-review":      { emoji: "🎵", label: "Music Review" },
+  "film-review":       { emoji: "🎬", label: "Film Review" },
   "project":           { emoji: "🎨", label: "Project" },
   poll:                { emoji: "📊", label: "Poll" },
   itinerary:           { emoji: "🗺", label: "Itinerary" },
@@ -243,7 +271,7 @@ function TierChip({
   );
 }
 
-// Badge icon-only row — tap shows tooltip modal
+// Badge row — labeled pills, tap shows tooltip modal
 function BadgeRow({
   badges, styles, c,
 }: {
@@ -264,11 +292,12 @@ function BadgeRow({
         {badges.map((b, i) => (
           <TouchableOpacity
             key={b.slug ?? i}
-            style={styles.badgeIcon}
+            style={styles.badgePill}
             onPress={() => setTooltip({ name: b.name, emoji: b.emoji, description: b.description })}
             activeOpacity={0.7}
           >
             <Text style={styles.badgeEmoji}>{b.emoji}</Text>
+            <Text style={styles.badgePillText}>{b.name}</Text>
           </TouchableOpacity>
         ))}
       </ScrollView>
@@ -378,6 +407,84 @@ function PortfolioGrid({ items, pinnedPosts, isOwnProfile, styles, c, onPressPin
   );
 }
 
+const TASTES_SECTION_META: Record<string, { label: string; emoji: string; creatorPrefix: string }> = {
+  books:  { label: "Books",  emoji: "📚", creatorPrefix: "by " },
+  music:  { label: "Music",  emoji: "🎵", creatorPrefix: "by " },
+  film:   { label: "Film",   emoji: "🎬", creatorPrefix: "dir. " },
+  food:   { label: "Food",   emoji: "🍽", creatorPrefix: "at " },
+  places: { label: "Places", emoji: "📍", creatorPrefix: "" },
+};
+
+function TasteCard({ item, styles, c }: { item: TasteItem; styles: ReturnType<typeof createStyles>; c: ColorPalette }) {
+  const [imgFailed, setImgFailed] = useState(false);
+  return (
+    <View style={styles.tasteCard}>
+      <View style={styles.tasteCover}>
+        {item.cover_url && !imgFailed ? (
+          <Image source={{ uri: item.cover_url }} style={StyleSheet.absoluteFill} resizeMode="cover" onError={() => setImgFailed(true)} />
+        ) : (
+          <View style={[StyleSheet.absoluteFill, styles.tasteCoverPlaceholder]} />
+        )}
+        {!!item.shelf_status && (
+          <View style={styles.tasteStatusBadge}>
+            <Text style={styles.tasteStatusText} numberOfLines={1}>{item.shelf_status}</Text>
+          </View>
+        )}
+      </View>
+      <Text style={styles.tasteTitle} numberOfLines={2}>{item.title}</Text>
+      {!!item.creator && (
+        <Text style={styles.tasteCreator} numberOfLines={1}>{item.creator}</Text>
+      )}
+      {item.rating > 0 && (
+        <View style={styles.tasteStars}>
+          {[1, 2, 3, 4, 5].map((n) => (
+            <Text key={n} style={{ fontSize: 8, color: n <= item.rating ? c.ochre : c.rule }}>★</Text>
+          ))}
+        </View>
+      )}
+    </View>
+  );
+}
+
+function TastesSection({
+  items, section, styles, c,
+}: {
+  items: TasteItem[]; section: string; styles: ReturnType<typeof createStyles>; c: ColorPalette;
+}) {
+  const meta = TASTES_SECTION_META[section];
+  if (!items.length || !meta) return null;
+  return (
+    <View style={styles.tastesSection}>
+      <View style={styles.tastesSectionHeader}>
+        <Text style={styles.tastesSectionTitle}>{meta.emoji}  {meta.label}</Text>
+        <Text style={styles.tastesSectionCount}>{items.length}</Text>
+      </View>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.tastesRow}>
+        {items.map((item) => (
+          <TasteCard key={item.id} item={item} styles={styles} c={c} />
+        ))}
+      </ScrollView>
+    </View>
+  );
+}
+
+function TastesGrid({
+  data, styles, c,
+}: {
+  data: TastesData | null; styles: ReturnType<typeof createStyles>; c: ColorPalette;
+}) {
+  if (!data) return null;
+  const hasAny = (["books", "music", "film", "food", "places"] as const).some((k) => data[k].length > 0);
+  if (!hasAny) return <Text style={styles.emptyTabText}>Nothing logged yet.</Text>;
+  return (
+    <View style={styles.tastesRoot}>
+      {(["books", "music", "film", "food", "places"] as const).map((k) => (
+        <TastesSection key={k} items={data[k]} section={k} styles={styles} c={c} />
+      ))}
+    </View>
+  );
+}
+
 // ── Main screen ───────────────────────────────────────────────────────────────
 
 export default function MemberProfileScreen() {
@@ -392,9 +499,10 @@ export default function MemberProfileScreen() {
   const [posts,     setPosts]     = useState<CommunityPost[]>([]);
   const [portfolio, setPortfolio] = useState<PortfolioItem[]>([]);
   const [pinnedPosts, setPinnedPosts] = useState<CommunityPost[]>([]);
+  const [tastes, setTastes] = useState<TastesData | null>(null);
   const [loading,   setLoading]   = useState(true);
   const [postPage,  setPostPage]  = useState(1);
-  const [activeTab, setActiveTab] = useState<"community" | "portfolio">("community");
+  const [activeTab, setActiveTab] = useState<"community" | "portfolio" | "tastes">("community");
   const [sheetItem, setSheetItem] = useState<FeedItem | null>(null);
   const [postTypeFilter, setPostTypeFilter] = useState<string>("all");
   const [filterDropdownOpen, setFilterDropdownOpen] = useState(false);
@@ -436,6 +544,13 @@ export default function MemberProfileScreen() {
       }).catch(() => {});
   }, [profile, activeTab]);
 
+  useEffect(() => {
+    if (!profile || activeTab !== "tastes" || tastes !== null) return;
+    api.get<TastesData>(`${MOBILE_API}/user/tastes?user_id=${profile.id}&per_type=20`)
+      .then((d) => setTastes(d ?? { books: [], music: [], film: [], food: [], places: [] }))
+      .catch(() => setTastes({ books: [], music: [], film: [], food: [], places: [] }));
+  }, [profile, activeTab, tastes]);
+
   const togglePin = async (post: CommunityPost, pinned: boolean) => {
     try {
       await api.post(`${MOBILE_API}/portfolio/pin`, { post_id: Number(post.id), pinned });
@@ -448,12 +563,20 @@ export default function MemberProfileScreen() {
 
   const availableFilterTypes = useMemo(() => {
     const seen = new Set<string>();
-    posts.forEach((p) => { if (p.template_type) seen.add(p.template_type); });
+    posts.forEach((p) => {
+      if (!p.template_type) return;
+      // Collapse post + cultural-take into a single "update" bucket
+      seen.add(UPDATE_SLUGS.has(p.template_type) ? "update" : p.template_type);
+    });
     return Array.from(seen);
   }, [posts]);
 
   const filteredPosts = useMemo(() => (
-    postTypeFilter === "all" ? posts : posts.filter((p) => p.template_type === postTypeFilter)
+    postTypeFilter === "all"
+      ? posts
+      : postTypeFilter === "update"
+        ? posts.filter((p) => UPDATE_SLUGS.has(p.template_type ?? ""))
+        : posts.filter((p) => p.template_type === postTypeFilter)
   ), [posts, postTypeFilter]);
 
   const toggleFollow = async () => {
@@ -526,103 +649,127 @@ export default function MemberProfileScreen() {
         )}
 
         <View style={styles.profileCard}>
-          <TouchableOpacity style={styles.shareBtn} onPress={handleShare}>
-            <Ionicons name="share-outline" size={18} color={c.ink} />
-          </TouchableOpacity>
-
-          <View style={[styles.avatarRing, isPro ? styles.avatarRingPro : styles.avatarRingCitizen]}>
-            {isPro && <ProGlowRing color={c.gold} />}
-            <View style={styles.avatarInner}>
-              {profile.avatarUrl ? (
-                <AvatarImage uri={profile.avatarUrl} fallback={initials(profile.displayName)} styles={styles} />
-              ) : (
-                <Text style={styles.avatarInitials}>{initials(profile.displayName)}</Text>
-              )}
-            </View>
-          </View>
-
-          <View style={styles.identity}>
-            <View style={styles.profileNameRow}>
-              <Text style={styles.profileName}>{profile.displayName}</Text>
-              {isPro && (
-                <View style={styles.proBadgePill}>
-                  <Ionicons name="ribbon" size={9} color="#fff" />
+          <View style={styles.headerPad}>
+            {/* ── Row 1: avatar (left) + action cluster (right) ── */}
+            <View style={styles.headerRow}>
+              <View style={[styles.avatarRing, isPro ? styles.avatarRingPro : styles.avatarRingCitizen]}>
+                {isPro && <ProGlowRing color={c.gold} />}
+                <View style={styles.avatarInner}>
+                  {profile.avatarUrl ? (
+                    <AvatarImage uri={profile.avatarUrl} fallback={initials(profile.displayName)} styles={styles} />
+                  ) : (
+                    <Text style={styles.avatarInitials}>{initials(profile.displayName)}</Text>
+                  )}
                 </View>
-              )}
+              </View>
+              <View style={styles.actionCluster}>
+                {!isSelf && (
+                  <>
+                    <TouchableOpacity
+                      style={[styles.followPill, isFollowing && styles.followPillActive]}
+                      onPress={toggleFollow}
+                      disabled={followBusy}
+                      activeOpacity={0.7}
+                    >
+                      {isFollowing && <Ionicons name="checkmark" size={12} color={c.ochre} style={{ marginRight: 3 }} />}
+                      <Text style={[styles.followPillText, isFollowing && styles.followPillTextActive]}>
+                        {followBusy ? "…" : isFollowing ? "Following" : "Follow"}
+                      </Text>
+                    </TouchableOpacity>
+                    {isFollowing && (
+                      <TouchableOpacity
+                        style={[styles.iconActionBtn, notifyPosts && styles.iconActionBtnActive]}
+                        onPress={toggleNotify}
+                        activeOpacity={0.7}
+                      >
+                        <Ionicons name={notifyPosts ? "notifications" : "notifications-outline"} size={16} color={notifyPosts ? c.ochre : c.ghost} />
+                      </TouchableOpacity>
+                    )}
+                  </>
+                )}
+                <TouchableOpacity style={styles.iconActionBtn} onPress={handleShare} activeOpacity={0.7}>
+                  <Ionicons name="share-outline" size={16} color={c.ghost} />
+                </TouchableOpacity>
+              </View>
             </View>
-            {profile.username    ? <Text style={styles.profileHandle}>@{profile.username}</Text> : null}
-            {profile.occupation  ? <Text style={styles.profileOccupation}>{profile.occupation}</Text> : null}
-            {(profile.city || profile.countryOfResidence) ? (
-              <Text style={styles.profileCity}>
-                📍 {[profile.city, profile.countryOfResidence].filter(Boolean).join(", ")}
-              </Text>
-            ) : null}
-            {profile.registeredAt ? <Text style={styles.profileSince}>{formatMemberSince(profile.registeredAt)}</Text> : null}
+
+            {/* ── Row 2: identity ── */}
+            <View style={styles.identity}>
+              <View style={styles.profileNameRow}>
+                <Text style={styles.profileName}>{profile.displayName}</Text>
+                {isPro && (
+                  <View style={styles.proBadgePill}>
+                    <Ionicons name="ribbon" size={9} color="#fff" />
+                  </View>
+                )}
+                <TierChip reputation={rep} styles={styles} c={c} />
+              </View>
+              <View style={styles.profileMetaRow}>
+                {profile.username ? <Text style={styles.profileHandle}>@{profile.username}</Text> : null}
+                {(profile.city || profile.countryOfResidence) ? (
+                  <>
+                    <Text style={styles.profileMetaDot}>·</Text>
+                    <Text style={styles.profileMetaText}>{[profile.city, profile.countryOfResidence].filter(Boolean).join(", ")}</Text>
+                  </>
+                ) : null}
+                {profile.occupation ? (
+                  <>
+                    <Text style={styles.profileMetaDot}>·</Text>
+                    <Text style={styles.profileMetaText}>{profile.occupation}</Text>
+                  </>
+                ) : null}
+              </View>
+            </View>
+
+            {/* ── Row 3: badges — labeled pills ── */}
+            <BadgeRow badges={badges} styles={styles} c={c} />
+
+            {/* ── Row 4: stats strip ── */}
+            <View style={styles.statsStrip}>
+              {([
+                { value: rep.toLocaleString(),                                   label: "Points" },
+                { value: (profile.postsCount ?? posts.length).toLocaleString(),  label: "Posts" },
+                { value: followersCount.toLocaleString(),                         label: "Followers" },
+                { value: formatJoinedDate(profile.registeredAt),                  label: "Joined" },
+              ] as const).map((s, i, arr) => (
+                <View key={s.label} style={[styles.statCell, i < arr.length - 1 && styles.statCellBorder]}>
+                  <Text style={styles.statValue}>{s.value}</Text>
+                  <Text style={styles.statLabel}>{s.label}</Text>
+                </View>
+              ))}
+            </View>
+
+            {hasSocial && (
+              <View style={styles.socialRow}>
+                {profile.instagram && (
+                  <TouchableOpacity style={styles.socialBtn} onPress={() => openInApp(toSocialUrl("instagram", profile.instagram!))}>
+                    <Ionicons name="logo-instagram" size={18} color={c.ghost} />
+                  </TouchableOpacity>
+                )}
+                {profile.linkedin && (
+                  <TouchableOpacity style={styles.socialBtn} onPress={() => openInApp(toSocialUrl("linkedin", profile.linkedin!))}>
+                    <Ionicons name="logo-linkedin" size={18} color={c.ghost} />
+                  </TouchableOpacity>
+                )}
+                {profile.website && (
+                  <TouchableOpacity style={styles.socialBtn} onPress={() => openInApp(toSocialUrl("website", profile.website!))}>
+                    <Ionicons name="globe-outline" size={18} color={c.ghost} />
+                  </TouchableOpacity>
+                )}
+                {profile.twitter && (
+                  <TouchableOpacity style={styles.socialBtn} onPress={() => openInApp(toSocialUrl("twitter", profile.twitter!))}>
+                    <Ionicons name="logo-twitter" size={18} color={c.ghost} />
+                  </TouchableOpacity>
+                )}
+              </View>
+            )}
           </View>
-
-          {/* Reputation tier chip */}
-          <TierChip reputation={rep} styles={styles} c={c} />
-
-          {!isSelf && (
-            <View style={styles.followRow}>
-              <TouchableOpacity
-                style={[styles.followBtn, isFollowing && styles.followBtnActive]}
-                onPress={toggleFollow}
-                disabled={followBusy}
-              >
-                <Text style={[styles.followBtnText, isFollowing && styles.followBtnTextActive]}>
-                  {isFollowing ? "Following" : "Follow"}
-                </Text>
-              </TouchableOpacity>
-              <Text style={styles.followersCountText}>
-                <Text style={styles.followersCountStrong}>{followersCount.toLocaleString()}</Text> followers
-              </Text>
-            </View>
-          )}
-          {!isSelf && isFollowing && (
-            <TouchableOpacity style={styles.notifyToggleRow} onPress={toggleNotify}>
-              <Ionicons
-                name={notifyPosts ? "checkbox" : "square-outline"}
-                size={16}
-                color={notifyPosts ? c.ochre : c.ghost}
-              />
-              <Text style={styles.notifyToggleText}>Notify me when they post</Text>
-            </TouchableOpacity>
-          )}
-
-          {/* Badges — icon only, tap for name */}
-          <BadgeRow badges={badges} styles={styles} c={c} />
-
-          {hasSocial && (
-            <View style={styles.socialRow}>
-              {profile.instagram && (
-                <TouchableOpacity style={styles.socialBtn} onPress={() => openInApp(toSocialUrl("instagram", profile.instagram!))}>
-                  <Ionicons name="logo-instagram" size={18} color={c.ghost} />
-                </TouchableOpacity>
-              )}
-              {profile.linkedin && (
-                <TouchableOpacity style={styles.socialBtn} onPress={() => openInApp(toSocialUrl("linkedin", profile.linkedin!))}>
-                  <Ionicons name="logo-linkedin" size={18} color={c.ghost} />
-                </TouchableOpacity>
-              )}
-              {profile.website && (
-                <TouchableOpacity style={styles.socialBtn} onPress={() => openInApp(toSocialUrl("website", profile.website!))}>
-                  <Ionicons name="globe-outline" size={18} color={c.ghost} />
-                </TouchableOpacity>
-              )}
-              {profile.twitter && (
-                <TouchableOpacity style={styles.socialBtn} onPress={() => openInApp(toSocialUrl("twitter", profile.twitter!))}>
-                  <Ionicons name="logo-twitter" size={18} color={c.ghost} />
-                </TouchableOpacity>
-              )}
-            </View>
-          )}
 
           <View style={styles.tabBar}>
-            {(["community", "portfolio"] as const).map((t) => (
+            {(["community", "portfolio", "tastes"] as const).map((t) => (
               <TouchableOpacity key={t} style={[styles.tab, activeTab === t && styles.tabActive]} onPress={() => { setActiveTab(t); setPostTypeFilter("all"); }}>
                 <Text style={[styles.tabText, activeTab === t && styles.tabTextActive]}>
-                  {t === "community" ? "Community Activity" : "Portfolio"}
+                  {t === "community" ? "Activity" : t === "portfolio" ? "Portfolio" : "Tastes"}
                 </Text>
               </TouchableOpacity>
             ))}
@@ -703,7 +850,7 @@ export default function MemberProfileScreen() {
                   </Text>
                 )}
               </>
-            ) : (
+            ) : activeTab === "portfolio" ? (
               <PortfolioGrid
                 items={portfolio}
                 pinnedPosts={pinnedPosts}
@@ -714,6 +861,8 @@ export default function MemberProfileScreen() {
                 onUnpin={(post) => togglePin(post, false)}
                 onAdd={() => nav.navigate("NewPortfolioItem" as any)}
               />
+            ) : (
+              <TastesGrid data={tastes} styles={styles} c={c} />
             )}
           </View>
         </View>
@@ -738,7 +887,7 @@ function createStyles(c: ColorPalette) {
     scrollContent:  { flexGrow: 1 },
     center:         { flex: 1, justifyContent: "center", alignItems: "center" },
     errorText:      { fontFamily: fonts.sans, fontSize: fontSize.base, color: c.mute },
-    hero:           { width: "100%", height: 200 },
+    hero:           { width: "100%", height: 84 },
 
     backBtn: {
       position: "absolute", top: 56, left: 16,
@@ -748,20 +897,45 @@ function createStyles(c: ColorPalette) {
 
     profileCard: {
       flexGrow: 1,
-      backgroundColor: c.paper, borderTopLeftRadius: 20, borderTopRightRadius: 20,
-      marginTop: -40, zIndex: 10, paddingBottom: 24, alignItems: "center",
+      backgroundColor: c.paper,
+      paddingBottom: 24,
     },
 
-    shareBtn: {
-      position: "absolute", top: 16, right: 16,
-      width: 36, height: 36, borderRadius: 18,
-      borderWidth: 1, borderColor: c.ghost,
+    // Padded content area for the header info
+    headerPad: { paddingHorizontal: 16 },
+
+    // Row 1: avatar left, action cluster right
+    headerRow: {
+      flexDirection: "row",
+      alignItems: "flex-end",
+      justifyContent: "space-between",
+      marginTop: -37,
+      marginBottom: 10,
+    },
+
+    actionCluster: {
+      flexDirection: "row", alignItems: "center", gap: 7, paddingBottom: 4,
+    },
+
+    followPill: {
+      flexDirection: "row", alignItems: "center",
+      paddingHorizontal: 14, paddingVertical: 7, borderRadius: radius.full,
+      borderWidth: 1, borderColor: c.ghost, backgroundColor: c.paperDeep,
+    },
+    followPillActive: { borderColor: c.ochre, backgroundColor: c.paper },
+    followPillText: { fontFamily: fonts.sansBold, fontSize: 12, color: c.ink, letterSpacing: 0.3 },
+    followPillTextActive: { color: c.ochre },
+
+    iconActionBtn: {
+      width: 32, height: 32, borderRadius: 16,
+      borderWidth: 1, borderColor: c.ghost, backgroundColor: c.paperDeep,
       justifyContent: "center", alignItems: "center",
     },
+    iconActionBtnActive: { borderColor: c.ochre },
 
     avatarRing: {
-      width: 96, height: 96, borderRadius: 48, borderWidth: 3, padding: 3,
-      backgroundColor: c.paper, marginTop: -48,
+      width: 74, height: 74, borderRadius: 37, borderWidth: 3, padding: 2,
+      backgroundColor: c.paper,
       position: "relative", overflow: "visible",
     },
     avatarRingPro: {
@@ -774,13 +948,13 @@ function createStyles(c: ColorPalette) {
     },
     avatarRingCitizen: { borderColor: c.ghost },
     avatarInner: {
-      flex: 1, borderRadius: 44, backgroundColor: c.paperDeep,
+      flex: 1, borderRadius: 32, backgroundColor: c.paperDeep,
       justifyContent: "center", alignItems: "center", overflow: "hidden",
     },
     avatarImage: {
       width: "100%", height: "100%",
     },
-    avatarInitials: { fontFamily: fonts.monoBold, fontSize: 18, color: c.inkSoft },
+    avatarInitials: { fontFamily: fonts.monoBold, fontSize: 16, color: c.inkSoft },
 
     tierBadge: {
       marginTop: 8, marginBottom: 4, backgroundColor: c.gold,
@@ -789,9 +963,9 @@ function createStyles(c: ColorPalette) {
     },
     tierBadgeText: { fontFamily: fonts.sansBold, fontSize: 9, color: c.paper, letterSpacing: 1.4, textTransform: "uppercase" },
 
-    identity:          { alignItems: "center", paddingHorizontal: 16, marginTop: 12, gap: 2 },
-    profileNameRow:    { flexDirection: "row", alignItems: "center", gap: 4 },
-    profileName:       { fontFamily: fonts.serifBold, fontSize: 24, color: c.ink },
+    identity:       { alignItems: "flex-start", marginTop: 4, gap: 3 },
+    profileNameRow: { flexDirection: "row", alignItems: "center", flexWrap: "wrap", gap: 6 },
+    profileName:    { fontFamily: fonts.serifBold, fontSize: 20, color: c.ink },
     proBadgePill: {
       backgroundColor: c.gold,
       borderRadius: 4,
@@ -800,44 +974,53 @@ function createStyles(c: ColorPalette) {
       alignItems: "center",
       justifyContent: "center",
     },
-    profileHandle:     { fontFamily: fonts.mono, fontSize: 13, color: c.mute, marginTop: 2 },
-    profileOccupation: { fontFamily: fonts.sans, fontSize: 14, color: c.inkSoft, marginTop: 4, textAlign: "center" },
+    profileMetaRow: {
+      flexDirection: "row", alignItems: "center", flexWrap: "wrap", gap: 4, marginTop: 1,
+    },
+    profileHandle:    { fontFamily: fonts.mono, fontSize: 12, color: c.ochre },
+    profileMetaDot:   { fontSize: 10, color: c.ghost },
+    profileMetaText:  { fontFamily: fonts.sans, fontSize: 12, color: c.mute },
+    profileOccupation: { fontFamily: fonts.sans, fontSize: 14, color: c.inkSoft, marginTop: 4 },
     profileCity:       { fontFamily: fonts.sans, fontSize: 12, color: c.mute, marginTop: 4 },
     profileSince:      { fontFamily: fonts.mono, fontSize: 10, color: c.ghost, marginTop: 8 },
 
-    // Reputation tier chip
+    // Reputation tier chip — compact inline
     tierChip: {
-      flexDirection: "row", alignItems: "center", gap: 6,
-      marginTop: 16, paddingHorizontal: 14, paddingVertical: 7,
+      flexDirection: "row", alignItems: "center", gap: 4,
+      paddingHorizontal: 8, paddingVertical: 3,
       backgroundColor: c.paperDeep, borderRadius: radius.full,
       borderWidth: 1, borderColor: c.ghost,
     },
-    tierChipIcon:  { fontSize: 13, color: c.ochre },
-    tierChipLabel: { fontFamily: fonts.sansBold, fontSize: 12, color: c.ink, letterSpacing: 0.3 },
+    tierChipIcon:  { fontSize: 10, color: c.ochre },
+    tierChipLabel: { fontFamily: fonts.sansBold, fontSize: 10, color: c.ink, letterSpacing: 0.2 },
 
-    // Follow button + followers count
-    followRow: { flexDirection: "row", alignItems: "center", gap: 12, marginTop: 14 },
-    followBtn: {
-      paddingHorizontal: 18, paddingVertical: 8, borderRadius: radius.full,
-      borderWidth: 1, borderColor: c.ghost, backgroundColor: c.paper,
+    // Stats strip
+    statsStrip: {
+      flexDirection: "row",
+      borderWidth: 1, borderColor: c.ghost,
+      borderRadius: radius.xl, overflow: "hidden",
+      marginTop: 14, marginBottom: 2,
+      backgroundColor: c.paperDeep,
     },
-    followBtnActive: { borderColor: c.ochre, backgroundColor: c.paperDeep },
-    followBtnText: { fontFamily: fonts.sansBold, fontSize: 12, color: c.ink, letterSpacing: 0.3 },
-    followBtnTextActive: { color: c.ochre },
-    followersCountText: { fontFamily: fonts.mono, fontSize: 11, color: c.mute },
-    followersCountStrong: { color: c.ink, fontFamily: fonts.monoBold },
-    notifyToggleRow: { flexDirection: "row", alignItems: "center", gap: 6, marginTop: 8 },
-    notifyToggleText: { fontFamily: fonts.sans, fontSize: 11, color: c.inkSoft },
+    statCell: { flex: 1, alignItems: "center", paddingVertical: 10 },
+    statCellBorder: { borderRightWidth: 1, borderRightColor: c.ghost },
+    statValue: { fontFamily: fonts.sansBold, fontSize: 13, color: c.ink, lineHeight: 16 },
+    statLabel: {
+      fontFamily: fonts.sans, fontSize: 9, color: c.mute,
+      textTransform: "uppercase" as const, letterSpacing: 0.5, marginTop: 2,
+    },
 
-    // Badge row — icon only
-    badgeRowWrap: { marginTop: 16, width: "100%" },
-    badgeRow:     { paddingHorizontal: 20, gap: 10, flexGrow: 1, justifyContent: "center" },
-    badgeIcon: {
-      width: 40, height: 40, borderRadius: 20,
-      backgroundColor: c.paperDeep, borderWidth: 1, borderColor: c.ghost,
-      justifyContent: "center", alignItems: "center",
+    // Badge row — labeled pills
+    badgeRowWrap: { marginTop: 12, width: "100%" },
+    badgeRow:     { paddingHorizontal: 0, gap: 6, flexGrow: 0 },
+    badgePill: {
+      flexDirection: "row", alignItems: "center", gap: 5,
+      paddingHorizontal: 10, paddingVertical: 5,
+      borderRadius: radius.full, backgroundColor: c.paperDeep,
+      borderWidth: 1, borderColor: c.ghost,
     },
-    badgeEmoji: { fontSize: 20 },
+    badgePillText: { fontFamily: fonts.sansBold, fontSize: 11, color: c.inkSoft },
+    badgeEmoji: { fontSize: 13 },
 
     // Badge tooltip modal
     tooltipOverlay: {
@@ -853,9 +1036,9 @@ function createStyles(c: ColorPalette) {
     tooltipName:  { fontFamily: fonts.sansBold, fontSize: 15, color: c.paper, textAlign: "center" },
     tooltipDescription: { fontFamily: fonts.sans, fontSize: 13, color: c.paper, opacity: 0.8, textAlign: "center" },
 
-    socialRow: { flexDirection: "row", gap: 24, marginTop: 16 },
+    socialRow: { flexDirection: "row", gap: 20, marginTop: 12 },
     socialBtn: {
-      width: 36, height: 36, borderRadius: 18, backgroundColor: c.paperDeep,
+      width: 34, height: 34, borderRadius: 17, backgroundColor: c.paperDeep,
       justifyContent: "center", alignItems: "center",
     },
 
@@ -863,7 +1046,7 @@ function createStyles(c: ColorPalette) {
       flexDirection: "row", alignItems: "center",
       height: 44, width: "100%",
       borderBottomWidth: 1, borderBottomColor: c.ghost,
-      marginTop: 16, paddingHorizontal: 16, gap: 16,
+      marginTop: 14, paddingHorizontal: 16, gap: 16,
     },
     tab:           { paddingBottom: 6, alignSelf: "flex-end" },
     tabActive:     { borderBottomWidth: 2, borderBottomColor: c.ochre, paddingBottom: 1 },
@@ -938,5 +1121,56 @@ function createStyles(c: ColorPalette) {
       justifyContent: "center", alignItems: "center", gap: 6,
     },
     portfolioAddText: { fontFamily: fonts.sans, fontSize: 12, color: c.mute },
+
+    // ── Tastes tab ────────────────────────────────────────────────────────────
+    tastesRoot: {
+      width: "100%", gap: 24,
+    },
+    tastesSection: {
+      width: "100%",
+    },
+    tastesSectionHeader: {
+      flexDirection: "row", alignItems: "center", justifyContent: "space-between",
+      marginBottom: 10, paddingHorizontal: 0,
+    },
+    tastesSectionTitle: {
+      fontFamily: fonts.sansBold, fontSize: 11, color: c.ink,
+      letterSpacing: 0.12, textTransform: "uppercase" as const,
+    },
+    tastesSectionCount: {
+      fontFamily: fonts.mono, fontSize: 10, color: c.mute,
+    },
+    tastesRow: {
+      paddingRight: 16, gap: 10, flexDirection: "row",
+    },
+    tasteCard: {
+      width: 110, flexShrink: 0,
+    },
+    tasteCover: {
+      width: 110, height: 110, borderRadius: radius.lg,
+      backgroundColor: c.paperDeep, marginBottom: 6,
+      overflow: "hidden", position: "relative",
+    },
+    tasteCoverPlaceholder: {
+      backgroundColor: c.paperDeep,
+    },
+    tasteStatusBadge: {
+      position: "absolute", bottom: 0, left: 0, right: 0,
+      backgroundColor: "rgba(243,236,224,0.88)", paddingVertical: 3, paddingHorizontal: 4,
+    },
+    tasteStatusText: {
+      fontFamily: fonts.sansBold, fontSize: 7, color: c.ochre,
+      letterSpacing: 0.1, textTransform: "uppercase" as const, textAlign: "center",
+    },
+    tasteTitle: {
+      fontFamily: fonts.serif, fontSize: 12, color: c.ink,
+      lineHeight: 16, marginBottom: 1,
+    },
+    tasteCreator: {
+      fontFamily: fonts.mono, fontSize: 9, color: c.mute,
+    },
+    tasteStars: {
+      flexDirection: "row", gap: 1, marginTop: 2,
+    },
   });
 }

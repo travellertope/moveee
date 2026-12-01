@@ -27,9 +27,15 @@ async function searchGoogle(q: string) {
   const res = await fetch(
     `https://maps.googleapis.com/maps/api/place/textsearch/json?${params}`,
     { next: { revalidate: 3600 } }
-  ).catch(() => null);
-  if (!res || !res.ok) return [];
+  ).catch((err) => { console.error("[google_places] fetch error:", err); return null; });
+  if (!res || !res.ok) {
+    console.error("[google_places] HTTP error:", res?.status, res?.statusText);
+    return [];
+  }
   const data = await res.json().catch(() => null);
+  if (data?.status && data.status !== "OK" && data.status !== "ZERO_RESULTS") {
+    console.error("[google_places] API error:", data.status, data.error_message ?? "");
+  }
   const places: any[] = Array.isArray(data?.results) ? data.results : [];
   return places.slice(0, 8).map((place) => {
     const { street, city, country } = parseGoogleComponents(place.address_components ?? []);

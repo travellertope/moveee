@@ -329,7 +329,7 @@ export default function NewPostScreen() {
   const [template, setTemplate] = useState<TemplateId>(
     (route.params?.template && (!hubAllowedTemplates || hubAllowedTemplates.includes(route.params.template as TemplateId)))
       ? (route.params.template as TemplateId)
-      : (hubAllowedTemplates?.[0] as TemplateId) ?? "post"
+      : (hubAllowedTemplates?.[0] as TemplateId) ?? "hidden-gem"
   );
   const [pickerOpen, setPickerOpen] = useState(false);
   // Multi-step wizard (long templates only — see WIZARD_STEPS above).
@@ -389,8 +389,13 @@ export default function NewPostScreen() {
   const [bookOverallManual, setBookOverallManual] = useState(false);
   const [bookRatings, setBookRatings] = useState({ writing: 0, story: 0, characters: 0, pacing: 0 });
   const [bookFavQuote, setBookFavQuote] = useState("");
+  const [bookProgressPages, setBookProgressPages] = useState("");
+  const [bookProgressTotal, setBookProgressTotal] = useState("");
+  const [bookReadingPace, setBookReadingPace] = useState("");
+  const [bookReadingMood, setBookReadingMood] = useState("");
   // Music Review state
   const [musicEntry, setMusicEntry] = useState<DirectoryEntry | null>(null);
+  const [musicShelfStatus, setMusicShelfStatus] = useState<"Listened" | "Want to Listen" | "">("");
   const [musicOverallRating, setMusicOverallRating] = useState(0);
   const [musicOverallManual, setMusicOverallManual] = useState(false);
   const [musicRatings, setMusicRatings] = useState({ production: 0, lyrics: 0, replay: 0, vibe: 0 });
@@ -398,6 +403,7 @@ export default function NewPostScreen() {
 
   // Film Review state
   const [filmEntry, setFilmEntry] = useState<DirectoryEntry | null>(null);
+  const [filmShelfStatus, setFilmShelfStatus] = useState<"Watched" | "Want to Watch" | "">("");
   const [filmOverallRating, setFilmOverallRating] = useState(0);
   const [filmOverallManual, setFilmOverallManual] = useState(false);
   const [filmRatings, setFilmRatings] = useState({ story: 0, acting: 0, visuals: 0, pacing: 0 });
@@ -622,16 +628,13 @@ const uploadImages = async (): Promise<string[]> => {
     } else if (template === "book-review") {
       if (!bookEntry) { Alert.alert("Book required", "Search and select a book."); return; }
       if (!bookStatus) { Alert.alert("Status required", "Select your reading status."); return; }
-      if (bookOverallRating === 0) { Alert.alert("Rating required", "Give an overall rating."); return; }
-      if (text.trim().length < 50) { Alert.alert("Review too short", "Write at least 50 characters."); return; }
+      if (bookStatus === "Finished" && bookOverallRating === 0) { Alert.alert("Rating required", "Give an overall rating."); return; }
     } else if (template === "music-review") {
       if (!musicEntry) { Alert.alert("Song / album required", "Search and select a song or album."); return; }
-      if (musicOverallRating === 0) { Alert.alert("Rating required", "Give an overall rating."); return; }
-      if (text.trim().length < 50) { Alert.alert("Review too short", "Write at least 50 characters."); return; }
+      if ((musicShelfStatus === "Listened" || !musicShelfStatus) && musicOverallRating === 0) { Alert.alert("Rating required", "Give an overall rating."); return; }
     } else if (template === "film-review") {
       if (!filmEntry) { Alert.alert("Film required", "Search and select a film."); return; }
-      if (filmOverallRating === 0) { Alert.alert("Rating required", "Give an overall rating."); return; }
-      if (text.trim().length < 50) { Alert.alert("Review too short", "Write at least 50 characters."); return; }
+      if ((filmShelfStatus === "Watched" || !filmShelfStatus) && filmOverallRating === 0) { Alert.alert("Rating required", "Give an overall rating."); return; }
     } else if (template === "itinerary") {
       if (!itineraryTitle.trim()) { Alert.alert("Title required", "Add a trip title."); return; }
       if (stops.filter((s) => s.name.trim()).length < 2) {
@@ -681,65 +684,82 @@ const uploadImages = async (): Promise<string[]> => {
       }
 
       if (template === "book-review") {
-        await api.post(`${MOBILE_API}/community/submit`, {
+        const bookPayload: Record<string, unknown> = {
           template_type: "book-review",
-          content: text,
+          content: text || undefined,
           linked_directory_id: bookEntry!.id,
           book_title: bookEntry!.title,
           book_author: bookEntry!.about,
           book_status: bookStatus,
-          book_overall_rating: bookOverallRating,
-          book_rating_writing: bookRatings.writing,
-          book_rating_story: bookRatings.story,
-          book_rating_characters: bookRatings.characters,
-          book_rating_pacing: bookRatings.pacing,
-          book_fav_quote: bookFavQuote || undefined,
           book_cover_url: bookEntry!.thumbnail || undefined,
           hub_id: hubId || undefined,
-        } as Record<string, unknown>);
+        };
+        if (bookStatus === "Finished" || !bookStatus) {
+          bookPayload.book_overall_rating = bookOverallRating;
+          bookPayload.book_rating_writing = bookRatings.writing;
+          bookPayload.book_rating_story = bookRatings.story;
+          bookPayload.book_rating_characters = bookRatings.characters;
+          bookPayload.book_rating_pacing = bookRatings.pacing;
+          if (bookFavQuote) bookPayload.book_fav_quote = bookFavQuote;
+        }
+        if (bookStatus === "Reading") {
+          if (bookProgressPages) bookPayload.book_progress_pages = Number(bookProgressPages);
+          if (bookProgressTotal) bookPayload.book_progress_total = Number(bookProgressTotal);
+          if (bookReadingPace)   bookPayload.book_reading_pace   = bookReadingPace;
+          if (bookReadingMood)   bookPayload.book_reading_mood   = bookReadingMood;
+        }
+        await api.post(`${MOBILE_API}/community/submit`, bookPayload);
         if (hubId && hubSlug) { nav.navigate("HubDetail", { slug: hubSlug }); return; }
         nav.navigate("ConnectFeed", { justPosted: Date.now() });
         return;
       }
 
       if (template === "music-review") {
-        await api.post(`${MOBILE_API}/community/submit`, {
+        const musicPayload: Record<string, unknown> = {
           template_type: "music-review",
-          content: text,
+          content: text || undefined,
           linked_directory_id: musicEntry!.id,
           music_title: musicEntry!.title,
           music_artist: musicEntry!.about,
-          music_overall_rating: musicOverallRating,
-          music_rating_production: musicRatings.production,
-          music_rating_lyrics: musicRatings.lyrics,
-          music_rating_replay: musicRatings.replay,
-          music_rating_vibe: musicRatings.vibe,
-          music_fav_lyric: musicFavLyric || undefined,
+          music_shelf_status: musicShelfStatus || undefined,
           music_preview_url: musicEntry!.previewUrl || undefined,
           music_cover_url: musicEntry!.thumbnail || undefined,
           hub_id: hubId || undefined,
-        } as Record<string, unknown>);
+        };
+        if (musicShelfStatus === "Listened" || !musicShelfStatus) {
+          musicPayload.music_overall_rating = musicOverallRating;
+          musicPayload.music_rating_production = musicRatings.production;
+          musicPayload.music_rating_lyrics = musicRatings.lyrics;
+          musicPayload.music_rating_replay = musicRatings.replay;
+          musicPayload.music_rating_vibe = musicRatings.vibe;
+          if (musicFavLyric) musicPayload.music_fav_lyric = musicFavLyric;
+        }
+        await api.post(`${MOBILE_API}/community/submit`, musicPayload);
         if (hubId && hubSlug) { nav.navigate("HubDetail", { slug: hubSlug }); return; }
         nav.navigate("ConnectFeed", { justPosted: Date.now() });
         return;
       }
 
       if (template === "film-review") {
-        await api.post(`${MOBILE_API}/community/submit`, {
+        const filmPayload: Record<string, unknown> = {
           template_type: "film-review",
-          content: text,
+          content: text || undefined,
           linked_directory_id: filmEntry!.id,
           film_title: filmEntry!.title,
           film_director: filmEntry!.about,
-          film_overall_rating: filmOverallRating,
-          film_rating_story: filmRatings.story,
-          film_rating_acting: filmRatings.acting,
-          film_rating_visuals: filmRatings.visuals,
-          film_rating_pacing: filmRatings.pacing,
-          film_fav_line: filmFavLine || undefined,
+          film_shelf_status: filmShelfStatus || undefined,
           film_cover_url: filmEntry!.thumbnail || undefined,
           hub_id: hubId || undefined,
-        } as Record<string, unknown>);
+        };
+        if (filmShelfStatus === "Watched" || !filmShelfStatus) {
+          filmPayload.film_overall_rating = filmOverallRating;
+          filmPayload.film_rating_story = filmRatings.story;
+          filmPayload.film_rating_acting = filmRatings.acting;
+          filmPayload.film_rating_visuals = filmRatings.visuals;
+          filmPayload.film_rating_pacing = filmRatings.pacing;
+          if (filmFavLine) filmPayload.film_fav_line = filmFavLine;
+        }
+        await api.post(`${MOBILE_API}/community/submit`, filmPayload);
         if (hubId && hubSlug) { nav.navigate("HubDetail", { slug: hubSlug }); return; }
         nav.navigate("ConnectFeed", { justPosted: Date.now() });
         return;
@@ -851,15 +871,15 @@ const uploadImages = async (): Promise<string[]> => {
     if (submitting) return true;
     if (template === "event") return !eventTitle.trim() || !eventDate;
     if (template === "project") return !showcaseTitle.trim() || text.trim().length < 10 || images.length === 0;
-    if (template === "book-review") return !bookEntry || !bookStatus || bookOverallRating === 0 || text.trim().length < 50;
-    if (template === "music-review") return !musicEntry || musicOverallRating === 0 || text.trim().length < 50;
-    if (template === "film-review") return !filmEntry || filmOverallRating === 0 || text.trim().length < 50;
+    if (template === "book-review") return !bookEntry || !bookStatus || (bookStatus === "Finished" && bookOverallRating === 0);
+    if (template === "music-review") return !musicEntry || ((musicShelfStatus === "Listened" || !musicShelfStatus) && musicOverallRating === 0);
+    if (template === "film-review") return !filmEntry || ((filmShelfStatus === "Watched" || !filmShelfStatus) && filmOverallRating === 0);
     if (template === "itinerary") return !itineraryTitle.trim() || stops.filter((s) => s.name.trim()).length < 2;
     if (template === "hidden-gem") return !linkedEntry || text.trim().length < tmpl.minText;
     return text.length < tmpl.minText;
   }, [submitting, template, text, eventTitle, eventDate, showcaseTitle, images.length,
-    bookEntry, bookStatus, bookOverallRating, musicEntry, musicOverallRating,
-    filmEntry, filmOverallRating,
+    bookEntry, bookStatus, bookOverallRating, musicEntry, musicShelfStatus, musicOverallRating,
+    filmEntry, filmShelfStatus, filmOverallRating,
     itineraryTitle, stops, linkedEntry, tmpl.minText]);
 
   /** Gates the wizard's "Next" button — lighter, per-step version of the
@@ -878,15 +898,15 @@ const uploadImages = async (): Promise<string[]> => {
         return true;
       case "book-review":
         if (step === 0) return !!bookEntry && !!bookStatus;
-        if (step === 1) return bookOverallRating > 0 && text.trim().length >= 50;
+        if (step === 1) return bookStatus !== "Finished" || bookOverallRating > 0;
         return true;
       case "music-review":
         if (step === 0) return !!musicEntry;
-        if (step === 1) return musicOverallRating > 0 && text.trim().length >= 50;
+        if (step === 1) return musicShelfStatus === "Want to Listen" || musicOverallRating > 0;
         return true;
       case "film-review":
         if (step === 0) return !!filmEntry;
-        if (step === 1) return filmOverallRating > 0 && text.trim().length >= 50;
+        if (step === 1) return filmShelfStatus === "Want to Watch" || filmOverallRating > 0;
         return true;
       case "project":
         if (step === 0) return showcaseTitle.trim().length > 0 && text.trim().length >= 10;
@@ -902,8 +922,8 @@ const uploadImages = async (): Promise<string[]> => {
         return true;
     }
   }, [template, step, linkedEntry, text, tmpl.minText, foodEntry, foodRatings.taste,
-    bookEntry, bookStatus, bookOverallRating, musicEntry, musicOverallRating,
-    filmEntry, filmOverallRating, showcaseTitle, itineraryTitle, stops, eventTitle, eventDate]);
+    bookEntry, bookStatus, bookOverallRating, musicEntry, musicShelfStatus, musicOverallRating,
+    filmEntry, filmShelfStatus, filmOverallRating, showcaseTitle, itineraryTitle, stops, eventTitle, eventDate]);
 
   // ── Toolbar ──────────────────────────────────────────────────────────────────
   const toolbarIcons = useMemo(() => {
@@ -1356,31 +1376,82 @@ const uploadImages = async (): Promise<string[]> => {
 
       {showSection("rating") && (
         <>
-          {/* Overall rating */}
-          <View style={styles.fieldGroup}>
-            <Text style={styles.fieldLabel}>Overall rating *</Text>
-            <StarRating value={bookOverallRating} onChange={(v) => { setBookOverallManual(true); setBookOverallRating(v); }} />
-          </View>
+          {bookStatus === "Reading" && (
+            <>
+              {/* Progress fields for currently-reading */}
+              <View style={styles.fieldGroup}>
+                <Text style={styles.fieldLabel}>Progress (optional)</Text>
+                <View style={{ flexDirection: "row", gap: 8 }}>
+                  <TextInput
+                    style={[styles.borderedInput, { flex: 1 }]}
+                    value={bookProgressPages}
+                    onChangeText={setBookProgressPages}
+                    keyboardType="number-pad"
+                    placeholder="Pages read"
+                    placeholderTextColor={c.ghost}
+                  />
+                  <TextInput
+                    style={[styles.borderedInput, { flex: 1 }]}
+                    value={bookProgressTotal}
+                    onChangeText={setBookProgressTotal}
+                    keyboardType="number-pad"
+                    placeholder="Total pages"
+                    placeholderTextColor={c.ghost}
+                  />
+                </View>
+              </View>
+              <View style={styles.fieldGroup}>
+                <Text style={styles.fieldLabel}>Pace</Text>
+                <View style={{ flexDirection: "row", gap: 8 }}>
+                  {["Slow", "Steady", "Fast"].map(p => (
+                    <TouchableOpacity key={p} style={[styles.sectionTag, bookReadingPace === p && styles.sectionTagActive, { flex: 1 }]} onPress={() => setBookReadingPace(bookReadingPace === p ? "" : p)}>
+                      <Text style={[styles.sectionTagText, bookReadingPace === p && styles.sectionTagTextActive, { textAlign: "center" }]}>{p}</Text>
+                    </TouchableOpacity>
+                  ))}
+                </View>
+              </View>
+              <View style={styles.fieldGroup}>
+                <Text style={styles.fieldLabel}>Mood</Text>
+                <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
+                  {["Loving it", "It's okay", "Struggling", "On hold"].map(m => (
+                    <TouchableOpacity key={m} style={[styles.sectionTag, bookReadingMood === m && styles.sectionTagActive]} onPress={() => setBookReadingMood(bookReadingMood === m ? "" : m)}>
+                      <Text style={[styles.sectionTagText, bookReadingMood === m && styles.sectionTagTextActive]}>{m}</Text>
+                    </TouchableOpacity>
+                  ))}
+                </View>
+              </View>
+            </>
+          )}
 
-          {/* Ratings breakdown */}
-          <View style={styles.fieldGroup}>
-            <Text style={styles.fieldLabel}>Ratings *</Text>
-            <View style={styles.bookRatingsContainer}>
-              {(["writing", "story", "characters", "pacing"] as const).map((key) => (
-                <BookRatingsRow
-                  key={key}
-                  label={key.charAt(0).toUpperCase() + key.slice(1)}
-                  value={bookRatings[key]}
-                  onChange={(v) => setBookRatings((prev) => ({ ...prev, [key]: v }))}
-                  styles={styles}
-                />
-              ))}
-            </View>
-          </View>
+          {(bookStatus === "Finished" || !bookStatus) && (
+            <>
+              {/* Overall rating */}
+              <View style={styles.fieldGroup}>
+                <Text style={styles.fieldLabel}>Overall rating *</Text>
+                <StarRating value={bookOverallRating} onChange={(v) => { setBookOverallManual(true); setBookOverallRating(v); }} />
+              </View>
 
-          {/* Review */}
+              {/* Ratings breakdown */}
+              <View style={styles.fieldGroup}>
+                <Text style={styles.fieldLabel}>Ratings</Text>
+                <View style={styles.bookRatingsContainer}>
+                  {(["writing", "story", "characters", "pacing"] as const).map((key) => (
+                    <BookRatingsRow
+                      key={key}
+                      label={key.charAt(0).toUpperCase() + key.slice(1)}
+                      value={bookRatings[key]}
+                      onChange={(v) => setBookRatings((prev) => ({ ...prev, [key]: v }))}
+                      styles={styles}
+                    />
+                  ))}
+                </View>
+              </View>
+            </>
+          )}
+
+          {/* Review / Notes */}
           <View style={styles.fieldGroup}>
-            <Text style={styles.fieldLabel}>Your review *</Text>
+            <Text style={styles.fieldLabel}>{bookStatus === "Finished" ? "Your review" : "Notes"} (optional)</Text>
             <MentionInput
               inputRef={textRef}
               style={styles.borderedTextarea}
@@ -1396,7 +1467,7 @@ const uploadImages = async (): Promise<string[]> => {
         </>
       )}
 
-      {showSection("extras") && (
+      {showSection("extras") && bookStatus === "Finished" && (
         <>
           {/* Favourite quote */}
           <View style={styles.fieldGroup}>
@@ -1422,20 +1493,37 @@ const uploadImages = async (): Promise<string[]> => {
   const renderMusicReview = () => (
     <>
       {showSection("search") && (
-        <View style={styles.fieldGroup}>
-          <DirectorySearch
-            selected={musicEntry}
-            onSelect={setMusicEntry}
-            label="Song / Album *"
-            placeholder="Search for a song or album…"
-            typeFilter="album"
-            aboutFieldLabel="Artist"
-            externalSource="spotify"
-          />
-        </View>
+        <>
+          <View style={styles.fieldGroup}>
+            <DirectorySearch
+              selected={musicEntry}
+              onSelect={setMusicEntry}
+              label="Song / Album *"
+              placeholder="Search for a song or album…"
+              typeFilter="album"
+              aboutFieldLabel="Artist"
+              externalSource="spotify"
+            />
+          </View>
+          {/* Shelf status */}
+          <View style={styles.fieldGroup}>
+            <Text style={styles.fieldLabel}>Status</Text>
+            <View style={{ flexDirection: "row", gap: 8 }}>
+              {(["Want to Listen", "Listened"] as const).map((s) => (
+                <TouchableOpacity
+                  key={s}
+                  style={[styles.sectionTag, musicShelfStatus === s && styles.sectionTagActive, { flex: 1 }]}
+                  onPress={() => setMusicShelfStatus(musicShelfStatus === s ? "" : s)}
+                >
+                  <Text style={[styles.sectionTagText, musicShelfStatus === s && styles.sectionTagTextActive, { textAlign: "center", fontSize: fontSize.xs }]}>{s}</Text>
+                </TouchableOpacity>
+              ))}
+            </View>
+          </View>
+        </>
       )}
 
-      {showSection("rating") && (
+      {showSection("rating") && (musicShelfStatus === "Listened" || !musicShelfStatus) && (
         <>
           {/* Overall rating */}
           <View style={styles.fieldGroup}>
@@ -1445,7 +1533,7 @@ const uploadImages = async (): Promise<string[]> => {
 
           {/* Ratings breakdown */}
           <View style={styles.fieldGroup}>
-            <Text style={styles.fieldLabel}>Ratings *</Text>
+            <Text style={styles.fieldLabel}>Ratings</Text>
             <View style={styles.bookRatingsContainer}>
               {(["production", "lyrics", "replay", "vibe"] as const).map((key) => (
                 <BookRatingsRow
@@ -1458,26 +1546,27 @@ const uploadImages = async (): Promise<string[]> => {
               ))}
             </View>
           </View>
-
-          {/* Review */}
-          <View style={styles.fieldGroup}>
-            <Text style={styles.fieldLabel}>Your review *</Text>
-            <MentionInput
-              inputRef={textRef}
-              style={styles.borderedTextarea}
-              value={text}
-              onChangeText={handleTextChange}
-              multiline
-              placeholder="What did you think? Standout tracks?"
-              placeholderTextColor={c.ghost}
-              maxLength={tmpl.maxText + 50}
-              textAlignVertical="top"
-            />
-          </View>
         </>
       )}
 
-      {showSection("extras") && (
+      {showSection("rating") && (
+        <View style={styles.fieldGroup}>
+          <Text style={styles.fieldLabel}>{musicShelfStatus === "Listened" ? "Your review" : "Notes"} (optional)</Text>
+          <MentionInput
+            inputRef={textRef}
+            style={styles.borderedTextarea}
+            value={text}
+            onChangeText={handleTextChange}
+            multiline
+            placeholder="What did you think? Standout tracks?"
+            placeholderTextColor={c.ghost}
+            maxLength={tmpl.maxText + 50}
+            textAlignVertical="top"
+          />
+        </View>
+      )}
+
+      {showSection("extras") && (musicShelfStatus === "Listened" || !musicShelfStatus) && (
         <>
           {/* Favourite lyric */}
           <View style={styles.fieldGroup}>
@@ -1503,19 +1592,36 @@ const uploadImages = async (): Promise<string[]> => {
   const renderFilmReview = () => (
     <>
       {showSection("search") && (
-        <View style={styles.fieldGroup}>
-          <DirectorySearch
-            selected={filmEntry}
-            onSelect={setFilmEntry}
-            label="Film *"
-            typeFilter="film"
-            aboutFieldLabel="Director"
-            externalSource="tmdb"
-          />
-        </View>
+        <>
+          <View style={styles.fieldGroup}>
+            <DirectorySearch
+              selected={filmEntry}
+              onSelect={setFilmEntry}
+              label="Film *"
+              typeFilter="film"
+              aboutFieldLabel="Director"
+              externalSource="tmdb"
+            />
+          </View>
+          {/* Shelf status */}
+          <View style={styles.fieldGroup}>
+            <Text style={styles.fieldLabel}>Status</Text>
+            <View style={{ flexDirection: "row", gap: 8 }}>
+              {(["Want to Watch", "Watched"] as const).map((s) => (
+                <TouchableOpacity
+                  key={s}
+                  style={[styles.sectionTag, filmShelfStatus === s && styles.sectionTagActive, { flex: 1 }]}
+                  onPress={() => setFilmShelfStatus(filmShelfStatus === s ? "" : s)}
+                >
+                  <Text style={[styles.sectionTagText, filmShelfStatus === s && styles.sectionTagTextActive, { textAlign: "center", fontSize: fontSize.xs }]}>{s}</Text>
+                </TouchableOpacity>
+              ))}
+            </View>
+          </View>
+        </>
       )}
 
-      {showSection("rating") && (
+      {showSection("rating") && (filmShelfStatus === "Watched" || !filmShelfStatus) && (
         <>
           {/* Overall rating */}
           <View style={styles.fieldGroup}>
@@ -1525,7 +1631,7 @@ const uploadImages = async (): Promise<string[]> => {
 
           {/* Ratings breakdown */}
           <View style={styles.fieldGroup}>
-            <Text style={styles.fieldLabel}>Ratings *</Text>
+            <Text style={styles.fieldLabel}>Ratings</Text>
             <View style={styles.bookRatingsContainer}>
               {(["story", "acting", "visuals", "pacing"] as const).map((key) => (
                 <BookRatingsRow
@@ -1538,26 +1644,27 @@ const uploadImages = async (): Promise<string[]> => {
               ))}
             </View>
           </View>
-
-          {/* Review */}
-          <View style={styles.fieldGroup}>
-            <Text style={styles.fieldLabel}>Your review *</Text>
-            <MentionInput
-              inputRef={textRef}
-              style={styles.borderedTextarea}
-              value={text}
-              onChangeText={handleTextChange}
-              multiline
-              placeholder="What did you think? Any standout scenes?"
-              placeholderTextColor={c.ghost}
-              maxLength={tmpl.maxText + 50}
-              textAlignVertical="top"
-            />
-          </View>
         </>
       )}
 
-      {showSection("extras") && (
+      {showSection("rating") && (
+        <View style={styles.fieldGroup}>
+          <Text style={styles.fieldLabel}>{filmShelfStatus === "Watched" ? "Your review" : "Notes"} (optional)</Text>
+          <MentionInput
+            inputRef={textRef}
+            style={styles.borderedTextarea}
+            value={text}
+            onChangeText={handleTextChange}
+            multiline
+            placeholder="What did you think? Any standout scenes?"
+            placeholderTextColor={c.ghost}
+            maxLength={tmpl.maxText + 50}
+            textAlignVertical="top"
+          />
+        </View>
+      )}
+
+      {showSection("extras") && (filmShelfStatus === "Watched" || !filmShelfStatus) && (
         <>
           {/* Favourite line */}
           <View style={styles.fieldGroup}>
@@ -2233,6 +2340,11 @@ function createStyles(c: ColorPalette) {
       borderWidth: 0, borderBottomWidth: 1, borderColor: c.rule,
       paddingVertical: 10, paddingHorizontal: 2, backgroundColor: "transparent",
     },
+    borderedInput: {
+      fontFamily: fonts.sans, fontSize: fontSize.sm, color: c.ink,
+      borderWidth: 1, borderColor: c.rule, borderRadius: 6,
+      paddingVertical: 8, paddingHorizontal: 10, backgroundColor: "transparent",
+    },
     charCount: {
       fontFamily: fonts.mono, fontSize: fontSize.xs, color: c.ghost,
       textAlign: "right", marginTop: 4, marginBottom: space[1],
@@ -2322,19 +2434,6 @@ function createStyles(c: ColorPalette) {
       color: c.ink, lineHeight: 22, minHeight: 60, textAlignVertical: "top",
     },
 
-    // Recommend
-    recommendRow: { flexDirection: "row", gap: 8 },
-    recommendYes: {
-      height: 32, paddingHorizontal: 16, borderRadius: radius.full,
-      backgroundColor: c.success, justifyContent: "center",
-    },
-    recommendNo: {
-      height: 32, paddingHorizontal: 16, borderRadius: radius.full,
-      borderWidth: 1, borderColor: c.rule, backgroundColor: c.paper, justifyContent: "center",
-    },
-    recommendNoActive: { backgroundColor: c.ochre, borderColor: c.ochre },
-    recommendText: { fontFamily: fonts.sansBold, fontSize: fontSize.sm, color: c.paper },
-    recommendNoText: { fontFamily: fonts.sans, fontSize: fontSize.sm, color: c.inkSoft },
 
     // Segmented (poll duration) — gapped pills, matching the price-chip/
     // section-tag pill language elsewhere on this screen, instead of a

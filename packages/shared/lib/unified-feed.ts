@@ -93,7 +93,6 @@ export interface FeedItem {
   bookRatingCharacters?: number;
   bookRatingPacing?: number;
   bookFavQuote?: string;
-  bookRecommend?: boolean;
   bookGenres?: string[];
   // music review template (community posts)
   musicTitle?: string;
@@ -104,7 +103,6 @@ export interface FeedItem {
   musicRatingReplay?: number;
   musicRatingVibe?: number;
   musicFavLyric?: string;
-  musicRecommend?: boolean;
   musicGenres?: string[];
   musicPreviewUrl?: string;
   musicCoverUrl?: string;
@@ -119,7 +117,6 @@ export interface FeedItem {
   filmRatingVisuals?: number;
   filmRatingPacing?: number;
   filmFavLine?: string;
-  filmRecommend?: boolean;
   filmGenres?: string[];
   // event template + RSVP (community posts)
   eventPostTitle?: string;  // WP post title = the event name (item.title holds body text)
@@ -284,7 +281,6 @@ export async function getCommunityPosts(): Promise<FeedItem[]> {
       bookRatingCharacters: m._book_rating_characters ? Number(m._book_rating_characters) : undefined,
       bookRatingPacing: m._book_rating_pacing ? Number(m._book_rating_pacing) : undefined,
       bookFavQuote: m._book_fav_quote || undefined,
-      bookRecommend: m._book_recommend === "1" ? true : m._book_recommend === "0" ? false : undefined,
       bookGenres: m._book_genres ? (typeof m._book_genres === "string" ? (() => { try { return JSON.parse(m._book_genres); } catch { return undefined; } })() : m._book_genres) : undefined,
       // Music review template
       musicTitle: m._music_title || undefined,
@@ -295,7 +291,6 @@ export async function getCommunityPosts(): Promise<FeedItem[]> {
       musicRatingReplay: m._music_rating_replay ? Number(m._music_rating_replay) : undefined,
       musicRatingVibe: m._music_rating_vibe ? Number(m._music_rating_vibe) : undefined,
       musicFavLyric: m._music_fav_lyric || undefined,
-      musicRecommend: m._music_recommend === "1" ? true : m._music_recommend === "0" ? false : undefined,
       musicGenres: m._music_genres ? (typeof m._music_genres === "string" ? (() => { try { return JSON.parse(m._music_genres); } catch { return undefined; } })() : m._music_genres) : undefined,
       musicPreviewUrl: m._music_preview_url || undefined,
       musicCoverUrl: m._music_cover_url || undefined,
@@ -309,7 +304,6 @@ export async function getCommunityPosts(): Promise<FeedItem[]> {
       filmRatingVisuals: m._film_rating_visuals ? Number(m._film_rating_visuals) : undefined,
       filmRatingPacing: m._film_rating_pacing ? Number(m._film_rating_pacing) : undefined,
       filmFavLine: m._film_fav_line || undefined,
-      filmRecommend: m._film_recommend === "1" ? true : m._film_recommend === "0" ? false : undefined,
       filmGenres: m._film_genres ? (typeof m._film_genres === "string" ? (() => { try { return JSON.parse(m._film_genres); } catch { return undefined; } })() : m._film_genres) : undefined,
       filmCoverUrl: m._film_cover_url || undefined,
       // Event template (community-organiser events)

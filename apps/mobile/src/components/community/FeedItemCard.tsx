@@ -1779,14 +1779,6 @@ function BookReviewCard({ item, onPress, onAuthorPress, forYouBadge, onMentionPr
           style={{ marginTop: 8 }}
           contentContainerStyle={{ flexDirection: "row", gap: 6 }}
         >
-          {item.bookRecommend != null ? (
-            <BadgePill
-              label={item.bookRecommend ? "👍 Recommend" : "👎 Not for everyone"}
-              bg={item.bookRecommend ? "#dcfce7" : "#fee2e2"}
-              color={item.bookRecommend ? "#15803d" : "#b91c1c"}
-              styles={styles}
-            />
-          ) : null}
           {(item.bookGenres ?? []).slice(0, 3).map((g) => (
             <BadgePill key={g} label={g} bg={c.paperDeep} color={c.inkSoft} styles={styles} />
           ))}
@@ -1861,14 +1853,6 @@ function MusicReviewCard({ item, onPress, onAuthorPress, forYouBadge, onMentionP
           style={{ marginTop: 8 }}
           contentContainerStyle={{ flexDirection: "row", gap: 6 }}
         >
-          {item.musicRecommend != null ? (
-            <BadgePill
-              label={item.musicRecommend ? "👍 Recommend" : "👎 Not for everyone"}
-              bg={item.musicRecommend ? "#dcfce7" : "#fee2e2"}
-              color={item.musicRecommend ? "#15803d" : "#b91c1c"}
-              styles={styles}
-            />
-          ) : null}
           {(item.musicGenres ?? []).slice(0, 3).map((g) => (
             <BadgePill key={g} label={g} bg={c.paperDeep} color={c.inkSoft} styles={styles} />
           ))}
@@ -1947,14 +1931,6 @@ function FilmReviewCard({ item, onPress, onAuthorPress, forYouBadge, onMentionPr
           style={{ marginTop: 8 }}
           contentContainerStyle={{ flexDirection: "row", gap: 6 }}
         >
-          {item.filmRecommend != null ? (
-            <BadgePill
-              label={item.filmRecommend ? "👍 Recommend" : "👎 Not for everyone"}
-              bg={item.filmRecommend ? "#dcfce7" : "#fee2e2"}
-              color={item.filmRecommend ? "#15803d" : "#b91c1c"}
-              styles={styles}
-            />
-          ) : null}
           {(item.filmGenres ?? []).slice(0, 3).map((g) => (
             <BadgePill key={g} label={g} bg={c.paperDeep} color={c.inkSoft} styles={styles} />
           ))}

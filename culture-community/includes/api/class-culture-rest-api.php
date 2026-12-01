@@ -53,7 +53,10 @@ class Culture_REST_API {
      */
     public static function handle_community_post_created( $post, $request, $creating ) {
         if ( ! $creating ) return;
-        if ( 'publish' !== $post->post_status ) return;
+        // Allow private posts (shelf-log states: want-to-read, reading, want-to-listen, etc.)
+        // through for sync_post_side_effects — but skip gamification and notifications for them.
+        $is_shelf_log = ( 'private' === $post->post_status );
+        if ( 'publish' !== $post->post_status && ! $is_shelf_log ) return;
 
         // WP's native REST meta handler silently drops underscore-prefixed keys
         // in some server configurations even when show_in_rest + auth_callback
@@ -104,7 +107,10 @@ class Culture_REST_API {
 
         $hub_id = (int) get_post_meta( $post->ID, '_hub_id', true );
 
-        if ( class_exists( 'Culture_Gamification' ) ) {
+        // Gamification and social notifications are skipped for private shelf-log posts
+        // (want-to-read, reading, want-to-listen, want-to-watch) — these are personal
+        // logs, not public contributions. sync_post_side_effects() always runs.
+        if ( ! $is_shelf_log && class_exists( 'Culture_Gamification' ) ) {
             // Hub posts award the same tier as an ordinary post, just under a
             // distinct action key so Hub-specific analytics can be pulled
             // later — not a separate incentive tier (docs/hubs-plan.md §6.1).
@@ -116,7 +122,7 @@ class Culture_REST_API {
 
         // Extract @mentions from post content and notify mentioned users.
         $content = wp_strip_all_tags( $post->post_content );
-        if ( class_exists( 'Culture_Notifications' ) ) {
+        if ( ! $is_shelf_log && class_exists( 'Culture_Notifications' ) ) {
             $mention_matches = array();
             preg_match_all( '/@(\w+)/', $content, $mention_matches );
             $mentioned_usernames = array_unique( $mention_matches[1] );
@@ -141,12 +147,12 @@ class Culture_REST_API {
         }
 
         // Notify followers who opted in to be told when this author posts.
-        if ( class_exists( 'Culture_Follows' ) ) {
+        if ( ! $is_shelf_log && class_exists( 'Culture_Follows' ) ) {
             Culture_Follows::notify_followers_of_post( $author_id, $post->ID );
         }
 
         // Notify opted-in Hub followers of a new post (§6.3/§6.4).
-        if ( $hub_id && class_exists( 'Culture_Hubs' ) ) {
+        if ( ! $is_shelf_log && $hub_id && class_exists( 'Culture_Hubs' ) ) {
             Culture_Hubs::notify_followers_of_hub_post( $hub_id, $post->ID, $author_id );
         }
 
@@ -185,25 +191,48 @@ class Culture_REST_API {
             );
 
             if ( in_array( $template, $review_templates, true ) ) {
+                // Determine shelf DB status from stored meta (shelf-aware logging, December 2026).
+                // The meta key varies by template type; fall back to 'read' if not set.
+                $shelf_meta_map = array(
+                    'book-review'  => '_book_status',
+                    'music-review' => '_music_shelf_status',
+                    'film-review'  => '_film_shelf_status',
+                    'food-review'  => '_food_shelf_status',
+                    'hidden-gem'   => '_place_shelf_status',
+                );
+                $shelf_meta_key    = $shelf_meta_map[ $template ] ?? null;
+                $raw_shelf         = $shelf_meta_key ? get_post_meta( $post_id, $shelf_meta_key, true ) : null;
+                $private_states    = array( 'Want to Read', 'Want to Listen', 'Want to Watch', 'Want to Try', 'Want to Visit' );
+                $reading_states    = array( 'Reading' );
+
+                if ( $raw_shelf && in_array( $raw_shelf, $private_states, true ) ) {
+                    $shelf_db_status = 'want_to_read';
+                } elseif ( $raw_shelf && in_array( $raw_shelf, $reading_states, true ) ) {
+                    $shelf_db_status = 'currently_reading';
+                } else {
+                    $shelf_db_status = 'read';
+                }
+
                 $rating = null;
-                if ( isset( $rating_meta[ $template ] ) ) {
+                if ( 'read' === $shelf_db_status && isset( $rating_meta[ $template ] ) ) {
                     $r = (int) get_post_meta( $post_id, $rating_meta[ $template ], true );
                     if ( $r >= 1 && $r <= 5 ) {
                         $rating = $r;
                     }
                 }
-                Culture_Reading_Tracker::set_shelf_status( $author_id, $directory_id, 'read', $rating );
+                Culture_Reading_Tracker::set_shelf_status( $author_id, $directory_id, $shelf_db_status, $rating );
 
             } elseif ( 'post' === $template ) {
-                // Plain update linked to an item — advance to currently_reading,
-                // but never downgrade a row already at "read".
+                // Plain update linked to an item — advance to currently_reading only
+                // when no shelf entry exists yet. Never downgrade from 'read' or
+                // 'want_to_read' (the user might not be reading yet).
                 global $wpdb;
                 $existing_status = $wpdb->get_var( $wpdb->prepare(
                     "SELECT status FROM {$wpdb->prefix}culture_reading_shelf
                      WHERE user_id = %d AND directory_id = %d",
                     $author_id, $directory_id
                 ) );
-                if ( 'read' !== $existing_status ) {
+                if ( ! $existing_status ) {
                     Culture_Reading_Tracker::set_shelf_status( $author_id, $directory_id, 'currently_reading' );
                 }
             }
@@ -1438,6 +1467,16 @@ class Culture_REST_API {
                 'user_id' => array( 'required' => true, 'sanitize_callback' => 'absint' ),
                 'post_id' => array( 'required' => true, 'sanitize_callback' => 'absint' ),
                 'pinned'  => array( 'default'  => true ),
+            ),
+        ) );
+
+        register_rest_route( 'culture/v1', '/user/tastes', array(
+            'methods'             => 'GET',
+            'callback'            => array( __CLASS__, 'handle_get_user_tastes' ),
+            'permission_callback' => '__return_true',
+            'args'                => array(
+                'user_id'  => array( 'required' => true,  'type' => 'integer', 'sanitize_callback' => 'absint' ),
+                'per_type' => array( 'required' => false, 'type' => 'integer', 'default' => 20, 'sanitize_callback' => 'absint' ),
             ),
         ) );
 
@@ -7032,7 +7071,6 @@ class Culture_REST_API {
             'music_rating_replay'       => (int) get_post_meta( $pid, '_music_rating_replay', true ),
             'music_rating_vibe'         => (int) get_post_meta( $pid, '_music_rating_vibe', true ),
             'music_fav_lyric'           => get_post_meta( $pid, '_music_fav_lyric', true ) ?: '',
-            'music_recommend'           => get_post_meta( $pid, '_music_recommend', true ) === '1',
             'music_genres'              => json_decode( get_post_meta( $pid, '_music_genres', true ) ?: '[]', true ),
             'music_preview_url'         => get_post_meta( $pid, '_music_preview_url', true ) ?: '',
             'music_cover_url'           => get_post_meta( $pid, '_music_cover_url', true ) ?: '',
@@ -7046,7 +7084,6 @@ class Culture_REST_API {
             'book_rating_characters'    => (int) get_post_meta( $pid, '_book_rating_characters', true ),
             'book_rating_pacing'        => (int) get_post_meta( $pid, '_book_rating_pacing', true ),
             'book_fav_quote'            => get_post_meta( $pid, '_book_fav_quote', true ) ?: '',
-            'book_recommend'            => get_post_meta( $pid, '_book_recommend', true ) === '1',
             'book_genres'               => json_decode( get_post_meta( $pid, '_book_genres', true ) ?: '[]', true ),
             'book_cover_url'            => get_post_meta( $pid, '_book_cover_url', true ) ?: '',
             // Film review fields
@@ -7058,7 +7095,6 @@ class Culture_REST_API {
             'film_rating_visuals'       => (int) get_post_meta( $pid, '_film_rating_visuals', true ),
             'film_rating_pacing'        => (int) get_post_meta( $pid, '_film_rating_pacing', true ),
             'film_fav_line'             => get_post_meta( $pid, '_film_fav_line', true ) ?: '',
-            'film_recommend'            => get_post_meta( $pid, '_film_recommend', true ) === '1',
             'film_genres'               => json_decode( get_post_meta( $pid, '_film_genres', true ) ?: '[]', true ),
             'film_cover_url'            => get_post_meta( $pid, '_film_cover_url', true ) ?: '',
         );
@@ -7141,6 +7177,138 @@ class Culture_REST_API {
         }
 
         return rest_ensure_response( array( 'success' => true ) );
+    }
+
+    /**
+     * GET /culture/v1/user/tastes
+     * Returns a user's logged/reviewed content grouped by type (books, music,
+     * film, food, places). Only published posts are returned — private shelf-log
+     * states (Want to Read, Reading, etc.) are excluded so the tab is a public
+     * record of consumed culture.
+     */
+    public static function handle_get_user_tastes( $request ) {
+        global $wpdb;
+        $user_id  = (int) $request->get_param( 'user_id' );
+        $per_type = max( 1, min( 50, (int) $request->get_param( 'per_type' ) ) );
+
+        $empty = array( 'books' => array(), 'music' => array(), 'film' => array(), 'food' => array(), 'places' => array() );
+
+        $exists = $wpdb->get_var( $wpdb->prepare(
+            "SELECT ID FROM {$wpdb->users} WHERE ID = %d LIMIT 1",
+            $user_id
+        ) );
+        if ( ! $exists ) {
+            return new WP_Error( 'not_found', 'User not found.', array( 'status' => 404 ) );
+        }
+
+        // 1. Fetch published review posts for this author — raw SQL for performance.
+        $rows = $wpdb->get_results( $wpdb->prepare(
+            "SELECT cp.ID AS post_id, cp.post_name, cp.post_title, cp.post_date, tm.meta_value AS template_type
+             FROM {$wpdb->posts} cp
+             INNER JOIN {$wpdb->postmeta} tm
+                 ON tm.post_id = cp.ID AND tm.meta_key = '_template_type'
+                 AND tm.meta_value IN ('book-review','music-review','film-review','food-review','hidden-gem')
+             INNER JOIN {$wpdb->postmeta} am
+                 ON am.post_id = cp.ID AND am.meta_key = 'community_author_id' AND am.meta_value = %s
+             WHERE cp.post_type = 'culture_post' AND cp.post_status = 'publish'
+             ORDER BY cp.post_date DESC
+             LIMIT %d",
+            (string) $user_id,
+            $per_type * 5
+        ), ARRAY_A );
+
+        if ( empty( $rows ) ) {
+            return rest_ensure_response( $empty );
+        }
+
+        // 2. Batch-fetch all review-specific meta in a single query.
+        $post_ids    = array_map( function ( $r ) { return (int) $r['post_id']; }, $rows );
+        $post_ids_in = implode( ',', array_map( 'intval', array_unique( $post_ids ) ) );
+        // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
+        $meta_rows = $wpdb->get_results(
+            "SELECT post_id, meta_key, meta_value FROM {$wpdb->postmeta}
+             WHERE post_id IN ({$post_ids_in})
+             AND meta_key IN (
+                 '_book_title','_book_author','_book_cover_url','_book_overall_rating','_book_status',
+                 '_music_title','_music_artist','_music_cover_url','_music_overall_rating','_music_shelf_status',
+                 '_film_title','_film_director','_film_cover_url','_film_overall_rating','_film_shelf_status',
+                 '_food_dish_name','_star_rating','_location_name','community_image_url'
+             )",
+            ARRAY_A
+        );
+        $meta_map = array();
+        foreach ( $meta_rows as $m ) {
+            $meta_map[ (int) $m['post_id'] ][ $m['meta_key'] ] = $m['meta_value'];
+        }
+
+        // 3. Group into sections.
+        $type_to_key = array(
+            'book-review'  => 'books',
+            'music-review' => 'music',
+            'film-review'  => 'film',
+            'food-review'  => 'food',
+            'hidden-gem'   => 'places',
+        );
+        $result = $empty;
+        $counts = array( 'books' => 0, 'music' => 0, 'film' => 0, 'food' => 0, 'places' => 0 );
+
+        foreach ( $rows as $row ) {
+            $pid   = (int) $row['post_id'];
+            $ttype = $row['template_type'];
+            $key   = $type_to_key[ $ttype ] ?? null;
+            if ( ! $key ) continue;
+            if ( $counts[ $key ] >= $per_type ) continue;
+
+            $m    = $meta_map[ $pid ] ?? array();
+            $item = array(
+                'id'   => $pid,
+                'slug' => $row['post_name'],
+                'date' => $row['post_date'],
+            );
+
+            switch ( $ttype ) {
+                case 'book-review':
+                    $item['title']        = $m['_book_title']          ?? $row['post_title'];
+                    $item['creator']      = $m['_book_author']          ?? '';
+                    $item['cover_url']    = $m['_book_cover_url']       ?? ( $m['community_image_url'] ?? '' );
+                    $item['rating']       = (int) ( $m['_book_overall_rating']  ?? 0 );
+                    $item['shelf_status'] = $m['_book_status']          ?? 'Finished';
+                    break;
+                case 'music-review':
+                    $item['title']        = $m['_music_title']          ?? $row['post_title'];
+                    $item['creator']      = $m['_music_artist']         ?? '';
+                    $item['cover_url']    = $m['_music_cover_url']      ?? ( $m['community_image_url'] ?? '' );
+                    $item['rating']       = (int) ( $m['_music_overall_rating'] ?? 0 );
+                    $item['shelf_status'] = $m['_music_shelf_status']   ?? 'Listened';
+                    break;
+                case 'film-review':
+                    $item['title']        = $m['_film_title']           ?? $row['post_title'];
+                    $item['creator']      = $m['_film_director']        ?? '';
+                    $item['cover_url']    = $m['_film_cover_url']       ?? ( $m['community_image_url'] ?? '' );
+                    $item['rating']       = (int) ( $m['_film_overall_rating']  ?? 0 );
+                    $item['shelf_status'] = $m['_film_shelf_status']    ?? 'Watched';
+                    break;
+                case 'food-review':
+                    $item['title']        = $m['_food_dish_name']       ?? $row['post_title'];
+                    $item['creator']      = $m['_location_name']        ?? '';
+                    $item['cover_url']    = $m['community_image_url']   ?? '';
+                    $item['rating']       = (int) ( $m['_star_rating']  ?? 0 );
+                    $item['shelf_status'] = '';
+                    break;
+                case 'hidden-gem':
+                    $item['title']        = $m['_location_name']        ?? $row['post_title'];
+                    $item['creator']      = '';
+                    $item['cover_url']    = $m['community_image_url']   ?? '';
+                    $item['rating']       = (int) ( $m['_star_rating']  ?? 0 );
+                    $item['shelf_status'] = '';
+                    break;
+            }
+
+            $result[ $key ][] = $item;
+            $counts[ $key ]++;
+        }
+
+        return rest_ensure_response( $result );
     }
 
     /**

@@ -32,14 +32,15 @@ export async function POST(req: NextRequest) {
     food_dish_name, food_rating_taste, food_rating_value, food_rating_vibe,
     book_title, book_author, book_status, book_overall_rating,
     book_rating_writing, book_rating_story, book_rating_characters, book_rating_pacing,
-    book_fav_quote, book_recommend, book_genres,
-    music_title, music_artist, music_overall_rating,
+    book_fav_quote, book_genres,
+    book_progress_pages, book_progress_total, book_reading_pace, book_reading_mood,
+    music_title, music_artist, music_shelf_status, music_overall_rating,
     music_rating_production, music_rating_lyrics, music_rating_replay, music_rating_vibe,
-    music_fav_lyric, music_recommend, music_genres, music_preview_url, music_cover_url,
+    music_fav_lyric, music_genres, music_preview_url, music_cover_url,
     book_cover_url,
-    film_title, film_director, film_overall_rating,
+    film_title, film_director, film_shelf_status, film_overall_rating,
     film_rating_story, film_rating_acting, film_rating_visuals, film_rating_pacing,
-    film_fav_line, film_recommend, film_genres, film_cover_url,
+    film_fav_line, film_genres, film_cover_url,
     event_title, event_date, event_end_date, event_venue, event_city, event_address,
     event_admission, ticket_url, event_category, organiser_directory_id,
     rsvp_enabled, rsvp_capacity, rsvp_price, rsvp_price_currency, hub_id,
@@ -78,30 +79,33 @@ export async function POST(req: NextRequest) {
     book_rating_characters?: number;
     book_rating_pacing?: number;
     book_fav_quote?: string;
-    book_recommend?: boolean;
     book_genres?: string[];
+    book_progress_pages?: number;
+    book_progress_total?: number;
+    book_reading_pace?: string;
+    book_reading_mood?: string;
     music_title?: string;
     music_artist?: string;
+    music_shelf_status?: string;
     music_overall_rating?: number;
     music_rating_production?: number;
     music_rating_lyrics?: number;
     music_rating_replay?: number;
     music_rating_vibe?: number;
     music_fav_lyric?: string;
-    music_recommend?: boolean;
     music_genres?: string[];
     music_preview_url?: string;
     music_cover_url?: string;
     book_cover_url?: string;
     film_title?: string;
     film_director?: string;
+    film_shelf_status?: string;
     film_overall_rating?: number;
     film_rating_story?: number;
     film_rating_acting?: number;
     film_rating_visuals?: number;
     film_rating_pacing?: number;
     film_fav_line?: string;
-    film_recommend?: boolean;
     film_genres?: string[];
     film_cover_url?: string;
     event_title?: string;
@@ -181,6 +185,15 @@ export async function POST(req: NextRequest) {
   }
 
   const content = (text ?? "").trim();
+
+  const SHELF_PRIVATE_BOOK   = ["Want to Read", "Reading"];
+  const SHELF_PRIVATE_MUSIC  = ["Want to Listen"];
+  const SHELF_PRIVATE_FILM   = ["Want to Watch"];
+  const isShelfPrivate =
+    (templateType === "book-review"  && book_status  != null && SHELF_PRIVATE_BOOK.includes(book_status)) ||
+    (templateType === "music-review" && music_shelf_status != null && SHELF_PRIVATE_MUSIC.includes(music_shelf_status)) ||
+    (templateType === "film-review"  && film_shelf_status  != null && SHELF_PRIVATE_FILM.includes(film_shelf_status));
+
   if (templateType === "event") {
     if (!event_title?.trim()) {
       return NextResponse.json({ error: "Event name is required." }, { status: 400 });
@@ -188,7 +201,7 @@ export async function POST(req: NextRequest) {
     if (!event_date) {
       return NextResponse.json({ error: "Event start date is required." }, { status: 400 });
     }
-  } else if (!content || content.length < 3) {
+  } else if (!isShelfPrivate && (!content || content.length < 3)) {
     return NextResponse.json({ error: "Post must be at least 3 characters." }, { status: 400 });
   }
 
@@ -245,7 +258,7 @@ export async function POST(req: NextRequest) {
   const REVIEW_DAYS_S = reviewDays * 24 * 60 * 60;
   const registeredAt: number = user?.registeredAt ?? 0;
   const isNewAccount = REVIEW_DAYS_S > 0 && registeredAt > 0 && (Date.now() / 1000 - registeredAt) < REVIEW_DAYS_S;
-  const postStatus = isNewAccount ? "pending" : "publish";
+  const postStatus = isShelfPrivate ? "private" : (isNewAccount ? "pending" : "publish");
 
   const validTag = tag && (TAGS as readonly string[]).includes(tag) ? tag : null;
   const authorName: string = user?.name ?? user?.displayName ?? user?.username ?? "Community Member";
@@ -306,26 +319,35 @@ export async function POST(req: NextRequest) {
           _book_title:               book_title?.trim() || "",
           _book_author:              book_author?.trim() || "",
           ...(book_status && { _book_status: book_status }),
-          _book_overall_rating:      Math.max(1, Math.min(5, Number(book_overall_rating) || 0)),
-          _book_rating_writing:      Math.max(0, Math.min(5, Number(book_rating_writing) || 0)),
-          _book_rating_story:        Math.max(0, Math.min(5, Number(book_rating_story) || 0)),
-          _book_rating_characters:   Math.max(0, Math.min(5, Number(book_rating_characters) || 0)),
-          _book_rating_pacing:       Math.max(0, Math.min(5, Number(book_rating_pacing) || 0)),
-          _book_fav_quote:           book_fav_quote?.trim() || "",
-          ...(book_recommend != null && { _book_recommend: book_recommend ? "1" : "0" }),
+          ...(book_status === "Finished" && {
+            _book_overall_rating:    Math.max(1, Math.min(5, Number(book_overall_rating) || 0)),
+            _book_rating_writing:    Math.max(0, Math.min(5, Number(book_rating_writing) || 0)),
+            _book_rating_story:      Math.max(0, Math.min(5, Number(book_rating_story) || 0)),
+            _book_rating_characters: Math.max(0, Math.min(5, Number(book_rating_characters) || 0)),
+            _book_rating_pacing:     Math.max(0, Math.min(5, Number(book_rating_pacing) || 0)),
+            _book_fav_quote:         book_fav_quote?.trim() || "",
+          }),
+          ...(book_status === "Reading" && {
+            ...(book_progress_pages != null && { _book_progress_pages: Math.max(0, Number(book_progress_pages)) }),
+            ...(book_progress_total != null && { _book_progress_total: Math.max(0, Number(book_progress_total)) }),
+            ...(book_reading_pace   && { _book_reading_pace: book_reading_pace }),
+            ...(book_reading_mood   && { _book_reading_mood: book_reading_mood }),
+          }),
           ...(Array.isArray(book_genres) && book_genres.length > 0 && { _book_genres: JSON.stringify(book_genres) }),
           ...(book_cover_url && { _book_cover_url: book_cover_url }),
         }),
         ...(templateType === "music-review" && {
           _music_title:               music_title?.trim() || "",
           _music_artist:              music_artist?.trim() || "",
-          _music_overall_rating:      Math.max(1, Math.min(5, Number(music_overall_rating) || 0)),
-          _music_rating_production:   Math.max(0, Math.min(5, Number(music_rating_production) || 0)),
-          _music_rating_lyrics:       Math.max(0, Math.min(5, Number(music_rating_lyrics) || 0)),
-          _music_rating_replay:       Math.max(0, Math.min(5, Number(music_rating_replay) || 0)),
-          _music_rating_vibe:         Math.max(0, Math.min(5, Number(music_rating_vibe) || 0)),
-          _music_fav_lyric:           music_fav_lyric?.trim() || "",
-          ...(music_recommend != null && { _music_recommend: music_recommend ? "1" : "0" }),
+          ...(music_shelf_status && { _music_shelf_status: music_shelf_status }),
+          ...((music_shelf_status === "Listened" || !music_shelf_status) && {
+            _music_overall_rating:    Math.max(1, Math.min(5, Number(music_overall_rating) || 0)),
+            _music_rating_production: Math.max(0, Math.min(5, Number(music_rating_production) || 0)),
+            _music_rating_lyrics:     Math.max(0, Math.min(5, Number(music_rating_lyrics) || 0)),
+            _music_rating_replay:     Math.max(0, Math.min(5, Number(music_rating_replay) || 0)),
+            _music_rating_vibe:       Math.max(0, Math.min(5, Number(music_rating_vibe) || 0)),
+            _music_fav_lyric:         music_fav_lyric?.trim() || "",
+          }),
           ...(Array.isArray(music_genres) && music_genres.length > 0 && { _music_genres: JSON.stringify(music_genres) }),
           ...(music_preview_url && { _music_preview_url: music_preview_url }),
           ...(music_cover_url && { _music_cover_url: music_cover_url }),
@@ -333,13 +355,15 @@ export async function POST(req: NextRequest) {
         ...(templateType === "film-review" && {
           _film_title:               film_title?.trim() || "",
           _film_director:            film_director?.trim() || "",
-          _film_overall_rating:      Math.max(1, Math.min(5, Number(film_overall_rating) || 0)),
-          _film_rating_story:        Math.max(0, Math.min(5, Number(film_rating_story) || 0)),
-          _film_rating_acting:       Math.max(0, Math.min(5, Number(film_rating_acting) || 0)),
-          _film_rating_visuals:      Math.max(0, Math.min(5, Number(film_rating_visuals) || 0)),
-          _film_rating_pacing:       Math.max(0, Math.min(5, Number(film_rating_pacing) || 0)),
-          _film_fav_line:            film_fav_line?.trim() || "",
-          ...(film_recommend != null && { _film_recommend: film_recommend ? "1" : "0" }),
+          ...(film_shelf_status && { _film_shelf_status: film_shelf_status }),
+          ...((film_shelf_status === "Watched" || !film_shelf_status) && {
+            _film_overall_rating:    Math.max(1, Math.min(5, Number(film_overall_rating) || 0)),
+            _film_rating_story:      Math.max(0, Math.min(5, Number(film_rating_story) || 0)),
+            _film_rating_acting:     Math.max(0, Math.min(5, Number(film_rating_acting) || 0)),
+            _film_rating_visuals:    Math.max(0, Math.min(5, Number(film_rating_visuals) || 0)),
+            _film_rating_pacing:     Math.max(0, Math.min(5, Number(film_rating_pacing) || 0)),
+            _film_fav_line:          film_fav_line?.trim() || "",
+          }),
           ...(Array.isArray(film_genres) && film_genres.length > 0 && { _film_genres: JSON.stringify(film_genres) }),
           ...(film_cover_url && { _film_cover_url: film_cover_url }),
         }),
@@ -383,7 +407,7 @@ export async function POST(req: NextRequest) {
   // posts immediately after router.refresh() is called client-side.
   if (postStatus === "publish") {
     revalidatePath("/feed");
-    revalidateTag("community-posts", {});
+    revalidateTag("community-posts", {} as any);
   }
 
   return NextResponse.json({
