@@ -21,8 +21,8 @@ export interface TemplateDef {
 }
 
 export const TEMPLATE_DEFS: TemplateDef[] = [
-  { id: "post",              emoji: "✏️",  label: "Post",             desc: "Share a thought or cultural moment",  color: "#B38238" },
   { id: "hidden-gem",        emoji: "💎",  label: "Place",            desc: "Recommend a place worth discovering", color: "#2D6A4F" },
+  { id: "post",              emoji: "✏️",  label: "Post",             desc: "Share a thought or cultural moment",  color: "#B38238" },
   { id: "food-review",       emoji: "🍽️",  label: "Food Review",      desc: "Review a dish or food item",          color: "#B38238" },
   { id: "book-review",       emoji: "📚",  label: "Book Review",      desc: "Review a book you've read",           color: "#6B48A8" },
   { id: "music-review",      emoji: "🎵",  label: "Music Review",     desc: "Review an album you've heard",        color: "#0D7377" },
