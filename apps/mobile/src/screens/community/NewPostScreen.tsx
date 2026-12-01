@@ -329,7 +329,7 @@ export default function NewPostScreen() {
   const [template, setTemplate] = useState<TemplateId>(
     (route.params?.template && (!hubAllowedTemplates || hubAllowedTemplates.includes(route.params.template as TemplateId)))
       ? (route.params.template as TemplateId)
-      : (hubAllowedTemplates?.[0] as TemplateId) ?? "post"
+      : (hubAllowedTemplates?.[0] as TemplateId) ?? "hidden-gem"
   );
   const [pickerOpen, setPickerOpen] = useState(false);
   // Multi-step wizard (long templates only — see WIZARD_STEPS above).
