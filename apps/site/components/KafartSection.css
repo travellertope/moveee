@@ -1,9 +1,11 @@
 .kft-section {
+  /* Pin tokens so this dark band never inverts in dark mode */
+  --ink:   #14110d;
+  --paper: #f3ece0;
+  --ochre: #c4645c;
   background: var(--ink);
   color: var(--paper);
   padding: 56px 0 48px;
-  /* ochre at its dark-mode value so it reads on --ink */
-  --ochre: #c4645c;
 }
 
 .kft-header {

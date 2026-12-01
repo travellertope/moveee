@@ -79,7 +79,7 @@ export default function HomepageHero({ slides }: Props) {
           ) : (
             <a href="/connect/register" className="hphero-cta hphero-cta--primary">Start your diary — it&apos;s free</a>
           )}
-          <a href="/#mainMasthead" className="hphero-cta hphero-cta--ghost">Explore the magazine</a>
+          <a href="/magazine" className="hphero-cta hphero-cta--ghost">Explore the magazine</a>
         </div>
       </div>
 

@@ -401,9 +401,8 @@ const Header = () => {
             <CloseIcon />
           </button>
           <Link href="/" className="toolbar-logo" onClick={() => setMenuOpen(false)}>
-            {/* Overlay body is always the light `--paper` background,
-                regardless of onDark — always the dark wordmark. */}
-            <img src="/logo-black.png" alt="Moveee" className="toolbar-logo-img" />
+            <img src="/logo-black.png" alt="Moveee" className="toolbar-logo-img toolbar-logo-img--light" />
+            <img src="/logo-white.png" alt="" aria-hidden="true" className="toolbar-logo-img toolbar-logo-img--dark" />
           </Link>
           <span />
         </div>

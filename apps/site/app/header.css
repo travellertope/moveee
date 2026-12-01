@@ -52,6 +52,13 @@
   align-items: center;
 }
 .toolbar-logo-img { height: 36px; width: auto; display: block; }
+.toolbar-logo-img--dark { display: none; }
+[data-theme="dark"] .toolbar-logo-img--light { display: none; }
+[data-theme="dark"] .toolbar-logo-img--dark  { display: block; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .toolbar-logo-img--light { display: none; }
+  :root:not([data-theme="light"]) .toolbar-logo-img--dark  { display: block; }
+}
 
 /* Nav links — hidden on mobile, centered between logo and icons on desktop */
 .toolbar-nav {

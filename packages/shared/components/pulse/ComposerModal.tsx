@@ -102,8 +102,8 @@ function inferCategories(text: string): string[] {
 }
 
 const TABS: { key: ComposerTab; label: string; icon: string }[] = [
-  { key: "update",    label: "Update",       icon: "✏️" },
   { key: "review",    label: "Review",       icon: "⭐" },
+  { key: "update",    label: "Update",       icon: "✏️" },
   { key: "art",       label: "Project",        icon: "🎨" },
   { key: "poll",      label: "Poll",         icon: "📊" },
   { key: "quote",     label: "Quote",        icon: "💬" },
@@ -235,7 +235,7 @@ function MultiImageUpload({ gallery, onUpload, onRemove, max = 4 }: {
   );
 }
 
-export default function ComposerModal({ open, onClose, onSuccess, initialTab = "update", hubId, initialQuote, initialReview, editItem }: Props) {
+export default function ComposerModal({ open, onClose, onSuccess, initialTab = "review", hubId, initialQuote, initialReview, editItem }: Props) {
   const { data: session } = useSession();
   const [activeTab, setActiveTab] = useState<ComposerTab>(initialTab);
 
@@ -381,7 +381,7 @@ export default function ComposerModal({ open, onClose, onSuccess, initialTab = "
           "book-review": "book", "music-review": "music",
           "film-review": "film", "food-review": "food", "hidden-gem": "place",
         };
-        const sub = (subtypeMap[editItem.templateType ?? ""] ?? "place") as ReviewSubtype;
+        const sub = (subtypeMap[editItem.templateType ?? ""] ?? "film") as ReviewSubtype;
         setRevSubtype(sub);
         const subjectTitle = sub === "film" ? (editItem.filmTitle ?? "")
           : sub === "music" ? (editItem.musicTitle ?? "")
@@ -452,7 +452,7 @@ export default function ComposerModal({ open, onClose, onSuccess, initialTab = "
 
   const resetAll = useCallback(() => {
     setUpdContent("");
-    setRevTitle(""); setRevContent(""); setRevRating(5); setRevSubtype("place"); setRevEntry(null);
+    setRevTitle(""); setRevContent(""); setRevRating(5); setRevSubtype("film"); setRevEntry(null);
     setArtTitle(""); setArtContent("");
     setPollQ(""); setPollOpts(["", ""]);
     setQText(""); setQAuthorEntry(null); setQSource(""); setQSourceEntry(null); setQType(""); setQReflection("");
@@ -1022,7 +1022,7 @@ export default function ComposerModal({ open, onClose, onSuccess, initialTab = "
                 />
               </div>
 
-              {!editItem && (
+              {!editItem && (revSubtype === "place" || revSubtype === "food") && (
                 <div className="cm-field">
                   <label className="cm-label">Photos <span className="cm-label-opt">(optional, up to 4)</span></label>
                   <MultiImageUpload gallery={gallery} onUpload={handleGalleryImageUpload} onRemove={removeGalleryImage} />
