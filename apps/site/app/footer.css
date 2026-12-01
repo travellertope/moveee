@@ -7,7 +7,16 @@
    in place, unused, per this repo's usual "leave dead CSS" convention
    — Footer.tsx no longer renders any .hb-footer markup at all).
    ============================================================ */
-.mfoot { background: var(--ink); color: var(--paper); padding: clamp(56px, 7vw, 100px) 0 0; }
+.mfoot {
+  /* Pin tokens so this always-dark band never inverts in dark mode */
+  --ink:   #14110d;
+  --paper: #f3ece0;
+  --ochre: #7a241c;
+  --gold:  #b38238;
+  background: var(--ink);
+  color: var(--paper);
+  padding: clamp(56px, 7vw, 100px) 0 0;
+}
 .mfoot-inner { max-width: 1328px; margin: 0 auto; padding: 0 clamp(20px, 4vw, 64px); display: flex; flex-direction: column; gap: clamp(56px, 6vw, 90px); }
 
 .mfoot-top { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 40px; }
