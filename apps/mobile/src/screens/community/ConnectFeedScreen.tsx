@@ -51,6 +51,16 @@ function feedItemToPostId(item: FeedItem): string {
   return (item as any).wpId ?? item.id.replace(/^community-/, "");
 }
 
+const LAUNCHER_PILLS: { template: TemplateId; label: string; sub: string; emoji: string; color: string }[] = [
+  { template: "hidden-gem",  label: "Log",       sub: "Rate & review",  emoji: "⭐", color: "#B38238" },
+  { template: "post",        label: "Update",    sub: "Quick thought",  emoji: "✏️", color: "#7a241c" },
+  { template: "project",     label: "Project",   sub: "Showcase work",  emoji: "🎨", color: "#6B48A8" },
+  { template: "poll",        label: "Poll",      sub: "Ask the feed",   emoji: "📊", color: "#2D6A4F" },
+  { template: "quote",       label: "Quote",     sub: "Memorable line", emoji: "💬", color: "#0D7377" },
+  { template: "itinerary",   label: "Itinerary", sub: "Curated route",  emoji: "🗺️", color: "#2D6A4F" },
+  { template: "event",       label: "Event",     sub: "Drop a date",    emoji: "📅", color: "#c0392b" },
+];
+
 const FILTER_LABELS = [
   "✦ For You",
   "All",
@@ -549,14 +559,34 @@ export default function ConnectFeedScreen() {
                 keyExtractor={(item) => item.id}
                 renderItem={renderItem}
                 ListHeaderComponent={
-                  <TouchableOpacity
-                    style={styles.composePrompt}
-                    onPress={() => nav.navigate("NewPost", { template: "hidden-gem" })}
-                    activeOpacity={0.75}
-                  >
-                    <Ionicons name="create-outline" size={18} color={c.mute} />
-                    <Text style={styles.composePromptText}>Share a place review, music, books...</Text>
-                  </TouchableOpacity>
+                  <View style={styles.cqlBox}>
+                    <View style={styles.cqlHeader}>
+                      <Text style={styles.cqlPrompt}>Start a post</Text>
+                      <Text style={styles.cqlNudge}>Tap a format</Text>
+                    </View>
+                    <ScrollView
+                      horizontal
+                      showsHorizontalScrollIndicator={false}
+                      contentContainerStyle={styles.cqlPillsRow}
+                    >
+                      {LAUNCHER_PILLS.map((pill) => (
+                        <TouchableOpacity
+                          key={pill.template}
+                          style={styles.cqlPill}
+                          onPress={() => nav.navigate("NewPost", { template: pill.template })}
+                          activeOpacity={0.75}
+                        >
+                          <View style={[styles.cqlPillIcon, { backgroundColor: pill.color + "1F", borderColor: pill.color + "4D" }]}>
+                            <Text style={styles.cqlPillEmoji}>{pill.emoji}</Text>
+                          </View>
+                          <View>
+                            <Text style={styles.cqlPillLabel}>{pill.label}</Text>
+                            <Text style={styles.cqlPillSub}>{pill.sub}</Text>
+                          </View>
+                        </TouchableOpacity>
+                      ))}
+                    </ScrollView>
+                  </View>
                 }
                 refreshControl={
                   <RefreshControl
@@ -836,27 +866,78 @@ function createStyles(c: ColorPalette) { return StyleSheet.create({
     color: c.ink,
   },
 
-  // Compose prompt bar (taps → Review / hidden-gem)
-  composePrompt: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 10,
+  // Quick-Compose Launcher
+  cqlBox: {
     marginHorizontal: space[4],
     marginTop: 12,
     marginBottom: 4,
-    paddingVertical: 11,
-    paddingHorizontal: 14,
+    paddingTop: 10,
+    paddingBottom: 12,
+    paddingHorizontal: 12,
     backgroundColor: c.paper,
-    borderRadius: radius.lg,
+    borderRadius: radius.xl,
     borderWidth: 1,
     borderColor: c.rule,
     ...shadows.card,
   },
-  composePromptText: {
-    flex: 1,
-    fontFamily: fonts.sans,
+  cqlHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    marginBottom: 8,
+    paddingHorizontal: 2,
+  },
+  cqlPrompt: {
+    fontFamily: fonts.sansMedium,
     fontSize: fontSize.sm,
     color: c.mute,
+  },
+  cqlNudge: {
+    fontFamily: fonts.sans,
+    fontSize: 11,
+    color: c.mute,
+    opacity: 0.55,
+  },
+  cqlPillsRow: {
+    flexDirection: "row",
+    gap: 8,
+    paddingRight: 4,
+  },
+  cqlPill: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    paddingVertical: 8,
+    paddingLeft: 8,
+    paddingRight: 12,
+    backgroundColor: c.paperWarm,
+    borderRadius: radius.lg,
+    borderWidth: 1,
+    borderColor: c.rule,
+  },
+  cqlPillIcon: {
+    width: 26,
+    height: 26,
+    borderRadius: radius.sm + 2,
+    borderWidth: 1,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  cqlPillEmoji: {
+    fontSize: 13,
+    lineHeight: 16,
+  },
+  cqlPillLabel: {
+    fontFamily: fonts.sansBold,
+    fontSize: 12,
+    color: c.ink,
+    lineHeight: 15,
+  },
+  cqlPillSub: {
+    fontFamily: fonts.sans,
+    fontSize: 10,
+    color: c.mute,
+    lineHeight: 13,
   },
 
   // Feed

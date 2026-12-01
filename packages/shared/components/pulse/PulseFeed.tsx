@@ -22,6 +22,16 @@ const SECTION_HUB_SLUGS: Record<string, string> = {
   Design: "design", Tech: "tech",
 };
 
+const COMPOSER_PILLS: { tab: ComposerTab; label: string; sub: string; emoji: string; bg: string; border: string }[] = [
+  { tab: "review",    label: "Log",       sub: "Rate & review",  emoji: "⭐", bg: "rgba(179,130,56,.12)",  border: "rgba(179,130,56,.3)"  },
+  { tab: "update",    label: "Update",    sub: "Quick thought",  emoji: "✏️", bg: "rgba(122,36,28,.12)",   border: "rgba(122,36,28,.3)"   },
+  { tab: "art",       label: "Project",   sub: "Showcase work",  emoji: "🎨", bg: "rgba(107,72,168,.12)",  border: "rgba(107,72,168,.3)"  },
+  { tab: "poll",      label: "Poll",      sub: "Ask the feed",   emoji: "📊", bg: "rgba(45,106,79,.12)",   border: "rgba(45,106,79,.3)"   },
+  { tab: "quote",     label: "Quote",     sub: "Memorable line", emoji: "💬", bg: "rgba(13,115,119,.12)",  border: "rgba(13,115,119,.3)"  },
+  { tab: "itinerary", label: "Itinerary", sub: "Curated route",  emoji: "🗺️", bg: "rgba(45,106,79,.12)",   border: "rgba(45,106,79,.3)"   },
+  { tab: "event",     label: "Event",     sub: "Drop a date",    emoji: "📅", bg: "rgba(192,57,43,.12)",   border: "rgba(192,57,43,.3)"   },
+];
+
 const DIR_TYPE_EMOJI: Record<string, string> = {
   person: "👤", place: "🏛", food: "🍽", book: "📚", film: "🎬",
   genre: "🎵", movement: "🌊", artwork: "🎨", concept: "💡",
@@ -364,23 +374,39 @@ export default function PulseFeed({ initialItems }: PulseFeedProps) {
             </div>
           )}
 
-          {/* Composer box */}
+          {/* Composer launcher */}
           {session?.user && (
-            <div className="composer-box">
-              <div className="composer-box-avatar">
-                {(session.user as any)?.avatarUrl ? (
-                  <img src={(session.user as any).avatarUrl} alt="" />
-                ) : (
-                  (session.user?.name ?? (session.user as any)?.displayName ?? "?")
-                    .split(" ").slice(0, 2).map((w: string) => w[0]).join("").toUpperCase()
-                )}
+            <div className="cql-box">
+              <div className="cql-header">
+                <div className="cql-header-left">
+                  <div className="composer-box-avatar">
+                    {(session.user as any)?.avatarUrl ? (
+                      <img src={(session.user as any).avatarUrl} alt="" />
+                    ) : (
+                      (session.user?.name ?? (session.user as any)?.displayName ?? "?")
+                        .split(" ").slice(0, 2).map((w: string) => w[0]).join("").toUpperCase()
+                    )}
+                  </div>
+                  <span className="cql-prompt">Start a post</span>
+                </div>
+                <span className="cql-nudge">Tap a format</span>
               </div>
-              <button type="button" className="composer-box-placeholder" onClick={() => { setComposerTab("update"); setComposerOpen(true); }}>
-                Share a place review, music recommendation, film take, or itinerary…
-              </button>
-              <button type="button" className="composer-box-review-btn" onClick={() => { setComposerTab("review"); setComposerOpen(true); }} aria-label="Write a review">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
-              </button>
+              <div className="cql-pills">
+                {COMPOSER_PILLS.map((pill) => (
+                  <button
+                    key={pill.tab}
+                    type="button"
+                    className="cql-pill"
+                    onClick={() => { setComposerTab(pill.tab); setComposerOpen(true); }}
+                  >
+                    <span className="cql-pill-icon" style={{ background: pill.bg, borderColor: pill.border }}>{pill.emoji}</span>
+                    <span className="cql-pill-text">
+                      <span className="cql-pill-label">{pill.label}</span>
+                      <span className="cql-pill-sub">{pill.sub}</span>
+                    </span>
+                  </button>
+                ))}
+              </div>
             </div>
           )}
           <ComposerModal
