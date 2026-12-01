@@ -548,6 +548,16 @@ export default function ConnectFeedScreen() {
                 data={listData}
                 keyExtractor={(item) => item.id}
                 renderItem={renderItem}
+                ListHeaderComponent={
+                  <TouchableOpacity
+                    style={styles.composePrompt}
+                    onPress={() => nav.navigate("NewPost", { template: "hidden-gem" })}
+                    activeOpacity={0.75}
+                  >
+                    <Ionicons name="create-outline" size={18} color={c.mute} />
+                    <Text style={styles.composePromptText}>Share a place review, music, books...</Text>
+                  </TouchableOpacity>
+                }
                 refreshControl={
                   <RefreshControl
                     refreshing={refreshing}
@@ -826,8 +836,31 @@ function createStyles(c: ColorPalette) { return StyleSheet.create({
     color: c.ink,
   },
 
+  // Compose prompt bar (taps → Review / hidden-gem)
+  composePrompt: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+    marginHorizontal: space[4],
+    marginTop: 12,
+    marginBottom: 4,
+    paddingVertical: 11,
+    paddingHorizontal: 14,
+    backgroundColor: c.paper,
+    borderRadius: radius.lg,
+    borderWidth: 1,
+    borderColor: c.rule,
+    ...shadows.card,
+  },
+  composePromptText: {
+    flex: 1,
+    fontFamily: fonts.sans,
+    fontSize: fontSize.sm,
+    color: c.mute,
+  },
+
   // Feed
-  listContent: { paddingTop: 12, paddingBottom: 80, gap: 12 },
+  listContent: { paddingTop: 4, paddingBottom: 80, gap: 12 },
   listEmpty: { flexGrow: 1 },
   listContentTablet: { maxWidth: 620, width: "100%", alignSelf: "center", paddingHorizontal: space[4] },
   loader: { paddingVertical: space[5] },

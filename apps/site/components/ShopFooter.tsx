@@ -4,6 +4,7 @@ import React from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { useSession } from "next-auth/react";
+import { usePathname } from "next/navigation";
 
 const CONNECT_URL = "https://themoveee.com";
 
@@ -18,7 +19,10 @@ const CONNECT_URL = "https://themoveee.com";
 // fabricated "Index last updated {date}" line was dropped from the bottom
 // bar for the same reason — there's no real backing data source for it.
 export default function ShopFooter() {
+  const pathname = usePathname();
   const { data: session } = useSession();
+
+  if (pathname === "/lifestyle") return null;
   const accountHref = session?.user
     ? `${CONNECT_URL}/member`
     : `${CONNECT_URL}/login?callbackUrl=${encodeURIComponent("https://themoveee.com/lifestyle")}`;

@@ -4,6 +4,7 @@ import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { useSession } from "next-auth/react";
+import { usePathname } from "next/navigation";
 import { useCart } from "@/context/CartContext";
 import ShopSearchModal from "./ShopSearchModal";
 
@@ -30,6 +31,7 @@ const CONNECT_URL = "https://themoveee.com";
 // current page; Makers isn't a shop destination) and Magazine links out to
 // the Moveee Magazine homepage rather than back into /lifestyle.
 export default function ShopHeader() {
+  const pathname = usePathname();
   const { itemCount, openDrawer } = useCart();
   const { data: session } = useSession();
   const [searchOpen, setSearchOpen] = useState(false);
@@ -50,6 +52,8 @@ export default function ShopHeader() {
       cancelled = true;
     };
   }, []);
+
+  if (pathname === "/lifestyle") return null;
 
   const accountHref = session?.user
     ? `${CONNECT_URL}/member`

@@ -1,12 +1,12 @@
 import React from "react";
-import ShopArchiveWrapper from "./ShopArchiveWrapper";
+import LifestyleLandingClient from "./LifestyleLandingClient";
 import { Metadata } from "next";
 
 export const dynamic = 'force-dynamic';
 
 const LIFESTYLE_TITLE = "The Moveee Lifestyle";
 const LIFESTYLE_DESC =
-  "The Moveee Lifestyle — curated goods from vetted makers. Clothing, objects, and editions reviewed for craft, integrity, and lasting quality.";
+  "A physical space for people who live for culture — a shop of things worth owning, a café counter, and weekly gatherings around books, film, and music. Open in Akure.";
 
 export const metadata: Metadata = {
   title: { absolute: LIFESTYLE_TITLE },
@@ -29,6 +29,6 @@ export const metadata: Metadata = {
   },
 };
 
-export default async function ShopPage() {
-  return <ShopArchiveWrapper />;
+export default function LifestyleLandingPage() {
+  return <LifestyleLandingClient />;
 }
