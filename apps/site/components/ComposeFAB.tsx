@@ -4,6 +4,7 @@ import { useState, useEffect, useRef, type ReactNode, type CSSProperties } from 
 import { useSession } from "next-auth/react";
 import ComposerModal from "@/components/pulse/ComposerModal";
 import type { ComposerTab } from "@/components/pulse/ComposerModal";
+import { onOpenComposer, notifyComposerSuccess } from "@/lib/composerBus";
 // Ensure ComposerModal styles are present on every page this FAB is mounted on
 import "@/app/pulse-layout.css";
 import "./compose-fab.css";
@@ -46,6 +47,15 @@ export default function ComposeFAB() {
   const [activeTab, setActiveTab] = useState<ComposerTab>("review");
   const [hidden, setHidden] = useState(false);
   const lastYRef = useRef(0);
+
+  // Listen to the global composer bus — any component site-wide can call
+  // openComposer(tab) to open this single, globally-mounted modal instance.
+  useEffect(() => onOpenComposer((tab) => {
+    setActiveTab(tab);
+    setComposerOpen(true);
+    setMenuOpen(false);
+    setHidden(false);
+  }), []);
 
   // Capture scroll from any scrollable container on the page
   useEffect(() => {
@@ -139,6 +149,10 @@ export default function ComposeFAB() {
         onClose={() => setComposerOpen(false)}
         initialTab={activeTab}
         hideTabs
+        onSuccess={() => {
+          setComposerOpen(false);
+          notifyComposerSuccess(activeTab);
+        }}
       />
     </>
   );
