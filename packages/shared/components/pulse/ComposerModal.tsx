@@ -473,8 +473,7 @@ export default function ComposerModal({ open, onClose, onSuccess, initialTab = "
     setBookStatus(""); setBookRatings({ writing: 0, story: 0, characters: 0, pacing: 0 });
     setMusicRatings({ production: 0, lyrics: 0, replay: 0, vibe: 0 });
     setFilmRatings({ story: 0, acting: 0, visuals: 0, pacing: 0 });
-    setFoodRatings({ taste: 0, value: 0, vibe: 0 }); setFoodPriceRange("");
-    setPlacePriceRange(""); setOpeningHours("");
+    setFoodRatings({ taste: 0, value: 0, vibe: 0 });
     setGallery([]); setError("");
     setCategories([]);
   }, []);
