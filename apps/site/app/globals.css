@@ -1534,6 +1534,39 @@ h1, h2, h3, h4 {
 .composer-star:hover { transform: scale(1.15); }
 .composer-star--active { color: var(--gold, #b38238); }
 
+/* Inactive stars are much more visible in dark mode */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .composer-star:not(.composer-star--active) { color: rgba(255,255,255,0.28); }
+}
+:root[data-theme="dark"] .composer-star:not(.composer-star--active) { color: rgba(255,255,255,0.28); }
+
+/* Ratings header — label + mini overall stars on the same row */
+.cm-ratings-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+.cm-ratings-header .cm-label { margin-bottom: 0; }
+.cm-overall-mini { display: flex; gap: 2px; }
+.cm-overall-star {
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 15px;
+  color: var(--rule, #e0d8ce);
+  padding: 0 1px;
+  line-height: 1;
+  letter-spacing: -1px;
+  transition: color 0.1s, transform 0.1s;
+}
+.cm-overall-star--on { color: var(--gold, #b38238); }
+.cm-overall-star:hover { transform: scale(1.15); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .cm-overall-star:not(.cm-overall-star--on) { color: rgba(255,255,255,0.28); }
+}
+:root[data-theme="dark"] .cm-overall-star:not(.cm-overall-star--on) { color: rgba(255,255,255,0.28); }
+
 /* Multi-rating */
 .composer-multi-rating {
   display: flex;
@@ -1546,15 +1579,7 @@ h1, h2, h3, h4 {
 }
 .composer-multi-rating .composer-star-rating { flex: 1 1 130px; }
 .composer-multi-rating .composer-star-label { min-width: 0; }
-.composer-multi-rating .composer-multi-rating-overall {
-  flex-basis: 100%;
-  justify-content: space-between;
-  padding-top: 11px;
-  margin-top: 1px;
-  border-top: 1px dashed var(--rule, rgba(224,216,206,0.7));
-}
-.composer-multi-rating .composer-multi-rating-overall .composer-star-label { font-size: 13px; }
-.composer-multi-rating .composer-multi-rating-overall .composer-star { font-size: 24px; }
+/* .composer-multi-rating-overall removed — overall now lives in .cm-ratings-header above the box */
 
 /* Directory search */
 .composer-dir-search { position: relative; }

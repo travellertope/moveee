@@ -621,23 +621,45 @@ export default function CommunityDetailModal({ item, onClose, onMentionClick, on
         <div style={{ padding: "1.25rem", flex: "1 1 auto", minHeight: 0, overflowY: "auto" }}>
           {/* Author row */}
           <div style={{ display: "flex", gap: "0.75rem", alignItems: "flex-start", marginBottom: "1rem" }}>
-            <div style={{
-              width: "38px", height: "38px", borderRadius: "50%",
-              background: "var(--cat-community-bg)", border: "1px solid rgba(46,125,50,0.3)",
-              color: "var(--cat-community-fg)", fontSize: "0.65rem", fontWeight: 700,
-              display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0,
-              overflow: "hidden",
-              ...(item.communityTier === "patron" ? { boxShadow: "var(--glow-gold)" } : {}),
-            }}>
-              {item.communityAuthorAvatar ? (
-                <img src={item.communityAuthorAvatar} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
-              ) : initials}
-            </div>
+            {item.communityAuthorUsername ? (
+              <Link href={`/connect/${item.communityAuthorUsername}`} onClick={(e) => e.stopPropagation()} style={{ flexShrink: 0, display: "block", borderRadius: "50%", overflow: "hidden", width: "38px", height: "38px", ...(item.communityTier === "patron" ? { boxShadow: "var(--glow-gold)" } : {}) }}>
+                <div style={{
+                  width: "38px", height: "38px",
+                  background: "var(--cat-community-bg)", border: "1px solid rgba(46,125,50,0.3)",
+                  color: "var(--cat-community-fg)", fontSize: "0.65rem", fontWeight: 700,
+                  display: "flex", alignItems: "center", justifyContent: "center",
+                  overflow: "hidden",
+                }}>
+                  {item.communityAuthorAvatar ? (
+                    <img src={item.communityAuthorAvatar} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+                  ) : initials}
+                </div>
+              </Link>
+            ) : (
+              <div style={{
+                width: "38px", height: "38px", borderRadius: "50%",
+                background: "var(--cat-community-bg)", border: "1px solid rgba(46,125,50,0.3)",
+                color: "var(--cat-community-fg)", fontSize: "0.65rem", fontWeight: 700,
+                display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0,
+                overflow: "hidden",
+                ...(item.communityTier === "patron" ? { boxShadow: "var(--glow-gold)" } : {}),
+              }}>
+                {item.communityAuthorAvatar ? (
+                  <img src={item.communityAuthorAvatar} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+                ) : initials}
+              </div>
+            )}
             <div>
               <div style={{ display: "flex", gap: "0.4rem", alignItems: "center", flexWrap: "wrap" }}>
-                <span style={{ color: "var(--ink)", fontSize: "0.88rem", fontWeight: 600 }}>
-                  {item.communityAuthor || "Community Member"}
-                </span>
+                {item.communityAuthorUsername ? (
+                  <Link href={`/connect/${item.communityAuthorUsername}`} onClick={(e) => e.stopPropagation()} style={{ color: "var(--ink)", fontSize: "0.88rem", fontWeight: 600, textDecoration: "none" }}>
+                    {item.communityAuthor || "Community Member"}
+                  </Link>
+                ) : (
+                  <span style={{ color: "var(--ink)", fontSize: "0.88rem", fontWeight: 600 }}>
+                    {item.communityAuthor || "Community Member"}
+                  </span>
+                )}
                 {item.communityTier === "patron" && <ProBadge size={13} />}
                 {(item.hubName || item.hubSlug || (item.communityTag && !item.hubId)) && (() => {
                   const tagLabel = item.hubName || item.communityTag;
@@ -661,9 +683,9 @@ export default function CommunityDetailModal({ item, onClose, onMentionClick, on
                 })()}
               </div>
               {item.communityAuthorUsername && (
-                <div style={{ color: "var(--mute)", fontSize: "0.7rem", marginBottom: "1px" }}>
+                <Link href={`/connect/${item.communityAuthorUsername}`} onClick={(e) => e.stopPropagation()} style={{ color: "var(--mute)", fontSize: "0.7rem", marginBottom: "1px", textDecoration: "none", display: "block" }}>
                   @{item.communityAuthorUsername}
-                </div>
+                </Link>
               )}
               <span style={{ color: "var(--mute)", fontSize: "0.72rem" }}>
                 {new Date(item.date).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}
