@@ -10,7 +10,8 @@ import { rankFeed, matchesInterests } from "@/lib/feed-recommendations";
 import { isEventItem } from "@/lib/event-spotlight";
 import FeedCard from "./FeedCard";
 import StoopReminderCard from "./StoopReminderCard";
-import ComposerModal, { type ComposerTab } from "./ComposerModal";
+import { type ComposerTab } from "./ComposerModal";
+import { openComposer, onComposerSuccess } from "@/lib/composerBus";
 import StoopsNearYouWidget from "./StoopsNearYouWidget";
 import "@/app/pulse-layout.css";
 import "@/app/stoop.css";
@@ -237,9 +238,6 @@ export default function PulseFeed({ initialItems }: PulseFeedProps) {
       .catch(() => {});
   }, []);
 
-  const [composerOpen, setComposerOpen] = useState(false);
-  const [composerTab, setComposerTab] = useState<ComposerTab>("update");
-
   // Auto-open the composer on ?compose=1[&tab=update|review|art|poll|quote|
   // itinerary|event] — the deep-link contract the retired /post/new page
   // now redirects into, so a bookmarked "new post" link still pulls up the
@@ -249,8 +247,7 @@ export default function PulseFeed({ initialItems }: PulseFeedProps) {
     if (searchParams.get("compose") !== "1") return;
     const tab = searchParams.get("tab") as ComposerTab | null;
     const VALID_TABS: ComposerTab[] = ["update", "review", "art", "poll", "quote", "itinerary", "event"];
-    setComposerTab(tab && VALID_TABS.includes(tab) ? tab : "update");
-    setComposerOpen(true);
+    openComposer(tab && VALID_TABS.includes(tab) ? tab : "update");
     const next = new URLSearchParams(searchParams.toString());
     next.delete("compose");
     next.delete("tab");
@@ -258,6 +255,14 @@ export default function PulseFeed({ initialItems }: PulseFeedProps) {
     router.replace(qs ? `${pathname}?${qs}` : pathname);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchParams]);
+
+  // Refresh the feed + show banner after any successful post from the global modal
+  useEffect(() => onComposerSuccess(() => {
+    setNewPostBanner(true);
+    router.refresh();
+    if (bannerTimerRef.current) clearTimeout(bannerTimerRef.current);
+    bannerTimerRef.current = setTimeout(() => setNewPostBanner(false), 5000);
+  }), [router]);
 
   // Writers to follow — derive from feed items already in memory; no new API call needed.
   const writersToFollow = useMemo(() => {
@@ -397,7 +402,7 @@ export default function PulseFeed({ initialItems }: PulseFeedProps) {
                     key={pill.tab}
                     type="button"
                     className="cql-pill"
-                    onClick={() => { setComposerTab(pill.tab); setComposerOpen(true); }}
+                    onClick={() => openComposer(pill.tab)}
                   >
                     <span className="cql-pill-icon" style={{ background: pill.bg, borderColor: pill.border }}>{pill.emoji}</span>
                     <span className="cql-pill-text">
@@ -409,19 +414,6 @@ export default function PulseFeed({ initialItems }: PulseFeedProps) {
               </div>
             </div>
           )}
-          <ComposerModal
-            open={composerOpen}
-            onClose={() => setComposerOpen(false)}
-            hideTabs
-            onSuccess={() => {
-              setComposerOpen(false);
-              setNewPostBanner(true);
-              router.refresh();
-              if (bannerTimerRef.current) clearTimeout(bannerTimerRef.current);
-              bannerTimerRef.current = setTimeout(() => setNewPostBanner(false), 5000);
-            }}
-            initialTab={composerTab}
-          />
           {newPostBanner && (
             <div
               role="status"

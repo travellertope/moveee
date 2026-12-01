@@ -11,10 +11,7 @@ const CommunityDetailModal = dynamic(
   () => import("@/components/pulse/CommunityDetailModal"),
   { ssr: false }
 );
-const ComposerModal = dynamic(
-  () => import("@/components/pulse/ComposerModal"),
-  { ssr: false }
-);
+import { openComposer } from "@/lib/composerBus";
 
 // ---------- helpers ----------
 
@@ -189,15 +186,12 @@ interface Props {
 export default function HomepageCommunityStream({ items }: Props) {
   const { data: session } = useSession();
   const [activeItem, setActiveItem] = useState<FeedItem | null>(null);
-  const [composerOpen, setComposerOpen] = useState(false);
-
   const openItem = useCallback((item: FeedItem) => setActiveItem(item), []);
   const closeItem = useCallback(() => setActiveItem(null), []);
-  const openComposer = useCallback(() => {
+  const handleOpenComposer = useCallback(() => {
     if (!session) { window.location.href = "/login?redirect=/"; return; }
-    setComposerOpen(true);
+    openComposer("update");
   }, [session]);
-  const closeComposer = useCallback(() => setComposerOpen(false), []);
 
   if (items.length === 0) return null;
 
@@ -206,7 +200,7 @@ export default function HomepageCommunityStream({ items }: Props) {
       <div className="wrap">
         <div className="arc-hdr">
           <h2>From The <em>Community</em></h2>
-          <button className="hcs-post-btn" onClick={openComposer}>
+          <button className="hcs-post-btn" onClick={handleOpenComposer}>
             Post an update
           </button>
         </div>
@@ -226,13 +220,6 @@ export default function HomepageCommunityStream({ items }: Props) {
         <CommunityDetailModal item={activeItem} onClose={closeItem} />
       )}
 
-      {composerOpen && (
-        <ComposerModal
-          open={composerOpen}
-          onClose={closeComposer}
-          onSuccess={closeComposer}
-        />
-      )}
     </section>
   );
 }
