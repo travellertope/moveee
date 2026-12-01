@@ -91,7 +91,7 @@ const TEMPLATES: TemplateMeta[] = [
   },
   {
     id: "event", minText: 0, maxText: 1000,
-    placeholder: "Describe the event — what makes it worth attending?",
+    placeholder: "What to expect…",
     showPhoto: true, showAt: false, showLocation: false, multiPhoto: true,
   },
   {

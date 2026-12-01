@@ -1430,7 +1430,7 @@ export default function ComposerModal({ open, onClose, onSuccess, initialTab = "
               <div className="cm-field">
                 <input
                   className="cm-input"
-                  placeholder="What's the event called?"
+                  placeholder="Event name"
                   value={evTitle}
                   onChange={e => setEvTitle(e.target.value)}
                 />
@@ -1500,7 +1500,7 @@ export default function ComposerModal({ open, onClose, onSuccess, initialTab = "
                 <div className="cm-field">
                   <input
                     className="cm-input"
-                    placeholder="Venue or space name…"
+                    placeholder="Venue name"
                     value={evVenue}
                     onChange={e => setEvVenue(e.target.value)}
                   />
@@ -1508,7 +1508,7 @@ export default function ComposerModal({ open, onClose, onSuccess, initialTab = "
                 <div className="cm-field">
                   <input
                     className="cm-input"
-                    placeholder="e.g. London"
+                    placeholder="City"
                     value={evCity}
                     onChange={e => setEvCity(e.target.value)}
                   />
@@ -1517,7 +1517,7 @@ export default function ComposerModal({ open, onClose, onSuccess, initialTab = "
               <div className="cm-field">
                 <input
                   className="cm-input"
-                  placeholder="Full street address…"
+                  placeholder="Street address"
                   value={evAddress}
                   onChange={e => setEvAddress(e.target.value)}
                 />
@@ -1527,14 +1527,14 @@ export default function ComposerModal({ open, onClose, onSuccess, initialTab = "
                   value={evOrganiser}
                   onChange={entry => setEvOrganiser(entry)}
                   typeFilter="person"
-                  placeholder="Organiser name…"
+                  placeholder="Organiser"
                   aboutFieldLabel="Known for"
                 />
               </div>
               <div className="cm-field">
                 <textarea
                   className="cm-textarea"
-                  placeholder="Tell people what to expect…"
+                  placeholder="What to expect…"
                   value={evDesc}
                   onChange={e => setEvDesc(e.target.value)}
                   rows={4}
