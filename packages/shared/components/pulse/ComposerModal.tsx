@@ -184,7 +184,7 @@ function StarRating({ value, onChange }: { value: number; onChange: (v: number) 
   );
 }
 
-function MultiImageUpload({ gallery, onUpload, onRemove, max = 4 }: {
+function MultiImageUpload({ gallery, onUpload, onRemove, max = 10 }: {
   gallery: GalleryImage[]; onUpload: (f: File) => void; onRemove: (id: string) => void; max?: number;
 }) {
   const inputRef = useRef<HTMLInputElement>(null);

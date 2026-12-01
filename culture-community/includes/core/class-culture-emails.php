@@ -78,6 +78,12 @@ class Culture_Emails {
         // Downgrade notice when grace period expires.
         add_action( 'culture_grace_period_expired', array( __CLASS__, 'send_downgrade_notice' ), 10, 1 );
 
+        // Gamification — badge awarded.
+        add_action( 'culture_badge_awarded', array( __CLASS__, 'send_badge_awarded_email' ), 10, 2 );
+
+        // Gamification — reputation tier change.
+        add_action( 'culture_reputation_awarded', array( __CLASS__, 'maybe_send_tier_up_email' ), 10, 4 );
+
         // Set HTML content type for our emails.
         add_filter( 'wp_mail_content_type', array( __CLASS__, 'set_html_content_type' ) );
 
@@ -539,6 +545,102 @@ class Culture_Emails {
         $body .= self::get_footer();
 
         self::send( $email, $subject, $body );
+    }
+
+    /**
+     * Send a "you earned a badge" email.
+     * Hooked on culture_badge_awarded( $user_id, $badge_slug ).
+     *
+     * @param int    $user_id
+     * @param string $badge_slug
+     */
+    public static function send_badge_awarded_email( $user_id, $badge_slug ) {
+        $user = get_userdata( $user_id );
+        if ( ! $user ) {
+            return;
+        }
+
+        // Deduplication: only send once per badge per user (the badge itself is already
+        // idempotent, but the hook can fire on import/restore paths).
+        $sent_key = '_culture_badge_email_sent_' . $badge_slug;
+        if ( get_user_meta( $user_id, $sent_key, true ) ) {
+            return;
+        }
+        update_user_meta( $user_id, $sent_key, 1 );
+
+        $badges = class_exists( 'Culture_Gamification' ) ? Culture_Gamification::BADGES : array();
+        $badge  = $badges[ $badge_slug ] ?? null;
+
+        $badge_name = $badge ? $badge['name'] : ucwords( str_replace( '-', ' ', $badge_slug ) );
+        $badge_desc = $badge ? $badge['description'] : '';
+
+        $subject = 'You earned a new badge: ' . $badge_name;
+
+        $profile_url = self::get_frontend_url() . 'member/' . rawurlencode( $user->user_login );
+
+        $body  = self::get_header( '🏅 New Badge: ' . $badge_name );
+        $body .= '<p style="font-size:15px;line-height:1.7;color:#3d3d3d;margin:0 0 12px;">Hey ' . esc_html( $user->display_name ) . ',</p>';
+        $body .= '<p style="font-size:15px;line-height:1.7;color:#3d3d3d;margin:0 0 20px;">You just earned the <strong>' . esc_html( $badge_name ) . '</strong> badge on Moveee.';
+        if ( $badge_desc ) {
+            $body .= ' ' . esc_html( $badge_desc );
+        }
+        $body .= '</p>';
+        $body .= self::get_button( $profile_url, 'View your profile' );
+        $body .= self::get_footer();
+
+        self::send( $user->user_email, $subject, $body );
+    }
+
+    /**
+     * Send a "you reached a new reputation tier" email.
+     * Hooked on culture_reputation_awarded( $user_id, $source, $amount, $new_total ).
+     * Only fires when the tier actually changes.
+     *
+     * @param int    $user_id
+     * @param string $source
+     * @param int    $amount
+     * @param int    $new_total
+     */
+    public static function maybe_send_tier_up_email( $user_id, $source, $amount, $new_total ) {
+        if ( ! class_exists( 'Culture_Gamification' ) ) {
+            return;
+        }
+
+        $user = get_userdata( $user_id );
+        if ( ! $user ) {
+            return;
+        }
+
+        $new_tier = Culture_Gamification::get_reputation_tier( $new_total, $user_id );
+        $old_tier = get_user_meta( $user_id, '_culture_last_emailed_tier', true ) ?: 'member';
+
+        if ( $new_tier === $old_tier ) {
+            return;
+        }
+
+        // Update stored tier before sending so a duplicate hook call won't re-send.
+        update_user_meta( $user_id, '_culture_last_emailed_tier', $new_tier );
+
+        $tier_labels = array(
+            'member'              => 'Member',
+            'culture-contributor' => 'Culture Contributor',
+            'taste-maker'         => 'Taste Maker',
+            'culture-authority'   => 'Culture Authority',
+            'culture-icon'        => 'Culture Icon',
+        );
+        $tier_label = $tier_labels[ $new_tier ] ?? ucwords( str_replace( '-', ' ', $new_tier ) );
+
+        $subject = 'You reached a new level: ' . $tier_label;
+
+        $profile_url = self::get_frontend_url() . 'member/' . rawurlencode( $user->user_login );
+
+        $body  = self::get_header( '⭐ Level Up: ' . $tier_label );
+        $body .= '<p style="font-size:15px;line-height:1.7;color:#3d3d3d;margin:0 0 12px;">Hey ' . esc_html( $user->display_name ) . ',</p>';
+        $body .= '<p style="font-size:15px;line-height:1.7;color:#3d3d3d;margin:0 0 20px;">Your reputation on Moveee has grown — you are now a <strong>' . esc_html( $tier_label ) . '</strong> with ' . number_format( $new_total ) . ' reputation points. Keep going!</p>';
+        $body .= self::get_button( $profile_url, 'View your profile' );
+        $body .= self::get_footer();
+
+        self::send( $user->user_email, $subject, $body );
     }
 
     /**
