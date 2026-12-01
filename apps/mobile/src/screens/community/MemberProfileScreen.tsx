@@ -46,6 +46,7 @@ interface PublicProfile extends Member {
   reputationTier?: string;
   followersCount?: number;
   followingCount?: number;
+  postsCount?: number;
   isFollowing?: boolean;
 }
 
@@ -210,6 +211,12 @@ function formatMemberSince(ts?: number): string {
   return `Member since ${d.toLocaleDateString("en-GB", { month: "long", year: "numeric" })}`;
 }
 
+function formatJoinedDate(ts?: number): string {
+  if (!ts) return "—";
+  const d = new Date(ts * 1000);
+  return `${d.toLocaleDateString("en-US", { month: "short" })} '${String(d.getFullYear()).slice(2)}`;
+}
+
 // "update" is a UI-only bucket that merges the "post" and "cultural-take" template types.
 const UPDATE_SLUGS = new Set(["post", "cultural-take"]);
 
@@ -264,7 +271,7 @@ function TierChip({
   );
 }
 
-// Badge icon-only row — tap shows tooltip modal
+// Badge row — labeled pills, tap shows tooltip modal
 function BadgeRow({
   badges, styles, c,
 }: {
@@ -285,11 +292,12 @@ function BadgeRow({
         {badges.map((b, i) => (
           <TouchableOpacity
             key={b.slug ?? i}
-            style={styles.badgeIcon}
+            style={styles.badgePill}
             onPress={() => setTooltip({ name: b.name, emoji: b.emoji, description: b.description })}
             activeOpacity={0.7}
           >
             <Text style={styles.badgeEmoji}>{b.emoji}</Text>
+            <Text style={styles.badgePillText}>{b.name}</Text>
           </TouchableOpacity>
         ))}
       </ScrollView>
@@ -641,97 +649,121 @@ export default function MemberProfileScreen() {
         )}
 
         <View style={styles.profileCard}>
-          <TouchableOpacity style={styles.shareBtn} onPress={handleShare}>
-            <Ionicons name="share-outline" size={18} color={c.ink} />
-          </TouchableOpacity>
-
-          <View style={[styles.avatarRing, isPro ? styles.avatarRingPro : styles.avatarRingCitizen]}>
-            {isPro && <ProGlowRing color={c.gold} />}
-            <View style={styles.avatarInner}>
-              {profile.avatarUrl ? (
-                <AvatarImage uri={profile.avatarUrl} fallback={initials(profile.displayName)} styles={styles} />
-              ) : (
-                <Text style={styles.avatarInitials}>{initials(profile.displayName)}</Text>
-              )}
-            </View>
-          </View>
-
-          <View style={styles.identity}>
-            <View style={styles.profileNameRow}>
-              <Text style={styles.profileName}>{profile.displayName}</Text>
-              {isPro && (
-                <View style={styles.proBadgePill}>
-                  <Ionicons name="ribbon" size={9} color="#fff" />
+          <View style={styles.headerPad}>
+            {/* ── Row 1: avatar (left) + action cluster (right) ── */}
+            <View style={styles.headerRow}>
+              <View style={[styles.avatarRing, isPro ? styles.avatarRingPro : styles.avatarRingCitizen]}>
+                {isPro && <ProGlowRing color={c.gold} />}
+                <View style={styles.avatarInner}>
+                  {profile.avatarUrl ? (
+                    <AvatarImage uri={profile.avatarUrl} fallback={initials(profile.displayName)} styles={styles} />
+                  ) : (
+                    <Text style={styles.avatarInitials}>{initials(profile.displayName)}</Text>
+                  )}
                 </View>
-              )}
+              </View>
+              <View style={styles.actionCluster}>
+                {!isSelf && (
+                  <>
+                    <TouchableOpacity
+                      style={[styles.followPill, isFollowing && styles.followPillActive]}
+                      onPress={toggleFollow}
+                      disabled={followBusy}
+                      activeOpacity={0.7}
+                    >
+                      {isFollowing && <Ionicons name="checkmark" size={12} color={c.ochre} style={{ marginRight: 3 }} />}
+                      <Text style={[styles.followPillText, isFollowing && styles.followPillTextActive]}>
+                        {followBusy ? "…" : isFollowing ? "Following" : "Follow"}
+                      </Text>
+                    </TouchableOpacity>
+                    {isFollowing && (
+                      <TouchableOpacity
+                        style={[styles.iconActionBtn, notifyPosts && styles.iconActionBtnActive]}
+                        onPress={toggleNotify}
+                        activeOpacity={0.7}
+                      >
+                        <Ionicons name={notifyPosts ? "notifications" : "notifications-outline"} size={16} color={notifyPosts ? c.ochre : c.ghost} />
+                      </TouchableOpacity>
+                    )}
+                  </>
+                )}
+                <TouchableOpacity style={styles.iconActionBtn} onPress={handleShare} activeOpacity={0.7}>
+                  <Ionicons name="share-outline" size={16} color={c.ghost} />
+                </TouchableOpacity>
+              </View>
             </View>
-            {profile.username    ? <Text style={styles.profileHandle}>@{profile.username}</Text> : null}
-            {profile.occupation  ? <Text style={styles.profileOccupation}>{profile.occupation}</Text> : null}
-            {(profile.city || profile.countryOfResidence) ? (
-              <Text style={styles.profileCity}>
-                📍 {[profile.city, profile.countryOfResidence].filter(Boolean).join(", ")}
-              </Text>
-            ) : null}
-            {profile.registeredAt ? <Text style={styles.profileSince}>{formatMemberSince(profile.registeredAt)}</Text> : null}
+
+            {/* ── Row 2: identity ── */}
+            <View style={styles.identity}>
+              <View style={styles.profileNameRow}>
+                <Text style={styles.profileName}>{profile.displayName}</Text>
+                {isPro && (
+                  <View style={styles.proBadgePill}>
+                    <Ionicons name="ribbon" size={9} color="#fff" />
+                  </View>
+                )}
+                <TierChip reputation={rep} styles={styles} c={c} />
+              </View>
+              <View style={styles.profileMetaRow}>
+                {profile.username ? <Text style={styles.profileHandle}>@{profile.username}</Text> : null}
+                {(profile.city || profile.countryOfResidence) ? (
+                  <>
+                    <Text style={styles.profileMetaDot}>·</Text>
+                    <Text style={styles.profileMetaText}>{[profile.city, profile.countryOfResidence].filter(Boolean).join(", ")}</Text>
+                  </>
+                ) : null}
+                {profile.occupation ? (
+                  <>
+                    <Text style={styles.profileMetaDot}>·</Text>
+                    <Text style={styles.profileMetaText}>{profile.occupation}</Text>
+                  </>
+                ) : null}
+              </View>
+            </View>
+
+            {/* ── Row 3: badges — labeled pills ── */}
+            <BadgeRow badges={badges} styles={styles} c={c} />
+
+            {/* ── Row 4: stats strip ── */}
+            <View style={styles.statsStrip}>
+              {([
+                { value: rep.toLocaleString(),                                   label: "Points" },
+                { value: (profile.postsCount ?? posts.length).toLocaleString(),  label: "Posts" },
+                { value: followersCount.toLocaleString(),                         label: "Followers" },
+                { value: formatJoinedDate(profile.registeredAt),                  label: "Joined" },
+              ] as const).map((s, i, arr) => (
+                <View key={s.label} style={[styles.statCell, i < arr.length - 1 && styles.statCellBorder]}>
+                  <Text style={styles.statValue}>{s.value}</Text>
+                  <Text style={styles.statLabel}>{s.label}</Text>
+                </View>
+              ))}
+            </View>
+
+            {hasSocial && (
+              <View style={styles.socialRow}>
+                {profile.instagram && (
+                  <TouchableOpacity style={styles.socialBtn} onPress={() => openInApp(toSocialUrl("instagram", profile.instagram!))}>
+                    <Ionicons name="logo-instagram" size={18} color={c.ghost} />
+                  </TouchableOpacity>
+                )}
+                {profile.linkedin && (
+                  <TouchableOpacity style={styles.socialBtn} onPress={() => openInApp(toSocialUrl("linkedin", profile.linkedin!))}>
+                    <Ionicons name="logo-linkedin" size={18} color={c.ghost} />
+                  </TouchableOpacity>
+                )}
+                {profile.website && (
+                  <TouchableOpacity style={styles.socialBtn} onPress={() => openInApp(toSocialUrl("website", profile.website!))}>
+                    <Ionicons name="globe-outline" size={18} color={c.ghost} />
+                  </TouchableOpacity>
+                )}
+                {profile.twitter && (
+                  <TouchableOpacity style={styles.socialBtn} onPress={() => openInApp(toSocialUrl("twitter", profile.twitter!))}>
+                    <Ionicons name="logo-twitter" size={18} color={c.ghost} />
+                  </TouchableOpacity>
+                )}
+              </View>
+            )}
           </View>
-
-          {/* Reputation tier chip */}
-          <TierChip reputation={rep} styles={styles} c={c} />
-
-          {!isSelf && (
-            <View style={styles.followRow}>
-              <TouchableOpacity
-                style={[styles.followBtn, isFollowing && styles.followBtnActive]}
-                onPress={toggleFollow}
-                disabled={followBusy}
-              >
-                <Text style={[styles.followBtnText, isFollowing && styles.followBtnTextActive]}>
-                  {isFollowing ? "Following" : "Follow"}
-                </Text>
-              </TouchableOpacity>
-              <Text style={styles.followersCountText}>
-                <Text style={styles.followersCountStrong}>{followersCount.toLocaleString()}</Text> followers
-              </Text>
-            </View>
-          )}
-          {!isSelf && isFollowing && (
-            <TouchableOpacity style={styles.notifyToggleRow} onPress={toggleNotify}>
-              <Ionicons
-                name={notifyPosts ? "checkbox" : "square-outline"}
-                size={16}
-                color={notifyPosts ? c.ochre : c.ghost}
-              />
-              <Text style={styles.notifyToggleText}>Notify me when they post</Text>
-            </TouchableOpacity>
-          )}
-
-          {/* Badges — icon only, tap for name */}
-          <BadgeRow badges={badges} styles={styles} c={c} />
-
-          {hasSocial && (
-            <View style={styles.socialRow}>
-              {profile.instagram && (
-                <TouchableOpacity style={styles.socialBtn} onPress={() => openInApp(toSocialUrl("instagram", profile.instagram!))}>
-                  <Ionicons name="logo-instagram" size={18} color={c.ghost} />
-                </TouchableOpacity>
-              )}
-              {profile.linkedin && (
-                <TouchableOpacity style={styles.socialBtn} onPress={() => openInApp(toSocialUrl("linkedin", profile.linkedin!))}>
-                  <Ionicons name="logo-linkedin" size={18} color={c.ghost} />
-                </TouchableOpacity>
-              )}
-              {profile.website && (
-                <TouchableOpacity style={styles.socialBtn} onPress={() => openInApp(toSocialUrl("website", profile.website!))}>
-                  <Ionicons name="globe-outline" size={18} color={c.ghost} />
-                </TouchableOpacity>
-              )}
-              {profile.twitter && (
-                <TouchableOpacity style={styles.socialBtn} onPress={() => openInApp(toSocialUrl("twitter", profile.twitter!))}>
-                  <Ionicons name="logo-twitter" size={18} color={c.ghost} />
-                </TouchableOpacity>
-              )}
-            </View>
-          )}
 
           <View style={styles.tabBar}>
             {(["community", "portfolio", "tastes"] as const).map((t) => (
@@ -855,7 +887,7 @@ function createStyles(c: ColorPalette) {
     scrollContent:  { flexGrow: 1 },
     center:         { flex: 1, justifyContent: "center", alignItems: "center" },
     errorText:      { fontFamily: fonts.sans, fontSize: fontSize.base, color: c.mute },
-    hero:           { width: "100%", height: 200 },
+    hero:           { width: "100%", height: 84 },
 
     backBtn: {
       position: "absolute", top: 56, left: 16,
@@ -865,20 +897,45 @@ function createStyles(c: ColorPalette) {
 
     profileCard: {
       flexGrow: 1,
-      backgroundColor: c.paper, borderTopLeftRadius: 20, borderTopRightRadius: 20,
-      marginTop: -40, zIndex: 10, paddingBottom: 24, alignItems: "center",
+      backgroundColor: c.paper,
+      paddingBottom: 24,
     },
 
-    shareBtn: {
-      position: "absolute", top: 16, right: 16,
-      width: 36, height: 36, borderRadius: 18,
-      borderWidth: 1, borderColor: c.ghost,
+    // Padded content area for the header info
+    headerPad: { paddingHorizontal: 16 },
+
+    // Row 1: avatar left, action cluster right
+    headerRow: {
+      flexDirection: "row",
+      alignItems: "flex-end",
+      justifyContent: "space-between",
+      marginTop: -37,
+      marginBottom: 10,
+    },
+
+    actionCluster: {
+      flexDirection: "row", alignItems: "center", gap: 7, paddingBottom: 4,
+    },
+
+    followPill: {
+      flexDirection: "row", alignItems: "center",
+      paddingHorizontal: 14, paddingVertical: 7, borderRadius: radius.full,
+      borderWidth: 1, borderColor: c.ghost, backgroundColor: c.paperDeep,
+    },
+    followPillActive: { borderColor: c.ochre, backgroundColor: c.paper },
+    followPillText: { fontFamily: fonts.sansBold, fontSize: 12, color: c.ink, letterSpacing: 0.3 },
+    followPillTextActive: { color: c.ochre },
+
+    iconActionBtn: {
+      width: 32, height: 32, borderRadius: 16,
+      borderWidth: 1, borderColor: c.ghost, backgroundColor: c.paperDeep,
       justifyContent: "center", alignItems: "center",
     },
+    iconActionBtnActive: { borderColor: c.ochre },
 
     avatarRing: {
-      width: 96, height: 96, borderRadius: 48, borderWidth: 3, padding: 3,
-      backgroundColor: c.paper, marginTop: -48,
+      width: 74, height: 74, borderRadius: 37, borderWidth: 3, padding: 2,
+      backgroundColor: c.paper,
       position: "relative", overflow: "visible",
     },
     avatarRingPro: {
@@ -891,13 +948,13 @@ function createStyles(c: ColorPalette) {
     },
     avatarRingCitizen: { borderColor: c.ghost },
     avatarInner: {
-      flex: 1, borderRadius: 44, backgroundColor: c.paperDeep,
+      flex: 1, borderRadius: 32, backgroundColor: c.paperDeep,
       justifyContent: "center", alignItems: "center", overflow: "hidden",
     },
     avatarImage: {
       width: "100%", height: "100%",
     },
-    avatarInitials: { fontFamily: fonts.monoBold, fontSize: 18, color: c.inkSoft },
+    avatarInitials: { fontFamily: fonts.monoBold, fontSize: 16, color: c.inkSoft },
 
     tierBadge: {
       marginTop: 8, marginBottom: 4, backgroundColor: c.gold,
@@ -906,9 +963,9 @@ function createStyles(c: ColorPalette) {
     },
     tierBadgeText: { fontFamily: fonts.sansBold, fontSize: 9, color: c.paper, letterSpacing: 1.4, textTransform: "uppercase" },
 
-    identity:          { alignItems: "center", paddingHorizontal: 16, marginTop: 12, gap: 2 },
-    profileNameRow:    { flexDirection: "row", alignItems: "center", gap: 4 },
-    profileName:       { fontFamily: fonts.serifBold, fontSize: 24, color: c.ink },
+    identity:       { alignItems: "flex-start", marginTop: 4, gap: 3 },
+    profileNameRow: { flexDirection: "row", alignItems: "center", flexWrap: "wrap", gap: 6 },
+    profileName:    { fontFamily: fonts.serifBold, fontSize: 20, color: c.ink },
     proBadgePill: {
       backgroundColor: c.gold,
       borderRadius: 4,
@@ -917,44 +974,53 @@ function createStyles(c: ColorPalette) {
       alignItems: "center",
       justifyContent: "center",
     },
-    profileHandle:     { fontFamily: fonts.mono, fontSize: 13, color: c.mute, marginTop: 2 },
-    profileOccupation: { fontFamily: fonts.sans, fontSize: 14, color: c.inkSoft, marginTop: 4, textAlign: "center" },
+    profileMetaRow: {
+      flexDirection: "row", alignItems: "center", flexWrap: "wrap", gap: 4, marginTop: 1,
+    },
+    profileHandle:    { fontFamily: fonts.mono, fontSize: 12, color: c.ochre },
+    profileMetaDot:   { fontSize: 10, color: c.ghost },
+    profileMetaText:  { fontFamily: fonts.sans, fontSize: 12, color: c.mute },
+    profileOccupation: { fontFamily: fonts.sans, fontSize: 14, color: c.inkSoft, marginTop: 4 },
     profileCity:       { fontFamily: fonts.sans, fontSize: 12, color: c.mute, marginTop: 4 },
     profileSince:      { fontFamily: fonts.mono, fontSize: 10, color: c.ghost, marginTop: 8 },
 
-    // Reputation tier chip
+    // Reputation tier chip — compact inline
     tierChip: {
-      flexDirection: "row", alignItems: "center", gap: 6,
-      marginTop: 16, paddingHorizontal: 14, paddingVertical: 7,
+      flexDirection: "row", alignItems: "center", gap: 4,
+      paddingHorizontal: 8, paddingVertical: 3,
       backgroundColor: c.paperDeep, borderRadius: radius.full,
       borderWidth: 1, borderColor: c.ghost,
     },
-    tierChipIcon:  { fontSize: 13, color: c.ochre },
-    tierChipLabel: { fontFamily: fonts.sansBold, fontSize: 12, color: c.ink, letterSpacing: 0.3 },
+    tierChipIcon:  { fontSize: 10, color: c.ochre },
+    tierChipLabel: { fontFamily: fonts.sansBold, fontSize: 10, color: c.ink, letterSpacing: 0.2 },
 
-    // Follow button + followers count
-    followRow: { flexDirection: "row", alignItems: "center", gap: 12, marginTop: 14 },
-    followBtn: {
-      paddingHorizontal: 18, paddingVertical: 8, borderRadius: radius.full,
-      borderWidth: 1, borderColor: c.ghost, backgroundColor: c.paper,
+    // Stats strip
+    statsStrip: {
+      flexDirection: "row",
+      borderWidth: 1, borderColor: c.ghost,
+      borderRadius: radius.xl, overflow: "hidden",
+      marginTop: 14, marginBottom: 2,
+      backgroundColor: c.paperDeep,
     },
-    followBtnActive: { borderColor: c.ochre, backgroundColor: c.paperDeep },
-    followBtnText: { fontFamily: fonts.sansBold, fontSize: 12, color: c.ink, letterSpacing: 0.3 },
-    followBtnTextActive: { color: c.ochre },
-    followersCountText: { fontFamily: fonts.mono, fontSize: 11, color: c.mute },
-    followersCountStrong: { color: c.ink, fontFamily: fonts.monoBold },
-    notifyToggleRow: { flexDirection: "row", alignItems: "center", gap: 6, marginTop: 8 },
-    notifyToggleText: { fontFamily: fonts.sans, fontSize: 11, color: c.inkSoft },
+    statCell: { flex: 1, alignItems: "center", paddingVertical: 10 },
+    statCellBorder: { borderRightWidth: 1, borderRightColor: c.ghost },
+    statValue: { fontFamily: fonts.sansBold, fontSize: 13, color: c.ink, lineHeight: 16 },
+    statLabel: {
+      fontFamily: fonts.sans, fontSize: 9, color: c.mute,
+      textTransform: "uppercase" as const, letterSpacing: 0.5, marginTop: 2,
+    },
 
-    // Badge row — icon only
-    badgeRowWrap: { marginTop: 16, width: "100%" },
-    badgeRow:     { paddingHorizontal: 20, gap: 10, flexGrow: 1, justifyContent: "center" },
-    badgeIcon: {
-      width: 40, height: 40, borderRadius: 20,
-      backgroundColor: c.paperDeep, borderWidth: 1, borderColor: c.ghost,
-      justifyContent: "center", alignItems: "center",
+    // Badge row — labeled pills
+    badgeRowWrap: { marginTop: 12, width: "100%" },
+    badgeRow:     { paddingHorizontal: 0, gap: 6, flexGrow: 0 },
+    badgePill: {
+      flexDirection: "row", alignItems: "center", gap: 5,
+      paddingHorizontal: 10, paddingVertical: 5,
+      borderRadius: radius.full, backgroundColor: c.paperDeep,
+      borderWidth: 1, borderColor: c.ghost,
     },
-    badgeEmoji: { fontSize: 20 },
+    badgePillText: { fontFamily: fonts.sansBold, fontSize: 11, color: c.inkSoft },
+    badgeEmoji: { fontSize: 13 },
 
     // Badge tooltip modal
     tooltipOverlay: {
@@ -970,9 +1036,9 @@ function createStyles(c: ColorPalette) {
     tooltipName:  { fontFamily: fonts.sansBold, fontSize: 15, color: c.paper, textAlign: "center" },
     tooltipDescription: { fontFamily: fonts.sans, fontSize: 13, color: c.paper, opacity: 0.8, textAlign: "center" },
 
-    socialRow: { flexDirection: "row", gap: 24, marginTop: 16 },
+    socialRow: { flexDirection: "row", gap: 20, marginTop: 12 },
     socialBtn: {
-      width: 36, height: 36, borderRadius: 18, backgroundColor: c.paperDeep,
+      width: 34, height: 34, borderRadius: 17, backgroundColor: c.paperDeep,
       justifyContent: "center", alignItems: "center",
     },
 
@@ -980,7 +1046,7 @@ function createStyles(c: ColorPalette) {
       flexDirection: "row", alignItems: "center",
       height: 44, width: "100%",
       borderBottomWidth: 1, borderBottomColor: c.ghost,
-      marginTop: 16, paddingHorizontal: 16, gap: 16,
+      marginTop: 14, paddingHorizontal: 16, gap: 16,
     },
     tab:           { paddingBottom: 6, alignSelf: "flex-end" },
     tabActive:     { borderBottomWidth: 2, borderBottomColor: c.ochre, paddingBottom: 1 },
