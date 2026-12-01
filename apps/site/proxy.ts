@@ -335,8 +335,10 @@ export async function proxy(request: NextRequest) {
     )
   }
 
-  // /connect and /connect/* → /feed (subdomain redirect handled above at proxy entry)
-  if (pathname === '/connect' || pathname.startsWith('/connect/')) {
+  // /connect (bare) → /feed
+  // Note: /connect/* sub-paths (profiles at /connect/[username], etc.) must NOT
+  // be redirected — they are real routes under app/(connect)/connect/.
+  if (pathname === '/connect') {
     return NextResponse.redirect(new URL('/feed', request.url), { status: 301 })
   }
 
