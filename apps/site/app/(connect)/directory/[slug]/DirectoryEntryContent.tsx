@@ -17,6 +17,20 @@ import type { DirectoryEvent, PersonWork } from "@/lib/wp";
 
 const REVIEW_TYPES = new Set(["film","book","album","tv-series","food","place","artwork"]);
 
+const TYPE_THUMB: Record<string, { emoji: string; bg: string }> = {
+  film:        { emoji: "🎬", bg: "#1a1a2e" },
+  book:        { emoji: "📖", bg: "#2d4a3e" },
+  album:       { emoji: "🎵", bg: "#2a1a3e" },
+  food:        { emoji: "🍽️", bg: "#3e2a1a" },
+  place:       { emoji: "📍", bg: "#1a2d3e" },
+  artwork:     { emoji: "🎨", bg: "#3e1a2a" },
+  "tv-series": { emoji: "📺", bg: "#1a3e2a" },
+  genre:       { emoji: "🎶", bg: "#2a3e1a" },
+  movement:    { emoji: "✊", bg: "#3e2a2a" },
+  concept:     { emoji: "💭", bg: "#1a2a3e" },
+  fashion:     { emoji: "👗", bg: "#3e1a3a" },
+};
+
 function getInitials(name: string): string {
   return name
     .replace(/<[^>]*>/g, "")
@@ -166,9 +180,14 @@ export default function DirectoryEntryContent({
                 <DirectoryLightboxImage className="de-thumb-link" src={img} alt={entryTitle}>
                   <Image src={img} alt={entryTitle} fill style={{ objectFit: "cover" }} sizes="84px" priority />
                 </DirectoryLightboxImage>
-              ) : (
-                <div className="de-thumb-placeholder" aria-hidden="true" />
-              )}
+              ) : (() => {
+                const t = TYPE_THUMB[typeSlug];
+                return (
+                  <div className="de-thumb-placeholder" style={t ? { background: t.bg } : undefined}>
+                    {t && <span className="de-thumb-placeholder-emoji" aria-hidden="true">{t.emoji}</span>}
+                  </div>
+                );
+              })()}
             </div>
           )}
 
