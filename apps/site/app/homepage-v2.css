@@ -109,7 +109,8 @@
 /* Scroll-down affordance only makes sense on a full-viewport hero */
 .fbh-section .hero-full-scroll { display: none; }
 @media (max-width: 640px) {
-  .fbh-section .hero-full { height: clamp(300px, 70vw, 400px); }
+  .fbh-section .hero-full { height: clamp(420px, 110vw, 540px); }
+  .fbh-section { padding-bottom: 32px; }
 }
 
 /* ── MASTHEAD ──
