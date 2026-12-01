@@ -194,10 +194,12 @@ function formatMemberSince(ts?: number): string {
   return `Member since ${d.toLocaleDateString("en-GB", { month: "long", year: "numeric" })}`;
 }
 
+// "update" is a UI-only bucket that merges the "post" and "cultural-take" template types.
+const UPDATE_SLUGS = new Set(["post", "cultural-take"]);
+
 const TEMPLATE_META: Record<string, { emoji: string; label: string }> = {
-  post:                { emoji: "📝", label: "Post" },
+  update:              { emoji: "📝", label: "Update" },
   "hidden-gem":        { emoji: "💎", label: "Place" },
-  "cultural-take":     { emoji: "💬", label: "Cultural Take" },
   "food-review":       { emoji: "🍽", label: "Food Review" },
   "book-review":       { emoji: "📚", label: "Book Review" },
   "music-review":      { emoji: "🎵", label: "Music Review" },
@@ -451,12 +453,20 @@ export default function MemberProfileScreen() {
 
   const availableFilterTypes = useMemo(() => {
     const seen = new Set<string>();
-    posts.forEach((p) => { if (p.template_type) seen.add(p.template_type); });
+    posts.forEach((p) => {
+      if (!p.template_type) return;
+      // Collapse post + cultural-take into a single "update" bucket
+      seen.add(UPDATE_SLUGS.has(p.template_type) ? "update" : p.template_type);
+    });
     return Array.from(seen);
   }, [posts]);
 
   const filteredPosts = useMemo(() => (
-    postTypeFilter === "all" ? posts : posts.filter((p) => p.template_type === postTypeFilter)
+    postTypeFilter === "all"
+      ? posts
+      : postTypeFilter === "update"
+        ? posts.filter((p) => UPDATE_SLUGS.has(p.template_type ?? ""))
+        : posts.filter((p) => p.template_type === postTypeFilter)
   ), [posts, postTypeFilter]);
 
   const toggleFollow = async () => {
