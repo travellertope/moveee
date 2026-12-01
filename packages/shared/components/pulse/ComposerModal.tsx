@@ -895,7 +895,7 @@ export default function ComposerModal({ open, onClose, onSuccess, initialTab = "
                     typeFilter={({ place: "place", food: "place", book: "book", music: "album", film: "film" } as Record<ReviewSubtype, string>)[revSubtype] ?? "place"}
                     aboutFieldLabel={{ book: "Author", music: "Artist", film: "Director" }[revSubtype as "book" | "music" | "film"] ?? undefined}
                     externalSource={({ place: "google_places", food: "google_places", book: "google_books", music: "spotify", film: "tmdb" } as const)[revSubtype]}
-                    placeholder={({ place: "Place, restaurant or venue name…", food: "Place, restaurant or venue name…", book: "Book title…", music: "Album title…", film: "Film title…" } as Record<ReviewSubtype, string>)[revSubtype] ?? "Search…"}
+                    placeholder={({ place: "Place, restaurant or venue name…", food: "Place, restaurant or venue name…", book: "Book title…", music: "Song, single or album…", film: "Film title…" } as Record<ReviewSubtype, string>)[revSubtype] ?? "Search…"}
                   />
                 </div>
               )}

@@ -66,7 +66,7 @@ const TEMPLATES: TemplateMeta[] = [
   },
   {
     id: "music-review", minText: 50, maxText: 800,
-    placeholder: "Review: What did you think? Standout tracks?",
+    placeholder: "Review: What did you think? What stood out?",
     showPhoto: false, showAt: false, showLocation: false, multiPhoto: false,
   },
   {
@@ -627,7 +627,7 @@ const uploadImages = async (): Promise<string[]> => {
       if (!bookStatus) { Alert.alert("Status required", "Select your reading status."); return; }
       if (bookStatus === "Finished" && bookOverallRating === 0) { Alert.alert("Rating required", "Give an overall rating."); return; }
     } else if (template === "music-review") {
-      if (!musicEntry) { Alert.alert("Song / album required", "Search and select a song or album."); return; }
+      if (!musicEntry) { Alert.alert("Music required", "Search and select a song, single, or album."); return; }
       if ((musicShelfStatus === "Listened" || !musicShelfStatus) && musicOverallRating === 0) { Alert.alert("Rating required", "Give an overall rating."); return; }
     } else if (template === "film-review") {
       if (!filmEntry) { Alert.alert("Film required", "Search and select a film."); return; }
@@ -1480,8 +1480,8 @@ const uploadImages = async (): Promise<string[]> => {
             <DirectorySearch
               selected={musicEntry}
               onSelect={setMusicEntry}
-              label="Song / Album *"
-              placeholder="Search for a song or album…"
+              label="Song / Single / Album *"
+              placeholder="Search songs, singles, albums…"
               typeFilter="album"
               aboutFieldLabel="Artist"
               externalSource="spotify"
@@ -1540,7 +1540,7 @@ const uploadImages = async (): Promise<string[]> => {
             value={text}
             onChangeText={handleTextChange}
             multiline
-            placeholder="Review: What did you think? Standout tracks?"
+            placeholder="Review: What did you think? What stood out?"
             placeholderTextColor={c.ghost}
             maxLength={tmpl.maxText + 50}
             textAlignVertical="top"
