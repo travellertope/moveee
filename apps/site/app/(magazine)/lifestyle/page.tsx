@@ -1,8 +1,16 @@
 import React from "react";
 import LifestyleLandingClient from "./LifestyleLandingClient";
 import { Metadata } from "next";
+import {
+  getProductsWithFallback,
+  GET_PRODUCTS,
+  GET_PRODUCTS_UNORDERED,
+  GET_PRODUCTS_EXTRA,
+  GET_PRODUCTS_EXTRA_UNORDERED,
+} from "@/lib/wp";
+import { getShopCountryParam } from "./components/shopCountry";
 
-export const dynamic = 'force-dynamic';
+export const revalidate = 3600;
 
 const LIFESTYLE_TITLE = "The Moveee Lifestyle";
 const LIFESTYLE_DESC =
@@ -29,6 +37,42 @@ export const metadata: Metadata = {
   },
 };
 
-export default function LifestyleLandingPage() {
-  return <LifestyleLandingClient />;
+export default async function LifestyleLandingPage() {
+  const shopCountry = await getShopCountryParam();
+
+  const [prodResult, extraResult] = await Promise.allSettled([
+    getProductsWithFallback(GET_PRODUCTS, GET_PRODUCTS_UNORDERED, { first: 6 }),
+    getProductsWithFallback(GET_PRODUCTS_EXTRA, GET_PRODUCTS_EXTRA_UNORDERED, {
+      first: 6,
+      country: shopCountry,
+    }),
+  ]);
+
+  let products: any[] = prodResult.status === "fulfilled"
+    ? (prodResult.value?.products?.nodes ?? [])
+    : [];
+
+  if (extraResult.status === "fulfilled" && products.length) {
+    const extraNodes: any[] = extraResult.value?.products?.nodes ?? [];
+    const extraById = new Map<number, any>(extraNodes.map((n: any) => [n.databaseId, n]));
+    products = products.map((p: any) => {
+      const extra = extraById.get(p.databaseId);
+      if (!extra) return p;
+      const dp = extra.displayPrice;
+      return {
+        ...p,
+        vendorProfile: extra.vendorProfile,
+        featured: extra.featured,
+        price: dp?.price ?? p.price,
+        proPrice: dp?.proPrice ?? null,
+      };
+    });
+  }
+
+  // Show featured products first, then fill up to 4 total
+  const featured = products.filter((p: any) => p.featured);
+  const rest = products.filter((p: any) => !p.featured);
+  const previewProducts = [...featured, ...rest].slice(0, 4);
+
+  return <LifestyleLandingClient previewProducts={previewProducts} />;
 }

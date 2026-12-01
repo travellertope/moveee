@@ -812,6 +812,7 @@
   border-radius: 16px;
   overflow: hidden;
   background: var(--lsl-sand-200);
+  position: relative;
 }
 
 .lsl-product-img img {
