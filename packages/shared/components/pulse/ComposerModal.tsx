@@ -479,7 +479,7 @@ export default function ComposerModal({ open, onClose, onSuccess, initialTab = "
     setCategories([]);
   }, []);
 
-  const MAX_GALLERY = 4;
+  const MAX_GALLERY = 10;
 
   function handleGalleryImageUpload(file: File) {
     const id = Math.random().toString(36).slice(2);
@@ -850,7 +850,7 @@ export default function ComposerModal({ open, onClose, onSuccess, initialTab = "
               </div>
               {!editItem && (
                 <div className="cm-field">
-                  <label className="cm-label">Photos <span className="cm-label-opt">(optional, up to 4)</span></label>
+                  <label className="cm-label">Photos <span className="cm-label-opt">(optional, up to 10)</span></label>
                   <MultiImageUpload gallery={gallery} onUpload={handleGalleryImageUpload} onRemove={removeGalleryImage} />
                 </div>
               )}
@@ -1090,7 +1090,7 @@ export default function ComposerModal({ open, onClose, onSuccess, initialTab = "
 
               {!editItem && (revSubtype === "place" || revSubtype === "food") && (
                 <div className="cm-field">
-                  <label className="cm-label">Photos <span className="cm-label-opt">(optional, up to 4)</span></label>
+                  <label className="cm-label">Photos <span className="cm-label-opt">(optional, up to 10)</span></label>
                   <MultiImageUpload gallery={gallery} onUpload={handleGalleryImageUpload} onRemove={removeGalleryImage} />
                 </div>
               )}
@@ -1132,7 +1132,7 @@ export default function ComposerModal({ open, onClose, onSuccess, initialTab = "
               </div>
               {!editItem && (
                 <div className="cm-field">
-                  <label className="cm-label">Visuals <span className="cm-label-opt">(up to 4)</span></label>
+                  <label className="cm-label">Visuals <span className="cm-label-opt">(up to 10)</span></label>
                   <MultiImageUpload gallery={gallery} onUpload={handleGalleryImageUpload} onRemove={removeGalleryImage} />
                 </div>
               )}
@@ -1632,7 +1632,7 @@ export default function ComposerModal({ open, onClose, onSuccess, initialTab = "
               )}
               {!editItem && (
                 <div className="cm-field">
-                  <label className="cm-label">Cover banner <span className="cm-label-opt">(optional, up to 4)</span></label>
+                  <label className="cm-label">Cover banner <span className="cm-label-opt">(optional, up to 10)</span></label>
                   <MultiImageUpload gallery={gallery} onUpload={handleGalleryImageUpload} onRemove={removeGalleryImage} />
                 </div>
               )}

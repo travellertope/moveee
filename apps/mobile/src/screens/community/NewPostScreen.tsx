@@ -283,7 +283,7 @@ function InlinePhotosSection({
           </View>
         ))}
       </ScrollView>
-      <Text style={styles.photosHint}>Up to 4 photos</Text>
+      <Text style={styles.photosHint}>Up to 10 photos</Text>
     </View>
   );
 }
@@ -513,7 +513,7 @@ export default function NewPostScreen() {
     [isWizard, step, template]
   );
 
-  const MAX_IMAGES = 4;
+  const MAX_IMAGES = 10;
 
   // Guards against a second launchImageLibraryAsync() firing before the first
   // resolves. On a fresh install the OS permission dialog delays the picker
@@ -545,7 +545,7 @@ export default function NewPostScreen() {
             const newUris = result.assets.map((a) => a.uri);
             const combined = [...prev, ...newUris];
             if (combined.length > MAX_IMAGES) {
-              Alert.alert("Maximum 4 images", "You can add up to 4 images per post.");
+              Alert.alert("Maximum 10 images", "You can add up to 10 images per post.");
             }
             return combined.slice(0, MAX_IMAGES);
           });
