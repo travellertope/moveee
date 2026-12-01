@@ -898,63 +898,63 @@ export default function ComposerModal({ open, onClose, onSuccess, initialTab = "
                   )}
 
                   {/* Breakdown ratings */}
-                  {revSubtype === "book" && (
+                  {(revSubtype === "book" || revSubtype === "music" || revSubtype === "film" || revSubtype === "food") && (
                     <div className="cm-field">
-                      <label className="cm-label">Breakdown <span className="cm-label-opt">(sets overall)</span></label>
-                      <MultiRating
-                        ratings={[
-                          { label: "Writing", key: "writing", value: bookRatings.writing },
-                          { label: "Story", key: "story", value: bookRatings.story },
-                          { label: "Characters", key: "characters", value: bookRatings.characters },
-                          { label: "Pacing", key: "pacing", value: bookRatings.pacing },
-                        ]}
-                        onChange={(key, v) => setBookRatings(r => ({ ...r, [key]: v }))}
-                        overall={{ label: "Overall", value: revRating, onChange: setRevRating }}
-                      />
-                    </div>
-                  )}
-                  {revSubtype === "music" && (
-                    <div className="cm-field">
-                      <label className="cm-label">Breakdown <span className="cm-label-opt">(sets overall)</span></label>
-                      <MultiRating
-                        ratings={[
-                          { label: "Production", key: "production", value: musicRatings.production },
-                          { label: "Lyrics", key: "lyrics", value: musicRatings.lyrics },
-                          { label: "Replay", key: "replay", value: musicRatings.replay },
-                          { label: "Vibe", key: "vibe", value: musicRatings.vibe },
-                        ]}
-                        onChange={(key, v) => setMusicRatings(r => ({ ...r, [key]: v }))}
-                        overall={{ label: "Overall", value: revRating, onChange: setRevRating }}
-                      />
-                    </div>
-                  )}
-                  {revSubtype === "film" && (
-                    <div className="cm-field">
-                      <label className="cm-label">Breakdown <span className="cm-label-opt">(sets overall)</span></label>
-                      <MultiRating
-                        ratings={[
-                          { label: "Story", key: "story", value: filmRatings.story },
-                          { label: "Acting", key: "acting", value: filmRatings.acting },
-                          { label: "Visuals", key: "visuals", value: filmRatings.visuals },
-                          { label: "Pacing", key: "pacing", value: filmRatings.pacing },
-                        ]}
-                        onChange={(key, v) => setFilmRatings(r => ({ ...r, [key]: v }))}
-                        overall={{ label: "Overall", value: revRating, onChange: setRevRating }}
-                      />
-                    </div>
-                  )}
-                  {revSubtype === "food" && (
-                    <div className="cm-field">
-                      <label className="cm-label">Breakdown <span className="cm-label-opt">(sets overall)</span></label>
-                      <MultiRating
-                        ratings={[
-                          { label: "Taste", key: "taste", value: foodRatings.taste },
-                          { label: "Value", key: "value", value: foodRatings.value },
-                          { label: "Vibe", key: "vibe", value: foodRatings.vibe },
-                        ]}
-                        onChange={(key, v) => setFoodRatings(r => ({ ...r, [key]: v }))}
-                        overall={{ label: "Overall", value: revRating, onChange: setRevRating }}
-                      />
+                      <div className="cm-ratings-header">
+                        <span className="cm-label">Ratings</span>
+                        <div className="cm-overall-mini" aria-label={`Overall: ${revRating} stars`}>
+                          {[1,2,3,4,5].map(n => (
+                            <button key={n} type="button"
+                              className={`cm-overall-star${n <= revRating ? " cm-overall-star--on" : ""}`}
+                              onClick={() => setRevRating(n)}
+                              aria-label={`Set overall to ${n}`}
+                            >{n <= revRating ? "★" : "☆"}</button>
+                          ))}
+                        </div>
+                      </div>
+                      {revSubtype === "book" && (
+                        <MultiRating
+                          ratings={[
+                            { label: "Writing", key: "writing", value: bookRatings.writing },
+                            { label: "Story", key: "story", value: bookRatings.story },
+                            { label: "Characters", key: "characters", value: bookRatings.characters },
+                            { label: "Pacing", key: "pacing", value: bookRatings.pacing },
+                          ]}
+                          onChange={(key, v) => setBookRatings(r => ({ ...r, [key]: v }))}
+                        />
+                      )}
+                      {revSubtype === "music" && (
+                        <MultiRating
+                          ratings={[
+                            { label: "Production", key: "production", value: musicRatings.production },
+                            { label: "Lyrics", key: "lyrics", value: musicRatings.lyrics },
+                            { label: "Replay", key: "replay", value: musicRatings.replay },
+                            { label: "Vibe", key: "vibe", value: musicRatings.vibe },
+                          ]}
+                          onChange={(key, v) => setMusicRatings(r => ({ ...r, [key]: v }))}
+                        />
+                      )}
+                      {revSubtype === "film" && (
+                        <MultiRating
+                          ratings={[
+                            { label: "Story", key: "story", value: filmRatings.story },
+                            { label: "Acting", key: "acting", value: filmRatings.acting },
+                            { label: "Visuals", key: "visuals", value: filmRatings.visuals },
+                            { label: "Pacing", key: "pacing", value: filmRatings.pacing },
+                          ]}
+                          onChange={(key, v) => setFilmRatings(r => ({ ...r, [key]: v }))}
+                        />
+                      )}
+                      {revSubtype === "food" && (
+                        <MultiRating
+                          ratings={[
+                            { label: "Taste", key: "taste", value: foodRatings.taste },
+                            { label: "Value", key: "value", value: foodRatings.value },
+                            { label: "Vibe", key: "vibe", value: foodRatings.vibe },
+                          ]}
+                          onChange={(key, v) => setFoodRatings(r => ({ ...r, [key]: v }))}
+                        />
+                      )}
                     </div>
                   )}
 
