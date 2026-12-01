@@ -157,6 +157,33 @@
   white-space: nowrap;
 }
 
+/* ── Passkey banner — dark mode fix ──
+   In dark mode --ink flips to cream (#f3ece0) and --paper flips to dark (#242018),
+   so the default ink-background banner turns cream. Override with a dark surface +
+   ochre border so it reads as a CTA card in both themes. */
+[data-theme="dark"] .cw-shell .mem-passkey-banner {
+  background: var(--paper-deep, #2d2820);
+  color: var(--ink, #f3ece0);
+  border: 1px solid var(--ochre, #954f49);
+}
+@media (prefers-color-scheme: dark) {
+  .cw-shell:not([data-theme="light"]) .mem-passkey-banner {
+    background: var(--paper-deep, #2d2820);
+    color: var(--ink, #f3ece0);
+    border: 1px solid var(--ochre, #954f49);
+  }
+}
+[data-theme="dark"] .cw-shell .mem-passkey-banner-cta {
+  background: var(--ochre, #954f49);
+  color: #fff;
+}
+@media (prefers-color-scheme: dark) {
+  .cw-shell:not([data-theme="light"]) .mem-passkey-banner-cta {
+    background: var(--ochre, #954f49);
+    color: #fff;
+  }
+}
+
 /* ── Stats bar (full-bleed band) ── */
 .mem-stats-band {
   width: 100%;
