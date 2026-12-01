@@ -18,6 +18,9 @@ class Culture_REST_API {
         add_action( 'rest_after_insert_culture_post', array( __CLASS__, 'handle_community_post_created' ), 10, 3 );
         // Inject platform avatar URL into WP comment REST responses.
         add_filter( 'rest_prepare_comment', array( __CLASS__, 'inject_comment_author_avatar' ), 10, 3 );
+        // Overwrite raw postmeta author fields with live-resolved values so renames/avatar
+        // changes are always reflected — in the full-post REST response and everywhere else.
+        add_filter( 'rest_prepare_culture_post', array( __CLASS__, 'inject_live_author_meta' ), 10, 3 );
     }
 
     /**
@@ -6958,6 +6961,39 @@ class Culture_REST_API {
         }
         // Fallback for posts missing community_author_id (very old posts)
         return get_post_meta( $pid, 'community_author_avatar', true ) ?: '';
+    }
+
+    /**
+     * Resolve the current username (user_login) for a post's author.
+     * Always reads from the live user record so renames are reflected immediately.
+     */
+    public static function resolve_author_username( int $pid ): string {
+        $author_id = (int) get_post_meta( $pid, 'community_author_id', true );
+        if ( $author_id ) {
+            $user = get_userdata( $author_id );
+            if ( $user ) {
+                return $user->user_login;
+            }
+        }
+        return get_post_meta( $pid, 'community_author_username', true ) ?: '';
+    }
+
+    /**
+     * Overwrite the raw community_author_* postmeta in every culture_post REST
+     * response with live-resolved values. This means display-name changes, username
+     * renames and avatar updates are reflected immediately — no postmeta backfill needed.
+     */
+    public static function inject_live_author_meta( $response, $post, $request ) {
+        $data = $response->get_data();
+        if ( ! isset( $data['meta'] ) ) {
+            return $response;
+        }
+        $pid = $post->ID;
+        $data['meta']['community_author_name']     = self::resolve_author_name( $pid );
+        $data['meta']['community_author_username'] = self::resolve_author_username( $pid );
+        $data['meta']['community_author_avatar']   = self::resolve_author_avatar( $pid );
+        $response->set_data( $data );
+        return $response;
     }
 
     private static function format_community_post_row( WP_Post $post ): array {
