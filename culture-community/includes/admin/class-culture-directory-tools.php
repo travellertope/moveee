@@ -403,10 +403,54 @@ class Culture_Directory_Tools {
 			wp_send_json_error( array( 'message' => 'No titles provided.' ) );
 		}
 
-		$titles  = array_slice( $titles, 0, 50 ); // hard cap per request
+		$titles = array_slice( $titles, 0, 50 ); // hard cap per request
+
+		// Pre-filter: skip titles that already exist for this entry_type so retries
+		// fast-path past already-imported batches without hitting Wikipedia's API.
+		global $wpdb;
+		$placeholders    = implode( ',', array_fill( 0, count( $titles ), '%s' ) );
+		$query_args      = array_merge( $titles, array( $entry_type ) );
+		$existing_titles = $wpdb->get_col( $wpdb->prepare(
+			"SELECT DISTINCT p.post_title
+			 FROM {$wpdb->posts} p
+			 INNER JOIN {$wpdb->term_relationships} tr ON tr.object_id = p.ID
+			 INNER JOIN {$wpdb->term_taxonomy} tt ON tt.term_taxonomy_id = tr.term_taxonomy_id
+			 INNER JOIN {$wpdb->terms} t ON t.term_id = tt.term_id
+			 WHERE p.post_type = 'culture_directory'
+			   AND p.post_status IN ('publish','pending','draft')
+			   AND p.post_title IN ($placeholders)
+			   AND tt.taxonomy = 'culture_dir_type'
+			   AND t.slug = %s",
+			...$query_args
+		) );
+		$existing_lc = array_map( 'strtolower', $existing_titles );
+
+		$pre_skip  = 0;
+		$pre_skip_results = array();
+		$new_titles = array();
+		foreach ( $titles as $t ) {
+			if ( in_array( strtolower( $t ), $existing_lc, true ) ) {
+				$pre_skip++;
+				$pre_skip_results[] = array( 'title' => $t, 'success' => false );
+			} else {
+				$new_titles[] = $t;
+			}
+		}
+		$titles = $new_titles;
+
+		// If every title already exists, return immediately — no Wikipedia calls needed.
+		if ( empty( $titles ) ) {
+			wp_send_json_success( array(
+				'seeded'  => 0,
+				'skipped' => $pre_skip,
+				'results' => $pre_skip_results,
+			) );
+			return;
+		}
+
 		$seeded  = 0;
-		$skipped = 0;
-		$results = array();
+		$skipped = $pre_skip;
+		$results = $pre_skip_results;
 
 		// Fetch Wikipedia page data in batches of 20
 		$batch_size = 20;
