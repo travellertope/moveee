@@ -68,7 +68,7 @@ function TasteCard({ item, section }: { item: TasteItem; section: string }) {
 
   return (
     <a href={href} className="tst-card" aria-label={`${item.title}${item.creator ? ` ${meta.creatorLabel} ${item.creator}` : ""}`}>
-      <div className="tst-card-cover">
+      <div className={`tst-card-cover${(section === "books" || section === "film") ? " tst-card-cover--portrait" : ""}`}>
         {item.cover_url ? (
           <img src={item.cover_url} alt={item.title} className="tst-card-img" loading="lazy" />
         ) : (

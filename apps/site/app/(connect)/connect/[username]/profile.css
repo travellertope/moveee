@@ -768,6 +768,9 @@
   flex-shrink: 0;
   margin-bottom: 8px;
 }
+.tst-card-cover--portrait {
+  height: 195px; /* 2:3 ratio — book covers, film posters */
+}
 
 .tst-card-img {
   width: 100%;
