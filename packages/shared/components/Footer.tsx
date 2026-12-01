@@ -3,12 +3,9 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { EDITIONS } from "@/lib/editions";
 import SubscribeForm from "@/components/SubscribeForm";
 
 type ColKey = "explore" | "moveee" | "company";
-
-const EDITION_ORDER = ["global", "uk", "us", "africa"] as const;
 
 // Community/auth routes don't exist in apps/site — proxy.ts 308-redirects
 // every one of them (see its `connectPrefixes` array) to Site B. A Next
@@ -31,18 +28,6 @@ const Footer = () => {
   const pathname = usePathname();
   const [open, setOpen] = useState<Record<ColKey, boolean>>({ explore: false, moveee: false, company: false });
   const toggle = (k: ColKey) => setOpen(prev => ({ ...prev, [k]: !prev[k] }));
-
-  const pathSegments = pathname.split("/").filter(Boolean);
-  const firstSeg = pathSegments[0];
-  const currentEdition = (firstSeg === "uk" || firstSeg === "us" || firstSeg === "africa")
-    ? firstSeg
-    : "global";
-
-  function handleEditionChange(e: React.ChangeEvent<HTMLSelectElement>) {
-    const slug = e.target.value as typeof EDITION_ORDER[number];
-    document.cookie = `moveee_edition=${slug}; path=/; max-age=2592000; SameSite=Lax`;
-    window.location.href = EDITIONS[slug].path;
-  }
 
   const isHomepage = pathname === "/";
 
@@ -129,14 +114,6 @@ const Footer = () => {
 
         <div className="mfoot-bottom">
           <span>© 2026 The Moveee. All Rights Reserved.</span>
-          <div className="mfoot-edition">
-            <label htmlFor="footer-edition-select">Edition</label>
-            <select id="footer-edition-select" value={currentEdition} onChange={handleEditionChange}>
-              {EDITION_ORDER.map((slug) => (
-                <option key={slug} value={slug}>{EDITIONS[slug].label}</option>
-              ))}
-            </select>
-          </div>
         </div>
       </div>
     </footer>

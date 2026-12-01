@@ -30,11 +30,11 @@ const REVIEW_TEMPLATE: Record<ReviewSubtype, string> = {
 
 const CATEGORIES = ["Music", "Fashion", "Art", "Film", "Food", "Sport", "Travel", "Ideas", "Literature", "Design", "Tech"];
 
-const QUOTE_TYPES = ["Person", "Book", "Film", "Speech", "Song"];
+const QUOTE_TYPES = ["Public Figure", "Literature", "Film", "Speech", "Lyrics"];
 const QUOTE_SOURCE_TYPES: Record<string, { type: string; label: string; about: string; external?: "google_books" | "spotify" | "tmdb" }> = {
-  Book: { type: "book", label: "Which book?", about: "Author", external: "google_books" },
+  Literature: { type: "book", label: "Which book?", about: "Author", external: "google_books" },
   Film: { type: "film", label: "Which film?", about: "Director", external: "tmdb" },
-  Song: { type: "album", label: "Which song or album?", about: "Artist", external: "spotify" },
+  Lyrics: { type: "album", label: "Which song or album?", about: "Artist", external: "spotify" },
 };
 
 const EVENT_CATEGORIES = ["Art", "Music", "Fashion", "Food", "Film", "Literature", "Sport", "Design", "Tech", "Talk", "Workshop", "Community"];
@@ -325,11 +325,8 @@ export default function ComposerModal({ open, onClose, onSuccess, initialTab = "
 
   // Food review additions
   const [foodRatings, setFoodRatings] = useState<Record<string, number>>({ taste: 0, value: 0, vibe: 0 });
-  const [foodPriceRange, setFoodPriceRange] = useState("");
 
-  // Place review additions
-  const [placePriceRange, setPlacePriceRange] = useState("");
-  const [openingHours, setOpeningHours] = useState("");
+  // Place review additions — price range and opening hours removed
 
   // Shared
   const [categories, setCategories]       = useState<string[]>([]);
@@ -482,7 +479,7 @@ export default function ComposerModal({ open, onClose, onSuccess, initialTab = "
     setCategories([]);
   }, []);
 
-  const MAX_GALLERY = 4;
+  const MAX_GALLERY = 10;
 
   function handleGalleryImageUpload(file: File) {
     const id = Math.random().toString(36).slice(2);
@@ -703,10 +700,7 @@ export default function ComposerModal({ open, onClose, onSuccess, initialTab = "
             if (foodRatings.taste) payload.food_rating_taste = foodRatings.taste;
             if (foodRatings.value) payload.food_rating_value = foodRatings.value;
             if (foodRatings.vibe)  payload.food_rating_vibe  = foodRatings.vibe;
-            if (foodPriceRange) payload.price_range = foodPriceRange;
           } else if (revSubtype === "place") {
-            if (placePriceRange) payload.price_range = placePriceRange;
-            if (openingHours.trim()) payload.opening_hours = openingHours.trim();
           }
           payload.star_rating = revRating;
           const uploaded = gallery.filter(g => g.serverUrl).map(g => g.serverUrl!);
@@ -856,7 +850,7 @@ export default function ComposerModal({ open, onClose, onSuccess, initialTab = "
               </div>
               {!editItem && (
                 <div className="cm-field">
-                  <label className="cm-label">Photos <span className="cm-label-opt">(optional, up to 4)</span></label>
+                  <label className="cm-label">Photos <span className="cm-label-opt">(optional, up to 10)</span></label>
                   <MultiImageUpload gallery={gallery} onUpload={handleGalleryImageUpload} onRemove={removeGalleryImage} />
                 </div>
               )}
@@ -901,7 +895,7 @@ export default function ComposerModal({ open, onClose, onSuccess, initialTab = "
                     typeFilter={({ place: "place", food: "place", book: "book", music: "album", film: "film" } as Record<ReviewSubtype, string>)[revSubtype] ?? "place"}
                     aboutFieldLabel={{ book: "Author", music: "Artist", film: "Director" }[revSubtype as "book" | "music" | "film"] ?? undefined}
                     externalSource={({ place: "google_places", food: "google_places", book: "google_books", music: "spotify", film: "tmdb" } as const)[revSubtype]}
-                    placeholder={({ place: "Place, restaurant or venue name…", food: "Place, restaurant or venue name…", book: "Book title…", music: "Album title…", film: "Film title…" } as Record<ReviewSubtype, string>)[revSubtype] ?? "Search…"}
+                    placeholder={({ place: "Place, restaurant or venue name…", food: "Place, restaurant or venue name…", book: "Book title…", music: "Song, single or album…", film: "Film title…" } as Record<ReviewSubtype, string>)[revSubtype] ?? "Search…"}
                   />
                 </div>
               )}
@@ -1060,47 +1054,6 @@ export default function ComposerModal({ open, onClose, onSuccess, initialTab = "
                     </div>
                   )}
 
-                  {/* Food extras */}
-                  {revSubtype === "food" && (
-                    <div className="cm-field">
-                      <label className="cm-label">Price range <span className="cm-label-opt">(optional)</span></label>
-                      <div className="cm-review-pills">
-                        {PRICE_RANGES.map(p => (
-                          <button
-                            key={p}
-                            type="button"
-                            className={`cm-pill cm-pill--flush${foodPriceRange === p ? " cm-pill--active" : ""}`}
-                            onClick={() => setFoodPriceRange(foodPriceRange === p ? "" : p)}
-                          >{p}</button>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-                  {revSubtype === "place" && (
-                    <>
-                      <div className="cm-field">
-                        <label className="cm-label">Price range <span className="cm-label-opt">(optional)</span></label>
-                        <div className="cm-review-pills">
-                          {PRICE_RANGES.map(p => (
-                            <button
-                              key={p}
-                              type="button"
-                              className={`cm-pill cm-pill--flush${placePriceRange === p ? " cm-pill--active" : ""}`}
-                              onClick={() => setPlacePriceRange(placePriceRange === p ? "" : p)}
-                            >{p}</button>
-                          ))}
-                        </div>
-                      </div>
-                      <div className="cm-field">
-                        <input
-                          className="cm-input"
-                          placeholder="e.g. Mon–Fri 9am–6pm…"
-                          value={openingHours}
-                          onChange={e => setOpeningHours(e.target.value)}
-                        />
-                      </div>
-                    </>
-                  )}
 
                   {/* Overall star rating — place only; food/music/book/film use breakdown auto-calc */}
                   {revSubtype === "place" && (
@@ -1125,7 +1078,7 @@ export default function ComposerModal({ open, onClose, onSuccess, initialTab = "
                     <textarea
                       className="cm-textarea"
                       placeholder={
-                        ({ place: "What makes it worth visiting?", food: "What makes it worth visiting?", music: "What does this make you feel?", book: "What stayed with you?", film: "What made it memorable?" } as Record<ReviewSubtype, string>)[revSubtype]
+                        ({ place: "Review: What makes it worth visiting?", food: "Review: What makes it worth visiting?", music: "Review: What does this make you feel?", book: "Review: What stayed with you?", film: "Review: What made it memorable?" } as Record<ReviewSubtype, string>)[revSubtype]
                       }
                       value={revContent}
                       onChange={e => setRevContent(e.target.value)}
@@ -1137,7 +1090,7 @@ export default function ComposerModal({ open, onClose, onSuccess, initialTab = "
 
               {!editItem && (revSubtype === "place" || revSubtype === "food") && (
                 <div className="cm-field">
-                  <label className="cm-label">Photos <span className="cm-label-opt">(optional, up to 4)</span></label>
+                  <label className="cm-label">Photos <span className="cm-label-opt">(optional, up to 10)</span></label>
                   <MultiImageUpload gallery={gallery} onUpload={handleGalleryImageUpload} onRemove={removeGalleryImage} />
                 </div>
               )}
@@ -1179,7 +1132,7 @@ export default function ComposerModal({ open, onClose, onSuccess, initialTab = "
               </div>
               {!editItem && (
                 <div className="cm-field">
-                  <label className="cm-label">Visuals <span className="cm-label-opt">(up to 4)</span></label>
+                  <label className="cm-label">Visuals <span className="cm-label-opt">(up to 10)</span></label>
                   <MultiImageUpload gallery={gallery} onUpload={handleGalleryImageUpload} onRemove={removeGalleryImage} />
                 </div>
               )}
@@ -1192,7 +1145,7 @@ export default function ComposerModal({ open, onClose, onSuccess, initialTab = "
               <div className="cm-field">
                 <input
                   className="cm-input"
-                  placeholder="Ask the community something…"
+                  placeholder="Poll title"
                   value={pollQ}
                   onChange={e => setPollQ(e.target.value)}
                 />
@@ -1312,11 +1265,11 @@ export default function ComposerModal({ open, onClose, onSuccess, initialTab = "
                     externalSource={QUOTE_SOURCE_TYPES[qType].external}
                   />
                 </div>
-              ) : qType !== "Person" ? (
+              ) : qType !== "Public Figure" ? (
                 <div className="cm-field">
                   <input
                     className="cm-input"
-                    placeholder="Source — speech, article, interview… (optional)"
+                    placeholder="Source title"
                     value={qSource}
                     onChange={e => setQSource(e.target.value)}
                   />
@@ -1342,7 +1295,7 @@ export default function ComposerModal({ open, onClose, onSuccess, initialTab = "
               <div className="cm-field">
                 <input
                   className="cm-input"
-                  placeholder="e.g. 48 Hours in Lagos"
+                  placeholder="Trip title"
                   value={iTitle}
                   onChange={e => setITitle(e.target.value)}
                 />
@@ -1350,7 +1303,7 @@ export default function ComposerModal({ open, onClose, onSuccess, initialTab = "
               <div className="cm-field">
                 <input
                   className="cm-input"
-                  placeholder="e.g. Lagos, Paris, New York…"
+                  placeholder="City or region"
                   value={iCity}
                   onChange={e => setICity(e.target.value)}
                 />
@@ -1394,7 +1347,7 @@ export default function ComposerModal({ open, onClose, onSuccess, initialTab = "
               <div className="cm-field">
                 <input
                   className="cm-input"
-                  placeholder="e.g. Spring, December, dry season…"
+                  placeholder="Best season or month"
                   value={iBestTime}
                   onChange={e => setIBestTime(e.target.value)}
                 />
@@ -1477,7 +1430,7 @@ export default function ComposerModal({ open, onClose, onSuccess, initialTab = "
               <div className="cm-field">
                 <input
                   className="cm-input"
-                  placeholder="What's the event called?"
+                  placeholder="Event name"
                   value={evTitle}
                   onChange={e => setEvTitle(e.target.value)}
                 />
@@ -1547,7 +1500,7 @@ export default function ComposerModal({ open, onClose, onSuccess, initialTab = "
                 <div className="cm-field">
                   <input
                     className="cm-input"
-                    placeholder="Venue or space name…"
+                    placeholder="Venue name"
                     value={evVenue}
                     onChange={e => setEvVenue(e.target.value)}
                   />
@@ -1555,7 +1508,7 @@ export default function ComposerModal({ open, onClose, onSuccess, initialTab = "
                 <div className="cm-field">
                   <input
                     className="cm-input"
-                    placeholder="e.g. London"
+                    placeholder="City"
                     value={evCity}
                     onChange={e => setEvCity(e.target.value)}
                   />
@@ -1564,7 +1517,7 @@ export default function ComposerModal({ open, onClose, onSuccess, initialTab = "
               <div className="cm-field">
                 <input
                   className="cm-input"
-                  placeholder="Full street address…"
+                  placeholder="Street address"
                   value={evAddress}
                   onChange={e => setEvAddress(e.target.value)}
                 />
@@ -1574,14 +1527,14 @@ export default function ComposerModal({ open, onClose, onSuccess, initialTab = "
                   value={evOrganiser}
                   onChange={entry => setEvOrganiser(entry)}
                   typeFilter="person"
-                  placeholder="Organiser name…"
+                  placeholder="Organiser"
                   aboutFieldLabel="Known for"
                 />
               </div>
               <div className="cm-field">
                 <textarea
                   className="cm-textarea"
-                  placeholder="Tell people what to expect…"
+                  placeholder="What to expect…"
                   value={evDesc}
                   onChange={e => setEvDesc(e.target.value)}
                   rows={4}
@@ -1679,7 +1632,7 @@ export default function ComposerModal({ open, onClose, onSuccess, initialTab = "
               )}
               {!editItem && (
                 <div className="cm-field">
-                  <label className="cm-label">Cover banner <span className="cm-label-opt">(optional, up to 4)</span></label>
+                  <label className="cm-label">Cover banner <span className="cm-label-opt">(optional, up to 10)</span></label>
                   <MultiImageUpload gallery={gallery} onUpload={handleGalleryImageUpload} onRemove={removeGalleryImage} />
                 </div>
               )}

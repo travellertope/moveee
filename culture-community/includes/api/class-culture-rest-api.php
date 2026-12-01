@@ -5039,7 +5039,7 @@ class Culture_REST_API {
             update_post_meta( $post_id, '_quote_sharing_reason', sanitize_textarea_field( $sharing_reason ) );
         }
         $quote_type = $request->get_param( 'quote_type' );
-        $allowed_types = array( 'Person', 'Book', 'Film', 'Speech', 'Song' );
+        $allowed_types = array( 'Public Figure', 'Literature', 'Film', 'Speech', 'Lyrics' );
         if ( $quote_type && in_array( $quote_type, $allowed_types, true ) ) {
             update_post_meta( $post_id, '_quote_type', sanitize_text_field( $quote_type ) );
         }

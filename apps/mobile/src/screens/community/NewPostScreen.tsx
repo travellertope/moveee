@@ -56,22 +56,22 @@ const TEMPLATES: TemplateMeta[] = [
   },
   {
     id: "food-review", minText: 50, maxText: 500,
-    placeholder: "What did you eat and what did you think?",
+    placeholder: "Review: What did you eat and what did you think?",
     showPhoto: true, showAt: false, showLocation: false, multiPhoto: true,
   },
   {
     id: "book-review", minText: 50, maxText: 800,
-    placeholder: "What did you think of the book? Who would love it?",
+    placeholder: "Review: What did you think of the book? Who would love it?",
     showPhoto: false, showAt: false, showLocation: false, multiPhoto: false,
   },
   {
     id: "music-review", minText: 50, maxText: 800,
-    placeholder: "What did you think? Standout tracks?",
+    placeholder: "Review: What did you think? What stood out?",
     showPhoto: false, showAt: false, showLocation: false, multiPhoto: false,
   },
   {
     id: "film-review", minText: 50, maxText: 800,
-    placeholder: "What did you think? Any standout scenes?",
+    placeholder: "Review: What did you think? Any standout scenes?",
     showPhoto: false, showAt: false, showLocation: false, multiPhoto: false,
   },
   {
@@ -81,7 +81,7 @@ const TEMPLATES: TemplateMeta[] = [
   },
   {
     id: "poll", minText: 10, maxText: 280,
-    placeholder: "Ask the community…",
+    placeholder: "Poll title",
     showPhoto: false, showAt: false, showLocation: false, multiPhoto: false,
   },
   {
@@ -91,7 +91,7 @@ const TEMPLATES: TemplateMeta[] = [
   },
   {
     id: "event", minText: 0, maxText: 1000,
-    placeholder: "Describe the event — what makes it worth attending?",
+    placeholder: "What to expect…",
     showPhoto: true, showAt: false, showLocation: false, multiPhoto: true,
   },
   {
@@ -158,7 +158,7 @@ const MUSIC_RATING_LABELS: Record<"production" | "lyrics" | "replay" | "vibe", s
   replay: "Replay Value",
   vibe: "Vibe",
 };
-const QUOTE_TYPES = ["Person", "Book", "Film", "Speech", "Song"];
+const QUOTE_TYPES = ["Public Figure", "Literature", "Film", "Speech", "Lyrics"];
 
 /**
  * Quote type -> the culture_dir_type its *source* resolves to, plus the
@@ -175,9 +175,9 @@ const QUOTE_SOURCE_TYPES: Record<
   string,
   { type: string; label: string; about: string; external?: "google_books" | "spotify" | "tmdb" }
 > = {
-  Book: { type: "book", label: "Which book?", about: "Author", external: "google_books" },
+  Literature: { type: "book", label: "Which book?", about: "Author", external: "google_books" },
   Film: { type: "film", label: "Which film?", about: "Director", external: "tmdb" },
-  Song: { type: "album", label: "Which song or album?", about: "Artist", external: "spotify" },
+  Lyrics: { type: "album", label: "Which song or album?", about: "Artist", external: "spotify" },
 };
 
 // Templates with forms long enough to overwhelm in one scroll get broken
@@ -283,7 +283,7 @@ function InlinePhotosSection({
           </View>
         ))}
       </ScrollView>
-      <Text style={styles.photosHint}>Up to 4 photos</Text>
+      <Text style={styles.photosHint}>Up to 10 photos</Text>
     </View>
   );
 }
@@ -371,11 +371,8 @@ export default function NewPostScreen() {
   // Hidden Gem extras
   const [hiddenGemPlaceName, setHiddenGemPlaceName] = useState("");
   const [hiddenGemLocation, setHiddenGemLocation] = useState("");
-  const [hiddenGemPriceRange, setHiddenGemPriceRange] = useState("");
-  const [hiddenGemOpeningHours, setHiddenGemOpeningHours] = useState("");
 
   // Food Review extras
-  const [foodPriceRange, setFoodPriceRange] = useState("");
 
   // Creative Showcase extras
   const [showcaseTitle, setShowcaseTitle] = useState("");
@@ -516,7 +513,7 @@ export default function NewPostScreen() {
     [isWizard, step, template]
   );
 
-  const MAX_IMAGES = 4;
+  const MAX_IMAGES = 10;
 
   // Guards against a second launchImageLibraryAsync() firing before the first
   // resolves. On a fresh install the OS permission dialog delays the picker
@@ -548,7 +545,7 @@ export default function NewPostScreen() {
             const newUris = result.assets.map((a) => a.uri);
             const combined = [...prev, ...newUris];
             if (combined.length > MAX_IMAGES) {
-              Alert.alert("Maximum 4 images", "You can add up to 4 images per post.");
+              Alert.alert("Maximum 10 images", "You can add up to 10 images per post.");
             }
             return combined.slice(0, MAX_IMAGES);
           });
@@ -630,7 +627,7 @@ const uploadImages = async (): Promise<string[]> => {
       if (!bookStatus) { Alert.alert("Status required", "Select your reading status."); return; }
       if (bookStatus === "Finished" && bookOverallRating === 0) { Alert.alert("Rating required", "Give an overall rating."); return; }
     } else if (template === "music-review") {
-      if (!musicEntry) { Alert.alert("Song / album required", "Search and select a song or album."); return; }
+      if (!musicEntry) { Alert.alert("Music required", "Search and select a song, single, or album."); return; }
       if ((musicShelfStatus === "Listened" || !musicShelfStatus) && musicOverallRating === 0) { Alert.alert("Rating required", "Give an overall rating."); return; }
     } else if (template === "film-review") {
       if (!filmEntry) { Alert.alert("Film required", "Search and select a film."); return; }
@@ -787,8 +784,6 @@ const uploadImages = async (): Promise<string[]> => {
         body.linked_directory_id = linkedEntry?.id;
         body.place_name          = hiddenGemPlaceName.trim() || undefined;
         body.place_location      = hiddenGemLocation.trim() || undefined;
-        body.price_range         = hiddenGemPriceRange || undefined;
-        body.opening_hours       = hiddenGemOpeningHours.trim() || undefined;
       }
       // What are you writing about? — optional directory link on Update
       // (July 2026, folded in from the removed Cultural Take template).
@@ -802,7 +797,6 @@ const uploadImages = async (): Promise<string[]> => {
         body.food_rating_value   = foodRatings.value;
         body.food_rating_vibe    = foodRatings.vibe;
         body.linked_directory_id = foodEntry?.id;
-        body.price_range         = foodPriceRange || undefined;
       }
       if (template === "project") {
         body.showcase_title      = showcaseTitle.trim();
@@ -1170,7 +1164,7 @@ const uploadImages = async (): Promise<string[]> => {
               value={text}
               onChangeText={handleTextChange}
               multiline
-              placeholder="Tell people why this place is special…"
+              placeholder="Review: Tell people why this place is special…"
               placeholderTextColor={c.ghost}
               maxLength={tmpl.maxText + 50}
               textAlignVertical="top"
@@ -1181,14 +1175,6 @@ const uploadImages = async (): Promise<string[]> => {
               <Text style={styles.fieldLabel}>Rating (optional)</Text>
               <StarRating value={starRating} onChange={setStarRating} />
             </View>
-          </View>
-          <View style={styles.fieldGroup}>
-            <Text style={styles.fieldLabel}>Price range (optional)</Text>
-            {renderPriceChips(PRICE_RANGES_NGN, hiddenGemPriceRange, setHiddenGemPriceRange)}
-          </View>
-          <View style={styles.fieldGroup}>
-            <Text style={styles.fieldLabel}>Opening hours (optional)</Text>
-            {renderPrefixedInput("🕐", hiddenGemOpeningHours, setHiddenGemOpeningHours, "e.g. Mon–Sat 10am–10pm")}
           </View>
         </>
       )}
@@ -1234,15 +1220,11 @@ const uploadImages = async (): Promise<string[]> => {
               value={text}
               onChangeText={handleTextChange}
               multiline
-              placeholder="What did you eat and what did you think?"
+              placeholder="Review: What did you eat and what did you think?"
               placeholderTextColor={c.ghost}
               maxLength={tmpl.maxText + 50}
               textAlignVertical="top"
             />
-          </View>
-          <View style={styles.fieldGroup}>
-            <Text style={styles.fieldLabel}>Price range (optional)</Text>
-            {renderPriceChips(PRICE_RANGES_NGN, foodPriceRange, setFoodPriceRange)}
           </View>
         </>
       )}
@@ -1458,7 +1440,7 @@ const uploadImages = async (): Promise<string[]> => {
               value={text}
               onChangeText={handleTextChange}
               multiline
-              placeholder="What did you think? Who would love it?"
+              placeholder="Review: What did you think? Who would love it?"
               placeholderTextColor={c.ghost}
               maxLength={tmpl.maxText + 50}
               textAlignVertical="top"
@@ -1498,8 +1480,8 @@ const uploadImages = async (): Promise<string[]> => {
             <DirectorySearch
               selected={musicEntry}
               onSelect={setMusicEntry}
-              label="Song / Album *"
-              placeholder="Search for a song or album…"
+              label="Song / Single / Album *"
+              placeholder="Search songs, singles, albums…"
               typeFilter="album"
               aboutFieldLabel="Artist"
               externalSource="spotify"
@@ -1558,7 +1540,7 @@ const uploadImages = async (): Promise<string[]> => {
             value={text}
             onChangeText={handleTextChange}
             multiline
-            placeholder="What did you think? Standout tracks?"
+            placeholder="Review: What did you think? What stood out?"
             placeholderTextColor={c.ghost}
             maxLength={tmpl.maxText + 50}
             textAlignVertical="top"
@@ -1656,7 +1638,7 @@ const uploadImages = async (): Promise<string[]> => {
             value={text}
             onChangeText={handleTextChange}
             multiline
-            placeholder="What did you think? Any standout scenes?"
+            placeholder="Review: What did you think? Any standout scenes?"
             placeholderTextColor={c.ghost}
             maxLength={tmpl.maxText + 50}
             textAlignVertical="top"
@@ -1697,7 +1679,7 @@ const uploadImages = async (): Promise<string[]> => {
           value={text}
           onChangeText={handleTextChange}
           multiline
-          placeholder="Ask the community…"
+          placeholder="Poll title"
           placeholderTextColor={c.ghost}
           maxLength={tmpl.maxText + 50}
           textAlignVertical="top"
@@ -1747,13 +1729,13 @@ const uploadImages = async (): Promise<string[]> => {
               style={styles.input}
               value={itineraryTitle}
               onChangeText={setItineraryTitle}
-              placeholder="e.g. A perfect weekend in Lagos"
+              placeholder="Trip title"
               placeholderTextColor={c.ghost}
             />
           </View>
           <View style={styles.fieldGroup}>
             <Text style={styles.fieldLabel}>City / Region</Text>
-            {renderPrefixedInput("📍", itineraryCity, setItineraryCity, "e.g. Lagos, London, Tokyo…")}
+            {renderPrefixedInput("📍", itineraryCity, setItineraryCity, "City or region")}
           </View>
         </>
       )}
@@ -1767,7 +1749,7 @@ const uploadImages = async (): Promise<string[]> => {
         <>
           <View style={styles.fieldGroup}>
             <Text style={styles.fieldLabel}>Estimated duration (optional)</Text>
-            {renderPrefixedInput("⏱", itineraryDuration, setItineraryDuration, "e.g. 2 days, 1 weekend")}
+            {renderPrefixedInput("⏱", itineraryDuration, setItineraryDuration, "How long?")}
           </View>
           <View style={styles.fieldGroup}>
             <Text style={styles.fieldLabel}>Budget level (optional)</Text>
@@ -1775,7 +1757,7 @@ const uploadImages = async (): Promise<string[]> => {
           </View>
           <View style={styles.fieldGroup}>
             <Text style={styles.fieldLabel}>Best time to visit (optional)</Text>
-            {renderPrefixedInput("☀️", itineraryBestTime, setItineraryBestTime, "e.g. April–October")}
+            {renderPrefixedInput("☀️", itineraryBestTime, setItineraryBestTime, "Best season or month")}
           </View>
           {renderDivider()}
           <InlinePhotosSection
@@ -2059,14 +2041,14 @@ const uploadImages = async (): Promise<string[]> => {
             externalSource={QUOTE_SOURCE_TYPES[quoteType].external}
           />
         </View>
-      ) : quoteType !== "Person" ? (
+      ) : quoteType !== "Public Figure" ? (
         <View style={styles.fieldGroup}>
           <Text style={styles.fieldLabel}>Source (optional)</Text>
           <TextInput
             style={styles.input}
             value={quoteSource}
             onChangeText={setQuoteSource}
-            placeholder="Speech, article, somewhere else…"
+            placeholder="Source title"
             placeholderTextColor={c.ghost}
           />
         </View>
