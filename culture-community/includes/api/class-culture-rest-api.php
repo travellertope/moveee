@@ -1470,6 +1470,16 @@ class Culture_REST_API {
             ),
         ) );
 
+        register_rest_route( 'culture/v1', '/user/tastes', array(
+            'methods'             => 'GET',
+            'callback'            => array( __CLASS__, 'handle_get_user_tastes' ),
+            'permission_callback' => '__return_true',
+            'args'                => array(
+                'user_id'  => array( 'required' => true,  'type' => 'integer', 'sanitize_callback' => 'absint' ),
+                'per_type' => array( 'required' => false, 'type' => 'integer', 'default' => 20, 'sanitize_callback' => 'absint' ),
+            ),
+        ) );
+
         // ── Phase 6: Partner Perks & Wallet ──────────────────────────────────
 
         register_rest_route( 'culture/v1', '/perks', array(
@@ -7170,6 +7180,138 @@ class Culture_REST_API {
         }
 
         return rest_ensure_response( array( 'success' => true ) );
+    }
+
+    /**
+     * GET /culture/v1/user/tastes
+     * Returns a user's logged/reviewed content grouped by type (books, music,
+     * film, food, places). Only published posts are returned — private shelf-log
+     * states (Want to Read, Reading, etc.) are excluded so the tab is a public
+     * record of consumed culture.
+     */
+    public static function handle_get_user_tastes( $request ) {
+        global $wpdb;
+        $user_id  = (int) $request->get_param( 'user_id' );
+        $per_type = max( 1, min( 50, (int) $request->get_param( 'per_type' ) ) );
+
+        $empty = array( 'books' => array(), 'music' => array(), 'film' => array(), 'food' => array(), 'places' => array() );
+
+        $exists = $wpdb->get_var( $wpdb->prepare(
+            "SELECT ID FROM {$wpdb->users} WHERE ID = %d LIMIT 1",
+            $user_id
+        ) );
+        if ( ! $exists ) {
+            return new WP_Error( 'not_found', 'User not found.', array( 'status' => 404 ) );
+        }
+
+        // 1. Fetch published review posts for this author — raw SQL for performance.
+        $rows = $wpdb->get_results( $wpdb->prepare(
+            "SELECT cp.ID AS post_id, cp.post_name, cp.post_title, cp.post_date, tm.meta_value AS template_type
+             FROM {$wpdb->posts} cp
+             INNER JOIN {$wpdb->postmeta} tm
+                 ON tm.post_id = cp.ID AND tm.meta_key = '_template_type'
+                 AND tm.meta_value IN ('book-review','music-review','film-review','food-review','hidden-gem')
+             INNER JOIN {$wpdb->postmeta} am
+                 ON am.post_id = cp.ID AND am.meta_key = 'community_author_id' AND am.meta_value = %s
+             WHERE cp.post_type = 'culture_post' AND cp.post_status = 'publish'
+             ORDER BY cp.post_date DESC
+             LIMIT %d",
+            (string) $user_id,
+            $per_type * 5
+        ), ARRAY_A );
+
+        if ( empty( $rows ) ) {
+            return rest_ensure_response( $empty );
+        }
+
+        // 2. Batch-fetch all review-specific meta in a single query.
+        $post_ids    = array_map( function ( $r ) { return (int) $r['post_id']; }, $rows );
+        $post_ids_in = implode( ',', array_map( 'intval', array_unique( $post_ids ) ) );
+        // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
+        $meta_rows = $wpdb->get_results(
+            "SELECT post_id, meta_key, meta_value FROM {$wpdb->postmeta}
+             WHERE post_id IN ({$post_ids_in})
+             AND meta_key IN (
+                 '_book_title','_book_author','_book_cover_url','_book_overall_rating','_book_status',
+                 '_music_title','_music_artist','_music_cover_url','_music_overall_rating','_music_shelf_status',
+                 '_film_title','_film_director','_film_cover_url','_film_overall_rating','_film_shelf_status',
+                 '_food_dish_name','_star_rating','_location_name','community_image_url'
+             )",
+            ARRAY_A
+        );
+        $meta_map = array();
+        foreach ( $meta_rows as $m ) {
+            $meta_map[ (int) $m['post_id'] ][ $m['meta_key'] ] = $m['meta_value'];
+        }
+
+        // 3. Group into sections.
+        $type_to_key = array(
+            'book-review'  => 'books',
+            'music-review' => 'music',
+            'film-review'  => 'film',
+            'food-review'  => 'food',
+            'hidden-gem'   => 'places',
+        );
+        $result = $empty;
+        $counts = array( 'books' => 0, 'music' => 0, 'film' => 0, 'food' => 0, 'places' => 0 );
+
+        foreach ( $rows as $row ) {
+            $pid   = (int) $row['post_id'];
+            $ttype = $row['template_type'];
+            $key   = $type_to_key[ $ttype ] ?? null;
+            if ( ! $key ) continue;
+            if ( $counts[ $key ] >= $per_type ) continue;
+
+            $m    = $meta_map[ $pid ] ?? array();
+            $item = array(
+                'id'   => $pid,
+                'slug' => $row['post_name'],
+                'date' => $row['post_date'],
+            );
+
+            switch ( $ttype ) {
+                case 'book-review':
+                    $item['title']        = $m['_book_title']          ?? $row['post_title'];
+                    $item['creator']      = $m['_book_author']          ?? '';
+                    $item['cover_url']    = $m['_book_cover_url']       ?? ( $m['community_image_url'] ?? '' );
+                    $item['rating']       = (int) ( $m['_book_overall_rating']  ?? 0 );
+                    $item['shelf_status'] = $m['_book_status']          ?? 'Finished';
+                    break;
+                case 'music-review':
+                    $item['title']        = $m['_music_title']          ?? $row['post_title'];
+                    $item['creator']      = $m['_music_artist']         ?? '';
+                    $item['cover_url']    = $m['_music_cover_url']      ?? ( $m['community_image_url'] ?? '' );
+                    $item['rating']       = (int) ( $m['_music_overall_rating'] ?? 0 );
+                    $item['shelf_status'] = $m['_music_shelf_status']   ?? 'Listened';
+                    break;
+                case 'film-review':
+                    $item['title']        = $m['_film_title']           ?? $row['post_title'];
+                    $item['creator']      = $m['_film_director']        ?? '';
+                    $item['cover_url']    = $m['_film_cover_url']       ?? ( $m['community_image_url'] ?? '' );
+                    $item['rating']       = (int) ( $m['_film_overall_rating']  ?? 0 );
+                    $item['shelf_status'] = $m['_film_shelf_status']    ?? 'Watched';
+                    break;
+                case 'food-review':
+                    $item['title']        = $m['_food_dish_name']       ?? $row['post_title'];
+                    $item['creator']      = $m['_location_name']        ?? '';
+                    $item['cover_url']    = $m['community_image_url']   ?? '';
+                    $item['rating']       = (int) ( $m['_star_rating']  ?? 0 );
+                    $item['shelf_status'] = '';
+                    break;
+                case 'hidden-gem':
+                    $item['title']        = $m['_location_name']        ?? $row['post_title'];
+                    $item['creator']      = '';
+                    $item['cover_url']    = $m['community_image_url']   ?? '';
+                    $item['rating']       = (int) ( $m['_star_rating']  ?? 0 );
+                    $item['shelf_status'] = '';
+                    break;
+            }
+
+            $result[ $key ][] = $item;
+            $counts[ $key ]++;
+        }
+
+        return rest_ensure_response( $result );
     }
 
     /**

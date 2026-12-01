@@ -165,6 +165,25 @@ interface PortfolioItem {
   media?: Array<{ type: string; url: string }>;
 }
 
+interface TasteItem {
+  id: number;
+  slug: string;
+  date: string;
+  title: string;
+  creator: string;
+  cover_url: string;
+  rating: number;
+  shelf_status: string;
+}
+
+interface TastesData {
+  books: TasteItem[];
+  music: TasteItem[];
+  film: TasteItem[];
+  food: TasteItem[];
+  places: TasteItem[];
+}
+
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
 function toSocialUrl(platform: "instagram" | "linkedin" | "website" | "twitter", value: string): string {
@@ -383,6 +402,84 @@ function PortfolioGrid({ items, pinnedPosts, isOwnProfile, styles, c, onPressPin
   );
 }
 
+const TASTES_SECTION_META: Record<string, { label: string; emoji: string; creatorPrefix: string }> = {
+  books:  { label: "Books",  emoji: "📚", creatorPrefix: "by " },
+  music:  { label: "Music",  emoji: "🎵", creatorPrefix: "by " },
+  film:   { label: "Film",   emoji: "🎬", creatorPrefix: "dir. " },
+  food:   { label: "Food",   emoji: "🍽", creatorPrefix: "at " },
+  places: { label: "Places", emoji: "📍", creatorPrefix: "" },
+};
+
+function TasteCard({ item, styles, c }: { item: TasteItem; styles: ReturnType<typeof createStyles>; c: ColorPalette }) {
+  const [imgFailed, setImgFailed] = useState(false);
+  return (
+    <View style={styles.tasteCard}>
+      <View style={styles.tasteCover}>
+        {item.cover_url && !imgFailed ? (
+          <Image source={{ uri: item.cover_url }} style={StyleSheet.absoluteFill} resizeMode="cover" onError={() => setImgFailed(true)} />
+        ) : (
+          <View style={[StyleSheet.absoluteFill, styles.tasteCoverPlaceholder]} />
+        )}
+        {!!item.shelf_status && (
+          <View style={styles.tasteStatusBadge}>
+            <Text style={styles.tasteStatusText} numberOfLines={1}>{item.shelf_status}</Text>
+          </View>
+        )}
+      </View>
+      <Text style={styles.tasteTitle} numberOfLines={2}>{item.title}</Text>
+      {!!item.creator && (
+        <Text style={styles.tasteCreator} numberOfLines={1}>{item.creator}</Text>
+      )}
+      {item.rating > 0 && (
+        <View style={styles.tasteStars}>
+          {[1, 2, 3, 4, 5].map((n) => (
+            <Text key={n} style={{ fontSize: 8, color: n <= item.rating ? c.ochre : c.rule }}>★</Text>
+          ))}
+        </View>
+      )}
+    </View>
+  );
+}
+
+function TastesSection({
+  items, section, styles, c,
+}: {
+  items: TasteItem[]; section: string; styles: ReturnType<typeof createStyles>; c: ColorPalette;
+}) {
+  const meta = TASTES_SECTION_META[section];
+  if (!items.length || !meta) return null;
+  return (
+    <View style={styles.tastesSection}>
+      <View style={styles.tastesSectionHeader}>
+        <Text style={styles.tastesSectionTitle}>{meta.emoji}  {meta.label}</Text>
+        <Text style={styles.tastesSectionCount}>{items.length}</Text>
+      </View>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.tastesRow}>
+        {items.map((item) => (
+          <TasteCard key={item.id} item={item} styles={styles} c={c} />
+        ))}
+      </ScrollView>
+    </View>
+  );
+}
+
+function TastesGrid({
+  data, styles, c,
+}: {
+  data: TastesData | null; styles: ReturnType<typeof createStyles>; c: ColorPalette;
+}) {
+  if (!data) return null;
+  const hasAny = (["books", "music", "film", "food", "places"] as const).some((k) => data[k].length > 0);
+  if (!hasAny) return <Text style={styles.emptyTabText}>Nothing logged yet.</Text>;
+  return (
+    <View style={styles.tastesRoot}>
+      {(["books", "music", "film", "food", "places"] as const).map((k) => (
+        <TastesSection key={k} items={data[k]} section={k} styles={styles} c={c} />
+      ))}
+    </View>
+  );
+}
+
 // ── Main screen ───────────────────────────────────────────────────────────────
 
 export default function MemberProfileScreen() {
@@ -397,9 +494,10 @@ export default function MemberProfileScreen() {
   const [posts,     setPosts]     = useState<CommunityPost[]>([]);
   const [portfolio, setPortfolio] = useState<PortfolioItem[]>([]);
   const [pinnedPosts, setPinnedPosts] = useState<CommunityPost[]>([]);
+  const [tastes, setTastes] = useState<TastesData | null>(null);
   const [loading,   setLoading]   = useState(true);
   const [postPage,  setPostPage]  = useState(1);
-  const [activeTab, setActiveTab] = useState<"community" | "portfolio">("community");
+  const [activeTab, setActiveTab] = useState<"community" | "portfolio" | "tastes">("community");
   const [sheetItem, setSheetItem] = useState<FeedItem | null>(null);
   const [postTypeFilter, setPostTypeFilter] = useState<string>("all");
   const [filterDropdownOpen, setFilterDropdownOpen] = useState(false);
@@ -440,6 +538,13 @@ export default function MemberProfileScreen() {
         setPinnedPosts(d?.pinned_posts_data ?? []);
       }).catch(() => {});
   }, [profile, activeTab]);
+
+  useEffect(() => {
+    if (!profile || activeTab !== "tastes" || tastes !== null) return;
+    api.get<TastesData>(`${MOBILE_API}/user/tastes?user_id=${profile.id}&per_type=20`)
+      .then((d) => setTastes(d ?? { books: [], music: [], film: [], food: [], places: [] }))
+      .catch(() => setTastes({ books: [], music: [], film: [], food: [], places: [] }));
+  }, [profile, activeTab, tastes]);
 
   const togglePin = async (post: CommunityPost, pinned: boolean) => {
     try {
@@ -632,10 +737,10 @@ export default function MemberProfileScreen() {
           )}
 
           <View style={styles.tabBar}>
-            {(["community", "portfolio"] as const).map((t) => (
+            {(["community", "portfolio", "tastes"] as const).map((t) => (
               <TouchableOpacity key={t} style={[styles.tab, activeTab === t && styles.tabActive]} onPress={() => { setActiveTab(t); setPostTypeFilter("all"); }}>
                 <Text style={[styles.tabText, activeTab === t && styles.tabTextActive]}>
-                  {t === "community" ? "Community Activity" : "Portfolio"}
+                  {t === "community" ? "Activity" : t === "portfolio" ? "Portfolio" : "Tastes"}
                 </Text>
               </TouchableOpacity>
             ))}
@@ -716,7 +821,7 @@ export default function MemberProfileScreen() {
                   </Text>
                 )}
               </>
-            ) : (
+            ) : activeTab === "portfolio" ? (
               <PortfolioGrid
                 items={portfolio}
                 pinnedPosts={pinnedPosts}
@@ -727,6 +832,8 @@ export default function MemberProfileScreen() {
                 onUnpin={(post) => togglePin(post, false)}
                 onAdd={() => nav.navigate("NewPortfolioItem" as any)}
               />
+            ) : (
+              <TastesGrid data={tastes} styles={styles} c={c} />
             )}
           </View>
         </View>
@@ -951,5 +1058,56 @@ function createStyles(c: ColorPalette) {
       justifyContent: "center", alignItems: "center", gap: 6,
     },
     portfolioAddText: { fontFamily: fonts.sans, fontSize: 12, color: c.mute },
+
+    // ── Tastes tab ────────────────────────────────────────────────────────────
+    tastesRoot: {
+      width: "100%", gap: 24,
+    },
+    tastesSection: {
+      width: "100%",
+    },
+    tastesSectionHeader: {
+      flexDirection: "row", alignItems: "center", justifyContent: "space-between",
+      marginBottom: 10, paddingHorizontal: 0,
+    },
+    tastesSectionTitle: {
+      fontFamily: fonts.sansBold, fontSize: 11, color: c.ink,
+      letterSpacing: 0.12, textTransform: "uppercase" as const,
+    },
+    tastesSectionCount: {
+      fontFamily: fonts.mono, fontSize: 10, color: c.mute,
+    },
+    tastesRow: {
+      paddingRight: 16, gap: 10, flexDirection: "row",
+    },
+    tasteCard: {
+      width: 110, flexShrink: 0,
+    },
+    tasteCover: {
+      width: 110, height: 110, borderRadius: radius.lg,
+      backgroundColor: c.paperDeep, marginBottom: 6,
+      overflow: "hidden", position: "relative",
+    },
+    tasteCoverPlaceholder: {
+      backgroundColor: c.paperDeep,
+    },
+    tasteStatusBadge: {
+      position: "absolute", bottom: 0, left: 0, right: 0,
+      backgroundColor: "rgba(243,236,224,0.88)", paddingVertical: 3, paddingHorizontal: 4,
+    },
+    tasteStatusText: {
+      fontFamily: fonts.sansBold, fontSize: 7, color: c.ochre,
+      letterSpacing: 0.1, textTransform: "uppercase" as const, textAlign: "center",
+    },
+    tasteTitle: {
+      fontFamily: fonts.serif, fontSize: 12, color: c.ink,
+      lineHeight: 16, marginBottom: 1,
+    },
+    tasteCreator: {
+      fontFamily: fonts.mono, fontSize: 9, color: c.mute,
+    },
+    tasteStars: {
+      flexDirection: "row", gap: 1, marginTop: 2,
+    },
   });
 }
