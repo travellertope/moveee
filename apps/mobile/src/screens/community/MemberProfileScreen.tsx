@@ -121,7 +121,7 @@ function mapPostToFeedItem(post: CommunityPost, profile: PublicProfile): FeedIte
     bookRatingCharacters: post.book_rating_characters || undefined,
     bookRatingPacing: post.book_rating_pacing || undefined,
     bookFavQuote: post.book_fav_quote || "",
-    bookRecommend: !!post.book_recommend,
+    bookRecommend: post.book_recommend == null || post.book_recommend === "" ? undefined : !!post.book_recommend,
     bookGenres: post.book_genres || [],
     bookCoverUrl: post.book_cover_url || undefined,
     // Music review fields
@@ -133,7 +133,7 @@ function mapPostToFeedItem(post: CommunityPost, profile: PublicProfile): FeedIte
     musicRatingReplay: post.music_rating_replay || undefined,
     musicRatingVibe: post.music_rating_vibe || undefined,
     musicFavLyric: post.music_fav_lyric || "",
-    musicRecommend: !!post.music_recommend,
+    musicRecommend: post.music_recommend == null || post.music_recommend === "" ? undefined : !!post.music_recommend,
     musicGenres: post.music_genres || [],
     musicPreviewUrl: post.music_preview_url || undefined,
     musicCoverUrl: post.music_cover_url || undefined,
@@ -146,7 +146,7 @@ function mapPostToFeedItem(post: CommunityPost, profile: PublicProfile): FeedIte
     filmRatingVisuals: post.film_rating_visuals || undefined,
     filmRatingPacing: post.film_rating_pacing || undefined,
     filmFavLine: post.film_fav_line || "",
-    filmRecommend: !!post.film_recommend,
+    filmRecommend: post.film_recommend == null || post.film_recommend === "" ? undefined : !!post.film_recommend,
     filmGenres: post.film_genres || [],
     filmCoverUrl: post.film_cover_url || undefined,
     // Quote fields
