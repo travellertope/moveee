@@ -371,11 +371,8 @@ export default function NewPostScreen() {
   // Hidden Gem extras
   const [hiddenGemPlaceName, setHiddenGemPlaceName] = useState("");
   const [hiddenGemLocation, setHiddenGemLocation] = useState("");
-  const [hiddenGemPriceRange, setHiddenGemPriceRange] = useState("");
-  const [hiddenGemOpeningHours, setHiddenGemOpeningHours] = useState("");
 
   // Food Review extras
-  const [foodPriceRange, setFoodPriceRange] = useState("");
 
   // Creative Showcase extras
   const [showcaseTitle, setShowcaseTitle] = useState("");
@@ -787,8 +784,6 @@ const uploadImages = async (): Promise<string[]> => {
         body.linked_directory_id = linkedEntry?.id;
         body.place_name          = hiddenGemPlaceName.trim() || undefined;
         body.place_location      = hiddenGemLocation.trim() || undefined;
-        body.price_range         = hiddenGemPriceRange || undefined;
-        body.opening_hours       = hiddenGemOpeningHours.trim() || undefined;
       }
       // What are you writing about? — optional directory link on Update
       // (July 2026, folded in from the removed Cultural Take template).
@@ -802,7 +797,6 @@ const uploadImages = async (): Promise<string[]> => {
         body.food_rating_value   = foodRatings.value;
         body.food_rating_vibe    = foodRatings.vibe;
         body.linked_directory_id = foodEntry?.id;
-        body.price_range         = foodPriceRange || undefined;
       }
       if (template === "project") {
         body.showcase_title      = showcaseTitle.trim();
@@ -1182,14 +1176,6 @@ const uploadImages = async (): Promise<string[]> => {
               <StarRating value={starRating} onChange={setStarRating} />
             </View>
           </View>
-          <View style={styles.fieldGroup}>
-            <Text style={styles.fieldLabel}>Price range (optional)</Text>
-            {renderPriceChips(PRICE_RANGES_NGN, hiddenGemPriceRange, setHiddenGemPriceRange)}
-          </View>
-          <View style={styles.fieldGroup}>
-            <Text style={styles.fieldLabel}>Opening hours (optional)</Text>
-            {renderPrefixedInput("🕐", hiddenGemOpeningHours, setHiddenGemOpeningHours, "e.g. Mon–Sat 10am–10pm")}
-          </View>
         </>
       )}
       {showSection("photos") && (
@@ -1239,10 +1225,6 @@ const uploadImages = async (): Promise<string[]> => {
               maxLength={tmpl.maxText + 50}
               textAlignVertical="top"
             />
-          </View>
-          <View style={styles.fieldGroup}>
-            <Text style={styles.fieldLabel}>Price range (optional)</Text>
-            {renderPriceChips(PRICE_RANGES_NGN, foodPriceRange, setFoodPriceRange)}
           </View>
         </>
       )}

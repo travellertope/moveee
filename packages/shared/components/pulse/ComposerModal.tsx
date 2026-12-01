@@ -325,11 +325,8 @@ export default function ComposerModal({ open, onClose, onSuccess, initialTab = "
 
   // Food review additions
   const [foodRatings, setFoodRatings] = useState<Record<string, number>>({ taste: 0, value: 0, vibe: 0 });
-  const [foodPriceRange, setFoodPriceRange] = useState("");
 
-  // Place review additions
-  const [placePriceRange, setPlacePriceRange] = useState("");
-  const [openingHours, setOpeningHours] = useState("");
+  // Place review additions — price range and opening hours removed
 
   // Shared
   const [categories, setCategories]       = useState<string[]>([]);
@@ -703,10 +700,7 @@ export default function ComposerModal({ open, onClose, onSuccess, initialTab = "
             if (foodRatings.taste) payload.food_rating_taste = foodRatings.taste;
             if (foodRatings.value) payload.food_rating_value = foodRatings.value;
             if (foodRatings.vibe)  payload.food_rating_vibe  = foodRatings.vibe;
-            if (foodPriceRange) payload.price_range = foodPriceRange;
           } else if (revSubtype === "place") {
-            if (placePriceRange) payload.price_range = placePriceRange;
-            if (openingHours.trim()) payload.opening_hours = openingHours.trim();
           }
           payload.star_rating = revRating;
           const uploaded = gallery.filter(g => g.serverUrl).map(g => g.serverUrl!);
@@ -1060,47 +1054,6 @@ export default function ComposerModal({ open, onClose, onSuccess, initialTab = "
                     </div>
                   )}
 
-                  {/* Food extras */}
-                  {revSubtype === "food" && (
-                    <div className="cm-field">
-                      <label className="cm-label">Price range <span className="cm-label-opt">(optional)</span></label>
-                      <div className="cm-review-pills">
-                        {PRICE_RANGES.map(p => (
-                          <button
-                            key={p}
-                            type="button"
-                            className={`cm-pill cm-pill--flush${foodPriceRange === p ? " cm-pill--active" : ""}`}
-                            onClick={() => setFoodPriceRange(foodPriceRange === p ? "" : p)}
-                          >{p}</button>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-                  {revSubtype === "place" && (
-                    <>
-                      <div className="cm-field">
-                        <label className="cm-label">Price range <span className="cm-label-opt">(optional)</span></label>
-                        <div className="cm-review-pills">
-                          {PRICE_RANGES.map(p => (
-                            <button
-                              key={p}
-                              type="button"
-                              className={`cm-pill cm-pill--flush${placePriceRange === p ? " cm-pill--active" : ""}`}
-                              onClick={() => setPlacePriceRange(placePriceRange === p ? "" : p)}
-                            >{p}</button>
-                          ))}
-                        </div>
-                      </div>
-                      <div className="cm-field">
-                        <input
-                          className="cm-input"
-                          placeholder="e.g. Mon–Fri 9am–6pm…"
-                          value={openingHours}
-                          onChange={e => setOpeningHours(e.target.value)}
-                        />
-                      </div>
-                    </>
-                  )}
 
                   {/* Overall star rating — place only; food/music/book/film use breakdown auto-calc */}
                   {revSubtype === "place" && (
