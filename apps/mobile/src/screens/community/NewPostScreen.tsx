@@ -56,22 +56,22 @@ const TEMPLATES: TemplateMeta[] = [
   },
   {
     id: "food-review", minText: 50, maxText: 500,
-    placeholder: "What did you eat and what did you think?",
+    placeholder: "Review: What did you eat and what did you think?",
     showPhoto: true, showAt: false, showLocation: false, multiPhoto: true,
   },
   {
     id: "book-review", minText: 50, maxText: 800,
-    placeholder: "What did you think of the book? Who would love it?",
+    placeholder: "Review: What did you think of the book? Who would love it?",
     showPhoto: false, showAt: false, showLocation: false, multiPhoto: false,
   },
   {
     id: "music-review", minText: 50, maxText: 800,
-    placeholder: "What did you think? Standout tracks?",
+    placeholder: "Review: What did you think? Standout tracks?",
     showPhoto: false, showAt: false, showLocation: false, multiPhoto: false,
   },
   {
     id: "film-review", minText: 50, maxText: 800,
-    placeholder: "What did you think? Any standout scenes?",
+    placeholder: "Review: What did you think? Any standout scenes?",
     showPhoto: false, showAt: false, showLocation: false, multiPhoto: false,
   },
   {
@@ -1164,7 +1164,7 @@ const uploadImages = async (): Promise<string[]> => {
               value={text}
               onChangeText={handleTextChange}
               multiline
-              placeholder="Tell people why this place is special…"
+              placeholder="Review: Tell people why this place is special…"
               placeholderTextColor={c.ghost}
               maxLength={tmpl.maxText + 50}
               textAlignVertical="top"
@@ -1220,7 +1220,7 @@ const uploadImages = async (): Promise<string[]> => {
               value={text}
               onChangeText={handleTextChange}
               multiline
-              placeholder="What did you eat and what did you think?"
+              placeholder="Review: What did you eat and what did you think?"
               placeholderTextColor={c.ghost}
               maxLength={tmpl.maxText + 50}
               textAlignVertical="top"
@@ -1440,7 +1440,7 @@ const uploadImages = async (): Promise<string[]> => {
               value={text}
               onChangeText={handleTextChange}
               multiline
-              placeholder="What did you think? Who would love it?"
+              placeholder="Review: What did you think? Who would love it?"
               placeholderTextColor={c.ghost}
               maxLength={tmpl.maxText + 50}
               textAlignVertical="top"
@@ -1540,7 +1540,7 @@ const uploadImages = async (): Promise<string[]> => {
             value={text}
             onChangeText={handleTextChange}
             multiline
-            placeholder="What did you think? Standout tracks?"
+            placeholder="Review: What did you think? Standout tracks?"
             placeholderTextColor={c.ghost}
             maxLength={tmpl.maxText + 50}
             textAlignVertical="top"
@@ -1638,7 +1638,7 @@ const uploadImages = async (): Promise<string[]> => {
             value={text}
             onChangeText={handleTextChange}
             multiline
-            placeholder="What did you think? Any standout scenes?"
+            placeholder="Review: What did you think? Any standout scenes?"
             placeholderTextColor={c.ghost}
             maxLength={tmpl.maxText + 50}
             textAlignVertical="top"

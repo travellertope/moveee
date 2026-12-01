@@ -1078,7 +1078,7 @@ export default function ComposerModal({ open, onClose, onSuccess, initialTab = "
                     <textarea
                       className="cm-textarea"
                       placeholder={
-                        ({ place: "What makes it worth visiting?", food: "What makes it worth visiting?", music: "What does this make you feel?", book: "What stayed with you?", film: "What made it memorable?" } as Record<ReviewSubtype, string>)[revSubtype]
+                        ({ place: "Review: What makes it worth visiting?", food: "Review: What makes it worth visiting?", music: "Review: What does this make you feel?", book: "Review: What stayed with you?", film: "Review: What made it memorable?" } as Record<ReviewSubtype, string>)[revSubtype]
                       }
                       value={revContent}
                       onChange={e => setRevContent(e.target.value)}
