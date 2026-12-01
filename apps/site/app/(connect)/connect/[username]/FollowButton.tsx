@@ -34,13 +34,7 @@ export default function FollowButton({ username, initialFollowersCount }: Props)
       .finally(() => setReady(true));
   }, [username, status, isSelf]);
 
-  if (status === "unauthenticated" || isSelf) {
-    return (
-      <span className="prf-followers-count">
-        <strong>{followersCount.toLocaleString()}</strong> followers
-      </span>
-    );
-  }
+  if (status === "unauthenticated" || isSelf) return null;
 
   async function toggleFollow() {
     if (loading || !ready) return;
@@ -78,18 +72,27 @@ export default function FollowButton({ username, initialFollowersCount }: Props)
       <button
         onClick={toggleFollow}
         disabled={loading || !ready}
-        className={`prf-share-btn${isFollowing ? " prf-follow-btn--active" : ""}`}
+        className={`prf-follow-pill${isFollowing ? " prf-follow-pill--active" : ""}`}
       >
-        {isFollowing ? "✓ Following" : "Follow"}
+        {isFollowing && (
+          <svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <polyline points="2 6 5 9 10 3" />
+          </svg>
+        )}
+        {isFollowing ? "Following" : "Follow"}
       </button>
-      <span className="prf-followers-count">
-        <strong>{followersCount.toLocaleString()}</strong> followers
-      </span>
       {isFollowing && (
-        <label className="prf-notify-toggle">
-          <input type="checkbox" checked={notifyPosts} onChange={toggleNotify} />
-          Notify me when they post
-        </label>
+        <button
+          onClick={toggleNotify}
+          className={`prf-icon-btn${notifyPosts ? " prf-icon-btn--active" : ""}`}
+          aria-label={notifyPosts ? "Turn off post notifications" : "Get notified when they post"}
+          title={notifyPosts ? "Notifications on" : "Notifications off"}
+        >
+          <svg width="13" height="13" viewBox="0 0 24 24" fill={notifyPosts ? "currentColor" : "none"} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+            <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+          </svg>
+        </button>
       )}
     </div>
   );

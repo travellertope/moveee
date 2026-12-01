@@ -11,6 +11,7 @@ interface TasteItem {
   cover_url: string;
   rating: number;
   shelf_status: string;
+  link?: string;
 }
 
 interface TastesData {
@@ -63,7 +64,7 @@ function StarRow({ rating }: { rating: number }) {
 function TasteCard({ item, section }: { item: TasteItem; section: string }) {
   const meta = SECTION_META[section];
   const statusColor = SHELF_STATUS_COLORS[item.shelf_status] ?? "var(--mute)";
-  const href = `/community/${item.slug}`;
+  const href = item.link ?? `/community/${item.slug}`;
 
   return (
     <a href={href} className="tst-card" aria-label={`${item.title}${item.creator ? ` ${meta.creatorLabel} ${item.creator}` : ""}`}>

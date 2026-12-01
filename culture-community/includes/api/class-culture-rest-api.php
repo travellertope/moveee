@@ -7308,6 +7308,119 @@ class Culture_REST_API {
             $counts[ $key ]++;
         }
 
+        // 4. Augment with Reading Tracker shelf entries (read + currently_reading).
+        // These are stored in wp_culture_reading_shelf referencing culture_directory posts
+        // and are completely separate from community post-based reviews above.
+        $shelf_table = $wpdb->prefix . 'culture_reading_shelf';
+        $shelf_rows  = $wpdb->get_results( $wpdb->prepare(
+            "SELECT s.directory_id, s.status, s.rating FROM {$shelf_table} s
+             WHERE s.user_id = %d AND s.status IN ('read','currently_reading')
+             ORDER BY s.finished_at DESC, s.updated_at DESC",
+            $user_id
+        ), ARRAY_A );
+
+        if ( ! empty( $shelf_rows ) ) {
+            $dir_ids    = array_unique( array_map( function( $r ) { return (int) $r['directory_id']; }, $shelf_rows ) );
+            $dir_ids_in = implode( ',', array_map( 'intval', $dir_ids ) );
+
+            // Fetch directory posts
+            // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
+            $dir_posts = $wpdb->get_results(
+                "SELECT p.ID, p.post_title, p.post_name FROM {$wpdb->posts} p
+                 WHERE p.ID IN ({$dir_ids_in}) AND p.post_type = 'culture_directory' AND p.post_status = 'publish'",
+                ARRAY_A
+            );
+            $dir_by_id = array();
+            foreach ( $dir_posts as $dp ) {
+                $dir_by_id[ (int) $dp['ID'] ] = $dp;
+            }
+
+            // Fetch dir types (taxonomy)
+            // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
+            $type_rows = $wpdb->get_results(
+                "SELECT tr.object_id, t.slug FROM {$wpdb->term_relationships} tr
+                 INNER JOIN {$wpdb->term_taxonomy} tt ON tt.term_taxonomy_id = tr.term_taxonomy_id AND tt.taxonomy = 'culture_dir_type'
+                 INNER JOIN {$wpdb->terms} t ON t.term_id = tt.term_id
+                 WHERE tr.object_id IN ({$dir_ids_in})",
+                ARRAY_A
+            );
+            $dir_type_map = array();
+            foreach ( $type_rows as $tr ) {
+                $obj_id = (int) $tr['object_id'];
+                if ( ! isset( $dir_type_map[ $obj_id ] ) ) {
+                    $dir_type_map[ $obj_id ] = $tr['slug'];
+                }
+            }
+
+            // Fetch cover + creator meta in one query
+            // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
+            $dir_meta_rows = $wpdb->get_results(
+                "SELECT post_id, meta_key, meta_value FROM {$wpdb->postmeta}
+                 WHERE post_id IN ({$dir_ids_in}) AND meta_key IN ('_external_cover_url','_about_fields')",
+                ARRAY_A
+            );
+            $dir_meta = array();
+            foreach ( $dir_meta_rows as $dm ) {
+                $dir_meta[ (int) $dm['post_id'] ][ $dm['meta_key'] ] = $dm['meta_value'];
+            }
+
+            $dir_type_to_medium = array(
+                'book'        => 'book',
+                'film'        => 'film',
+                'tv-series'   => 'film',
+                'album'       => 'music',
+                'food'        => 'food',
+                'recipe'      => 'food',
+                'place'       => 'place',
+                'restaurant'  => 'place',
+                'event-venue' => 'place',
+            );
+            $medium_to_key = array( 'book' => 'books', 'film' => 'film', 'music' => 'music', 'food' => 'food', 'place' => 'places' );
+            $status_labels = array(
+                'read'              => array( 'book' => 'Finished', 'film' => 'Watched', 'music' => 'Listened', 'food' => 'Tried', 'place' => 'Been' ),
+                'currently_reading' => array( 'book' => 'Reading', 'film' => 'Watching', 'music' => 'Listening', 'food' => 'Trying', 'place' => 'Going' ),
+            );
+
+            foreach ( $shelf_rows as $sr ) {
+                $dir_id = (int) $sr['directory_id'];
+                if ( ! isset( $dir_by_id[ $dir_id ] ) ) continue;
+
+                $type_slug = $dir_type_map[ $dir_id ] ?? null;
+                $medium    = $type_slug ? ( $dir_type_to_medium[ $type_slug ] ?? null ) : null;
+                if ( ! $medium ) continue;
+
+                $key = $medium_to_key[ $medium ] ?? null;
+                if ( ! $key ) continue;
+                if ( $counts[ $key ] >= $per_type ) continue;
+
+                $dp    = $dir_by_id[ $dir_id ];
+                $m     = $dir_meta[ $dir_id ] ?? array();
+                $cover = $m['_external_cover_url'] ?? '';
+
+                $creator = '';
+                if ( ! empty( $m['_about_fields'] ) ) {
+                    $fields  = json_decode( $m['_about_fields'], true );
+                    $creator = ( is_array( $fields ) && ! empty( $fields[0]['value'] ) ) ? (string) $fields[0]['value'] : '';
+                }
+
+                $status_val   = $sr['status'];
+                $shelf_status = $status_labels[ $status_val ][ $medium ] ?? ucfirst( str_replace( '_', ' ', $status_val ) );
+
+                $result[ $key ][] = array(
+                    'id'           => $dir_id,
+                    'slug'         => $dp['post_name'],
+                    'date'         => '',
+                    'title'        => $dp['post_title'],
+                    'creator'      => $creator,
+                    'cover_url'    => $cover,
+                    'rating'       => (int) $sr['rating'],
+                    'shelf_status' => $shelf_status,
+                    'link'         => '/directory/' . $dp['post_name'],
+                );
+                $counts[ $key ]++;
+            }
+        }
+
         return rest_ensure_response( $result );
     }
 
