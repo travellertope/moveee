@@ -1145,7 +1145,7 @@ export default function ComposerModal({ open, onClose, onSuccess, initialTab = "
               <div className="cm-field">
                 <input
                   className="cm-input"
-                  placeholder="Ask the community something…"
+                  placeholder="Poll title"
                   value={pollQ}
                   onChange={e => setPollQ(e.target.value)}
                 />

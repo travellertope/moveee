@@ -81,7 +81,7 @@ const TEMPLATES: TemplateMeta[] = [
   },
   {
     id: "poll", minText: 10, maxText: 280,
-    placeholder: "Ask the community…",
+    placeholder: "Poll title",
     showPhoto: false, showAt: false, showLocation: false, multiPhoto: false,
   },
   {
@@ -1679,7 +1679,7 @@ const uploadImages = async (): Promise<string[]> => {
           value={text}
           onChangeText={handleTextChange}
           multiline
-          placeholder="Ask the community…"
+          placeholder="Poll title"
           placeholderTextColor={c.ghost}
           maxLength={tmpl.maxText + 50}
           textAlignVertical="top"
