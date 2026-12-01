@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react";
 import { useSession } from "next-auth/react";
 import "./HomepageHero.css";
 
-const FEED_URL = "https://themoveee.com/connect/feed";
+const FEED_URL = "https://themoveee.com/feed";
 
 export interface HeroSlide {
   image: string;

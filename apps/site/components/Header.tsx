@@ -409,9 +409,8 @@ const Header = () => {
 
         <div className="menu-overlay-body">
           <div className="menu-grid">
-            {/* Column 1 — nav */}
-            <div>
-              <p className="menu-col-label">Menu</p>
+            {/* Nav */}
+            <div className="menu-nav-col">
               <nav className="menu-nav-list">
                 <a href={CONNECT_URL}>Feed</a>
                 <Link href="/stoop" data-active={active("/stoop") || undefined}>Stoop</Link>
@@ -422,36 +421,8 @@ const Header = () => {
               </nav>
             </div>
 
-            {/* Column 2 — featured product */}
-            <div>
-              <p className="menu-col-label">From The Moveee Lifestyle</p>
-              {featuredLoading ? (
-                <div className="menu-feature-card menu-feature-card--loading" />
-              ) : featuredProduct ? (
-                <Link href={`/lifestyle/${featuredProduct.slug}`} className="menu-feature-card" onClick={() => setMenuOpen(false)}>
-                  <div className="menu-feature-photo">
-                    {featuredProduct.image && <img src={featuredProduct.image} alt={featuredProduct.name} />}
-                  </div>
-                  <p className="menu-feature-title">{featuredProduct.name}</p>
-                  {featuredProduct.price && (
-                    <div
-                      className="menu-feature-price"
-                      dangerouslySetInnerHTML={{ __html: featuredProduct.price }}
-                    />
-                  )}
-                  <span className="menu-feature-cta">Shop now →</span>
-                </Link>
-              ) : (
-                <Link href="/lifestyle" className="menu-feature-card menu-feature-card--fallback" onClick={() => setMenuOpen(false)}>
-                  <p className="menu-feature-title">Visit The Moveee Lifestyle</p>
-                  <span className="menu-feature-cta">Browse all products →</span>
-                </Link>
-              )}
-            </div>
-
-            {/* Column 3 — account */}
-            <div>
-              <p className="menu-col-label">Account</p>
+            {/* Account */}
+            <div className="menu-account-col">
               {status === "authenticated" && user ? (
                 <div className="menu-account-card">
                   <div className="menu-account-id">
@@ -495,6 +466,36 @@ const Header = () => {
                 </div>
               ) : (
                 <div className="menu-account-card menu-account-card--loading" />
+              )}
+            </div>
+
+            {/* Featured product — horizontal strip on mobile, vertical card on desktop */}
+            <div className="menu-feature-col">
+              {featuredLoading ? (
+                <div className="menu-feature-card menu-feature-card--loading" />
+              ) : featuredProduct ? (
+                <Link href={`/lifestyle/${featuredProduct.slug}`} className="menu-feature-card" onClick={() => setMenuOpen(false)}>
+                  <div className="menu-feature-photo">
+                    {featuredProduct.image && <img src={featuredProduct.image} alt={featuredProduct.name} />}
+                  </div>
+                  <div className="menu-feature-info">
+                    <p className="menu-feature-title">{featuredProduct.name}</p>
+                    {featuredProduct.price && (
+                      <div
+                        className="menu-feature-price"
+                        dangerouslySetInnerHTML={{ __html: featuredProduct.price }}
+                      />
+                    )}
+                  </div>
+                  <span className="menu-feature-cta">Shop →</span>
+                </Link>
+              ) : (
+                <Link href="/lifestyle" className="menu-feature-card menu-feature-card--fallback" onClick={() => setMenuOpen(false)}>
+                  <div className="menu-feature-info">
+                    <p className="menu-feature-title">Visit The Moveee Lifestyle</p>
+                  </div>
+                  <span className="menu-feature-cta">Browse →</span>
+                </Link>
               )}
             </div>
           </div>

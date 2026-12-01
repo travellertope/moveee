@@ -1,7 +1,6 @@
 import { ThemeProvider } from "@/context/ThemeContext";
 import ConnectHeader from "@/components/ConnectHeader";
 import TopBar from "@/components/TopBar";
-import BottomNav from "@/components/BottomNav";
 import GlobalAuthModal from "@/components/GlobalAuthModal";
 import PwaInstallPrompt from "@/components/PwaInstallPrompt";
 import PullToRefresh from "@/components/PullToRefresh";
@@ -25,7 +24,6 @@ export default function ConnectLayout({
             <main>{children}</main>
           </div>
         </div>
-        <BottomNav />
         <GlobalAuthModal />
         <PwaInstallPrompt />
         <PullToRefresh />

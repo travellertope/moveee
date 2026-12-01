@@ -107,7 +107,7 @@ export default function TopBar() {
 
             {status === "authenticated" && (
               <button type="button" className="tb-new-post-btn" onClick={() => setComposerOpen(true)}>
-                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true">
                   <path d="M12 5v14M5 12h14" />
                 </svg>
                 New Post

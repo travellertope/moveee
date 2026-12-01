@@ -325,7 +325,7 @@
   .tb-search        { display: none; }
   .tb-hamburger     { display: flex; }
   .tb-search-icon   { display: flex; }
-  .tb-new-post-btn  { display: none; }
+  .tb-new-post-btn  { display: none; } /* FAB handles mobile compose */
   .tb-inner         { gap: 6px; }
 }
 
