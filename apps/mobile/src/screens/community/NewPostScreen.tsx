@@ -1729,13 +1729,13 @@ const uploadImages = async (): Promise<string[]> => {
               style={styles.input}
               value={itineraryTitle}
               onChangeText={setItineraryTitle}
-              placeholder="e.g. A perfect weekend in Lagos"
+              placeholder="Trip title"
               placeholderTextColor={c.ghost}
             />
           </View>
           <View style={styles.fieldGroup}>
             <Text style={styles.fieldLabel}>City / Region</Text>
-            {renderPrefixedInput("📍", itineraryCity, setItineraryCity, "e.g. Lagos, London, Tokyo…")}
+            {renderPrefixedInput("📍", itineraryCity, setItineraryCity, "City or region")}
           </View>
         </>
       )}
@@ -1749,7 +1749,7 @@ const uploadImages = async (): Promise<string[]> => {
         <>
           <View style={styles.fieldGroup}>
             <Text style={styles.fieldLabel}>Estimated duration (optional)</Text>
-            {renderPrefixedInput("⏱", itineraryDuration, setItineraryDuration, "e.g. 2 days, 1 weekend")}
+            {renderPrefixedInput("⏱", itineraryDuration, setItineraryDuration, "How long?")}
           </View>
           <View style={styles.fieldGroup}>
             <Text style={styles.fieldLabel}>Budget level (optional)</Text>
@@ -1757,7 +1757,7 @@ const uploadImages = async (): Promise<string[]> => {
           </View>
           <View style={styles.fieldGroup}>
             <Text style={styles.fieldLabel}>Best time to visit (optional)</Text>
-            {renderPrefixedInput("☀️", itineraryBestTime, setItineraryBestTime, "e.g. April–October")}
+            {renderPrefixedInput("☀️", itineraryBestTime, setItineraryBestTime, "Best season or month")}
           </View>
           {renderDivider()}
           <InlinePhotosSection

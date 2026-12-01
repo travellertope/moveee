@@ -1295,7 +1295,7 @@ export default function ComposerModal({ open, onClose, onSuccess, initialTab = "
               <div className="cm-field">
                 <input
                   className="cm-input"
-                  placeholder="e.g. 48 Hours in Lagos"
+                  placeholder="Trip title"
                   value={iTitle}
                   onChange={e => setITitle(e.target.value)}
                 />
@@ -1303,7 +1303,7 @@ export default function ComposerModal({ open, onClose, onSuccess, initialTab = "
               <div className="cm-field">
                 <input
                   className="cm-input"
-                  placeholder="e.g. Lagos, Paris, New York…"
+                  placeholder="City or region"
                   value={iCity}
                   onChange={e => setICity(e.target.value)}
                 />
@@ -1347,7 +1347,7 @@ export default function ComposerModal({ open, onClose, onSuccess, initialTab = "
               <div className="cm-field">
                 <input
                   className="cm-input"
-                  placeholder="e.g. Spring, December, dry season…"
+                  placeholder="Best season or month"
                   value={iBestTime}
                   onChange={e => setIBestTime(e.target.value)}
                 />
