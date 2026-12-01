@@ -17,12 +17,21 @@
   margin-bottom: 14px;
 }
 .dd-rail-hdr h3 {
-  font-family: "Fraunces", serif;
-  font-weight: 600;
-  font-size: 19px;
+  font-family: "DM Sans", system-ui, sans-serif;
+  font-weight: 400;
+  font-size: 13px;
   margin: 0;
   color: var(--ink);
 }
+.dd-rail-hdr h3 strong {
+  font-weight: 700;
+  font-style: normal;
+  color: var(--ink);
+}
+
+/* ── Dark mode — same .cw-shell scope used by RecentlyReviewedRail ── */
+[data-theme="dark"] .cw-shell .dd-rail-hdr h3        { color: var(--paper); }
+[data-theme="dark"] .cw-shell .dd-rail-hdr h3 strong { color: var(--paper); }
 
 .dd-rail { display: flex; gap: 20px; overflow-x: auto; scrollbar-width: none; padding: 2px 2px 8px; }
 .dd-rail::-webkit-scrollbar { display: none; }

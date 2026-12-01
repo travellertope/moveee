@@ -76,8 +76,7 @@ export default function DirectoryDiscovery({ categories }: Props) {
           return (
             <div key={cat.key} className="dd-rail-group">
               <div className="dd-rail-hdr">
-                <h3>Recently Added {cat.label}</h3>
-                <Link href={`/discover?type=${cat.type}`} className="arc-viewall">See all {cat.label} ›</Link>
+                <h3>Recently Added <strong>{cat.label}</strong></h3>
               </div>
 
               <div className={`dd-rail dd-rail--${cat.key}`}>

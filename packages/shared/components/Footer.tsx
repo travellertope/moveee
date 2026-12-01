@@ -1,10 +1,12 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { EDITIONS } from "@/lib/editions";
 import SubscribeForm from "@/components/SubscribeForm";
+
+type ColKey = "explore" | "moveee" | "company";
 
 const EDITION_ORDER = ["global", "uk", "us", "africa"] as const;
 
@@ -27,6 +29,8 @@ const CONNECT_URL = "https://themoveee.com";
 // moved into the bottom utility row.
 const Footer = () => {
   const pathname = usePathname();
+  const [open, setOpen] = useState<Record<ColKey, boolean>>({ explore: false, moveee: false, company: false });
+  const toggle = (k: ColKey) => setOpen(prev => ({ ...prev, [k]: !prev[k] }));
 
   const pathSegments = pathname.split("/").filter(Boolean);
   const firstSeg = pathSegments[0];
@@ -79,8 +83,11 @@ const Footer = () => {
         </div>}
 
         <div className="mfoot-columns">
-          <div className="mfoot-column">
-            <span className="mfoot-column-label">Explore</span>
+          <div className="mfoot-column" data-open={open.explore || undefined}>
+            <button className="mfoot-column-label" onClick={() => toggle("explore")} aria-expanded={open.explore}>
+              Explore
+              <ColChevron />
+            </button>
             <ul>
               <li><Link href="/magazine">Magazine</Link></li>
               <li><Link href="/literary">The Moveee Literary</Link></li>
@@ -90,8 +97,11 @@ const Footer = () => {
               <li><Link href="/visuals">Visuals</Link></li>
             </ul>
           </div>
-          <div className="mfoot-column">
-            <span className="mfoot-column-label">Moveee</span>
+          <div className="mfoot-column" data-open={open.moveee || undefined}>
+            <button className="mfoot-column-label" onClick={() => toggle("moveee")} aria-expanded={open.moveee}>
+              Moveee
+              <ColChevron />
+            </button>
             <ul>
               <li><a href={`${CONNECT_URL}/feed`}>Feed</a></li>
               <li><a href={`${CONNECT_URL}/events`}>Happenings</a></li>
@@ -100,8 +110,11 @@ const Footer = () => {
               <li><Link href="/shop">Shop</Link></li>
             </ul>
           </div>
-          <div className="mfoot-column">
-            <span className="mfoot-column-label">Company</span>
+          <div className="mfoot-column" data-open={open.company || undefined}>
+            <button className="mfoot-column-label" onClick={() => toggle("company")} aria-expanded={open.company}>
+              Company
+              <ColChevron />
+            </button>
             <ul>
               <li><Link href="/contact">Contact</Link></li>
               <li><Link href="/privacy">Privacy Policy</Link></li>
@@ -129,5 +142,13 @@ const Footer = () => {
     </footer>
   );
 };
+
+function ColChevron() {
+  return (
+    <svg className="mfoot-col-chevron" width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+      <path d="M2 4l4 4 4-4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
 
 export default Footer;

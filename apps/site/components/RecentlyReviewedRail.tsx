@@ -76,9 +76,6 @@ export default function RecentlyReviewedRail({ type, entries }: Props) {
           <p className="rrr-hdr-title">
             Recently Reviewed <strong>{label}</strong>
           </p>
-          <Link href={`/discover?type=${viewType}`} className="rrr-viewall">
-            See all {label.toLowerCase()} ›
-          </Link>
         </div>
 
         <div className={`rrr-rail rrr-rail--${type}`}>

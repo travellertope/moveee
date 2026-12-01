@@ -155,6 +155,9 @@ interface Props {
   initialReview?: InitialReview;
   /** When set, opens the modal in edit mode pre-filled with this post's data. */
   editItem?: FeedItem;
+  /** Hide the type-switcher tab rail — use when the caller already chose the
+   * type via an external launcher (e.g. the Quick-Compose pill row). */
+  hideTabs?: boolean;
 }
 
 function averageRating(vals: Record<string, number>): number {
@@ -235,7 +238,7 @@ function MultiImageUpload({ gallery, onUpload, onRemove, max = 10 }: {
   );
 }
 
-export default function ComposerModal({ open, onClose, onSuccess, initialTab = "review", hubId, initialQuote, initialReview, editItem }: Props) {
+export default function ComposerModal({ open, onClose, onSuccess, initialTab = "review", hubId, initialQuote, initialReview, editItem, hideTabs }: Props) {
   const { data: session } = useSession();
   const [activeTab, setActiveTab] = useState<ComposerTab>(initialTab);
 
@@ -816,8 +819,8 @@ export default function ComposerModal({ open, onClose, onSuccess, initialTab = "
           <button type="button" className="cm-close" onClick={handleClose} aria-label="Close">✕</button>
         </div>
 
-        {/* Tab strip — hidden in edit mode */}
-        {!editItem && (
+        {/* Tab strip — hidden in edit mode and when caller supplies the type via launcher */}
+        {!editItem && !hideTabs && (
           <div className="cm-tabs" role="tablist">
             {TABS.map(tab => (
               <button

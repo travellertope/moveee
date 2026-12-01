@@ -8,10 +8,7 @@ import type { RecentlyReviewedByType } from "@/lib/fetchRecentlyReviewed";
 import HomepageHero, { type HeroSlide } from "@/components/HomepageHero";
 import RecentlyReviewedRail from "@/components/RecentlyReviewedRail";
 import FullBleedHero from "@/components/FullBleedHero";
-import HeroCarousel from "@/components/HeroCarousel";
 import DirectoryDiscovery from "@/components/DirectoryDiscovery";
-import JoinSection from "@/components/JoinSection";
-import KafartSection from "@/components/KafartSection";
 
 interface HomeSections {
   coverStory: any;
@@ -108,9 +105,6 @@ async function loadHomeSections(edition: EditionSlug): Promise<HomeSections> {
 export default async function HomepageView({ edition }: { edition: EditionSlug }) {
   const {
     coverStory,
-    carouselStories,
-    featureStory,
-    kafartStories,
     trendingCategories,
     recentlyReviewed,
   } = await loadHomeSections(edition);
@@ -135,20 +129,10 @@ export default async function HomepageView({ edition }: { edition: EditionSlug }
         </div>
       </section>
 
-      <section className="masthead" id="mainMasthead">
-        <div className="wrap">
-          <HeroCarousel stories={carouselStories} />
-        </div>
-      </section>
-
       {/* Recently reviewed rails — hidden automatically when empty */}
       <RecentlyReviewedRail type="film"  entries={recentlyReviewed.film} />
       <RecentlyReviewedRail type="music" entries={recentlyReviewed.music} />
       <RecentlyReviewedRail type="book"  entries={recentlyReviewed.book} />
-
-<KafartSection stories={kafartStories} />
-
-      <JoinSection edition={edition} featureStory={featureStory} />
     </div>
   );
 }
