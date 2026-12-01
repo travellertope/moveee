@@ -1798,7 +1798,26 @@ class Culture_Mobile_API {
         $tag     = $request->get_param( 'tag' ) ?: '';
         $tag     = in_array( $tag, self::SECTION_TAGS, true ) ? $tag : '';
 
-        if ( empty( trim( $content ) ) ) {
+        // Early shelf detection — determines whether this is a private shelf log
+        // (want-to-read / reading / want-to-listen / want-to-watch states that
+        // don't require a written review). Computed here so we can skip the
+        // empty-content guard below for these log-only submissions.
+        $early_template      = sanitize_key( $request->get_param( 'template_type' ) ?: 'post' );
+        $shelf_private       = false;
+        $shelf_private_params = array(
+            'book-review'  => array( 'book_status',       array( 'Want to Read', 'Reading' ) ),
+            'music-review' => array( 'music_shelf_status', array( 'Want to Listen' ) ),
+            'film-review'  => array( 'film_shelf_status',  array( 'Want to Watch' ) ),
+        );
+        if ( isset( $shelf_private_params[ $early_template ] ) ) {
+            list( $param, $private_states ) = $shelf_private_params[ $early_template ];
+            $shelf_val = $request->get_param( $param );
+            if ( $shelf_val && in_array( $shelf_val, $private_states, true ) ) {
+                $shelf_private = true;
+            }
+        }
+
+        if ( ! $shelf_private && empty( trim( $content ) ) ) {
             return new WP_Error( 'empty_content', 'Post content cannot be empty.', array( 'status' => 400 ) );
         }
 
@@ -1877,6 +1896,11 @@ class Culture_Mobile_API {
             if ( $rep >= 2500 ) $needs_review = false;
         }
         $status = $needs_review ? 'pending' : 'publish';
+        // Shelf-only log states always go private regardless of review queue —
+        // these are personal logs, not public community posts.
+        if ( $shelf_private ) {
+            $status = 'private';
+        }
 
         $post_id = wp_insert_post( array(
             'post_type'    => 'culture_post',
@@ -1912,7 +1936,7 @@ class Culture_Mobile_API {
         // Gallery images (all templates that support multi-photo, max 4).
         $gallery_raw = $request->get_param( 'gallery_images' );
         if ( is_array( $gallery_raw ) && count( $gallery_raw ) > 0 ) {
-            update_post_meta( $post_id, '_gallery_images', wp_json_encode( array_map( 'esc_url_raw', array_slice( $gallery_raw, 0, 4 ) ) ) );
+            update_post_meta( $post_id, '_gallery_images', wp_json_encode( array_map( 'esc_url_raw', array_slice( $gallery_raw, 0, 10 ) ) ) );
         }
 
         if ( $request->get_param( 'linked_directory_id' ) ) {
@@ -1972,17 +1996,31 @@ class Culture_Mobile_API {
             if ( in_array( $book_status, $allowed_statuses, true ) ) {
                 update_post_meta( $post_id, '_book_status', $book_status );
             }
-            update_post_meta( $post_id, '_book_overall_rating',    max( 1, min( 5, (int) $request->get_param( 'book_overall_rating' ) ) ) );
-            update_post_meta( $post_id, '_book_rating_writing',    max( 0, min( 5, (int) $request->get_param( 'book_rating_writing' ) ) ) );
-            update_post_meta( $post_id, '_book_rating_story',      max( 0, min( 5, (int) $request->get_param( 'book_rating_story' ) ) ) );
-            update_post_meta( $post_id, '_book_rating_characters', max( 0, min( 5, (int) $request->get_param( 'book_rating_characters' ) ) ) );
-            update_post_meta( $post_id, '_book_rating_pacing',     max( 0, min( 5, (int) $request->get_param( 'book_rating_pacing' ) ) ) );
-            if ( $request->get_param( 'book_fav_quote' ) ) {
-                update_post_meta( $post_id, '_book_fav_quote', sanitize_textarea_field( $request->get_param( 'book_fav_quote' ) ) );
+            if ( 'Finished' === $book_status ) {
+                update_post_meta( $post_id, '_book_overall_rating',    max( 1, min( 5, (int) $request->get_param( 'book_overall_rating' ) ) ) );
+                update_post_meta( $post_id, '_book_rating_writing',    max( 0, min( 5, (int) $request->get_param( 'book_rating_writing' ) ) ) );
+                update_post_meta( $post_id, '_book_rating_story',      max( 0, min( 5, (int) $request->get_param( 'book_rating_story' ) ) ) );
+                update_post_meta( $post_id, '_book_rating_characters', max( 0, min( 5, (int) $request->get_param( 'book_rating_characters' ) ) ) );
+                update_post_meta( $post_id, '_book_rating_pacing',     max( 0, min( 5, (int) $request->get_param( 'book_rating_pacing' ) ) ) );
+                if ( $request->get_param( 'book_fav_quote' ) ) {
+                    update_post_meta( $post_id, '_book_fav_quote', sanitize_textarea_field( $request->get_param( 'book_fav_quote' ) ) );
+                }
+                $book_recommend = $request->get_param( 'book_recommend' );
+                if ( $book_recommend !== null ) {
+                    update_post_meta( $post_id, '_book_recommend', (bool) $book_recommend ? '1' : '0' );
+                }
             }
-            $book_recommend = $request->get_param( 'book_recommend' );
-            if ( $book_recommend !== null ) {
-                update_post_meta( $post_id, '_book_recommend', (bool) $book_recommend ? '1' : '0' );
+            if ( 'Reading' === $book_status ) {
+                $progress_pages = $request->get_param( 'book_progress_pages' );
+                $progress_total = $request->get_param( 'book_progress_total' );
+                if ( $progress_pages !== null ) update_post_meta( $post_id, '_book_progress_pages', max( 0, (int) $progress_pages ) );
+                if ( $progress_total !== null ) update_post_meta( $post_id, '_book_progress_total', max( 0, (int) $progress_total ) );
+                if ( $request->get_param( 'book_reading_pace' ) ) {
+                    update_post_meta( $post_id, '_book_reading_pace', sanitize_text_field( $request->get_param( 'book_reading_pace' ) ) );
+                }
+                if ( $request->get_param( 'book_reading_mood' ) ) {
+                    update_post_meta( $post_id, '_book_reading_mood', sanitize_text_field( $request->get_param( 'book_reading_mood' ) ) );
+                }
             }
             $book_genres = $request->get_param( 'book_genres' );
             if ( is_array( $book_genres ) ) {
@@ -1999,17 +2037,24 @@ class Culture_Mobile_API {
                 update_post_meta( $post_id, '_music_title',  sanitize_text_field( $request->get_param( 'music_title' ) ) );
                 update_post_meta( $post_id, '_music_artist', sanitize_text_field( $request->get_param( 'music_artist' ) ?: '' ) );
             }
-            update_post_meta( $post_id, '_music_overall_rating',    max( 1, min( 5, (int) $request->get_param( 'music_overall_rating' ) ) ) );
-            update_post_meta( $post_id, '_music_rating_production', max( 0, min( 5, (int) $request->get_param( 'music_rating_production' ) ) ) );
-            update_post_meta( $post_id, '_music_rating_lyrics',     max( 0, min( 5, (int) $request->get_param( 'music_rating_lyrics' ) ) ) );
-            update_post_meta( $post_id, '_music_rating_replay',     max( 0, min( 5, (int) $request->get_param( 'music_rating_replay' ) ) ) );
-            update_post_meta( $post_id, '_music_rating_vibe',       max( 0, min( 5, (int) $request->get_param( 'music_rating_vibe' ) ) ) );
-            if ( $request->get_param( 'music_fav_lyric' ) ) {
-                update_post_meta( $post_id, '_music_fav_lyric', sanitize_textarea_field( $request->get_param( 'music_fav_lyric' ) ) );
+            $allowed_music_statuses = array( 'Listened', 'Want to Listen' );
+            $music_shelf_status     = $request->get_param( 'music_shelf_status' );
+            if ( in_array( $music_shelf_status, $allowed_music_statuses, true ) ) {
+                update_post_meta( $post_id, '_music_shelf_status', $music_shelf_status );
             }
-            $music_recommend = $request->get_param( 'music_recommend' );
-            if ( $music_recommend !== null ) {
-                update_post_meta( $post_id, '_music_recommend', (bool) $music_recommend ? '1' : '0' );
+            if ( 'Listened' === $music_shelf_status || ! $music_shelf_status ) {
+                update_post_meta( $post_id, '_music_overall_rating',    max( 1, min( 5, (int) $request->get_param( 'music_overall_rating' ) ) ) );
+                update_post_meta( $post_id, '_music_rating_production', max( 0, min( 5, (int) $request->get_param( 'music_rating_production' ) ) ) );
+                update_post_meta( $post_id, '_music_rating_lyrics',     max( 0, min( 5, (int) $request->get_param( 'music_rating_lyrics' ) ) ) );
+                update_post_meta( $post_id, '_music_rating_replay',     max( 0, min( 5, (int) $request->get_param( 'music_rating_replay' ) ) ) );
+                update_post_meta( $post_id, '_music_rating_vibe',       max( 0, min( 5, (int) $request->get_param( 'music_rating_vibe' ) ) ) );
+                if ( $request->get_param( 'music_fav_lyric' ) ) {
+                    update_post_meta( $post_id, '_music_fav_lyric', sanitize_textarea_field( $request->get_param( 'music_fav_lyric' ) ) );
+                }
+                $music_recommend = $request->get_param( 'music_recommend' );
+                if ( $music_recommend !== null ) {
+                    update_post_meta( $post_id, '_music_recommend', (bool) $music_recommend ? '1' : '0' );
+                }
             }
             $music_genres = $request->get_param( 'music_genres' );
             if ( is_array( $music_genres ) ) {
@@ -2029,17 +2074,24 @@ class Culture_Mobile_API {
                 update_post_meta( $post_id, '_film_title',    sanitize_text_field( $request->get_param( 'film_title' ) ) );
                 update_post_meta( $post_id, '_film_director', sanitize_text_field( $request->get_param( 'film_director' ) ?: '' ) );
             }
-            update_post_meta( $post_id, '_film_overall_rating', max( 1, min( 5, (int) $request->get_param( 'film_overall_rating' ) ) ) );
-            update_post_meta( $post_id, '_film_rating_story',   max( 0, min( 5, (int) $request->get_param( 'film_rating_story' ) ) ) );
-            update_post_meta( $post_id, '_film_rating_acting',  max( 0, min( 5, (int) $request->get_param( 'film_rating_acting' ) ) ) );
-            update_post_meta( $post_id, '_film_rating_visuals', max( 0, min( 5, (int) $request->get_param( 'film_rating_visuals' ) ) ) );
-            update_post_meta( $post_id, '_film_rating_pacing',  max( 0, min( 5, (int) $request->get_param( 'film_rating_pacing' ) ) ) );
-            if ( $request->get_param( 'film_fav_line' ) ) {
-                update_post_meta( $post_id, '_film_fav_line', sanitize_textarea_field( $request->get_param( 'film_fav_line' ) ) );
+            $allowed_film_statuses = array( 'Watched', 'Want to Watch' );
+            $film_shelf_status     = $request->get_param( 'film_shelf_status' );
+            if ( in_array( $film_shelf_status, $allowed_film_statuses, true ) ) {
+                update_post_meta( $post_id, '_film_shelf_status', $film_shelf_status );
             }
-            $film_recommend = $request->get_param( 'film_recommend' );
-            if ( $film_recommend !== null ) {
-                update_post_meta( $post_id, '_film_recommend', (bool) $film_recommend ? '1' : '0' );
+            if ( 'Watched' === $film_shelf_status || ! $film_shelf_status ) {
+                update_post_meta( $post_id, '_film_overall_rating', max( 1, min( 5, (int) $request->get_param( 'film_overall_rating' ) ) ) );
+                update_post_meta( $post_id, '_film_rating_story',   max( 0, min( 5, (int) $request->get_param( 'film_rating_story' ) ) ) );
+                update_post_meta( $post_id, '_film_rating_acting',  max( 0, min( 5, (int) $request->get_param( 'film_rating_acting' ) ) ) );
+                update_post_meta( $post_id, '_film_rating_visuals', max( 0, min( 5, (int) $request->get_param( 'film_rating_visuals' ) ) ) );
+                update_post_meta( $post_id, '_film_rating_pacing',  max( 0, min( 5, (int) $request->get_param( 'film_rating_pacing' ) ) ) );
+                if ( $request->get_param( 'film_fav_line' ) ) {
+                    update_post_meta( $post_id, '_film_fav_line', sanitize_textarea_field( $request->get_param( 'film_fav_line' ) ) );
+                }
+                $film_recommend = $request->get_param( 'film_recommend' );
+                if ( $film_recommend !== null ) {
+                    update_post_meta( $post_id, '_film_recommend', (bool) $film_recommend ? '1' : '0' );
+                }
             }
             $film_genres = $request->get_param( 'film_genres' );
             if ( is_array( $film_genres ) ) {
@@ -2173,7 +2225,7 @@ class Culture_Mobile_API {
             if ( $og_image ) update_post_meta( $post_id, 'community_og_image',       $og_image );
         }
 
-        if ( class_exists( 'Culture_Gamification' ) ) {
+        if ( ! $shelf_private && class_exists( 'Culture_Gamification' ) ) {
             // Hub posts award the same tier as an ordinary post, just under a
             // distinct action key so Hub-specific analytics can be pulled
             // later — not a separate incentive tier (docs/hubs-plan.md §6.1).

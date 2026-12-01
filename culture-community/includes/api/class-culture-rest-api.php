@@ -53,7 +53,10 @@ class Culture_REST_API {
      */
     public static function handle_community_post_created( $post, $request, $creating ) {
         if ( ! $creating ) return;
-        if ( 'publish' !== $post->post_status ) return;
+        // Allow private posts (shelf-log states: want-to-read, reading, want-to-listen, etc.)
+        // through for sync_post_side_effects — but skip gamification and notifications for them.
+        $is_shelf_log = ( 'private' === $post->post_status );
+        if ( 'publish' !== $post->post_status && ! $is_shelf_log ) return;
 
         // WP's native REST meta handler silently drops underscore-prefixed keys
         // in some server configurations even when show_in_rest + auth_callback
@@ -104,7 +107,10 @@ class Culture_REST_API {
 
         $hub_id = (int) get_post_meta( $post->ID, '_hub_id', true );
 
-        if ( class_exists( 'Culture_Gamification' ) ) {
+        // Gamification and social notifications are skipped for private shelf-log posts
+        // (want-to-read, reading, want-to-listen, want-to-watch) — these are personal
+        // logs, not public contributions. sync_post_side_effects() always runs.
+        if ( ! $is_shelf_log && class_exists( 'Culture_Gamification' ) ) {
             // Hub posts award the same tier as an ordinary post, just under a
             // distinct action key so Hub-specific analytics can be pulled
             // later — not a separate incentive tier (docs/hubs-plan.md §6.1).
@@ -116,7 +122,7 @@ class Culture_REST_API {
 
         // Extract @mentions from post content and notify mentioned users.
         $content = wp_strip_all_tags( $post->post_content );
-        if ( class_exists( 'Culture_Notifications' ) ) {
+        if ( ! $is_shelf_log && class_exists( 'Culture_Notifications' ) ) {
             $mention_matches = array();
             preg_match_all( '/@(\w+)/', $content, $mention_matches );
             $mentioned_usernames = array_unique( $mention_matches[1] );
@@ -141,12 +147,12 @@ class Culture_REST_API {
         }
 
         // Notify followers who opted in to be told when this author posts.
-        if ( class_exists( 'Culture_Follows' ) ) {
+        if ( ! $is_shelf_log && class_exists( 'Culture_Follows' ) ) {
             Culture_Follows::notify_followers_of_post( $author_id, $post->ID );
         }
 
         // Notify opted-in Hub followers of a new post (§6.3/§6.4).
-        if ( $hub_id && class_exists( 'Culture_Hubs' ) ) {
+        if ( ! $is_shelf_log && $hub_id && class_exists( 'Culture_Hubs' ) ) {
             Culture_Hubs::notify_followers_of_hub_post( $hub_id, $post->ID, $author_id );
         }
 
@@ -185,25 +191,48 @@ class Culture_REST_API {
             );
 
             if ( in_array( $template, $review_templates, true ) ) {
+                // Determine shelf DB status from stored meta (shelf-aware logging, December 2026).
+                // The meta key varies by template type; fall back to 'read' if not set.
+                $shelf_meta_map = array(
+                    'book-review'  => '_book_status',
+                    'music-review' => '_music_shelf_status',
+                    'film-review'  => '_film_shelf_status',
+                    'food-review'  => '_food_shelf_status',
+                    'hidden-gem'   => '_place_shelf_status',
+                );
+                $shelf_meta_key    = $shelf_meta_map[ $template ] ?? null;
+                $raw_shelf         = $shelf_meta_key ? get_post_meta( $post_id, $shelf_meta_key, true ) : null;
+                $private_states    = array( 'Want to Read', 'Want to Listen', 'Want to Watch', 'Want to Try', 'Want to Visit' );
+                $reading_states    = array( 'Reading' );
+
+                if ( $raw_shelf && in_array( $raw_shelf, $private_states, true ) ) {
+                    $shelf_db_status = 'want_to_read';
+                } elseif ( $raw_shelf && in_array( $raw_shelf, $reading_states, true ) ) {
+                    $shelf_db_status = 'currently_reading';
+                } else {
+                    $shelf_db_status = 'read';
+                }
+
                 $rating = null;
-                if ( isset( $rating_meta[ $template ] ) ) {
+                if ( 'read' === $shelf_db_status && isset( $rating_meta[ $template ] ) ) {
                     $r = (int) get_post_meta( $post_id, $rating_meta[ $template ], true );
                     if ( $r >= 1 && $r <= 5 ) {
                         $rating = $r;
                     }
                 }
-                Culture_Reading_Tracker::set_shelf_status( $author_id, $directory_id, 'read', $rating );
+                Culture_Reading_Tracker::set_shelf_status( $author_id, $directory_id, $shelf_db_status, $rating );
 
             } elseif ( 'post' === $template ) {
-                // Plain update linked to an item — advance to currently_reading,
-                // but never downgrade a row already at "read".
+                // Plain update linked to an item — advance to currently_reading only
+                // when no shelf entry exists yet. Never downgrade from 'read' or
+                // 'want_to_read' (the user might not be reading yet).
                 global $wpdb;
                 $existing_status = $wpdb->get_var( $wpdb->prepare(
                     "SELECT status FROM {$wpdb->prefix}culture_reading_shelf
                      WHERE user_id = %d AND directory_id = %d",
                     $author_id, $directory_id
                 ) );
-                if ( 'read' !== $existing_status ) {
+                if ( ! $existing_status ) {
                     Culture_Reading_Tracker::set_shelf_status( $author_id, $directory_id, 'currently_reading' );
                 }
             }
