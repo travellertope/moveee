@@ -30,11 +30,11 @@ const REVIEW_TEMPLATE: Record<ReviewSubtype, string> = {
 
 const CATEGORIES = ["Music", "Fashion", "Art", "Film", "Food", "Sport", "Travel", "Ideas", "Literature", "Design", "Tech"];
 
-const QUOTE_TYPES = ["Person", "Book", "Film", "Speech", "Song"];
+const QUOTE_TYPES = ["Public Figure", "Literature", "Film", "Speech", "Lyrics"];
 const QUOTE_SOURCE_TYPES: Record<string, { type: string; label: string; about: string; external?: "google_books" | "spotify" | "tmdb" }> = {
-  Book: { type: "book", label: "Which book?", about: "Author", external: "google_books" },
+  Literature: { type: "book", label: "Which book?", about: "Author", external: "google_books" },
   Film: { type: "film", label: "Which film?", about: "Director", external: "tmdb" },
-  Song: { type: "album", label: "Which song or album?", about: "Artist", external: "spotify" },
+  Lyrics: { type: "album", label: "Which song or album?", about: "Artist", external: "spotify" },
 };
 
 const EVENT_CATEGORIES = ["Art", "Music", "Fashion", "Food", "Film", "Literature", "Sport", "Design", "Tech", "Talk", "Workshop", "Community"];
@@ -1265,7 +1265,7 @@ export default function ComposerModal({ open, onClose, onSuccess, initialTab = "
                     externalSource={QUOTE_SOURCE_TYPES[qType].external}
                   />
                 </div>
-              ) : qType !== "Person" ? (
+              ) : qType !== "Public Figure" ? (
                 <div className="cm-field">
                   <input
                     className="cm-input"

@@ -158,7 +158,7 @@ const MUSIC_RATING_LABELS: Record<"production" | "lyrics" | "replay" | "vibe", s
   replay: "Replay Value",
   vibe: "Vibe",
 };
-const QUOTE_TYPES = ["Person", "Book", "Film", "Speech", "Song"];
+const QUOTE_TYPES = ["Public Figure", "Literature", "Film", "Speech", "Lyrics"];
 
 /**
  * Quote type -> the culture_dir_type its *source* resolves to, plus the
@@ -175,9 +175,9 @@ const QUOTE_SOURCE_TYPES: Record<
   string,
   { type: string; label: string; about: string; external?: "google_books" | "spotify" | "tmdb" }
 > = {
-  Book: { type: "book", label: "Which book?", about: "Author", external: "google_books" },
+  Literature: { type: "book", label: "Which book?", about: "Author", external: "google_books" },
   Film: { type: "film", label: "Which film?", about: "Director", external: "tmdb" },
-  Song: { type: "album", label: "Which song or album?", about: "Artist", external: "spotify" },
+  Lyrics: { type: "album", label: "Which song or album?", about: "Artist", external: "spotify" },
 };
 
 // Templates with forms long enough to overwhelm in one scroll get broken
@@ -2041,7 +2041,7 @@ const uploadImages = async (): Promise<string[]> => {
             externalSource={QUOTE_SOURCE_TYPES[quoteType].external}
           />
         </View>
-      ) : quoteType !== "Person" ? (
+      ) : quoteType !== "Public Figure" ? (
         <View style={styles.fieldGroup}>
           <Text style={styles.fieldLabel}>Source (optional)</Text>
           <TextInput
