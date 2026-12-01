@@ -138,6 +138,7 @@ export default function ComposeFAB() {
         open={composerOpen}
         onClose={() => setComposerOpen(false)}
         initialTab={activeTab}
+        hideTabs
       />
     </>
   );
