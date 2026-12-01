@@ -29,6 +29,10 @@
   color: var(--ink);
 }
 
+/* ── Dark mode — same .cw-shell scope used by RecentlyReviewedRail ── */
+[data-theme="dark"] .cw-shell .dd-rail-hdr h3        { color: var(--paper); }
+[data-theme="dark"] .cw-shell .dd-rail-hdr h3 strong { color: var(--paper); }
+
 .dd-rail { display: flex; gap: 20px; overflow-x: auto; scrollbar-width: none; padding: 2px 2px 8px; }
 .dd-rail::-webkit-scrollbar { display: none; }
 
