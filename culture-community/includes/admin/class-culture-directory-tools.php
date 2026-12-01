@@ -403,11 +403,20 @@ class Culture_Directory_Tools {
 			wp_send_json_error( array( 'message' => 'No titles provided.' ) );
 		}
 
-		$titles = array_slice( $titles, 0, 50 ); // hard cap per request
+		$titles       = array_slice( $titles, 0, 50 ); // hard cap per request
+		$skip_existing = ! empty( $_POST['skip_existing'] );
 
 		// Pre-filter: skip titles that already exist for this entry_type so retries
 		// fast-path past already-imported batches without hitting Wikipedia's API.
+		// Only runs when the admin checks "Skip already-imported entries".
 		global $wpdb;
+		if ( ! $skip_existing ) {
+			// Skip-existing is off — process all titles (existing entries will be
+			// re-fetched from Wikipedia and their fields updated via save_infobox_to_acf).
+			$seeded  = 0;
+			$skipped = 0;
+			$results = array();
+		} else {
 		$placeholders    = implode( ',', array_fill( 0, count( $titles ), '%s' ) );
 		$query_args      = array_merge( $titles, array( $entry_type ) );
 		$existing_titles = $wpdb->get_col( $wpdb->prepare(
@@ -451,6 +460,7 @@ class Culture_Directory_Tools {
 		$seeded  = 0;
 		$skipped = $pre_skip;
 		$results = $pre_skip_results;
+		} // end skip_existing pre-filter
 
 		// Fetch Wikipedia page data in batches of 20
 		$batch_size = 20;
@@ -2032,6 +2042,9 @@ class Culture_Directory_Tools {
 						<div style="margin-bottom:10px;">
 							<label><input type="checkbox" id="cdw-check-all"> <?php esc_html_e( 'Select / deselect all', 'culture-community' ); ?></label>
 						</div>
+						<div style="margin-bottom:10px;">
+							<label><input type="checkbox" id="cdw-skip-existing" checked> <?php esc_html_e( 'Skip already-imported entries (uncheck to re-process / update existing)', 'culture-community' ); ?></label>
+						</div>
 						<button id="cdw-seed-btn" class="button button-primary"><?php esc_html_e( 'Seed selected →', 'culture-community' ); ?></button>
 						<span class="spinner" id="cdw-seed-spinner" style="float:none;vertical-align:middle;margin-left:4px;"></span>
 						<div id="cdw-seed-result" class="cdt-result" style="display:none;"></div>
@@ -2560,11 +2573,12 @@ class Culture_Directory_Tools {
 					}
 
 					$.post(ajaxUrl, {
-						action:      'culture_dir_wiki_seed',
-						nonce:       nonce,
-						titles:      chunk,
-						entry_type:  entryType,
-						extra_terms: extraTerms,
+						action:        'culture_dir_wiki_seed',
+						nonce:         nonce,
+						titles:        chunk,
+						entry_type:    entryType,
+						extra_terms:   extraTerms,
+						skip_existing: $('#cdw-skip-existing').is(':checked') ? '1' : '',
 					})
 					.done(function(r) {
 						if (!r.success) {
