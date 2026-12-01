@@ -50,7 +50,7 @@ export default function ProfileTabs({ profile }: Props) {
           className={`prf-tab-btn${tab === "community" ? " prf-tab-btn--active" : ""}`}
           onClick={() => setTab("community")}
         >
-          Community Activity
+          Activity
         </button>
         <button
           className={`prf-tab-btn${tab === "portfolio" ? " prf-tab-btn--active" : ""}`}
