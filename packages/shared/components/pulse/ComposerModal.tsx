@@ -1022,7 +1022,7 @@ export default function ComposerModal({ open, onClose, onSuccess, initialTab = "
                 />
               </div>
 
-              {!editItem && (
+              {!editItem && (revSubtype === "place" || revSubtype === "food") && (
                 <div className="cm-field">
                   <label className="cm-label">Photos <span className="cm-label-opt">(optional, up to 4)</span></label>
                   <MultiImageUpload gallery={gallery} onUpload={handleGalleryImageUpload} onRemove={removeGalleryImage} />
