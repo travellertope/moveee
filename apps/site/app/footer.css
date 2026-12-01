@@ -70,10 +70,28 @@
 .mfoot-social a:hover { background: var(--paper); color: var(--ink); border-color: var(--paper); }
 
 .mfoot-columns { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 48px; padding-top: clamp(40px, 5vw, 64px); border-top: 1px solid rgba(243, 236, 224, 0.14); }
-.mfoot-column { display: flex; flex-direction: column; gap: 18px; min-width: 140px; }
-.mfoot-column-label { font-family: "JetBrains Mono", monospace; font-size: 10.5px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: rgba(243, 236, 224, 0.5); }
+.mfoot-column { display: flex; flex-direction: column; gap: 14px; min-width: 140px; }
+.mfoot-column-label {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgba(243, 236, 224, 0.5);
+  /* reset button defaults */
+  background: none;
+  border: none;
+  padding: 0;
+  text-align: left;
+  cursor: default;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+}
+.mfoot-col-chevron { display: none; flex-shrink: 0; transition: transform 0.25s ease; }
 .mfoot-column ul { display: flex; flex-direction: column; gap: 10px; list-style: none; margin: 0; padding: 0; }
-.mfoot-column a { font-family: "Fraunces", serif; font-weight: 500; font-size: clamp(19px, 1.8vw, 23px); color: var(--paper); transition: color 0.15s; }
+.mfoot-column a { font-family: "DM Sans", system-ui, sans-serif; font-weight: 500; font-size: 13px; color: var(--paper); transition: color 0.15s; }
 .mfoot-column a:hover { color: var(--gold); }
 
 /* .mfoot-inner is a flex column with one shared `gap` between every
@@ -112,7 +130,23 @@
 }
 
 @media (max-width: 720px) {
-  .mfoot-columns { flex-direction: column; gap: 36px; }
+  .mfoot-columns { flex-direction: column; gap: 0; border-bottom: 1px solid rgba(243, 236, 224, 0.14); }
   .mfoot-social { align-self: flex-start; }
   .mfoot-form { max-width: 100%; }
+
+  /* Accordion columns */
+  .mfoot-column { gap: 0; border-top: 1px solid rgba(243, 236, 224, 0.1); padding: 0; min-width: unset; }
+  .mfoot-column-label { cursor: pointer; padding: 16px 0; }
+  .mfoot-col-chevron { display: block; }
+  .mfoot-column[data-open] .mfoot-col-chevron { transform: rotate(180deg); }
+  .mfoot-column ul {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.3s ease, padding 0.3s ease;
+    padding-bottom: 0;
+  }
+  .mfoot-column[data-open] ul {
+    max-height: 400px;
+    padding-bottom: 16px;
+  }
 }
