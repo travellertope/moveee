@@ -412,6 +412,7 @@ export default function PulseFeed({ initialItems }: PulseFeedProps) {
           <ComposerModal
             open={composerOpen}
             onClose={() => setComposerOpen(false)}
+            hideTabs
             onSuccess={() => {
               setComposerOpen(false);
               setNewPostBanner(true);
