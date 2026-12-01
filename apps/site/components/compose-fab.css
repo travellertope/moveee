@@ -1,0 +1,162 @@
+/* ═══════════════════════════════════════════════
+   COMPOSE FAB — floating action button + speed dial
+   cfab = compose-fab namespace
+   Mobile-only: hidden ≥ 860px where the TopBar
+   New Post button handles desktop compose.
+   ═══════════════════════════════════════════════ */
+
+.cfab-wrap {
+  position: fixed;
+  bottom: max(28px, calc(env(safe-area-inset-bottom, 0px) + 16px));
+  right: max(22px, env(safe-area-inset-right, 0px));
+  z-index: 500;
+  transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.3s;
+}
+
+.cfab-wrap--hidden {
+  transform: translateY(120px);
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Hidden on desktop — TopBar handles compose there */
+@media (min-width: 860px) {
+  .cfab-wrap { display: none; }
+}
+
+/* ── The FAB button ── */
+.cfab-btn {
+  width: 54px;
+  height: 54px;
+  border-radius: var(--radius-full, 9999px);
+  background: var(--ochre, #7a241c);
+  color: #fff;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow:
+    0 4px 20px rgba(122, 36, 28, 0.45),
+    0 2px 6px rgba(0, 0, 0, 0.15);
+  position: relative;
+  z-index: 2;
+  transition:
+    transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1),
+    background 0.2s;
+  flex-shrink: 0;
+}
+.cfab-btn:hover { transform: scale(1.06); }
+.cfab-btn svg {
+  transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.cfab-wrap--open .cfab-btn svg {
+  transform: rotate(45deg);
+}
+.cfab-wrap--open .cfab-btn {
+  background: var(--ochre-deep, #5c1b15);
+}
+
+/* ── Speed-dial list ── */
+.cfab-items {
+  position: absolute;
+  bottom: 66px; /* 54px FAB + 12px gap */
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: flex-end;
+  pointer-events: none;
+}
+.cfab-wrap--open .cfab-items {
+  pointer-events: auto;
+}
+
+/* ── Each row: [label] [icon button] ── */
+.cfab-item {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+  opacity: 0;
+  transform: translateY(10px);
+  pointer-events: none;
+  /* Close stagger: top items (--i 0) first */
+  transition:
+    opacity 0.2s ease calc(var(--i, 0) * 0.025s),
+    transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1) calc(var(--i, 0) * 0.025s);
+}
+.cfab-wrap--open .cfab-item {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+  /* Open stagger: bottom items (--i 6) first */
+  transition:
+    opacity 0.2s ease calc((6 - var(--i, 0)) * 0.025s),
+    transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1) calc((6 - var(--i, 0)) * 0.025s);
+}
+
+/* ── Icon circle ── */
+.cfab-item-btn {
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-full, 9999px);
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.12);
+  transition: transform 0.15s;
+  flex-shrink: 0;
+}
+.cfab-item-btn:hover  { transform: scale(1.1); }
+.cfab-item-btn:active { transform: scale(0.93); }
+
+/* ── Label pill ── */
+.cfab-item-label {
+  font-family: var(--font-dm-sans, "DM Sans"), sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  border-radius: var(--radius-full, 9999px);
+  padding: 5px 12px;
+  box-shadow: 0 1px 8px rgba(0, 0, 0, 0.1);
+  /* Light */
+  background: rgba(243, 236, 224, 0.96);
+  color: #14110d;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+/* ── Backdrop ── */
+.cfab-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 490;
+  background: rgba(20, 17, 13, 0.08);
+}
+
+/* ── Dark mode ── */
+[data-theme="dark"] .cfab-item-label {
+  background: rgba(36, 32, 24, 0.96);
+  color: #f3ece0;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .cfab-item-label {
+    background: rgba(36, 32, 24, 0.96);
+    color: #f3ece0;
+  }
+}
+
+[data-theme="dark"] .cfab-backdrop {
+  background: rgba(0, 0, 0, 0.3);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .cfab-backdrop {
+    background: rgba(0, 0, 0, 0.3);
+  }
+}
+
+/* Dark mode icon button backgrounds stay as-is (they use
+   explicit inline bg/color — readable in both modes already) */

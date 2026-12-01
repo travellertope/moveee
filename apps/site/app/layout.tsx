@@ -94,6 +94,7 @@ export const metadata: Metadata = {
 import { getWPData, GET_SITE_SETTINGS } from "@/lib/wp";
 import NavigationLoader from "@/components/NavigationLoader";
 import PwaSplash from "@/components/PwaSplash";
+import ComposeFAB from "@/components/ComposeFAB";
 
 export default async function RootLayout({
   children,
@@ -161,6 +162,7 @@ export default async function RootLayout({
           >
             <LanguageProvider>
               {children}
+              <ComposeFAB />
             </LanguageProvider>
           </CurrencyProvider>
         </SessionProvider>
