@@ -620,17 +620,22 @@ class Culture_Directory {
         // Build placeholders for the IN clause.
         $placeholders = implode( ',', array_fill( 0, count( $names ), '%s' ) );
 
-        // Single raw-SQL query: exact title match + type meta check.
+        // Single raw-SQL query: exact title match + taxonomy type check.
+        // Entry type is stored as a culture_dir_type taxonomy term (via
+        // wp_set_object_terms), NOT as postmeta — join the term tables.
         $rows = $wpdb->get_results(
             $wpdb->prepare(
                 "SELECT p.post_title, p.post_name
                  FROM {$wpdb->posts} p
-                 INNER JOIN {$wpdb->postmeta} pm
-                     ON pm.post_id = p.ID
-                     AND pm.meta_key = '_culture_dir_type'
+                 INNER JOIN {$wpdb->term_relationships} tr ON tr.object_id = p.ID
+                 INNER JOIN {$wpdb->term_taxonomy} tt
+                     ON tt.term_taxonomy_id = tr.term_taxonomy_id
+                     AND tt.taxonomy = 'culture_dir_type'
+                 INNER JOIN {$wpdb->terms} t
+                     ON t.term_id = tt.term_id
+                     AND t.slug = %s
                  WHERE p.post_type   = 'culture_directory'
                    AND p.post_status = 'publish'
-                   AND pm.meta_value = %s
                    AND p.post_title  IN ($placeholders)",
                 array_merge( array( $type ), $names )
             ),
