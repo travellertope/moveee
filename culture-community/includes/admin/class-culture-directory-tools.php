@@ -29,12 +29,13 @@ class Culture_Directory_Tools {
 		// TMDB import (Wikipedia category → TMDB → quick-create with genre tagging)
 		add_action( 'wp_ajax_culture_dir_tmdb_import', array( __CLASS__, 'ajax_tmdb_import' ) );
 		// Background job system (server-side processing via WP Cron)
-		add_action( 'wp_ajax_culture_dir_bg_start',       array( __CLASS__, 'ajax_bg_start' ) );
-		add_action( 'wp_ajax_culture_dir_bg_tick_direct', array( __CLASS__, 'ajax_bg_tick_direct' ) );
-		add_action( 'wp_ajax_culture_dir_bg_status', array( __CLASS__, 'ajax_bg_status' ) );
-		add_action( 'wp_ajax_culture_dir_bg_stop',   array( __CLASS__, 'ajax_bg_stop' ) );
-		add_action( 'wp_ajax_culture_dir_bg_reset',  array( __CLASS__, 'ajax_bg_reset' ) );
-		add_action( 'culture_dir_bg_tick',           array( __CLASS__, 'handle_bg_tick' ) );
+		add_action( 'wp_ajax_culture_dir_seed_batch',    array( __CLASS__, 'ajax_seed_batch' ) );
+		add_action( 'wp_ajax_culture_dir_bg_start',      array( __CLASS__, 'ajax_bg_start' ) );
+		add_action( 'wp_ajax_culture_dir_bg_tick_direct',array( __CLASS__, 'ajax_bg_tick_direct' ) );
+		add_action( 'wp_ajax_culture_dir_bg_status',     array( __CLASS__, 'ajax_bg_status' ) );
+		add_action( 'wp_ajax_culture_dir_bg_stop',       array( __CLASS__, 'ajax_bg_stop' ) );
+		add_action( 'wp_ajax_culture_dir_bg_reset',      array( __CLASS__, 'ajax_bg_reset' ) );
+		add_action( 'culture_dir_bg_tick',               array( __CLASS__, 'handle_bg_tick' ) );
 		// Per-entry refetch metabox
 		add_action( 'wp_ajax_culture_dir_wiki_refetch_single', array( __CLASS__, 'ajax_wiki_refetch_single' ) );
 		add_action( 'add_meta_boxes',        array( __CLASS__, 'register_wiki_metabox' ) );
@@ -2092,6 +2093,57 @@ class Culture_Directory_Tools {
 		}
 	}
 
+	/**
+	 * AJAX: stateless seed — run one batch and return progress.
+	 * POST: titles[] (full list), offset (int), batch_size (int),
+	 *       entry_type, extra_terms[taxonomy]=csv, skip_existing.
+	 */
+	public static function ajax_seed_batch() {
+		check_ajax_referer( 'culture_dir_tools', 'nonce' );
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_send_json_error( array( 'message' => 'Forbidden.' ) );
+		}
+
+		$titles = array_map( 'sanitize_text_field', (array) ( $_POST['titles'] ?? array() ) );
+		if ( empty( $titles ) ) {
+			wp_send_json_error( array( 'message' => 'No titles provided.' ) );
+		}
+
+		$entry_type = sanitize_text_field( $_POST['entry_type'] ?? 'film' );
+		$offset     = max( 0, (int) ( $_POST['offset']     ?? 0 ) );
+		$batch_size = max( 1, min( 10, (int) ( $_POST['batch_size'] ?? 5 ) ) );
+
+		$extra_terms = array();
+		$raw_et      = $_POST['extra_terms'] ?? array();
+		if ( is_array( $raw_et ) ) {
+			foreach ( $raw_et as $taxonomy => $csv ) {
+				$taxonomy = sanitize_key( $taxonomy );
+				if ( ! taxonomy_exists( $taxonomy ) ) continue;
+				$terms = array_values( array_filter( array_map( 'sanitize_text_field', array_map( 'trim', explode( ',', $csv ) ) ) ) );
+				if ( $terms ) $extra_terms[ $taxonomy ] = $terms;
+			}
+		}
+
+		$skip_existing = ! empty( $_POST['skip_existing'] );
+
+		@set_time_limit( 180 );
+
+		$result = self::run_seed_batch( array(
+			'titles'        => $titles,
+			'offset'        => $offset,
+			'batch_size'    => $batch_size,
+			'entry_type'    => $entry_type,
+			'extra_terms'   => $extra_terms,
+			'skip_existing' => $skip_existing,
+		) );
+
+		if ( is_wp_error( $result ) ) {
+			wp_send_json_error( array( 'message' => $result->get_error_message() ) );
+		}
+
+		wp_send_json_success( $result );
+	}
+
 	/** AJAX: start a background job. POST: job_key, params (JSON). */
 	public static function ajax_bg_start() {
 		check_ajax_referer( 'culture_dir_tools', 'nonce' );
@@ -2817,18 +2869,13 @@ class Culture_Directory_Tools {
 						<div style="margin-bottom:10px;">
 							<label><input type="checkbox" id="cdw-skip-existing" checked> <?php esc_html_e( 'Skip already-imported entries (uncheck to re-process / update existing)', 'culture-community' ); ?></label>
 						</div>
-						<div id="cdws-bg-status-row" style="margin:6px 0;font-size:13px;display:none;">
-							<?php esc_html_e( 'Status:', 'culture-community' ); ?> <strong id="cdws-bg-status-label">—</strong>
-							&nbsp;&middot;&nbsp; <span id="cdws-bg-seeded">0</span> seeded
-							&nbsp;&middot;&nbsp; <span id="cdws-bg-skipped">0</span> skipped
-							&nbsp;&middot;&nbsp; batch <span id="cdws-bg-batches">0</span>
+						<div id="cdws-progress" style="margin:6px 0;font-size:13px;display:none;">
+							<span id="cdws-seeded">0</span> seeded &middot; <span id="cdws-skipped">0</span> skipped &middot; <span id="cdws-offset">0</span>/<span id="cdws-total">0</span>
 						</div>
 						<button id="cdw-seed-btn" class="button button-primary"><?php esc_html_e( 'Seed selected →', 'culture-community' ); ?></button>
-						<span class="spinner" id="cdws-bg-spinner" style="float:none;vertical-align:middle;margin-left:4px;"></span>
-						<button id="cdws-bg-pause-btn" class="button" style="display:none;"><?php esc_html_e( 'Pause', 'culture-community' ); ?></button>
-						<button id="cdws-bg-resume-btn" class="button button-primary" style="display:none;"><?php esc_html_e( 'Resume →', 'culture-community' ); ?></button>
-						<button id="cdws-bg-reset-btn" class="button" style="display:none;color:#a00;border-color:#a00;" title="<?php esc_attr_e( 'Clear stuck or finished job state', 'culture-community' ); ?>"><?php esc_html_e( 'Reset', 'culture-community' ); ?></button>
-						<div id="cdws-bg-log" style="display:none;margin-top:10px;max-height:200px;overflow-y:auto;background:#f6f7f7;border:1px solid #c3c4c7;border-radius:3px;padding:8px;font-size:12px;font-family:monospace;white-space:pre-wrap;"></div>
+						<span class="spinner" id="cdws-spinner" style="float:none;vertical-align:middle;margin-left:4px;"></span>
+						<button id="cdws-stop-btn" class="button" style="display:none;color:#a00;border-color:#a00;"><?php esc_html_e( 'Stop', 'culture-community' ); ?></button>
+						<div id="cdws-log" style="display:none;margin-top:10px;max-height:220px;overflow-y:auto;background:#f6f7f7;border:1px solid #c3c4c7;border-radius:3px;padding:8px;font-size:12px;font-family:monospace;white-space:pre-wrap;"></div>
 					</div>
 				</div>
 			</div><!-- #tab-seeder -->
@@ -3677,63 +3724,117 @@ class Culture_Directory_Tools {
 					});
 				});
 
-				/* ── Seeder background buttons ── */
-				$('#cdw-seed-btn').on('click', function() {
-					var titles = [];
-					$('.cdw-title-cb:checked').each(function() { titles.push($(this).val()); });
-					if (!titles.length) { alert('Select at least one article.'); return; }
+				/* ── Seeder (simple stateless batching) ── */
+				var seedStopped   = false;
+				var seedTitles    = [];
+				var seedEntryType = '';
+				var seedExtra     = {};
+				var seedSkip      = true;
+				var seedSeeded    = 0;
+				var seedSkippedCt = 0;
 
-					var entryType  = $('#cdw-entry-type').val();
-					var extraTerms = {};
-					$('.cdw-extra-tax').each(function() {
-						var taxName = $(this).attr('id').replace('cdw-tax-', '');
-						var val = $(this).val().trim();
-						if (val) extraTerms[taxName] = val;
-					});
+				function seedLog(msg, isErr) {
+					var $log = $('#cdws-log');
+					var line = $('<div>').text(msg);
+					if (isErr) line.css('color', '#a00');
+					$log.append(line);
+					$log[0].scrollTop = $log[0].scrollHeight;
+				}
 
-					startBgJob('seed', 'cdws', {
-						titles:        titles,
-						entry_type:    entryType,
-						extra_terms:   extraTerms,
-						skip_existing: $('#cdw-skip-existing').is(':checked') ? '1' : '',
+				function runSeedBatch(offset) {
+					if (seedStopped) {
+						$('#cdw-seed-btn').prop('disabled', false);
+						$('#cdws-stop-btn').prop('disabled', false).text('Stop').hide();
+						$('#cdws-spinner').hide();
+						seedLog('Stopped.');
+						return;
+					}
+					$.post(ajaxUrl, {
+						action:        'culture_dir_seed_batch',
+						nonce:         nonce,
+						titles:        seedTitles,
+						offset:        offset,
 						batch_size:    5,
-					});
-				});
-
-				$('#cdws-bg-pause-btn').on('click', function() { pauseBgJob('seed', 'cdws'); });
-				$('#cdws-bg-resume-btn').on('click', function() {
-					logOffsets.seed = 0;
-					$.post(ajaxUrl, { action: 'culture_dir_bg_status', nonce: nonce, job_key: 'seed', log_since: 0 })
+						entry_type:    seedEntryType,
+						extra_terms:   seedExtra,
+						skip_existing: seedSkip ? '1' : '',
+					})
 					.done(function(res) {
-						if (!res || !res.success || !res.data || !res.data.params) {
-							bgLog('cdws', 'Could not read saved job state to resume.', true);
+						if (!res || !res.success) {
+							seedLog('Error: ' + (res && res.data && res.data.message ? res.data.message : 'Request failed.'), true);
+							$('#cdw-seed-btn').prop('disabled', false);
+							$('#cdws-stop-btn').hide();
+							$('#cdws-spinner').hide();
 							return;
 						}
-						startBgJob('seed', 'cdws', res.data.params);
+						var d = res.data;
+						seedSeeded    += (d.seeded  || 0);
+						seedSkippedCt += (d.skipped || 0);
+						$('#cdws-seeded').text(seedSeeded);
+						$('#cdws-skipped').text(seedSkippedCt);
+						$('#cdws-offset').text(d.offset || 0);
+						$('#cdws-total').text(d.total || 0);
+						(d.results || []).forEach(function(r) {
+							seedLog((r.success ? '✓ ' : '– ') + r.title);
+						});
+						if (d.done) {
+							seedLog('Done — ' + seedSeeded + ' seeded, ' + seedSkippedCt + ' skipped.');
+							$('#cdw-seed-btn').prop('disabled', false);
+							$('#cdws-stop-btn').hide();
+							$('#cdws-spinner').hide();
+						} else {
+							runSeedBatch(d.offset);
+						}
+					})
+					.fail(function() {
+						seedLog('Network error — retrying in 3 s…');
+						setTimeout(function() { runSeedBatch(offset); }, 3000);
 					});
-				});
-				$('#cdws-bg-reset-btn').on('click', function() {
-					if (!confirm('Reset the seed job? This clears the job state but does not undo any entries already created.')) return;
-					$.post(ajaxUrl, { action: 'culture_dir_bg_reset', nonce: nonce, job_key: 'seed' })
-					.done(function() {
-						if (timers.seed) { clearTimeout(timers.seed); timers.seed = null; }
-						setIdleUI('cdws');
-						$('#cdws-bg-status-row').hide();
-						$('#cdws-bg-log').hide().empty();
-						logOffsets.seed = 0;
+				}
+
+				$('#cdw-seed-btn').on('click', function() {
+					seedTitles = [];
+					$('.cdw-title-cb:checked').each(function() { seedTitles.push($(this).val()); });
+					if (!seedTitles.length) { alert('Select at least one article.'); return; }
+
+					seedEntryType = $('#cdw-entry-type').val();
+					seedExtra     = {};
+					$('.cdw-extra-tax').each(function() {
+						var tax = $(this).attr('id').replace('cdw-tax-', '');
+						var val = $(this).val().trim();
+						if (val) seedExtra[tax] = val;
 					});
+					seedSkip      = $('#cdw-skip-existing').is(':checked');
+					seedStopped   = false;
+					seedSeeded    = 0;
+					seedSkippedCt = 0;
+
+					$('#cdws-log').empty().show();
+					$('#cdws-progress').show();
+					$('#cdws-seeded').text(0);
+					$('#cdws-skipped').text(0);
+					$('#cdws-offset').text(0);
+					$('#cdws-total').text(seedTitles.length);
+					$('#cdw-seed-btn').prop('disabled', true);
+					$('#cdws-stop-btn').prop('disabled', false).text('Stop').show();
+					$('#cdws-spinner').show();
+
+					runSeedBatch(0);
 				});
 
-				/* ── Auto-load job status on page load ── */
+				$('#cdws-stop-btn').on('click', function() {
+					seedStopped = true;
+					$(this).prop('disabled', true).text('Stopping…');
+				});
+
+				/* ── Auto-load job status on page load (backfill + TMDB only) ── */
 				(function checkOnLoad() {
-					[{ key: 'backfill', prefix: 'cdwb' }, { key: 'tmdb', prefix: 'cdti' }, { key: 'seed', prefix: 'cdws' }].forEach(function(j) {
+					[{ key: 'backfill', prefix: 'cdwb' }, { key: 'tmdb', prefix: 'cdti' }].forEach(function(j) {
 						$.post(ajaxUrl, { action: 'culture_dir_bg_status', nonce: nonce, job_key: j.key, log_since: 0 })
 						.done(function(res) {
 							if (!res || !res.success) return;
 							var state = res.data;
 							if (!state || state.status === 'idle') return;
-							// Seed BG panel is inside #cdw-seed-panel which is hidden by default; show it.
-							if (j.prefix === 'cdws') { $('#cdw-seed-panel').show(); }
 							updateStatusRow(j.prefix, state);
 							$('#' + j.prefix + '-bg-status-row').show();
 							$('#' + j.prefix + '-bg-log').show();
@@ -3747,7 +3848,6 @@ class Culture_Directory_Tools {
 							} else if (state.status === 'paused') {
 								setPausedUI(j.prefix);
 							}
-							// Scroll status into view so it isn't hidden below the fold.
 							setTimeout(function() {
 								var el = document.getElementById(j.prefix + '-bg-status-row');
 								if (el) el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
