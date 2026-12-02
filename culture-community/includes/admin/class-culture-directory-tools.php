@@ -3116,28 +3116,6 @@ class Culture_Directory_Tools {
 				$('.cdw-title-cb').prop('checked', $(this).is(':checked'));
 			});
 
-			$('#cdw-seed-btn').on('click', function() {
-				var titles = [];
-				$('.cdw-title-cb:checked').each(function() { titles.push($(this).val()); });
-				if (!titles.length) { alert('Select at least one article.'); return; }
-
-				var entryType  = $('#cdw-entry-type').val();
-				var extraTerms = {};
-				$('.cdw-extra-tax').each(function() {
-					var taxName = $(this).attr('id').replace('cdw-tax-', '');
-					var val = $(this).val().trim();
-					if (val) extraTerms[taxName] = val;
-				});
-
-				startBgJob('seed', 'cdws', {
-					titles:        titles,
-					entry_type:    entryType,
-					extra_terms:   extraTerms,
-					skip_existing: $('#cdw-skip-existing').is(':checked') ? '1' : '',
-					batch_size:    5,
-				});
-			});
-
 			/* ── TMDB Import ── */
 			(function() {
 				var running = false;
@@ -3471,6 +3449,28 @@ class Culture_Directory_Tools {
 				});
 
 				/* ── Seeder background buttons ── */
+				$('#cdw-seed-btn').on('click', function() {
+					var titles = [];
+					$('.cdw-title-cb:checked').each(function() { titles.push($(this).val()); });
+					if (!titles.length) { alert('Select at least one article.'); return; }
+
+					var entryType  = $('#cdw-entry-type').val();
+					var extraTerms = {};
+					$('.cdw-extra-tax').each(function() {
+						var taxName = $(this).attr('id').replace('cdw-tax-', '');
+						var val = $(this).val().trim();
+						if (val) extraTerms[taxName] = val;
+					});
+
+					startBgJob('seed', 'cdws', {
+						titles:        titles,
+						entry_type:    entryType,
+						extra_terms:   extraTerms,
+						skip_existing: $('#cdw-skip-existing').is(':checked') ? '1' : '',
+						batch_size:    5,
+					});
+				});
+
 				$('#cdws-bg-pause-btn').on('click', function() { pauseBgJob('seed', 'cdws'); });
 				$('#cdws-bg-resume-btn').on('click', function() {
 					logOffsets.seed = 0;
