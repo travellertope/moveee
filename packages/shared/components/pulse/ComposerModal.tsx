@@ -429,6 +429,7 @@ export default function ComposerModal({ open, onClose, onSuccess, initialTab = "
       if (editItem.galleryImages?.length) {
         setGallery(editItem.galleryImages.map((url, i) => ({
           id: String(i),
+          localUrl: url,
           serverUrl: url,
           uploading: false,
         })));
