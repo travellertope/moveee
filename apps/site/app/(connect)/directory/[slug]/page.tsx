@@ -99,11 +99,24 @@ export default async function DirectoryEntryPage({ params }: { params: Promise<{
   const twitterHandle   = entry.twitterHandle   ?? "";
   const infobox: Record<string, string> = entry.infobox ?? {};
 
+  // Parse cast list server-side so we can resolve names to directory slugs.
+  const rawStarring = infobox["starring"] ?? "";
+  const castNames: string[] = (() => {
+    if (!rawStarring) return [];
+    try {
+      const p = JSON.parse(rawStarring);
+      if (Array.isArray(p)) return p.map(String).filter(Boolean);
+    } catch {}
+    return rawStarring.split(/[,;\n]/).map((s: string) => s.trim()).filter(Boolean);
+  })();
+
   const personName = typeSlug === "person"
     ? (entry.title ?? "").replace(/<[^>]*>/g, "").trim()
     : "";
 
-  const [communityData, directoryEvents, personWorks] = await Promise.all([
+  const WP_URL = process.env.NEXT_PUBLIC_WP_URL ?? "https://cms.themoveee.com";
+
+  const [communityData, directoryEvents, personWorks, castSlugsRaw] = await Promise.all([
     entry.databaseId
       ? getDirectoryPosts(entry.databaseId)
       : Promise.resolve({ posts: [], quotes: [], summary: { total_posts: 0, average_rating: null, by_template: {}, total_quotes: 0 } }),
@@ -111,9 +124,16 @@ export default async function DirectoryEntryPage({ params }: { params: Promise<{
       ? getDirectoryEvents(entry.databaseId)
       : Promise.resolve([] as DirectoryEvent[]),
     personName ? getPersonWorks(personName) : Promise.resolve([] as PersonWork[]),
+    castNames.length > 0
+      ? fetch(
+          `${WP_URL}/wp-json/culture/v1/directory/resolve-names?type=person&${castNames.map(n => `names[]=${encodeURIComponent(n)}`).join("&")}`,
+          { next: { revalidate: 3600 } }
+        ).then(r => r.ok ? r.json() : { matched: {} }).catch(() => ({ matched: {} }))
+      : Promise.resolve({ matched: {} }),
   ]);
   const { posts: communityPosts, summary: communitySummary } = communityData;
   const directoryQuotes = communityData.quotes ?? [];
+  const castSlugs: Record<string, string> = castSlugsRaw?.matched ?? {};
 
   type InfoboxField = { label: string; key: string };
   const INFOBOX_DEFS: Record<string, InfoboxField[]> = {
@@ -307,6 +327,7 @@ export default async function DirectoryEntryPage({ params }: { params: Promise<{
       instagramHandle={instagramHandle}
       twitterHandle={twitterHandle}
       date={date}
+      castSlugs={castSlugs}
     />
   );
 }

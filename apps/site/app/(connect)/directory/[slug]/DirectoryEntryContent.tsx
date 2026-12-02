@@ -41,6 +41,7 @@ export interface DirectoryEntryContentProps {
   instagramHandle: string;
   twitterHandle: string;
   date: string | null;
+  castSlugs: Record<string, string>;
 }
 
 export default function DirectoryEntryContent({
@@ -48,7 +49,7 @@ export default function DirectoryEntryContent({
   tagPills, infoboxFields, infobox, interests, works, personWorks,
   communityPosts, communitySummary, directoryQuotes, directoryEvents, relatedEntries,
   slug, quoteLinkRole, quoteLinkType, isLoggedIn, canView, accessLevel,
-  websiteUrl, instagramHandle, twitterHandle, date,
+  websiteUrl, instagramHandle, twitterHandle, date, castSlugs,
 }: DirectoryEntryContentProps) {
 
   const entryTitle = decodeHtml(entry.title ?? "").replace(/<[^>]*>/g, "");
@@ -233,7 +234,9 @@ export default function DirectoryEntryContent({
                 <span className="de-m-section-label">Cast</span>
                 <div className="de-m-chip-row">
                   {castList.map((name: string, i: number) => (
-                    <span key={i} className="de-m-chip">{name}</span>
+                    castSlugs[name]
+                      ? <Link key={i} href={`/directory/${castSlugs[name]}`} className="de-m-chip de-m-chip--link">{name}</Link>
+                      : <span key={i} className="de-m-chip">{name}</span>
                   ))}
                 </div>
               </div>
@@ -507,7 +510,9 @@ export default function DirectoryEntryContent({
               <span className="de-section-mono">Cast</span>
               <div className="de-chip-strip">
                 {castList.map((name: string, i: number) => (
-                  <span key={i} className="de-chip">{name}</span>
+                  castSlugs[name]
+                    ? <Link key={i} href={`/directory/${castSlugs[name]}`} className="de-chip de-chip--link">{name}</Link>
+                    : <span key={i} className="de-chip">{name}</span>
                 ))}
               </div>
             </div>
