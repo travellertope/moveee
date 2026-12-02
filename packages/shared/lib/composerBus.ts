@@ -12,9 +12,10 @@ export interface ComposerOpenPayload {
   tab: ComposerTab;
   initialQuote?: InitialQuote;
   initialReview?: InitialReview;
+  hubId?: number;
 }
 
-export function openComposer(tab: ComposerTab = "update", extras?: Pick<ComposerOpenPayload, "initialQuote" | "initialReview">): void {
+export function openComposer(tab: ComposerTab = "update", extras?: Pick<ComposerOpenPayload, "initialQuote" | "initialReview" | "hubId">): void {
   window.dispatchEvent(new CustomEvent<ComposerOpenPayload>(OPEN_EVENT, { detail: { tab, ...extras } }));
 }
 

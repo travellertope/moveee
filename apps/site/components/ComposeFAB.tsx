@@ -47,15 +47,17 @@ export default function ComposeFAB() {
   const [activeTab, setActiveTab] = useState<ComposerTab>("review");
   const [prefillQuote, setPrefillQuote] = useState<InitialQuote | undefined>(undefined);
   const [prefillReview, setPrefillReview] = useState<InitialReview | undefined>(undefined);
+  const [prefillHubId, setPrefillHubId] = useState<number | undefined>(undefined);
   const [hidden, setHidden] = useState(false);
   const lastYRef = useRef(0);
 
   // Listen to the global composer bus — any component site-wide can call
   // openComposer(tab, { initialQuote, initialReview }) to open this modal.
-  useEffect(() => onOpenComposer(({ tab, initialQuote, initialReview }) => {
+  useEffect(() => onOpenComposer(({ tab, initialQuote, initialReview, hubId }) => {
     setActiveTab(tab);
     setPrefillQuote(initialQuote);
     setPrefillReview(initialReview);
+    setPrefillHubId(hubId);
     setComposerOpen(true);
     setMenuOpen(false);
     setHidden(false);
@@ -92,6 +94,7 @@ export default function ComposeFAB() {
     setActiveTab(tab);
     setPrefillQuote(undefined);
     setPrefillReview(undefined);
+    setPrefillHubId(undefined);
     setComposerOpen(true);
   }
 
@@ -152,15 +155,17 @@ export default function ComposeFAB() {
 
       <ComposerModal
         open={composerOpen}
-        onClose={() => { setComposerOpen(false); setPrefillQuote(undefined); setPrefillReview(undefined); }}
+        onClose={() => { setComposerOpen(false); setPrefillQuote(undefined); setPrefillReview(undefined); setPrefillHubId(undefined); }}
         initialTab={activeTab}
         initialQuote={prefillQuote}
         initialReview={prefillReview}
+        hubId={prefillHubId}
         hideTabs
         onSuccess={() => {
           setComposerOpen(false);
           setPrefillQuote(undefined);
           setPrefillReview(undefined);
+          setPrefillHubId(undefined);
           notifyComposerSuccess(activeTab);
         }}
       />

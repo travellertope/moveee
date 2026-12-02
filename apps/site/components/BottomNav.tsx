@@ -1,14 +1,9 @@
 "use client";
 
-import { useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
-import ComposerModal from "@/components/pulse/ComposerModal";
-// Same reasoning as TopBar.tsx's identical import — BottomNav's "+" button
-// is the other global entry point that always renders ComposerModal,
-// regardless of which page's own CSS is loaded.
-import "@/app/pulse-layout.css";
+import { openComposer } from "@/lib/composerBus";
 import "./bottom-nav.css";
 
 function NavIcon({ name }: { name: string }) {
@@ -62,7 +57,6 @@ export default function BottomNav() {
   const pathname = usePathname();
   const router = useRouter();
   const { status } = useSession();
-  const [composerOpen, setComposerOpen] = useState(false);
 
   function isActive(href: string) {
     if (href === "/feed") return pathname === "/feed";
@@ -93,7 +87,7 @@ export default function BottomNav() {
           if (status === "unauthenticated") {
             router.push("/login");
           } else {
-            setComposerOpen(true);
+            openComposer("update");
           }
         }}
       >
@@ -114,7 +108,6 @@ export default function BottomNav() {
         <span className="bn-label">Profile</span>
       </Link>
     </nav>
-    <ComposerModal open={composerOpen} onClose={() => setComposerOpen(false)} />
     </>
   );
 }

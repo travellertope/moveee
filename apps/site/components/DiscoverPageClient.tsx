@@ -4,9 +4,8 @@ import { useEffect, useState } from "react";
 import { useSession } from "next-auth/react";
 import dynamic from "next/dynamic";
 import DiscoverBrowser, { type DiscoverEntry } from "@/components/DiscoverBrowser";
-import "@/app/pulse-layout.css";
+import { openComposer } from "@/lib/composerBus";
 
-const ComposerModal = dynamic(() => import("@/components/pulse/ComposerModal"), { ssr: false });
 const QuickLogModal = dynamic(() => import("@/components/QuickLogModal"), { ssr: false });
 
 type ReviewSubtype = "place" | "food" | "book" | "film" | "music";
@@ -39,13 +38,16 @@ interface Props {
 
 export default function DiscoverPageClient({ initialType, initialRegion, viewerInterests }: Props) {
   const { data: session } = useSession();
-  const [reviewTarget, setReviewTarget] = useState<ReviewTarget | null>(null);
   const [pendingReview, setPendingReview] = useState<ReviewTarget | null>(null);
   const [logTarget, setLogTarget] = useState<LogTarget | null>(null);
 
+  function buildInitialReview(target: ReviewTarget) {
+    return { subtype: target.subtype, entry: { id: target.entry.id, title: target.entry.title, slug: target.entry.slug, thumbnail: target.entry.thumbnail, city: target.entry.city } };
+  }
+
   useEffect(() => {
     if (session && pendingReview) {
-      setReviewTarget(pendingReview);
+      openComposer("review", { initialReview: buildInitialReview(pendingReview) });
       setPendingReview(null);
     }
   }, [session, pendingReview]);
@@ -57,7 +59,7 @@ export default function DiscoverPageClient({ initialType, initialRegion, viewerI
       window.dispatchEvent(new Event("open-auth-modal"));
       return;
     }
-    setReviewTarget({ entry, subtype });
+    openComposer("review", { initialReview: buildInitialReview({ entry, subtype }) });
   }
 
   function handleLog(entry: DiscoverEntry) {
@@ -73,25 +75,6 @@ export default function DiscoverPageClient({ initialType, initialRegion, viewerI
         onReview={handleReview}
         onLog={handleLog}
       />
-
-      {reviewTarget && (
-        <ComposerModal
-          open={!!reviewTarget}
-          onClose={() => setReviewTarget(null)}
-          onSuccess={() => setReviewTarget(null)}
-          initialTab="review"
-          initialReview={{
-            subtype: reviewTarget.subtype,
-            entry: {
-              id: reviewTarget.entry.id,
-              title: reviewTarget.entry.title,
-              slug: reviewTarget.entry.slug,
-              thumbnail: reviewTarget.entry.thumbnail,
-              city: reviewTarget.entry.city,
-            },
-          }}
-        />
-      )}
 
       <QuickLogModal
         entry={logTarget}

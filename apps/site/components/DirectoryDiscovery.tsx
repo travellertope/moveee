@@ -7,10 +7,9 @@ import { useSession } from "next-auth/react";
 import { TYPE_BADGE } from "@/components/DiscoverBrowser";
 import AudioPreviewButton from "@/components/pulse/AudioPreviewButton";
 import type { TrendingCategory, TrendingDirectoryEntry } from "@/lib/fetchTrendingDirectory";
+import { openComposer } from "@/lib/composerBus";
 import "./DirectoryDiscovery.css";
-import "@/app/pulse-layout.css";
 
-const ComposerModal = dynamic(() => import("@/components/pulse/ComposerModal"), { ssr: false });
 const QuickLogModal = dynamic(() => import("@/components/QuickLogModal"), { ssr: false });
 
 const LOWERCASE_WORDS = new Set(["a","an","the","and","but","or","nor","for","so","yet","at","by","for","in","of","off","on","per","to","up","via"]);
@@ -43,9 +42,14 @@ interface Props {
 
 export default function DirectoryDiscovery({ categories }: Props) {
   const { data: session } = useSession();
-  const [reviewTarget, setReviewTarget] = useState<ReviewTarget | null>(null);
   const [pendingTarget, setPendingTarget] = useState<ReviewTarget | null>(null);
   const [logTarget, setLogTarget] = useState<LogTarget | null>(null);
+
+  function buildInitialReview(target: ReviewTarget) {
+    return target.entry
+      ? { subtype: target.subtype, entry: { id: target.entry.id, title: target.entry.title, slug: target.entry.slug, thumbnail: target.entry.thumbnail, city: target.entry.city } }
+      : undefined;
+  }
 
   const openReview = useCallback((target: ReviewTarget) => {
     if (!session) {
@@ -53,7 +57,7 @@ export default function DirectoryDiscovery({ categories }: Props) {
       window.dispatchEvent(new Event("open-auth-modal"));
       return;
     }
-    setReviewTarget(target);
+    openComposer("review", { initialReview: buildInitialReview(target) });
   }, [session]);
 
   const openLog = useCallback((entry: TrendingDirectoryEntry) => {
@@ -62,7 +66,7 @@ export default function DirectoryDiscovery({ categories }: Props) {
 
   useEffect(() => {
     if (session && pendingTarget) {
-      setReviewTarget(pendingTarget);
+      openComposer("review", { initialReview: buildInitialReview(pendingTarget) });
       setPendingTarget(null);
     }
   }, [session, pendingTarget]);
@@ -136,28 +140,6 @@ export default function DirectoryDiscovery({ categories }: Props) {
 
       </div>
 
-      {reviewTarget && (
-        <ComposerModal
-          open={!!reviewTarget}
-          onClose={() => setReviewTarget(null)}
-          onSuccess={() => setReviewTarget(null)}
-          initialTab="review"
-          initialReview={
-            reviewTarget.entry
-              ? {
-                  subtype: reviewTarget.subtype,
-                  entry: {
-                    id: reviewTarget.entry.id,
-                    title: reviewTarget.entry.title,
-                    slug: reviewTarget.entry.slug,
-                    thumbnail: reviewTarget.entry.thumbnail,
-                    city: reviewTarget.entry.city,
-                  },
-                }
-              : undefined
-          }
-        />
-      )}
       <QuickLogModal
         entry={logTarget}
         isLoggedIn={!!session}

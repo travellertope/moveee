@@ -2,12 +2,7 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
-import ComposerModal from "@/components/pulse/ComposerModal";
-// Guarantee pulse-layout.css (every cm-* class ComposerModal uses) is
-// loaded wherever this component renders, rather than relying on it
-// coming along implicitly via (connect)/layout.tsx's TopBar/BottomNav —
-// the same fragile-dependency bug fixed for those two entry points.
-import "@/app/pulse-layout.css";
+import { openComposer } from "@/lib/composerBus";
 
 interface CommunityPost {
   id: number;
@@ -28,7 +23,6 @@ export default function PortfolioManager({ reputation, username }: Props) {
   const [pinnedPosts, setPinnedPosts] = useState<PinnedPost[]>([]);
   const [myPosts, setMyPosts] = useState<CommunityPost[]>([]);
   const [showPicker, setShowPicker] = useState(false);
-  const [composerOpen, setComposerOpen] = useState(false);
   const [pinning, setPinning] = useState<number | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -88,10 +82,9 @@ export default function PortfolioManager({ reputation, username }: Props) {
           You currently have <strong>{reputation}</strong> points.
           Keep contributing to the community to unlock it.
         </p>
-        <button type="button" className="pf-btn pf-add-btn" style={{ display: "inline-block", marginTop: 12 }} onClick={() => setComposerOpen(true)}>
+        <button type="button" className="pf-btn pf-add-btn" style={{ display: "inline-block", marginTop: 12 }} onClick={() => openComposer("art")}>
           🎨 Post a Project
         </button>
-        <ComposerModal open={composerOpen} onClose={() => setComposerOpen(false)} initialTab="art" />
       </section>
     );
   }
@@ -100,7 +93,7 @@ export default function PortfolioManager({ reputation, username }: Props) {
     <section className="acct-card">
       <div className="acct-card-header">
         <span className="acct-card-title">Portfolio</span>
-        <button type="button" className="pf-btn pf-add-btn" style={{ marginLeft: "auto" }} onClick={() => setComposerOpen(true)}>
+        <button type="button" className="pf-btn pf-add-btn" style={{ marginLeft: "auto" }} onClick={() => openComposer("art")}>
           🎨 Post a Project
         </button>
       </div>
@@ -164,7 +157,6 @@ export default function PortfolioManager({ reputation, username }: Props) {
           )}
         </>
       )}
-      <ComposerModal open={composerOpen} onClose={() => setComposerOpen(false)} initialTab="art" />
     </section>
   );
 }
