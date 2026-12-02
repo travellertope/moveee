@@ -380,6 +380,9 @@ class Culture_Activator {
             'restaurant'  => __( 'Restaurant', 'culture-community' ),
             'event-venue' => __( 'Event Venue', 'culture-community' ),
             'recipe'      => __( 'Recipe', 'culture-community' ),
+            'film'        => __( 'Film', 'culture-community' ),
+            'tv-series'   => __( 'TV Series', 'culture-community' ),
+            'book'        => __( 'Book', 'culture-community' ),
         );
 
         foreach ( $terms as $slug => $name ) {

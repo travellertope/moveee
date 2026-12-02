@@ -32,6 +32,7 @@ class Culture_Directory_Tools {
 		add_action( 'wp_ajax_culture_dir_bg_start',  array( __CLASS__, 'ajax_bg_start' ) );
 		add_action( 'wp_ajax_culture_dir_bg_status', array( __CLASS__, 'ajax_bg_status' ) );
 		add_action( 'wp_ajax_culture_dir_bg_stop',   array( __CLASS__, 'ajax_bg_stop' ) );
+		add_action( 'wp_ajax_culture_dir_bg_reset',  array( __CLASS__, 'ajax_bg_reset' ) );
 		add_action( 'culture_dir_bg_tick',           array( __CLASS__, 'handle_bg_tick' ) );
 		// Per-entry refetch metabox
 		add_action( 'wp_ajax_culture_dir_wiki_refetch_single', array( __CLASS__, 'ajax_wiki_refetch_single' ) );
@@ -526,9 +527,12 @@ class Culture_Directory_Tools {
 	private static function run_seed_batch( array $params ) {
 		global $wpdb;
 
+		$start_time    = microtime( true );
+		$time_budget   = 20.0; // seconds — leaves a ~10s cushion under PHP-FPM's 30s terminate_timeout
+
 		$all_titles    = $params['titles'] ?? array();
 		$offset        = max( 0, (int) ( $params['offset'] ?? 0 ) );
-		$batch_size    = max( 1, min( 30, (int) ( $params['batch_size'] ?? 20 ) ) );
+		$batch_size    = max( 1, min( 10, (int) ( $params['batch_size'] ?? 5 ) ) );
 		$entry_type    = sanitize_text_field( $params['entry_type'] ?? 'concept' );
 		$extra_terms   = $params['extra_terms'] ?? array();
 		$skip_existing = ! empty( $params['skip_existing'] );
@@ -582,6 +586,12 @@ class Culture_Directory_Tools {
 		$pages_data = self::wiki_fetch_pages_batch( $titles );
 
 		foreach ( $titles as $title ) {
+			// Time-budget check: bail early if we're close to PHP-FPM's terminate_timeout.
+			// Offset advances only for articles actually processed, so nothing gets skipped.
+			if ( ( microtime( true ) - $start_time ) > $time_budget ) {
+				break;
+			}
+
 			$page = $pages_data[ $title ] ?? null;
 			if ( ! $page ) {
 				foreach ( $pages_data as $pt => $pd ) {
@@ -616,7 +626,8 @@ class Culture_Directory_Tools {
 			}
 		}
 
-		$new_offset = $offset + $batch_size;
+		$processed   = count( $results );
+		$new_offset  = $offset + $processed;
 		return array(
 			'seeded'  => $seeded,
 			'skipped' => $skipped,
@@ -1336,7 +1347,7 @@ class Culture_Directory_Tools {
 			'format' => 'json',
 		), 'https://www.wikidata.org/w/api.php' );
 
-		$response = wp_remote_get( $url, array( 'timeout' => 15 ) );
+		$response = wp_remote_get( $url, array( 'timeout' => 8 ) );
 		if ( is_wp_error( $response ) ) return array();
 
 		$body   = json_decode( wp_remote_retrieve_body( $response ), true );
@@ -1409,7 +1420,7 @@ class Culture_Directory_Tools {
 				'format'    => 'json',
 			), 'https://www.wikidata.org/w/api.php' );
 
-			$label_resp = wp_remote_get( $label_url, array( 'timeout' => 15 ) );
+			$label_resp = wp_remote_get( $label_url, array( 'timeout' => 8 ) );
 			if ( ! is_wp_error( $label_resp ) ) {
 				$label_body   = json_decode( wp_remote_retrieve_body( $label_resp ), true );
 				$entities     = $label_body['entities'] ?? array();
@@ -2021,11 +2032,24 @@ class Culture_Directory_Tools {
 				}
 
 			} elseif ( $job_key === 'seed' ) {
-				$p      = $state['progress'];
+				$p = $state['progress'];
+
+				// Log config once at the start so the user can verify entry_type/genres.
+				if ( empty( $p['batches'] ) ) {
+					$et        = $state['params']['entry_type'] ?? 'concept';
+					$et_log    = 'Entry type: ' . $et;
+					$et_log   .= '. Titles: ' . count( $state['params']['titles'] ?? array() );
+					$genres    = $state['params']['extra_terms']['culture_dir_genre'] ?? array();
+					if ( $genres ) {
+						$et_log .= '. Genres: ' . implode( ', ', (array) $genres );
+					}
+					self::bg_log( $state, $et_log );
+				}
+
 				$result = self::run_seed_batch( array(
 					'titles'        => $state['params']['titles'] ?? array(),
 					'offset'        => (int) ( $p['offset'] ?? 0 ),
-					'batch_size'    => (int) ( $state['params']['batch_size'] ?? 20 ),
+					'batch_size'    => (int) ( $state['params']['batch_size'] ?? 5 ),
 					'entry_type'    => $state['params']['entry_type'] ?? 'concept',
 					'extra_terms'   => $state['params']['extra_terms'] ?? array(),
 					'skip_existing' => ! empty( $state['params']['skip_existing'] ),
@@ -2141,7 +2165,7 @@ class Culture_Directory_Tools {
 				'entry_type'    => $entry_type,
 				'extra_terms'   => $extra_terms,
 				'skip_existing' => ! empty( $raw_params['skip_existing'] ),
-				'batch_size'    => max( 1, min( 30, (int) ( $raw_params['batch_size'] ?? 20 ) ) ),
+				'batch_size'    => max( 1, min( 10, (int) ( $raw_params['batch_size'] ?? 5 ) ) ),
 			);
 		}
 
@@ -2214,6 +2238,26 @@ class Culture_Directory_Tools {
 		}
 
 		wp_send_json_success( array( 'status' => $state['status'] ) );
+	}
+
+	/** AJAX: hard-reset a background job back to idle, clearing any stuck state. */
+	public static function ajax_bg_reset() {
+		check_ajax_referer( 'culture_dir_tools', 'nonce' );
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_send_json_error( array( 'message' => 'Forbidden.' ) );
+		}
+
+		$job_key = sanitize_key( $_POST['job_key'] ?? '' );
+		if ( ! in_array( $job_key, array( 'backfill', 'tmdb', 'seed' ), true ) ) {
+			wp_send_json_error( array( 'message' => 'Invalid job_key.' ) );
+		}
+
+		$option_key = 'culture_dir_bg_' . $job_key;
+		wp_clear_scheduled_hook( 'culture_dir_bg_tick', array( $job_key ) );
+		delete_transient( 'culture_dir_bg_lock_' . $job_key );
+		update_option( $option_key, self::bg_default_state(), false );
+
+		wp_send_json_success( array( 'status' => 'idle' ) );
 	}
 
 
@@ -2601,6 +2645,7 @@ class Culture_Directory_Tools {
 							<span class="spinner" id="cdws-bg-spinner" style="float:none;vertical-align:middle;margin-left:4px;"></span>
 							<button id="cdws-bg-pause-btn" class="button" style="display:none;"><?php esc_html_e( 'Pause', 'culture-community' ); ?></button>
 							<button id="cdws-bg-resume-btn" class="button button-primary" style="display:none;"><?php esc_html_e( 'Resume →', 'culture-community' ); ?></button>
+							<button id="cdws-bg-reset-btn" class="button" style="display:none;color:#a00;border-color:#a00;" title="<?php esc_attr_e( 'Clear stuck or finished job state', 'culture-community' ); ?>"><?php esc_html_e( 'Reset', 'culture-community' ); ?></button>
 							<div id="cdws-bg-log" style="display:none;margin-top:10px;max-height:200px;overflow-y:auto;background:#f6f7f7;border:1px solid #c3c4c7;border-radius:3px;padding:8px;font-size:12px;font-family:monospace;white-space:pre-wrap;"></div>
 						</div>
 					</div>
@@ -3320,6 +3365,7 @@ class Culture_Directory_Tools {
 						$('#cdws-bg-start-btn').prop('disabled', running);
 						$('#cdws-bg-pause-btn').toggle(running);
 						$('#cdws-bg-resume-btn').hide();
+						$('#cdws-bg-reset-btn').toggle(running);
 						$('#cdws-bg-spinner').toggle(running);
 					} else {
 						$('#cdti-bg-start-btn').prop('disabled', running);
@@ -3339,6 +3385,7 @@ class Culture_Directory_Tools {
 						$('#cdws-bg-start-btn').prop('disabled', false);
 						$('#cdws-bg-pause-btn').hide();
 						$('#cdws-bg-resume-btn').show();
+						$('#cdws-bg-reset-btn').show();
 						$('#cdws-bg-spinner').hide();
 					} else {
 						$('#cdti-bg-start-btn').prop('disabled', false);
@@ -3355,7 +3402,7 @@ class Culture_Directory_Tools {
 						$('#cdwb-bg-spinner').hide();
 					} else if (prefix === 'cdws') {
 						$('#cdws-bg-start-btn').prop('disabled', false);
-						$('#cdws-bg-pause-btn, #cdws-bg-resume-btn').hide();
+						$('#cdws-bg-pause-btn, #cdws-bg-resume-btn, #cdws-bg-reset-btn').hide();
 						$('#cdws-bg-spinner').hide();
 					} else {
 						$('#cdti-bg-start-btn').prop('disabled', false);
@@ -3508,7 +3555,7 @@ class Culture_Directory_Tools {
 						entry_type:    entryType,
 						extra_terms:   extraTerms,
 						skip_existing: $('#cdw-skip-existing').is(':checked') ? '1' : '',
-						batch_size:    20,
+						batch_size:    5,
 					});
 				});
 				$('#cdws-bg-pause-btn').on('click', function() { pauseBgJob('seed', 'cdws'); });
@@ -3521,6 +3568,17 @@ class Culture_Directory_Tools {
 							return;
 						}
 						startBgJob('seed', 'cdws', res.data.params);
+					});
+				});
+				$('#cdws-bg-reset-btn').on('click', function() {
+					if (!confirm('Reset the seed job? This clears the job state but does not undo any entries already created.')) return;
+					$.post(ajaxUrl, { action: 'culture_dir_bg_reset', nonce: nonce, job_key: 'seed' })
+					.done(function() {
+						if (timers.seed) { clearTimeout(timers.seed); timers.seed = null; }
+						setIdleUI('cdws');
+						$('#cdws-bg-status-row').hide();
+						$('#cdws-bg-log').hide().empty();
+						logOffsets.seed = 0;
 					});
 				});
 
