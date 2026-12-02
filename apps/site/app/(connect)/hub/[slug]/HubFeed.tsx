@@ -51,9 +51,6 @@ export default function HubFeed({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchParams]);
 
-  // Reload hub feed after any successful post from the global modal
-  useEffect(() => onComposerSuccess(() => load()), [load]);
-
   const load = useCallback(async () => {
     setLoading(true);
     try {
@@ -70,6 +67,9 @@ export default function HubFeed({
   }, [hubId, sort]);
 
   useEffect(() => { load(); }, [load]);
+
+  // Reload hub feed after any successful post from the global modal
+  useEffect(() => onComposerSuccess(() => load()), [load]);
 
   const togglePin = async (item: FeedItem & { isPinned?: boolean; wpId?: string }) => {
     if (!item.wpId) return;
