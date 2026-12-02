@@ -527,6 +527,9 @@ class Culture_Directory_Tools {
 	private static function run_seed_batch( array $params ) {
 		global $wpdb;
 
+		$start_time    = microtime( true );
+		$time_budget   = 20.0; // seconds — leaves a ~10s cushion under PHP-FPM's 30s terminate_timeout
+
 		$all_titles    = $params['titles'] ?? array();
 		$offset        = max( 0, (int) ( $params['offset'] ?? 0 ) );
 		$batch_size    = max( 1, min( 10, (int) ( $params['batch_size'] ?? 5 ) ) );
@@ -583,6 +586,12 @@ class Culture_Directory_Tools {
 		$pages_data = self::wiki_fetch_pages_batch( $titles );
 
 		foreach ( $titles as $title ) {
+			// Time-budget check: bail early if we're close to PHP-FPM's terminate_timeout.
+			// Offset advances only for articles actually processed, so nothing gets skipped.
+			if ( ( microtime( true ) - $start_time ) > $time_budget ) {
+				break;
+			}
+
 			$page = $pages_data[ $title ] ?? null;
 			if ( ! $page ) {
 				foreach ( $pages_data as $pt => $pd ) {
@@ -617,7 +626,8 @@ class Culture_Directory_Tools {
 			}
 		}
 
-		$new_offset = $offset + $batch_size;
+		$processed   = count( $results );
+		$new_offset  = $offset + $processed;
 		return array(
 			'seeded'  => $seeded,
 			'skipped' => $skipped,
@@ -1337,7 +1347,7 @@ class Culture_Directory_Tools {
 			'format' => 'json',
 		), 'https://www.wikidata.org/w/api.php' );
 
-		$response = wp_remote_get( $url, array( 'timeout' => 15 ) );
+		$response = wp_remote_get( $url, array( 'timeout' => 8 ) );
 		if ( is_wp_error( $response ) ) return array();
 
 		$body   = json_decode( wp_remote_retrieve_body( $response ), true );
@@ -1410,7 +1420,7 @@ class Culture_Directory_Tools {
 				'format'    => 'json',
 			), 'https://www.wikidata.org/w/api.php' );
 
-			$label_resp = wp_remote_get( $label_url, array( 'timeout' => 15 ) );
+			$label_resp = wp_remote_get( $label_url, array( 'timeout' => 8 ) );
 			if ( ! is_wp_error( $label_resp ) ) {
 				$label_body   = json_decode( wp_remote_retrieve_body( $label_resp ), true );
 				$entities     = $label_body['entities'] ?? array();
@@ -2022,7 +2032,20 @@ class Culture_Directory_Tools {
 				}
 
 			} elseif ( $job_key === 'seed' ) {
-				$p      = $state['progress'];
+				$p = $state['progress'];
+
+				// Log config once at the start so the user can verify entry_type/genres.
+				if ( empty( $p['batches'] ) ) {
+					$et        = $state['params']['entry_type'] ?? 'concept';
+					$et_log    = 'Entry type: ' . $et;
+					$et_log   .= '. Titles: ' . count( $state['params']['titles'] ?? array() );
+					$genres    = $state['params']['extra_terms']['culture_dir_genre'] ?? array();
+					if ( $genres ) {
+						$et_log .= '. Genres: ' . implode( ', ', (array) $genres );
+					}
+					self::bg_log( $state, $et_log );
+				}
+
 				$result = self::run_seed_batch( array(
 					'titles'        => $state['params']['titles'] ?? array(),
 					'offset'        => (int) ( $p['offset'] ?? 0 ),
