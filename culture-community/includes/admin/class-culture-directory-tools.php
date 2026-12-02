@@ -2202,6 +2202,19 @@ class Culture_Directory_Tools {
 		$option_key = 'culture_dir_bg_' . $job_key;
 		$state      = get_option( $option_key, self::bg_default_state() );
 
+		// Watchdog: if the job is marked running but no cron event is queued,
+		// PHP-FPM likely killed the loopback request before the tick could
+		// reschedule itself. Reschedule now so the next status poll recovers it.
+		if (
+			isset( $state['status'] ) &&
+			$state['status'] === 'running' &&
+			! wp_next_scheduled( 'culture_dir_bg_tick', array( $job_key ) )
+		) {
+			wp_schedule_single_event( time() + 5, 'culture_dir_bg_tick', array( $job_key ) );
+			self::bg_log( $state, 'Watchdog: rescheduled stalled tick.' );
+			update_option( $option_key, $state, false );
+		}
+
 		// Redact the cron_secret before sending to the browser.
 		$safe = $state;
 		if ( isset( $safe['params']['cron_secret'] ) ) {
