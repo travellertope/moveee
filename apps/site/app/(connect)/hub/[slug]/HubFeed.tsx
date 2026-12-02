@@ -4,12 +4,8 @@ import { useState, useEffect, useCallback } from "react";
 import { useSearchParams, useRouter, usePathname } from "next/navigation";
 import { useSession } from "next-auth/react";
 import FeedCard from "@/components/pulse/FeedCard";
-import ComposerModal, { type ComposerTab } from "@/components/pulse/ComposerModal";
-// Guarantee pulse-layout.css (every cm-* class ComposerModal uses) is
-// loaded wherever this component renders, rather than relying on it
-// coming along implicitly via (connect)/layout.tsx's TopBar/BottomNav —
-// the same fragile-dependency bug fixed for those two entry points.
-import "@/app/pulse-layout.css";
+import { type ComposerTab } from "@/components/pulse/ComposerModal";
+import { openComposer, onComposerSuccess } from "@/lib/composerBus";
 import type { FeedItem } from "@/lib/unified-feed";
 
 /**
@@ -39,9 +35,6 @@ export default function HubFeed({
   const [items, setItems] = useState<FeedItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [busyWpId, setBusyWpId] = useState<string | null>(null);
-  const [composerOpen, setComposerOpen] = useState(false);
-  const [composerTab, setComposerTab] = useState<ComposerTab>("update");
-
   // Auto-open the composer on ?compose=1[&tab=...] — same deep-link
   // contract PulseFeed.tsx honours, so the retired /hub/[slug]/post/new
   // page can redirect here instead of 404ing. Strips both params after.
@@ -49,8 +42,7 @@ export default function HubFeed({
     if (searchParams.get("compose") !== "1") return;
     const tab = searchParams.get("tab") as ComposerTab | null;
     const VALID_TABS: ComposerTab[] = ["update", "review", "art", "poll", "quote", "itinerary", "event"];
-    setComposerTab(tab && VALID_TABS.includes(tab) ? tab : "update");
-    setComposerOpen(true);
+    openComposer(tab && VALID_TABS.includes(tab) ? tab : "update", { hubId });
     const next = new URLSearchParams(searchParams.toString());
     next.delete("compose");
     next.delete("tab");
@@ -58,6 +50,9 @@ export default function HubFeed({
     router.replace(qs ? `${pathname}?${qs}` : pathname);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchParams]);
+
+  // Reload hub feed after any successful post from the global modal
+  useEffect(() => onComposerSuccess(() => load()), [load]);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -129,7 +124,7 @@ export default function HubFeed({
             <button
               type="button"
               className="composer-box-placeholder"
-              onClick={() => { setComposerTab("update"); setComposerOpen(true); }}
+              onClick={() => openComposer("update", { hubId })}
             >
               Share something with this Hub…
             </button>
@@ -179,13 +174,6 @@ export default function HubFeed({
           ))}
         </div>
       )}
-      <ComposerModal
-        open={composerOpen}
-        onClose={() => setComposerOpen(false)}
-        hubId={hubId}
-        initialTab={composerTab}
-        onSuccess={load}
-      />
     </div>
   );
 }

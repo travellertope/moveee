@@ -599,6 +599,52 @@ class Culture_Directory {
         return $query->posts ? $query->posts[0] : null;
     }
 
+    /**
+     * GET /culture/v1/directory/resolve-names
+     * Given a list of display names and an entry type, returns a map of
+     * name → slug for any that have a matching published directory entry.
+     * Used by the frontend to auto-link cast chips to person pages.
+     */
+    public static function handle_resolve_names( WP_REST_Request $request ): WP_REST_Response {
+        global $wpdb;
+
+        $raw_names = (array) $request->get_param( 'names' );
+        $type      = sanitize_key( $request->get_param( 'type' ) ?: 'person' );
+
+        // Sanitize and dedupe names; bail early if empty.
+        $names = array_values( array_unique( array_filter( array_map( 'sanitize_text_field', $raw_names ) ) ) );
+        if ( empty( $names ) ) {
+            return rest_ensure_response( array( 'matched' => new stdClass() ) );
+        }
+
+        // Build placeholders for the IN clause.
+        $placeholders = implode( ',', array_fill( 0, count( $names ), '%s' ) );
+
+        // Single raw-SQL query: exact title match + type meta check.
+        $rows = $wpdb->get_results(
+            $wpdb->prepare(
+                "SELECT p.post_title, p.post_name
+                 FROM {$wpdb->posts} p
+                 INNER JOIN {$wpdb->postmeta} pm
+                     ON pm.post_id = p.ID
+                     AND pm.meta_key = '_culture_dir_type'
+                 WHERE p.post_type   = 'culture_directory'
+                   AND p.post_status = 'publish'
+                   AND pm.meta_value = %s
+                   AND p.post_title  IN ($placeholders)",
+                array_merge( array( $type ), $names )
+            ),
+            ARRAY_A
+        );
+
+        $matched = array();
+        foreach ( $rows as $row ) {
+            $matched[ $row['post_title'] ] = $row['post_name'];
+        }
+
+        return rest_ensure_response( array( 'matched' => $matched ?: new stdClass() ) );
+    }
+
     public static function handle_search( WP_REST_Request $request ) {
         $q    = sanitize_text_field( $request->get_param( 'q' ) );
         $type = sanitize_key( $request->get_param( 'type' ) );

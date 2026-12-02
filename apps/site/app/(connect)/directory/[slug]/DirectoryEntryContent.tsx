@@ -41,6 +41,7 @@ export interface DirectoryEntryContentProps {
   instagramHandle: string;
   twitterHandle: string;
   date: string | null;
+  castSlugs: Record<string, string>;
 }
 
 export default function DirectoryEntryContent({
@@ -48,12 +49,16 @@ export default function DirectoryEntryContent({
   tagPills, infoboxFields, infobox, interests, works, personWorks,
   communityPosts, communitySummary, directoryQuotes, directoryEvents, relatedEntries,
   slug, quoteLinkRole, quoteLinkType, isLoggedIn, canView, accessLevel,
-  websiteUrl, instagramHandle, twitterHandle, date,
+  websiteUrl, instagramHandle, twitterHandle, date, castSlugs,
 }: DirectoryEntryContentProps) {
 
   const entryTitle = decodeHtml(entry.title ?? "").replace(/<[^>]*>/g, "");
-  const excerpt = entry.excerpt ? entry.excerpt.replace(/<[^>]*>/g, "").trim() : "";
+  const excerpt = entry.excerpt ? decodeHtml(entry.excerpt.replace(/<[^>]*>/g, "").trim()) : "";
   const hasContent = !!(entry.content?.trim());
+  const contentPlainText = entry.content
+    ? decodeHtml(entry.content.replace(/<[^>]*>/g, "").replace(/\s+/g, " ").trim())
+    : "";
+  const aboutText = contentPlainText || excerpt;
 
   const avgRating: number | null = communitySummary.average_rating ?? null;
   const reviewCount: number = communitySummary.total_posts ?? 0;
@@ -62,11 +67,18 @@ export default function DirectoryEntryContent({
     .filter(f => f.key !== "starring" && infobox[f.key])
     .slice(0, 10);
 
-  const castList = infobox["starring"]
-    ? infobox["starring"].split(/[,;]/).map((s: string) => s.trim()).filter(Boolean).slice(0, 12)
-    : [];
+  const castList: string[] = (() => {
+    const raw = infobox["starring"];
+    if (!raw) return [];
+    try {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) return parsed.map(String).filter(Boolean).slice(0, 12);
+    } catch {}
+    return raw.split(/[,;\n]/).map((s: string) => s.trim()).filter(Boolean).slice(0, 12);
+  })();
 
   const [activeTab, setActiveTab] = useState<"overview" | "reviews" | "quotes" | "directory">("overview");
+  const [aboutExpanded, setAboutExpanded] = useState(false);
 
   function getInitials(name: string): string {
     const parts = name.trim().split(/\s+/);
@@ -179,10 +191,29 @@ export default function DirectoryEntryContent({
 
         {activeTab === "overview" && (
           <div className="de-m-panel">
-            {excerpt && (
-              <div className="de-m-synopsis">
-                <span className="de-m-section-label">Synopsis</span>
-                <p className="de-m-synopsis-text">{excerpt}</p>
+            {aboutText && (
+              <div className="de-m-about">
+                <span className="de-m-section-label">About</span>
+                {!aboutExpanded ? (
+                  <>
+                    <p className="de-m-about-teaser">{aboutText}</p>
+                    {hasContent && (
+                      <button type="button" className="de-m-more-btn" onClick={() => setAboutExpanded(true)}>
+                        More
+                      </button>
+                    )}
+                  </>
+                ) : (
+                  canView ? (
+                    <div className="de-m-body dir-single-body" dangerouslySetInnerHTML={{ __html: sanitizeHtml(entry.content) }} />
+                  ) : (
+                    <ContentGate
+                      accessLevel={accessLevel as "member-only" | "patron-only"}
+                      isLoggedIn={isLoggedIn}
+                      callbackUrl={`/directory/${slug}`}
+                    />
+                  )
+                )}
               </div>
             )}
             {keyFacts.length > 0 && (
@@ -203,7 +234,9 @@ export default function DirectoryEntryContent({
                 <span className="de-m-section-label">Cast</span>
                 <div className="de-m-chip-row">
                   {castList.map((name: string, i: number) => (
-                    <span key={i} className="de-m-chip">{name}</span>
+                    castSlugs[name]
+                      ? <Link key={i} href={`/directory/${castSlugs[name]}`} className="de-m-chip de-m-chip--link">{name}</Link>
+                      : <span key={i} className="de-m-chip">{name}</span>
                   ))}
                 </div>
               </div>
@@ -237,19 +270,6 @@ export default function DirectoryEntryContent({
                 <span className="de-m-section-label">Community Takes</span>
                 <p className="de-m-empty-text">No reviews yet. Be the first.</p>
               </div>
-            )}
-            {hasContent && (
-              canView ? (
-                <div className="de-m-body dir-single-body" dangerouslySetInnerHTML={{ __html: sanitizeHtml(entry.content) }} />
-              ) : (
-                <div className="de-m-body">
-                  <ContentGate
-                    accessLevel={accessLevel as "member-only" | "patron-only"}
-                    isLoggedIn={isLoggedIn}
-                    callbackUrl={`/directory/${slug}`}
-                  />
-                </div>
-              )
             )}
             {interests.length > 0 && (
               <div className="de-m-topics">
@@ -490,7 +510,9 @@ export default function DirectoryEntryContent({
               <span className="de-section-mono">Cast</span>
               <div className="de-chip-strip">
                 {castList.map((name: string, i: number) => (
-                  <span key={i} className="de-chip">{name}</span>
+                  castSlugs[name]
+                    ? <Link key={i} href={`/directory/${castSlugs[name]}`} className="de-chip de-chip--link">{name}</Link>
+                    : <span key={i} className="de-chip">{name}</span>
                 ))}
               </div>
             </div>

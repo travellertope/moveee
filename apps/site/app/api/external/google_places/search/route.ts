@@ -11,45 +11,52 @@ function parseGoogleComponents(components: any[]): { street: string; city: strin
   let country = "";
   for (const c of components) {
     const types: string[] = c.types ?? [];
-    if (types.includes("street_number")) streetNum = c.long_name;
-    if (types.includes("route")) route = c.long_name;
-    if (!city && types.includes("locality")) city = c.long_name;
-    if (!city && types.includes("postal_town")) city = c.long_name;
-    if (!city && types.includes("administrative_area_level_2")) city = c.long_name;
-    if (!city && types.includes("administrative_area_level_1")) city = c.long_name;
-    if (types.includes("country")) country = c.long_name;
+    // Places API (New) uses longText; legacy used long_name — support both
+    const name: string = c.longText ?? c.long_name ?? "";
+    if (types.includes("street_number")) streetNum = name;
+    if (types.includes("route")) route = name;
+    if (!city && types.includes("locality")) city = name;
+    if (!city && types.includes("postal_town")) city = name;
+    if (!city && types.includes("administrative_area_level_2")) city = name;
+    if (!city && types.includes("administrative_area_level_1")) city = name;
+    if (types.includes("country")) country = name;
   }
   return { street: [streetNum, route].filter(Boolean).join(" "), city, country };
 }
 
 async function searchGoogle(q: string) {
-  const params = new URLSearchParams({ query: q, key: GOOGLE_PLACES_API_KEY });
   const res = await fetch(
-    `https://maps.googleapis.com/maps/api/place/textsearch/json?${params}`,
-    { next: { revalidate: 3600 } }
+    "https://places.googleapis.com/v1/places:searchText",
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "X-Goog-Api-Key": GOOGLE_PLACES_API_KEY,
+        "X-Goog-FieldMask": "places.id,places.displayName,places.formattedAddress,places.location,places.addressComponents",
+      },
+      body: JSON.stringify({ textQuery: q, maxResultCount: 8 }),
+      next: { revalidate: 3600 },
+    }
   ).catch((err) => { console.error("[google_places] fetch error:", err); return null; });
   if (!res || !res.ok) {
     console.error("[google_places] HTTP error:", res?.status, res?.statusText);
     return [];
   }
   const data = await res.json().catch(() => null);
-  if (data?.status && data.status !== "OK" && data.status !== "ZERO_RESULTS") {
-    console.error("[google_places] API error:", data.status, data.error_message ?? "");
-  }
-  const places: any[] = Array.isArray(data?.results) ? data.results : [];
-  return places.slice(0, 8).map((place) => {
-    const { street, city, country } = parseGoogleComponents(place.address_components ?? []);
+  const places: any[] = Array.isArray(data?.places) ? data.places : [];
+  return places.map((place) => {
+    const { street, city, country } = parseGoogleComponents(place.addressComponents ?? []);
     return {
-      externalId: place.place_id as string,
-      title: place.name as string,
-      about: place.formatted_address as string | undefined,
+      externalId: place.id as string,
+      title: (place.displayName?.text ?? place.displayName ?? "") as string,
+      about: place.formattedAddress as string | undefined,
       year: undefined as string | undefined,
       coverUrl: null as null,
-      street: street || (place.name as string),
+      street: street || ((place.displayName?.text ?? "") as string),
       city,
       country,
-      lat: (place.geometry?.location?.lat as number) ?? null,
-      lng: (place.geometry?.location?.lng as number) ?? null,
+      lat: (place.location?.latitude as number) ?? null,
+      lng: (place.location?.longitude as number) ?? null,
     };
   });
 }

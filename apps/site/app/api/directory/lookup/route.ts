@@ -148,26 +148,45 @@ function formatPlaceType(type: string): string {
   return type.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
 }
 
+const PRICE_LEVEL_MAP: Record<string, string> = {
+  PRICE_LEVEL_FREE: "",
+  PRICE_LEVEL_INEXPENSIVE: "£",
+  PRICE_LEVEL_MODERATE: "££",
+  PRICE_LEVEL_EXPENSIVE: "£££",
+  PRICE_LEVEL_VERY_EXPENSIVE: "££££",
+};
+
 async function lookupPlaces(q: string, entryType: "place" | "food") {
   if (!GOOGLE_PLACES_API_KEY) return [];
 
-  const params = new URLSearchParams({ query: q, key: GOOGLE_PLACES_API_KEY });
-  if (PLACE_TYPE_BIAS[entryType]) params.set("type", PLACE_TYPE_BIAS[entryType]);
+  const body: Record<string, unknown> = { textQuery: q, maxResultCount: 8 };
+  if (PLACE_TYPE_BIAS[entryType]) body.includedType = PLACE_TYPE_BIAS[entryType];
 
   const res = await fetch(
-    `https://maps.googleapis.com/maps/api/place/textsearch/json?${params}`,
-    { next: { revalidate: 300 } }
+    "https://places.googleapis.com/v1/places:searchText",
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "X-Goog-Api-Key": GOOGLE_PLACES_API_KEY,
+        "X-Goog-FieldMask": "places.id,places.displayName,places.formattedAddress,places.location,places.photos,places.types,places.rating,places.priceLevel",
+      },
+      body: JSON.stringify(body),
+      next: { revalidate: 300 },
+    }
   ).catch(() => null);
   if (!res || !res.ok) return [];
 
   const data = await res.json().catch(() => null);
-  const items: any[] = Array.isArray(data?.results) ? data.results : [];
+  const items: any[] = Array.isArray(data?.places) ? data.places : [];
 
   return items
-    .filter((p) => p?.place_id && p?.name)
+    .filter((p) => p?.id && p?.displayName)
     .map((p) => {
-      const photoRef: string | undefined = p.photos?.[0]?.photo_reference;
-      const address: string | undefined = p.formatted_address || p.vicinity;
+      // photos[].name is the resource name used to fetch the photo (Places API New)
+      const photoName: string | undefined = p.photos?.[0]?.name;
+      const address: string | undefined = p.formattedAddress;
+      const title: string = p.displayName?.text ?? p.displayName ?? "";
 
       const infobox: Record<string, string> = {};
       if (address) infobox.address = address;
@@ -176,19 +195,20 @@ async function lookupPlaces(q: string, entryType: "place" | "food") {
         : undefined;
       if (primaryType) infobox.category = formatPlaceType(primaryType);
       if (p.rating != null) infobox.rating = String(p.rating);
-      if (entryType === "food" && p.price_level != null) {
-        infobox.price_level = "£".repeat(Number(p.price_level));
+      if (entryType === "food" && p.priceLevel) {
+        const pounds = PRICE_LEVEL_MAP[p.priceLevel as string];
+        if (pounds) infobox.price_level = pounds;
       }
 
       return {
-        externalId: p.place_id as string,
-        title: p.name as string,
+        externalId: p.id as string,
+        title,
         about: address,
         year: undefined,
         // Proxy URL — key stays server-side, browser loads /api/directory/places-photo
-        coverUrl: photoRef ? `/api/directory/places-photo?ref=${encodeURIComponent(photoRef)}` : null,
-        // Pass the raw ref separately so the submit route can upload to R2
-        photoRef: photoRef ?? null,
+        coverUrl: photoName ? `/api/directory/places-photo?ref=${encodeURIComponent(photoName)}` : null,
+        // Pass the resource name so the submit route can upload to R2
+        photoRef: photoName ?? null,
         infobox: Object.keys(infobox).length ? infobox : undefined,
       };
     })

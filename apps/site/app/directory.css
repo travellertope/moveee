@@ -2744,7 +2744,13 @@
   padding: 6px 12px;
   font-size: 13px;
   color: var(--dir-ink);
+  text-decoration: none;
 }
+.de-chip--link {
+  color: var(--dir-ochre);
+  border-color: rgba(179,130,56,.35);
+}
+.de-chip--link:hover { background: rgba(179,130,56,.08); }
 
 /* Topics */
 .de-topics-section {
@@ -3356,13 +3362,37 @@
   margin-bottom: 10px;
 }
 
-/* Synopsis */
+/* Synopsis (legacy — kept for any residual references) */
 .de-m-synopsis-text {
   font-size: 15px;
   line-height: 1.72;
   color: var(--dir-ink);
   margin: 0;
 }
+
+/* About teaser + expand */
+.de-m-about-teaser {
+  font-size: 15px;
+  line-height: 1.72;
+  color: var(--dir-ink);
+  margin: 0 0 8px;
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.de-m-more-btn {
+  background: none;
+  border: none;
+  padding: 0;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--dir-ochre);
+  cursor: pointer;
+  letter-spacing: 0.01em;
+}
+.de-m-more-btn:hover { text-decoration: underline; }
 
 /* Facts grid */
 .de-m-facts-grid {
@@ -3405,7 +3435,14 @@
   font-size: 12px;
   color: var(--dir-ink);
   white-space: nowrap;
+  text-decoration: none;
 }
+.de-m-chip--link {
+  color: var(--dir-ochre);
+  border-color: rgba(179,130,56,.35);
+  background: rgba(179,130,56,.06);
+}
+.de-m-chip--link:hover { background: rgba(179,130,56,.14); }
 
 /* Featured review section header */
 .de-m-section-header {

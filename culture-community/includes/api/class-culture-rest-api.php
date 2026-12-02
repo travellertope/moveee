@@ -1092,6 +1092,17 @@ class Culture_REST_API {
             ),
         ) );
 
+        // Resolve a list of display names → directory entry slugs (for auto-linking cast chips).
+        register_rest_route( 'culture/v1', '/directory/resolve-names', array(
+            'methods'             => 'GET',
+            'callback'            => array( 'Culture_Directory', 'handle_resolve_names' ),
+            'permission_callback' => '__return_true',
+            'args'                => array(
+                'names' => array( 'type' => 'array', 'default' => array() ),
+                'type'  => array( 'type' => 'string', 'default' => 'person' ),
+            ),
+        ) );
+
         // Events organised by a directory entry.
         register_rest_route( 'culture/v1', '/directory/(?P<id>\d+)/events', array(
             'methods'             => 'GET',

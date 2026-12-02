@@ -143,7 +143,13 @@ export async function getWPData(query: string, variables = {}, options: any = {}
     }
 
     const data = await getWPDataFromCMS(query, variables, options);
-    if (data) {
+    // Don't cache responses where every top-level field is null — e.g.
+    // { cultureDirectory: null } when a post isn't found. Caching these
+    // would serve 404s for the entire TTL (up to 1 hour).
+    const hasContent = data != null &&
+      typeof data === 'object' &&
+      Object.values(data as Record<string, unknown>).some(v => v != null);
+    if (hasContent) {
       try {
         await kv.set(key, data, { ex: ttl });
       } catch (e: any) {

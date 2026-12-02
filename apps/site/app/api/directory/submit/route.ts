@@ -8,18 +8,14 @@ export const runtime = "nodejs";
 const GOOGLE_PLACES_API_KEY = process.env.GOOGLE_PLACES_API_KEY ?? "";
 
 async function fetchAndUploadPlacesPhoto(
-  photoRef: string,
+  photoName: string,
   title: string
 ): Promise<string | null> {
   if (!GOOGLE_PLACES_API_KEY) return null;
   try {
-    const params = new URLSearchParams({
-      photoreference: photoRef,
-      maxwidth: "640",
-      key: GOOGLE_PLACES_API_KEY,
-    });
+    // Places API (New): photoName is the resource path, e.g. "places/xxx/photos/yyy"
     const res = await fetch(
-      `https://maps.googleapis.com/maps/api/place/photo?${params}`
+      `https://places.googleapis.com/v1/${photoName}/media?maxWidthPx=640&key=${encodeURIComponent(GOOGLE_PLACES_API_KEY)}`
     );
     if (!res.ok) return null;
     const buffer = Buffer.from(await res.arrayBuffer());
