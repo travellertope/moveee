@@ -398,12 +398,40 @@ export default function ComposerModal({ open, onClose, onSuccess, initialTab = "
         const fullText = editItem.title ?? "";
         const prefix = subjectTitle ? subjectTitle + "\n\n" : "";
         setRevContent(prefix && fullText.startsWith(prefix) ? fullText.slice(prefix.length) : fullText);
+        setRevRating(
+          sub === "book"  ? (editItem.bookOverallRating  ?? 5)
+          : sub === "music" ? (editItem.musicOverallRating ?? 5)
+          : sub === "film"  ? (editItem.filmOverallRating  ?? 5)
+          : (editItem.starRating ?? 5)
+        );
+        if (sub === "book") {
+          setBookStatus(editItem.bookStatus ?? "");
+          setBookRatings({ writing: editItem.bookRatingWriting ?? 0, story: editItem.bookRatingStory ?? 0, characters: editItem.bookRatingCharacters ?? 0, pacing: editItem.bookRatingPacing ?? 0 });
+        } else if (sub === "music") {
+          setMusicRatings({ production: editItem.musicRatingProduction ?? 0, lyrics: editItem.musicRatingLyrics ?? 0, replay: editItem.musicRatingReplay ?? 0, vibe: editItem.musicRatingVibe ?? 0 });
+        } else if (sub === "film") {
+          setFilmRatings({ story: editItem.filmRatingStory ?? 0, acting: editItem.filmRatingActing ?? 0, visuals: editItem.filmRatingVisuals ?? 0, pacing: editItem.filmRatingPacing ?? 0 });
+        } else if (sub === "food") {
+          setFoodRatings({ taste: editItem.foodRatingTaste ?? 0, value: editItem.foodRatingValue ?? 0, vibe: editItem.foodRatingVibe ?? 0 });
+        }
         if (editItem.communityTag) setCategories([editItem.communityTag]);
       } else if (tab === "poll") {
         setPollQ(editItem.title ?? "");
         if (editItem.pollOptions?.length) {
           setPollOpts(editItem.pollOptions.map(o => o.text));
         }
+      } else if (tab === "quote") {
+        setQText(editItem.title ?? "");
+        setQSource(editItem.quoteSource ?? "");
+        setQAuthorInitialQuery(editItem.quoteAuthor);
+        setQType(editItem.quoteType ?? "");
+      }
+      if (editItem.galleryImages?.length) {
+        setGallery(editItem.galleryImages.map((url, i) => ({
+          id: String(i),
+          serverUrl: url,
+          uploading: false,
+        })));
       }
       return;
     }
@@ -422,6 +450,7 @@ export default function ComposerModal({ open, onClose, onSuccess, initialTab = "
 
   // Auto-infer hubs from content + #hashtags (all in background)
   useEffect(() => {
+    if (editItem) return; // edit mode: keep the existing tag, don't auto-override
     const combined = [updContent, revTitle, revContent, artTitle, artContent, pollQ, qText, qSource, iTitle, iOverview, evTitle, evDesc].join(" ");
     const inferred = inferCategories(combined);
     // Tab-specific primary category takes the first slot
