@@ -28,6 +28,11 @@ class Culture_Directory_Tools {
 		add_action( 'wp_ajax_culture_backfill_review_types', array( __CLASS__, 'ajax_backfill_review_types' ) );
 		// TMDB import (Wikipedia category → TMDB → quick-create with genre tagging)
 		add_action( 'wp_ajax_culture_dir_tmdb_import', array( __CLASS__, 'ajax_tmdb_import' ) );
+		// Background job system (server-side processing via WP Cron)
+		add_action( 'wp_ajax_culture_dir_bg_start',  array( __CLASS__, 'ajax_bg_start' ) );
+		add_action( 'wp_ajax_culture_dir_bg_status', array( __CLASS__, 'ajax_bg_status' ) );
+		add_action( 'wp_ajax_culture_dir_bg_stop',   array( __CLASS__, 'ajax_bg_stop' ) );
+		add_action( 'culture_dir_bg_tick',           array( __CLASS__, 'handle_bg_tick' ) );
 		// Per-entry refetch metabox
 		add_action( 'wp_ajax_culture_dir_wiki_refetch_single', array( __CLASS__, 'ajax_wiki_refetch_single' ) );
 		add_action( 'add_meta_boxes',        array( __CLASS__, 'register_wiki_metabox' ) );
@@ -682,14 +687,35 @@ class Culture_Directory_Tools {
 		}
 
 		@set_time_limit( 120 );
+		$result = self::run_backfill_batch( array(
+			'batch_num'    => max( 0, (int) ( $_POST['batch'] ?? 0 ) ),
+			'batch_size'   => 5,
+			'overwrite'    => ! empty( $_POST['overwrite'] ),
+			'retry_failed' => ! empty( $_POST['retry_failed'] ),
+			'reenrich'     => ! empty( $_POST['reenrich'] ),
+		) );
+		if ( is_wp_error( $result ) ) {
+			wp_send_json_error( array( 'message' => $result->get_error_message() ) );
+		}
+		wp_send_json_success( $result );
+	}
 
+	/**
+	 * Core batch logic for Wikipedia backfill — shared by the browser-driven AJAX
+	 * handler and the WP Cron background job. Returns a data array on success, WP_Error
+	 * on hard failure.
+	 *
+	 * $params keys: batch_num (int), batch_size (int), overwrite (bool),
+	 *               retry_failed (bool), reenrich (bool)
+	 */
+	private static function run_backfill_batch( array $params ) {
 		global $wpdb;
 
-		$batch_num    = max( 0, (int) ( $_POST['batch'] ?? 0 ) );
-		$batch_size   = 5;
-		$overwrite    = ! empty( $_POST['overwrite'] );
-		$retry_failed = ! empty( $_POST['retry_failed'] );
-		$reenrich     = ! empty( $_POST['reenrich'] );
+		$batch_num    = max( 0, (int) ( $params['batch_num'] ?? 0 ) );
+		$batch_size   = max( 1, (int) ( $params['batch_size'] ?? 5 ) );
+		$overwrite    = ! empty( $params['overwrite'] );
+		$retry_failed = ! empty( $params['retry_failed'] );
+		$reenrich     = ! empty( $params['reenrich'] );
 		$offset       = $batch_num * $batch_size;
 
 		if ( $reenrich ) {
@@ -782,14 +808,14 @@ class Culture_Directory_Tools {
 		}
 
 		if ( empty( $ids ) ) {
-			wp_send_json_success( array(
+			return array(
 				'processed' => 0,
 				'updated'   => 0,
 				'batch'     => $batch_num,
 				'total'     => $total,
 				'done'      => true,
 				'results'   => array(),
-			) );
+			);
 		}
 
 		$updated = 0;
@@ -858,14 +884,14 @@ class Culture_Directory_Tools {
 
 		$done = count( $ids ) < $batch_size || ( $offset + count( $ids ) ) >= $total;
 
-		wp_send_json_success( array(
+		return array(
 			'processed' => count( $ids ),
 			'updated'   => $updated,
 			'batch'     => $batch_num,
 			'total'     => $total,
 			'done'      => $done,
 			'results'   => $results,
-		) );
+		);
 	}
 
 	/**
@@ -1677,6 +1703,37 @@ class Culture_Directory_Tools {
 			wp_send_json_error( array( 'message' => 'CRON Secret is required. Find it in your Vercel environment variables.' ) );
 		}
 
+		$result = self::run_tmdb_batch( array(
+			'category'    => $category,
+			'genre_slugs' => $genre_slugs,
+			'entry_type'  => $entry_type,
+			'batch_size'  => $batch_size,
+			'cmcontinue'  => $cmcontinue,
+			'cron_secret' => $cron_secret,
+		) );
+
+		if ( is_wp_error( $result ) ) {
+			wp_send_json_error( array( 'message' => $result->get_error_message() ) );
+		}
+
+		wp_send_json_success( $result );
+	}
+
+	/**
+	 * Core batch logic for TMDB import — shared by the browser-driven AJAX handler
+	 * and the WP Cron background job. Returns a data array on success, WP_Error on failure.
+	 *
+	 * $params keys: category (string), genre_slugs (array), entry_type (string),
+	 *               batch_size (int), cmcontinue (string), cron_secret (string)
+	 */
+	private static function run_tmdb_batch( array $params ) {
+		$category    = $params['category'] ?? '';
+		$genre_slugs = $params['genre_slugs'] ?? array();
+		$entry_type  = $params['entry_type'] ?? 'film';
+		$batch_size  = max( 1, min( 50, (int) ( $params['batch_size'] ?? 20 ) ) );
+		$cmcontinue  = $params['cmcontinue'] ?? '';
+		$cron_secret = $params['cron_secret'] ?? '';
+
 		$body = array(
 			'category'    => $category,
 			'genre_slugs' => $genre_slugs,
@@ -1697,7 +1754,7 @@ class Culture_Directory_Tools {
 		) );
 
 		if ( is_wp_error( $response ) ) {
-			wp_send_json_error( array( 'message' => $response->get_error_message() ) );
+			return $response;
 		}
 
 		$status = (int) wp_remote_retrieve_response_code( $response );
@@ -1705,15 +1762,273 @@ class Culture_Directory_Tools {
 
 		if ( $status !== 200 ) {
 			$msg = ( is_array( $data ) && isset( $data['error'] ) ) ? $data['error'] : "HTTP {$status} from import endpoint.";
-			wp_send_json_error( array( 'message' => $msg ) );
+			return new WP_Error( 'tmdb_import', $msg );
 		}
 
 		if ( ! is_array( $data ) ) {
-			wp_send_json_error( array( 'message' => 'Unexpected response from import endpoint.' ) );
+			return new WP_Error( 'tmdb_import', 'Unexpected response from import endpoint.' );
 		}
 
-		wp_send_json_success( $data );
+		return $data;
 	}
+
+
+	// ── Background job system ─────────────────────────────────────────────────
+	// Server-side WP Cron jobs for Backfill and TMDB Import. The browser-driven
+	// AJAX loops still work; these jobs run even after the browser is closed.
+	//
+	// Job state is persisted in wp_options:
+	//   culture_dir_bg_backfill  — backfill job
+	//   culture_dir_bg_tmdb      — TMDB import job
+	//
+	// Status values: idle | running | paused | done | failed
+
+	/** Append a line to the job state's ring-buffer log (last 200 lines). */
+	private static function bg_log( array &$state, $line ) {
+		$state['log'][]       = '[' . gmdate( 'H:i:s' ) . '] ' . $line;
+		$state['updated_at']  = time();
+		if ( count( $state['log'] ) > 200 ) {
+			$state['log'] = array_slice( $state['log'], -200 );
+		}
+	}
+
+	/** Return the default empty job state structure. */
+	private static function bg_default_state() {
+		return array(
+			'status'     => 'idle',
+			'params'     => array(),
+			'progress'   => array(
+				// Shared
+				'batches'    => 0,
+				// TMDB-specific
+				'created'    => 0,
+				'tagged'     => 0,
+				'skipped'    => 0,
+				'cmcontinue' => '',
+				// Backfill-specific
+				'batch_num'  => 0,
+				'processed'  => 0,
+				'updated'    => 0,
+				'total'      => 0,
+			),
+			'log'        => array(),
+			'started_at' => 0,
+			'updated_at' => 0,
+			'error'      => '',
+		);
+	}
+
+	/**
+	 * WP Cron handler — fires for one batch of a background job, then reschedules
+	 * itself if more work remains. Uses a 60-second transient as a mutex so that
+	 * overlapping cron invocations (e.g. two requests arriving at the same time)
+	 * don't double-process.
+	 *
+	 * @param string $job_key  'backfill' or 'tmdb'
+	 */
+	public static function handle_bg_tick( $job_key ) {
+		$option_key = 'culture_dir_bg_' . $job_key;
+		$lock_key   = 'culture_dir_bg_lock_' . $job_key;
+
+		// Mutex: bail if another tick is already running.
+		if ( get_transient( $lock_key ) ) {
+			return;
+		}
+		set_transient( $lock_key, 1, 60 );
+
+		$state = get_option( $option_key, self::bg_default_state() );
+
+		if ( $state['status'] !== 'running' ) {
+			delete_transient( $lock_key );
+			return;
+		}
+
+		@set_time_limit( 180 );
+
+		try {
+			if ( $job_key === 'backfill' ) {
+				$p      = $state['progress'];
+				$result = self::run_backfill_batch( array(
+					'batch_num'    => (int) ( $p['batch_num'] ?? 0 ),
+					'batch_size'   => (int) ( $state['params']['batch_size'] ?? 5 ),
+					'overwrite'    => ! empty( $state['params']['overwrite'] ),
+					'retry_failed' => ! empty( $state['params']['retry_failed'] ),
+					'reenrich'     => ! empty( $state['params']['reenrich'] ),
+				) );
+
+				if ( is_wp_error( $result ) ) {
+					$state['status'] = 'failed';
+					$state['error']  = $result->get_error_message();
+					self::bg_log( $state, 'ERROR: ' . $state['error'] );
+				} else {
+					$state['progress']['batch_num']  = $result['batch'] + 1;
+					$state['progress']['processed'] += $result['processed'];
+					$state['progress']['updated']   += $result['updated'];
+					$state['progress']['total']      = $result['total'];
+					$state['progress']['batches']++;
+
+					foreach ( ( $result['results'] ?? array() ) as $r ) {
+						$suffix = $r['found']
+							? ( ! empty( $r['changes'] ) ? ' → updated: ' . implode( ', ', $r['changes'] ) : ' → no changes' )
+							: ' → not found';
+						self::bg_log( $state, ( $r['found'] ? '✓' : '–' ) . ' ' . $r['title'] . $suffix );
+					}
+					self::bg_log( $state, 'Batch ' . $state['progress']['batches'] . ': ' . $result['processed'] . ' processed, ' . $result['updated'] . ' updated.' );
+
+					if ( $result['done'] ) {
+						$state['status'] = 'done';
+						self::bg_log( $state, 'Done — ' . $state['progress']['processed'] . ' processed, ' . $state['progress']['updated'] . ' updated.' );
+					}
+				}
+
+			} elseif ( $job_key === 'tmdb' ) {
+				$p      = $state['progress'];
+				$result = self::run_tmdb_batch( array(
+					'category'    => $state['params']['category'] ?? '',
+					'genre_slugs' => $state['params']['genre_slugs'] ?? array(),
+					'entry_type'  => $state['params']['entry_type'] ?? 'film',
+					'batch_size'  => (int) ( $state['params']['batch_size'] ?? 20 ),
+					'cmcontinue'  => $p['cmcontinue'] ?? '',
+					'cron_secret' => $state['params']['cron_secret'] ?? '',
+				) );
+
+				if ( is_wp_error( $result ) ) {
+					$state['status'] = 'failed';
+					$state['error']  = $result->get_error_message();
+					self::bg_log( $state, 'ERROR: ' . $state['error'] );
+				} else {
+					$state['progress']['batches']++;
+					$state['progress']['created']    += (int) ( $result['created'] ?? 0 );
+					$state['progress']['tagged']     += (int) ( $result['tagged']  ?? 0 );
+					$state['progress']['skipped']    += (int) ( $result['skipped'] ?? 0 );
+					$state['progress']['cmcontinue']  = $result['cmcontinue'] ?? '';
+					self::bg_log( $state, 'Batch ' . $state['progress']['batches'] . ': +' . ( $result['created'] ?? 0 ) . ' created, +' . ( $result['tagged'] ?? 0 ) . ' tagged, ' . ( $result['skipped'] ?? 0 ) . ' skipped.' );
+
+					if ( ! empty( $result['done'] ) ) {
+						$state['status'] = 'done';
+						self::bg_log( $state, 'Done — ' . $state['progress']['created'] . ' created, ' . $state['progress']['tagged'] . ' tagged, ' . $state['progress']['skipped'] . ' skipped.' );
+					}
+				}
+			}
+		} catch ( \Throwable $e ) {
+			$state['status'] = 'failed';
+			$state['error']  = $e->getMessage();
+			self::bg_log( $state, 'EXCEPTION: ' . $e->getMessage() );
+		}
+
+		update_option( $option_key, $state, false );
+		delete_transient( $lock_key );
+
+		// Reschedule if still running (self-rescheduling single-event pattern).
+		if ( $state['status'] === 'running' ) {
+			wp_schedule_single_event( time() + 2, 'culture_dir_bg_tick', array( $job_key ) );
+		}
+	}
+
+	/** AJAX: start a background job. POST: job_key, params (JSON). */
+	public static function ajax_bg_start() {
+		check_ajax_referer( 'culture_dir_tools', 'nonce' );
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_send_json_error( array( 'message' => 'Forbidden.' ) );
+		}
+
+		$job_key = sanitize_key( $_POST['job_key'] ?? '' );
+		if ( ! in_array( $job_key, array( 'backfill', 'tmdb' ), true ) ) {
+			wp_send_json_error( array( 'message' => 'Invalid job_key.' ) );
+		}
+
+		$raw_params = $_POST['params'] ?? array();
+		$params     = array();
+
+		if ( $job_key === 'backfill' ) {
+			$params = array(
+				'batch_size'   => max( 1, min( 20, (int) ( $raw_params['batch_size'] ?? 5 ) ) ),
+				'overwrite'    => ! empty( $raw_params['overwrite'] ),
+				'retry_failed' => ! empty( $raw_params['retry_failed'] ),
+				'reenrich'     => ! empty( $raw_params['reenrich'] ),
+			);
+		} elseif ( $job_key === 'tmdb' ) {
+			$category = sanitize_text_field( $raw_params['category'] ?? '' );
+			if ( empty( $category ) ) {
+				wp_send_json_error( array( 'message' => 'Category is required.' ) );
+			}
+			$cron_secret = sanitize_text_field( $raw_params['cron_secret'] ?? '' );
+			if ( empty( $cron_secret ) ) {
+				wp_send_json_error( array( 'message' => 'CRON Secret is required.' ) );
+			}
+			$genre_csv   = sanitize_text_field( $raw_params['genre_slugs'] ?? '' );
+			$genre_slugs = array_values( array_filter( array_map( 'sanitize_key', array_map( 'trim', explode( ',', $genre_csv ) ) ) ) );
+			$params = array(
+				'category'    => $category,
+				'genre_slugs' => $genre_slugs,
+				'entry_type'  => in_array( $raw_params['entry_type'] ?? 'film', array( 'film', 'tv-series' ), true ) ? $raw_params['entry_type'] : 'film',
+				'batch_size'  => max( 1, min( 50, (int) ( $raw_params['batch_size'] ?? 20 ) ) ),
+				'cron_secret' => $cron_secret,
+			);
+		}
+
+		$option_key = 'culture_dir_bg_' . $job_key;
+		$state      = self::bg_default_state();
+		$state['status']     = 'running';
+		$state['params']     = $params;
+		$state['started_at'] = time();
+		$state['updated_at'] = time();
+		self::bg_log( $state, 'Job started.' );
+		update_option( $option_key, $state, false );
+
+		// Clear any stale lock and schedule first tick.
+		delete_transient( 'culture_dir_bg_lock_' . $job_key );
+		wp_clear_scheduled_hook( 'culture_dir_bg_tick', array( $job_key ) );
+		wp_schedule_single_event( time() + 1, 'culture_dir_bg_tick', array( $job_key ) );
+
+		wp_send_json_success( array( 'status' => 'running' ) );
+	}
+
+	/** AJAX: return current background job state (log and cron_secret redacted). */
+	public static function ajax_bg_status() {
+		check_ajax_referer( 'culture_dir_tools', 'nonce' );
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_send_json_error( array( 'message' => 'Forbidden.' ) );
+		}
+
+		$job_key    = sanitize_key( $_POST['job_key'] ?? '' );
+		$option_key = 'culture_dir_bg_' . $job_key;
+		$state      = get_option( $option_key, self::bg_default_state() );
+
+		// Redact the cron_secret before sending to the browser.
+		$safe = $state;
+		if ( isset( $safe['params']['cron_secret'] ) ) {
+			$safe['params']['cron_secret'] = '••••••••';
+		}
+
+		// Return last N log lines (the browser asks for a log_since offset).
+		$since       = max( 0, (int) ( $_POST['log_since'] ?? 0 ) );
+		$safe['log'] = array_slice( $state['log'], $since );
+
+		wp_send_json_success( $safe );
+	}
+
+	/** AJAX: pause a running background job. */
+	public static function ajax_bg_stop() {
+		check_ajax_referer( 'culture_dir_tools', 'nonce' );
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_send_json_error( array( 'message' => 'Forbidden.' ) );
+		}
+
+		$job_key    = sanitize_key( $_POST['job_key'] ?? '' );
+		$option_key = 'culture_dir_bg_' . $job_key;
+		$state      = get_option( $option_key, self::bg_default_state() );
+
+		if ( $state['status'] === 'running' ) {
+			$state['status'] = 'paused';
+			self::bg_log( $state, 'Paused by user.' );
+			update_option( $option_key, $state, false );
+			wp_clear_scheduled_hook( 'culture_dir_bg_tick', array( $job_key ) );
+		}
+
+		wp_send_json_success( array( 'status' => $state['status'] ) );
+	}
+
 
 	public static function render_page() {
 		global $wpdb;
@@ -1827,6 +2142,25 @@ class Culture_Directory_Tools {
 					</p>
 					<span class="spinner" id="cdwb-spinner" style="float:none;vertical-align:middle;margin-left:4px;"></span>
 					<div id="cdwb-log" style="display:none;margin-top:12px;max-height:240px;overflow-y:auto;border:1px solid #c3c4c7;border-radius:3px;padding:8px 12px;background:#fafafa;font-size:12px;font-family:monospace;"></div>
+
+					<hr style="margin:20px 0;border-color:#c3c4c7;">
+
+					<h3 style="margin:0 0 6px;"><?php esc_html_e( 'Background Job', 'culture-community' ); ?></h3>
+					<p class="description"><?php esc_html_e( 'Runs the backfill on the server via WP Cron — continues even after you close this tab. Pause and resume at any time.', 'culture-community' ); ?></p>
+
+					<div id="cdwb-bg-status-row" style="margin:10px 0;padding:8px 12px;background:#f0f0f1;border:1px solid #c3c4c7;border-radius:3px;font-size:13px;display:none;">
+						<strong><?php esc_html_e( 'Status:', 'culture-community' ); ?></strong> <span id="cdwb-bg-status-label">&mdash;</span>
+						&nbsp;·&nbsp; <strong><?php esc_html_e( 'Processed:', 'culture-community' ); ?></strong> <span id="cdwb-bg-processed">0</span>
+						&nbsp;·&nbsp; <strong><?php esc_html_e( 'Updated:', 'culture-community' ); ?></strong> <span id="cdwb-bg-updated">0</span>
+						&nbsp;·&nbsp; <strong><?php esc_html_e( 'Batches:', 'culture-community' ); ?></strong> <span id="cdwb-bg-batches">0</span>
+					</div>
+
+					<button id="cdwb-bg-start-btn" class="button button-primary" <?php echo $backfill_pending < 1 ? 'disabled' : ''; ?>><?php esc_html_e( 'Run in Background →', 'culture-community' ); ?></button>
+					<button id="cdwb-bg-retry-btn" class="button button-secondary" style="margin-left:8px;" <?php echo $backfill_not_found < 1 ? 'disabled' : ''; ?>><?php printf( esc_html__( 'BG Retry %d not-found', 'culture-community' ), $backfill_not_found ); ?></button>
+					<button id="cdwb-bg-pause-btn" class="button" style="display:none;margin-left:8px;"><?php esc_html_e( 'Pause', 'culture-community' ); ?></button>
+					<button id="cdwb-bg-resume-btn" class="button button-primary" style="display:none;margin-left:8px;"><?php esc_html_e( 'Resume →', 'culture-community' ); ?></button>
+					<span class="spinner" id="cdwb-bg-spinner" style="float:none;vertical-align:middle;margin-left:4px;"></span>
+					<div id="cdwb-bg-log" style="display:none;margin-top:12px;max-height:200px;overflow-y:auto;border:1px solid #c3c4c7;border-radius:3px;padding:8px 12px;background:#fafafa;font-size:12px;font-family:monospace;"></div>
 				</div>
 
 				<div class="cdt-panel">
@@ -1961,6 +2295,24 @@ class Culture_Directory_Tools {
 					<button id="cdti-stop-btn" class="button" style="display:none;margin-left:8px;"><?php esc_html_e( 'Stop', 'culture-community' ); ?></button>
 					<span class="spinner" id="cdti-spinner" style="float:none;vertical-align:middle;margin-left:4px;"></span>
 					<div id="cdti-log" style="display:none;margin-top:12px;max-height:280px;overflow-y:auto;border:1px solid #c3c4c7;border-radius:3px;padding:8px 12px;background:#fafafa;font-size:12px;font-family:monospace;"></div>
+
+					<hr style="margin:20px 0;border-color:#c3c4c7;">
+
+					<h3 style="margin:0 0 6px;"><?php esc_html_e( 'Background Job', 'culture-community' ); ?></h3>
+					<p class="description"><?php esc_html_e( 'Runs TMDB import on the server via WP Cron — continues even after you close this tab. Paste your CRON_SECRET above first, then click Run in Background.', 'culture-community' ); ?></p>
+
+					<div id="cdti-bg-status-row" style="margin:10px 0;padding:8px 12px;background:#f0f0f1;border:1px solid #c3c4c7;border-radius:3px;font-size:13px;display:none;">
+						<strong><?php esc_html_e( 'Status:', 'culture-community' ); ?></strong> <span id="cdti-bg-status-label">&mdash;</span>
+						&nbsp;·&nbsp; <strong><?php esc_html_e( 'Created:', 'culture-community' ); ?></strong> <span id="cdti-bg-created">0</span>
+						&nbsp;·&nbsp; <strong><?php esc_html_e( 'Tagged:', 'culture-community' ); ?></strong> <span id="cdti-bg-tagged">0</span>
+						&nbsp;·&nbsp; <strong><?php esc_html_e( 'Batches:', 'culture-community' ); ?></strong> <span id="cdti-bg-batches">0</span>
+					</div>
+
+					<button id="cdti-bg-start-btn" class="button button-primary"><?php esc_html_e( 'Run in Background →', 'culture-community' ); ?></button>
+					<button id="cdti-bg-pause-btn" class="button" style="display:none;margin-left:8px;"><?php esc_html_e( 'Pause', 'culture-community' ); ?></button>
+					<button id="cdti-bg-resume-btn" class="button button-primary" style="display:none;margin-left:8px;"><?php esc_html_e( 'Resume →', 'culture-community' ); ?></button>
+					<span class="spinner" id="cdti-bg-spinner" style="float:none;vertical-align:middle;margin-left:4px;"></span>
+					<div id="cdti-bg-log" style="display:none;margin-top:12px;max-height:200px;overflow-y:auto;border:1px solid #c3c4c7;border-radius:3px;padding:8px 12px;background:#fafafa;font-size:12px;font-family:monospace;"></div>
 				</div>
 			</div><!-- #tab-tmdb -->
 
@@ -2720,6 +3072,225 @@ class Culture_Directory_Tools {
 					log('Stopped by user after ' + batches + ' batches.');
 					stop(false);
 				});
+			}());
+
+			/* ── Background Jobs (Backfill + TMDB) ── */
+			(function() {
+				var POLL_INTERVAL = 3000; // ms between status polls
+				var timers = { backfill: null, tmdb: null };
+				var logOffsets = { backfill: 0, tmdb: 0 };
+
+				function bgLog(prefix, text, isError) {
+					var $log = $('#' + prefix + '-bg-log').show();
+					var color = isError ? '#d63638' : '#3c434a';
+					$log.append('<div style="color:' + color + ';">' + $('<span>').text(text).html() + '</div>');
+					$log.scrollTop($log[0].scrollHeight);
+				}
+
+				function updateStatusRow(prefix, state) {
+					var $row = $('#' + prefix + '-bg-status-row').show();
+					var p    = state.progress || {};
+					$('#' + prefix + '-bg-status-label').text(state.status || '—');
+
+					if (prefix === 'cdwb') {
+						$('#cdwb-bg-processed').text(p.processed || 0);
+						$('#cdwb-bg-updated').text(p.updated || 0);
+						$('#cdwb-bg-batches').text(p.batches || 0);
+					} else {
+						$('#cdti-bg-created').text(p.created || 0);
+						$('#cdti-bg-tagged').text(p.tagged || 0);
+						$('#cdti-bg-batches').text(p.batches || 0);
+					}
+				}
+
+				function setRunningUI(prefix, running) {
+					if (prefix === 'cdwb') {
+						$('#cdwb-bg-start-btn, #cdwb-bg-retry-btn').prop('disabled', running);
+						$('#cdwb-bg-pause-btn').toggle(running);
+						$('#cdwb-bg-resume-btn').hide();
+						$('#cdwb-bg-spinner').toggle(running);
+					} else {
+						$('#cdti-bg-start-btn').prop('disabled', running);
+						$('#cdti-bg-pause-btn').toggle(running);
+						$('#cdti-bg-resume-btn').hide();
+						$('#cdti-bg-spinner').toggle(running);
+					}
+				}
+
+				function setPausedUI(prefix) {
+					if (prefix === 'cdwb') {
+						$('#cdwb-bg-start-btn, #cdwb-bg-retry-btn').prop('disabled', false);
+						$('#cdwb-bg-pause-btn').hide();
+						$('#cdwb-bg-resume-btn').show();
+						$('#cdwb-bg-spinner').hide();
+					} else {
+						$('#cdti-bg-start-btn').prop('disabled', false);
+						$('#cdti-bg-pause-btn').hide();
+						$('#cdti-bg-resume-btn').show();
+						$('#cdti-bg-spinner').hide();
+					}
+				}
+
+				function setIdleUI(prefix) {
+					if (prefix === 'cdwb') {
+						$('#cdwb-bg-start-btn, #cdwb-bg-retry-btn').prop('disabled', false);
+						$('#cdwb-bg-pause-btn, #cdwb-bg-resume-btn').hide();
+						$('#cdwb-bg-spinner').hide();
+					} else {
+						$('#cdti-bg-start-btn').prop('disabled', false);
+						$('#cdti-bg-pause-btn, #cdti-bg-resume-btn').hide();
+						$('#cdti-bg-spinner').hide();
+					}
+				}
+
+				function pollStatus(jobKey, prefix) {
+					$.post(ajaxUrl, {
+						action:    'culture_dir_bg_status',
+						nonce:     nonce,
+						job_key:   jobKey,
+						log_since: logOffsets[jobKey],
+					})
+					.done(function(res) {
+						if (!res || !res.success) return;
+						var state = res.data;
+						updateStatusRow(prefix, state);
+
+						(state.log || []).forEach(function(line) {
+							bgLog(prefix, line, line.indexOf('ERROR') === 0 || line.indexOf('EXCEPTION') === 0);
+						});
+						logOffsets[jobKey] += (state.log || []).length;
+
+						if (state.status === 'running') {
+							setRunningUI(prefix, true);
+							scheduleNextPoll(jobKey, prefix);
+						} else if (state.status === 'paused') {
+							setPausedUI(prefix);
+						} else {
+							setIdleUI(prefix);
+							if (state.status === 'done') {
+								bgLog(prefix, '✓ Job complete.');
+							} else if (state.status === 'failed') {
+								bgLog(prefix, 'Job failed: ' + (state.error || 'unknown'), true);
+							}
+						}
+					});
+				}
+
+				function scheduleNextPoll(jobKey, prefix) {
+					timers[jobKey] = setTimeout(function() { pollStatus(jobKey, prefix); }, POLL_INTERVAL);
+				}
+
+				function startBgJob(jobKey, prefix, params) {
+					logOffsets[jobKey] = 0;
+					$('#' + prefix + '-bg-log').empty().show();
+					$('#' + prefix + '-bg-status-row').show();
+					setRunningUI(prefix, true);
+
+					$.post(ajaxUrl, {
+						action:  'culture_dir_bg_start',
+						nonce:   nonce,
+						job_key: jobKey,
+						params:  params,
+					})
+					.done(function(res) {
+						if (!res || !res.success) {
+							var msg = res && res.data && res.data.message ? res.data.message : 'Failed to start job.';
+							bgLog(prefix, msg, true);
+							setIdleUI(prefix);
+							return;
+						}
+						bgLog(prefix, 'Job started — running in background.');
+						scheduleNextPoll(jobKey, prefix);
+					})
+					.fail(function() {
+						bgLog(prefix, 'Request failed.', true);
+						setIdleUI(prefix);
+					});
+				}
+
+				function pauseBgJob(jobKey, prefix) {
+					if (timers[jobKey]) { clearTimeout(timers[jobKey]); timers[jobKey] = null; }
+					$.post(ajaxUrl, { action: 'culture_dir_bg_stop', nonce: nonce, job_key: jobKey });
+					setPausedUI(prefix);
+					bgLog(prefix, 'Pause requested — current batch will finish before stopping.');
+				}
+
+				/* ── Backfill background buttons ── */
+				$('#cdwb-bg-start-btn').on('click', function() {
+					startBgJob('backfill', 'cdwb', {
+						batch_size: 5,
+						overwrite:  $('#cdwb-overwrite').is(':checked') ? '1' : '',
+					});
+				});
+				$('#cdwb-bg-retry-btn').on('click', function() {
+					startBgJob('backfill', 'cdwb', {
+						batch_size:   5,
+						retry_failed: '1',
+					});
+				});
+				$('#cdwb-bg-pause-btn').on('click',  function() { pauseBgJob('backfill', 'cdwb'); });
+				$('#cdwb-bg-resume-btn').on('click', function() {
+					logOffsets.backfill = 0;
+					// Resume = re-start the cron tick (the job is still 'paused' in DB, so just start fresh)
+					startBgJob('backfill', 'cdwb', {
+						batch_size: 5,
+						overwrite:  $('#cdwb-overwrite').is(':checked') ? '1' : '',
+					});
+				});
+
+				/* ── TMDB background buttons ── */
+				$('#cdti-bg-start-btn').on('click', function() {
+					var category = $('#cdti-category').val().trim();
+					var secret   = $('#cdti-cron-secret').val().trim();
+					if (!category) { alert('Enter a Wikipedia category slug.'); return; }
+					if (!secret)   { alert('Enter your CRON_SECRET.'); return; }
+					try { sessionStorage.setItem('cdti_cron_secret', secret); } catch(e) {}
+
+					startBgJob('tmdb', 'cdti', {
+						category:    category,
+						genre_slugs: $('#cdti-genre-slugs').val().trim(),
+						entry_type:  $('#cdti-entry-type').val(),
+						batch_size:  $('#cdti-batch-size').val(),
+						cron_secret: secret,
+					});
+				});
+				$('#cdti-bg-pause-btn').on('click',  function() { pauseBgJob('tmdb', 'cdti'); });
+				$('#cdti-bg-resume-btn').on('click', function() {
+					var category = $('#cdti-category').val().trim();
+					var secret   = $('#cdti-cron-secret').val().trim();
+					if (!category || !secret) { alert('Re-enter category and CRON_SECRET to resume.'); return; }
+					startBgJob('tmdb', 'cdti', {
+						category:    category,
+						genre_slugs: $('#cdti-genre-slugs').val().trim(),
+						entry_type:  $('#cdti-entry-type').val(),
+						batch_size:  $('#cdti-batch-size').val(),
+						cron_secret: secret,
+					});
+				});
+
+				/* ── Auto-load job status on page load ── */
+				(function checkOnLoad() {
+					[{ key: 'backfill', prefix: 'cdwb' }, { key: 'tmdb', prefix: 'cdti' }].forEach(function(j) {
+						$.post(ajaxUrl, { action: 'culture_dir_bg_status', nonce: nonce, job_key: j.key, log_since: 0 })
+						.done(function(res) {
+							if (!res || !res.success) return;
+							var state = res.data;
+							if (!state || state.status === 'idle') return;
+							updateStatusRow(j.prefix, state);
+							$('#' + j.prefix + '-bg-log').show();
+							(state.log || []).forEach(function(line) {
+								bgLog(j.prefix, line, line.indexOf('ERROR') === 0 || line.indexOf('EXCEPTION') === 0);
+							});
+							logOffsets[j.key] = (state.log || []).length;
+							if (state.status === 'running') {
+								setRunningUI(j.prefix, true);
+								scheduleNextPoll(j.key, j.prefix);
+							} else if (state.status === 'paused') {
+								setPausedUI(j.prefix);
+							}
+						});
+					});
+				}());
 			}());
 
 			// ── Community review template-type backfill ──
