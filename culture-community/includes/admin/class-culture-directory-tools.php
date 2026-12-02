@@ -29,7 +29,8 @@ class Culture_Directory_Tools {
 		// TMDB import (Wikipedia category → TMDB → quick-create with genre tagging)
 		add_action( 'wp_ajax_culture_dir_tmdb_import', array( __CLASS__, 'ajax_tmdb_import' ) );
 		// Background job system (server-side processing via WP Cron)
-		add_action( 'wp_ajax_culture_dir_bg_start',  array( __CLASS__, 'ajax_bg_start' ) );
+		add_action( 'wp_ajax_culture_dir_bg_start',       array( __CLASS__, 'ajax_bg_start' ) );
+		add_action( 'wp_ajax_culture_dir_bg_tick_direct', array( __CLASS__, 'ajax_bg_tick_direct' ) );
 		add_action( 'wp_ajax_culture_dir_bg_status', array( __CLASS__, 'ajax_bg_status' ) );
 		add_action( 'wp_ajax_culture_dir_bg_stop',   array( __CLASS__, 'ajax_bg_stop' ) );
 		add_action( 'wp_ajax_culture_dir_bg_reset',  array( __CLASS__, 'ajax_bg_reset' ) );
@@ -2183,12 +2184,170 @@ class Culture_Directory_Tools {
 		}
 		update_option( $option_key, $state, false );
 
-		// Clear any stale lock and schedule first tick.
+		// Clear any stale lock — JS-driven batching handles ticking directly.
 		delete_transient( 'culture_dir_bg_lock_' . $job_key );
 		wp_clear_scheduled_hook( 'culture_dir_bg_tick', array( $job_key ) );
-		wp_schedule_single_event( time() + 1, 'culture_dir_bg_tick', array( $job_key ) );
 
 		wp_send_json_success( array( 'status' => 'running' ) );
+	}
+
+	/**
+	 * AJAX: run one batch synchronously and return the updated state.
+	 * JS calls this repeatedly instead of relying on WP-Cron loopback.
+	 */
+	public static function ajax_bg_tick_direct() {
+		check_ajax_referer( 'culture_dir_tools', 'nonce' );
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_send_json_error( array( 'message' => 'Forbidden.' ) );
+		}
+
+		$job_key    = sanitize_key( $_POST['job_key'] ?? '' );
+		if ( ! in_array( $job_key, array( 'backfill', 'tmdb', 'seed' ), true ) ) {
+			wp_send_json_error( array( 'message' => 'Invalid job_key.' ) );
+		}
+
+		$option_key = 'culture_dir_bg_' . $job_key;
+		$lock_key   = 'culture_dir_bg_lock_' . $job_key;
+
+		// If locked, another request is mid-batch — tell JS to retry shortly.
+		if ( get_transient( $lock_key ) ) {
+			wp_send_json_success( array( 'status' => 'running', 'locked' => true, 'log' => array() ) );
+			return;
+		}
+		set_transient( $lock_key, 1, 60 );
+
+		$state = get_option( $option_key, self::bg_default_state() );
+
+		if ( $state['status'] !== 'running' ) {
+			delete_transient( $lock_key );
+			wp_send_json_success( array( 'status' => $state['status'], 'locked' => false, 'log' => array() ) );
+			return;
+		}
+
+		@set_time_limit( 180 );
+		$log_before = count( $state['log'] );
+
+		try {
+			if ( $job_key === 'backfill' ) {
+				$p      = $state['progress'];
+				$result = self::run_backfill_batch( array(
+					'batch_num'    => (int) ( $p['batch_num'] ?? 0 ),
+					'batch_size'   => (int) ( $state['params']['batch_size'] ?? 5 ),
+					'overwrite'    => ! empty( $state['params']['overwrite'] ),
+					'retry_failed' => ! empty( $state['params']['retry_failed'] ),
+					'reenrich'     => ! empty( $state['params']['reenrich'] ),
+				) );
+
+				if ( is_wp_error( $result ) ) {
+					$state['status'] = 'failed';
+					$state['error']  = $result->get_error_message();
+					self::bg_log( $state, 'ERROR: ' . $state['error'] );
+				} else {
+					$state['progress']['batch_num']  = $result['batch'] + 1;
+					$state['progress']['processed'] += $result['processed'];
+					$state['progress']['updated']   += $result['updated'];
+					$state['progress']['total']      = $result['total'];
+					$state['progress']['batches']++;
+					foreach ( ( $result['results'] ?? array() ) as $r ) {
+						$suffix = $r['found']
+							? ( ! empty( $r['changes'] ) ? ' → updated: ' . implode( ', ', $r['changes'] ) : ' → no changes' )
+							: ' → not found';
+						self::bg_log( $state, ( $r['found'] ? '✓' : '–' ) . ' ' . $r['title'] . $suffix );
+					}
+					self::bg_log( $state, 'Batch ' . $state['progress']['batches'] . ': ' . $result['processed'] . ' processed, ' . $result['updated'] . ' updated.' );
+					if ( $result['done'] ) {
+						$state['status'] = 'done';
+						self::bg_log( $state, 'Done — ' . $state['progress']['processed'] . ' processed, ' . $state['progress']['updated'] . ' updated.' );
+					}
+				}
+
+			} elseif ( $job_key === 'tmdb' ) {
+				$p      = $state['progress'];
+				$result = self::run_tmdb_batch( array(
+					'category'    => $state['params']['category'] ?? '',
+					'genre_slugs' => $state['params']['genre_slugs'] ?? array(),
+					'entry_type'  => $state['params']['entry_type'] ?? 'film',
+					'batch_size'  => (int) ( $state['params']['batch_size'] ?? 20 ),
+					'cmcontinue'  => $p['cmcontinue'] ?? '',
+					'cron_secret' => $state['params']['cron_secret'] ?? '',
+				) );
+
+				if ( is_wp_error( $result ) ) {
+					$state['status'] = 'failed';
+					$state['error']  = $result->get_error_message();
+					self::bg_log( $state, 'ERROR: ' . $state['error'] );
+				} else {
+					$state['progress']['batches']++;
+					$state['progress']['created']    += (int) ( $result['created'] ?? 0 );
+					$state['progress']['tagged']     += (int) ( $result['tagged']  ?? 0 );
+					$state['progress']['skipped']    += (int) ( $result['skipped'] ?? 0 );
+					$state['progress']['cmcontinue']  = $result['cmcontinue'] ?? '';
+					self::bg_log( $state, 'Batch ' . $state['progress']['batches'] . ': +' . ( $result['created'] ?? 0 ) . ' created, +' . ( $result['tagged'] ?? 0 ) . ' tagged, ' . ( $result['skipped'] ?? 0 ) . ' skipped.' );
+					if ( ! empty( $result['done'] ) ) {
+						$state['status'] = 'done';
+						self::bg_log( $state, 'Done — ' . $state['progress']['created'] . ' created, ' . $state['progress']['tagged'] . ' tagged, ' . $state['progress']['skipped'] . ' skipped.' );
+					}
+				}
+
+			} elseif ( $job_key === 'seed' ) {
+				$p = $state['progress'];
+				if ( empty( $p['batches'] ) ) {
+					$et      = $state['params']['entry_type'] ?? 'concept';
+					$et_log  = 'Entry type: ' . $et . '. Titles: ' . count( $state['params']['titles'] ?? array() );
+					$genres  = $state['params']['extra_terms']['culture_dir_genre'] ?? array();
+					if ( $genres ) $et_log .= '. Genres: ' . implode( ', ', (array) $genres );
+					self::bg_log( $state, $et_log );
+				}
+
+				$result = self::run_seed_batch( array(
+					'titles'        => $state['params']['titles'] ?? array(),
+					'offset'        => (int) ( $p['offset'] ?? 0 ),
+					'batch_size'    => (int) ( $state['params']['batch_size'] ?? 5 ),
+					'entry_type'    => $state['params']['entry_type'] ?? 'concept',
+					'extra_terms'   => $state['params']['extra_terms'] ?? array(),
+					'skip_existing' => ! empty( $state['params']['skip_existing'] ),
+				) );
+
+				if ( is_wp_error( $result ) ) {
+					$state['status'] = 'failed';
+					$state['error']  = $result->get_error_message();
+					self::bg_log( $state, 'ERROR: ' . $state['error'] );
+				} else {
+					$state['progress']['batches']++;
+					$state['progress']['seeded']  = ( (int) ( $state['progress']['seeded']  ?? 0 ) ) + (int) ( $result['seeded']  ?? 0 );
+					$state['progress']['skipped'] = ( (int) ( $state['progress']['skipped'] ?? 0 ) ) + (int) ( $result['skipped'] ?? 0 );
+					$state['progress']['offset']  = $result['offset'];
+					$state['progress']['total']   = $result['total'];
+					foreach ( ( $result['results'] ?? array() ) as $r ) {
+						self::bg_log( $state, ( $r['success'] ? '✓' : '–' ) . ' ' . $r['title'] );
+					}
+					self::bg_log( $state, 'Batch ' . $state['progress']['batches'] . ': +' . ( $result['seeded'] ?? 0 ) . ' seeded, ' . ( $result['skipped'] ?? 0 ) . ' skipped (' . ( $result['offset'] ?? 0 ) . '/' . ( $result['total'] ?? 0 ) . ').' );
+					if ( ! empty( $result['done'] ) ) {
+						$state['status'] = 'done';
+						self::bg_log( $state, 'Done — ' . $state['progress']['seeded'] . ' seeded, ' . $state['progress']['skipped'] . ' skipped.' );
+					}
+				}
+			}
+		} catch ( \Throwable $e ) {
+			$state['status'] = 'failed';
+			$state['error']  = $e->getMessage();
+			self::bg_log( $state, 'EXCEPTION: ' . $e->getMessage() );
+		}
+
+		$state['updated_at'] = time();
+		update_option( $option_key, $state, false );
+		delete_transient( $lock_key );
+
+		// Return only the new log lines for this batch.
+		$new_log = array_slice( $state['log'], $log_before );
+		$safe    = array(
+			'status'   => $state['status'],
+			'locked'   => false,
+			'progress' => $state['progress'],
+			'error'    => $state['error'] ?? '',
+			'log'      => $new_log,
+		);
+		wp_send_json_success( $safe );
 	}
 
 	/** AJAX: return current background job state (log and cron_secret redacted). */
@@ -2201,19 +2360,6 @@ class Culture_Directory_Tools {
 		$job_key    = sanitize_key( $_POST['job_key'] ?? '' );
 		$option_key = 'culture_dir_bg_' . $job_key;
 		$state      = get_option( $option_key, self::bg_default_state() );
-
-		// Watchdog: if the job is marked running but no cron event is queued,
-		// PHP-FPM likely killed the loopback request before the tick could
-		// reschedule itself. Reschedule now so the next status poll recovers it.
-		if (
-			isset( $state['status'] ) &&
-			$state['status'] === 'running' &&
-			! wp_next_scheduled( 'culture_dir_bg_tick', array( $job_key ) )
-		) {
-			wp_schedule_single_event( time() + 5, 'culture_dir_bg_tick', array( $job_key ) );
-			self::bg_log( $state, 'Watchdog: rescheduled stalled tick.' );
-			update_option( $option_key, $state, false );
-		}
 
 		// Redact the cron_secret before sending to the browser.
 		$safe = $state;
@@ -3373,6 +3519,46 @@ class Culture_Directory_Tools {
 					timers[jobKey] = setTimeout(function() { pollStatus(jobKey, prefix); }, POLL_INTERVAL);
 				}
 
+				// JS-driven batching: runs one batch directly then recurses.
+				function runNextBatch(jobKey, prefix) {
+					if (timers[jobKey]) { clearTimeout(timers[jobKey]); timers[jobKey] = null; }
+					$.post(ajaxUrl, {
+						action:    'culture_dir_bg_tick_direct',
+						nonce:     nonce,
+						job_key:   jobKey,
+						log_since: logOffsets[jobKey],
+					})
+					.done(function(res) {
+						if (!res || !res.success) return;
+						var d = res.data;
+						(d.log || []).forEach(function(line) {
+							bgLog(prefix, line, line.indexOf('ERROR') === 0 || line.indexOf('EXCEPTION') === 0);
+						});
+						logOffsets[jobKey] += (d.log || []).length;
+						if (d.progress) updateStatusRow(prefix, { status: d.status, progress: d.progress });
+
+						if (d.locked) {
+							// Another request is mid-batch; retry after a short wait.
+							timers[jobKey] = setTimeout(function() { runNextBatch(jobKey, prefix); }, 1000);
+						} else if (d.status === 'running') {
+							runNextBatch(jobKey, prefix);
+						} else {
+							setIdleUI(prefix);
+							if (d.status === 'done') {
+								bgLog(prefix, '✓ Job complete.');
+							} else if (d.status === 'paused') {
+								setPausedUI(prefix);
+							} else if (d.status === 'failed') {
+								bgLog(prefix, 'Job failed: ' + (d.error || 'unknown'), true);
+							}
+						}
+					})
+					.fail(function() {
+						// Network error — retry after a short delay.
+						timers[jobKey] = setTimeout(function() { runNextBatch(jobKey, prefix); }, 3000);
+					});
+				}
+
 				function startBgJob(jobKey, prefix, params) {
 					logOffsets[jobKey] = 0;
 					$('#' + prefix + '-bg-log').empty().show();
@@ -3392,8 +3578,8 @@ class Culture_Directory_Tools {
 							setIdleUI(prefix);
 							return;
 						}
-						bgLog(prefix, 'Job started — running in background.');
-						scheduleNextPoll(jobKey, prefix);
+						bgLog(prefix, 'Job started.');
+						runNextBatch(jobKey, prefix);
 					})
 					.fail(function() {
 						bgLog(prefix, 'Request failed.', true);
@@ -3527,7 +3713,7 @@ class Culture_Directory_Tools {
 							logOffsets[j.key] = (state.log || []).length;
 							if (state.status === 'running') {
 								setRunningUI(j.prefix, true);
-								scheduleNextPoll(j.key, j.prefix);
+								runNextBatch(j.key, j.prefix);
 							} else if (state.status === 'paused') {
 								setPausedUI(j.prefix);
 							}
