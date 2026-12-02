@@ -1294,7 +1294,7 @@ class Culture_Directory_Tools {
 					$is_multi = ! empty( $spec['multi'] );
 					if ( ! isset( $fields[ $acf ] ) ) {
 						$fields[ $acf ] = $is_multi
-							? implode( ', ', $labels )
+							? wp_json_encode( $labels )
 							: $labels[0];
 					}
 				}

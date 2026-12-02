@@ -66,9 +66,15 @@ export default function DirectoryEntryContent({
     .filter(f => f.key !== "starring" && infobox[f.key])
     .slice(0, 10);
 
-  const castList = infobox["starring"]
-    ? infobox["starring"].split(/[,;\n]/).map((s: string) => s.trim()).filter(Boolean).slice(0, 12)
-    : [];
+  const castList: string[] = (() => {
+    const raw = infobox["starring"];
+    if (!raw) return [];
+    try {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) return parsed.map(String).filter(Boolean).slice(0, 12);
+    } catch {}
+    return raw.split(/[,;\n]/).map((s: string) => s.trim()).filter(Boolean).slice(0, 12);
+  })();
 
   const [activeTab, setActiveTab] = useState<"overview" | "reviews" | "quotes" | "directory">("overview");
   const [aboutExpanded, setAboutExpanded] = useState(false);
