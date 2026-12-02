@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import EntryActionBar from "./EntryActionBar";
 import SocialProofLine from "./SocialProofLine";
@@ -65,8 +66,322 @@ export default function DirectoryEntryContent({
     ? infobox["starring"].split(/[,;]/).map((s: string) => s.trim()).filter(Boolean).slice(0, 12)
     : [];
 
+  const [activeTab, setActiveTab] = useState<"overview" | "reviews" | "quotes" | "directory">("overview");
+
+  function getInitials(name: string): string {
+    const parts = name.trim().split(/\s+/);
+    if (parts.length >= 2) return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+    return name.slice(0, 2).toUpperCase();
+  }
+
+  const heroGradientClass = (() => {
+    if (typeSlug === "film" || typeSlug === "tv-series") return "de-m-hero--film";
+    if (typeSlug === "book") return "de-m-hero--book";
+    if (typeSlug === "album") return "de-m-hero--album";
+    if (typeSlug === "person") return "de-m-hero--person";
+    return "de-m-hero--default";
+  })();
+
+  const showMonogram = typeSlug === "person" && !img;
+
   return (
     <div className="de-page">
+
+      {/* ── MOBILE COMPACT LAYOUT (≤768px only, hidden on desktop via CSS) ── */}
+      <div className={`de-m-hero ${heroGradientClass}`}>
+        <div className="de-m-hero-inner">
+          <div className="de-m-cover-row">
+            <div className="de-m-cover-wrap">
+              {showMonogram ? (
+                <div className="de-m-monogram">
+                  <span className="de-m-monogram-initials">{getInitials(entryTitle)}</span>
+                </div>
+              ) : img ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={img} alt={entryTitle} className={`de-m-cover-img de-m-cover-img--${coverAspect}`} />
+              ) : (
+                <div className={`de-m-cover-placeholder de-m-cover-img--${coverAspect}`} />
+              )}
+              {avgRating !== null && avgRating > 0 && reviewCount > 0 && (
+                <div className="de-m-rating-badge">
+                  <span>★</span>
+                  <span>{avgRating.toFixed(1)}</span>
+                </div>
+              )}
+            </div>
+            <div className="de-m-meta">
+              <span className="de-m-type-eyebrow">{typeLabel}</span>
+              <h1 className="de-m-title" dangerouslySetInnerHTML={{ __html: sanitizeHtml(entry.title) }} />
+              {creatorLine && <p className="de-m-creator">{creatorLine}</p>}
+              {tagPills.length > 0 && (
+                <div className="de-m-tag-pills">
+                  {tagPills.map((p, i) => (
+                    <span key={i} className="de-m-tag-pill">{p}</span>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+        {entry.databaseId && (
+          <div className="de-m-action-wrap">
+            <EntryActionBar
+              directoryId={entry.databaseId}
+              isLoggedIn={isLoggedIn}
+              slug={slug}
+              entryTitle={entryTitle}
+              quoteLinkRole={quoteLinkRole}
+              quoteLinkType={quoteLinkType || undefined}
+              typeSlug={typeSlug}
+              prefilledAuthor={quoteAuthorName || undefined}
+            />
+          </div>
+        )}
+      </div>
+
+      {/* ── MOBILE TABS ── */}
+      <div className="de-m-tabs-wrap">
+        <nav className="de-m-tabs">
+          <button
+            type="button"
+            className={`de-m-tab${activeTab === "overview" ? " de-m-tab--active" : ""}`}
+            onClick={() => setActiveTab("overview")}
+          >Overview</button>
+          {typeSlug === "person" ? (
+            <button
+              type="button"
+              className={`de-m-tab${activeTab === "directory" ? " de-m-tab--active" : ""}`}
+              onClick={() => setActiveTab("directory")}
+            >
+              In the Directory{personWorks.length > 0 ? ` (${personWorks.length})` : ""}
+            </button>
+          ) : (
+            <button
+              type="button"
+              className={`de-m-tab${activeTab === "reviews" ? " de-m-tab--active" : ""}`}
+              onClick={() => setActiveTab("reviews")}
+            >
+              Reviews{reviewCount > 0 ? ` (${reviewCount})` : ""}
+            </button>
+          )}
+          <button
+            type="button"
+            className={`de-m-tab${activeTab === "quotes" ? " de-m-tab--active" : ""}`}
+            onClick={() => setActiveTab("quotes")}
+          >
+            Quotes{directoryQuotes.length > 0 ? ` (${directoryQuotes.length})` : ""}
+          </button>
+        </nav>
+      </div>
+
+      {/* ── MOBILE PANELS ── */}
+      <div className="de-m-panels">
+
+        {activeTab === "overview" && (
+          <div className="de-m-panel">
+            {excerpt && (
+              <div className="de-m-synopsis">
+                <span className="de-m-section-label">Synopsis</span>
+                <p className="de-m-synopsis-text">{excerpt}</p>
+              </div>
+            )}
+            {keyFacts.length > 0 && (
+              <div className="de-m-facts-section">
+                <span className="de-m-section-label">Details</span>
+                <div className="de-m-facts-grid">
+                  {keyFacts.map(({ label, key }) => (
+                    <div key={key} className="de-m-fact">
+                      <span className="de-m-fact-label">{label}</span>
+                      <span className="de-m-fact-value">{infobox[key]}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+            {castList.length > 0 && (
+              <div className="de-m-cast-section">
+                <span className="de-m-section-label">Cast</span>
+                <div className="de-m-chip-row">
+                  {castList.map((name: string, i: number) => (
+                    <span key={i} className="de-m-chip">{name}</span>
+                  ))}
+                </div>
+              </div>
+            )}
+            {communityPosts.length > 0 ? (
+              <div className="de-m-featured-review-section">
+                <div className="de-m-section-header">
+                  <span className="de-m-section-label">Community Takes</span>
+                  {reviewCount > 1 && (
+                    <button type="button" onClick={() => setActiveTab("reviews")} className="de-m-see-all-btn">
+                      See all {reviewCount} →
+                    </button>
+                  )}
+                </div>
+                <div className="de-m-review-card">
+                  <div className="de-m-review-author-row">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={communityPosts[0].author.avatar} alt="" className="de-m-review-avatar" />
+                    <div className="de-m-review-author-info">
+                      <span className="de-m-review-author">{communityPosts[0].author.name}</span>
+                      {communityPosts[0].star_rating && (
+                        <span className="de-m-review-stars">{"★".repeat(communityPosts[0].star_rating)}</span>
+                      )}
+                    </div>
+                  </div>
+                  <p className="de-m-review-text">{communityPosts[0].content}</p>
+                </div>
+              </div>
+            ) : (
+              <div className="de-m-be-first">
+                <span className="de-m-section-label">Community Takes</span>
+                <p className="de-m-empty-text">No reviews yet. Be the first.</p>
+              </div>
+            )}
+            {hasContent && (
+              canView ? (
+                <div className="de-m-body dir-single-body" dangerouslySetInnerHTML={{ __html: sanitizeHtml(entry.content) }} />
+              ) : (
+                <div className="de-m-body">
+                  <ContentGate
+                    accessLevel={accessLevel as "member-only" | "patron-only"}
+                    isLoggedIn={isLoggedIn}
+                    callbackUrl={`/directory/${slug}`}
+                  />
+                </div>
+              )
+            )}
+            {interests.length > 0 && (
+              <div className="de-m-topics">
+                {interests.map((t: any) => (
+                  <Link key={t.slug} href={`/discover?interest=${t.slug}`} className="de-m-topic-pill">
+                    {t.name}
+                  </Link>
+                ))}
+              </div>
+            )}
+            {(websiteUrl || instagramHandle || twitterHandle) && (
+              <div className="de-m-ext-links">
+                {websiteUrl && (
+                  <a href={websiteUrl} target="_blank" rel="noopener noreferrer" className="de-m-ext-link">
+                    {websiteUrl.replace(/^https?:\/\//, "").replace(/\/$/, "")} ↗
+                  </a>
+                )}
+                {instagramHandle && (
+                  <a href={`https://instagram.com/${instagramHandle.replace(/^@/, "")}`} target="_blank" rel="noopener noreferrer" className="de-m-ext-link">
+                    @{instagramHandle.replace(/^@/, "")} ↗
+                  </a>
+                )}
+                {twitterHandle && (
+                  <a href={`https://x.com/${twitterHandle.replace(/^@/, "")}`} target="_blank" rel="noopener noreferrer" className="de-m-ext-link">
+                    @{twitterHandle.replace(/^@/, "")} ↗
+                  </a>
+                )}
+              </div>
+            )}
+          </div>
+        )}
+
+        {activeTab === "reviews" && typeSlug !== "person" && (
+          <div className="de-m-panel">
+            {communityPosts.length > 0 ? (
+              <>
+                {avgRating !== null && avgRating > 0 && (
+                  <div className="de-m-rating-summary">
+                    <span className="de-m-rating-stars-lg">{"★".repeat(Math.round(avgRating))}</span>
+                    <span className="de-m-rating-num-lg">{avgRating.toFixed(1)}</span>
+                    <span className="de-m-rating-count">({reviewCount} {reviewCount === 1 ? "review" : "reviews"})</span>
+                  </div>
+                )}
+                <div className="de-m-reviews-list">
+                  {communityPosts.map(post => (
+                    <div key={post.id} className="de-m-review-card">
+                      <div className="de-m-review-author-row">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src={post.author.avatar} alt="" className="de-m-review-avatar" />
+                        <div className="de-m-review-author-info">
+                          <div className="de-m-review-author-name-row">
+                            <span className="de-m-review-author">{post.author.name}</span>
+                            {post.author.tier === "patron" && <span className="de-pro-badge">PRO</span>}
+                          </div>
+                          {post.star_rating && (
+                            <span className="de-m-review-stars">{"★".repeat(post.star_rating)}</span>
+                          )}
+                        </div>
+                      </div>
+                      <p className="de-m-review-text">{post.content}</p>
+                      {post.slug && (
+                        <a href={`/community/${post.slug}`} className="de-m-review-link">Read full post →</a>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </>
+            ) : (
+              <div className="de-m-empty-panel">
+                <p className="de-m-empty-text">No reviews yet. Be the first to review.</p>
+              </div>
+            )}
+          </div>
+        )}
+
+        {activeTab === "directory" && typeSlug === "person" && (
+          <div className="de-m-panel">
+            {personWorks.length > 0 ? (
+              <div className="de-m-works-list">
+                {personWorks.map(w => (
+                  <Link key={w.id} href={`/directory/${w.slug}`} className="de-m-work-card">
+                    <div className="de-m-work-cover">
+                      {w.thumbnail ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img src={w.thumbnail} alt="" loading="lazy" className="de-m-work-img" />
+                      ) : (
+                        <div className="de-m-work-placeholder" />
+                      )}
+                    </div>
+                    <div className="de-m-work-info">
+                      <span className="de-m-work-title">{w.title}</span>
+                      {w.year && <span className="de-m-work-year">{w.year}</span>}
+                    </div>
+                  </Link>
+                ))}
+              </div>
+            ) : (
+              <div className="de-m-empty-panel">
+                <p className="de-m-empty-text">No directory entries found for this person yet.</p>
+              </div>
+            )}
+          </div>
+        )}
+
+        {activeTab === "quotes" && (
+          <div className="de-m-panel">
+            {directoryQuotes.length > 0 ? (
+              <div className="de-m-quotes-list">
+                {directoryQuotes.map(q => (
+                  <figure key={q.id} className="de-m-quote-card">
+                    <blockquote className="de-m-quote-text">{q.text}</blockquote>
+                    <figcaption className="de-m-quote-meta">
+                      {typeSlug === "person"
+                        ? q.source && <span className="de-m-quote-source">{q.source}</span>
+                        : q.author && <span className="de-m-quote-source">{q.author}</span>
+                      }
+                      <span className="de-m-quote-saved">Saved by {q.saved_by.name}</span>
+                    </figcaption>
+                  </figure>
+                ))}
+              </div>
+            ) : (
+              <div className="de-m-empty-panel">
+                <p className="de-m-empty-text">No quotes saved yet.</p>
+              </div>
+            )}
+          </div>
+        )}
+
+      </div>
+
+      {/* ── DESKTOP LAYOUT (≥769px only, hidden on mobile via CSS) ── */}
 
       {/* Back link */}
       <div className="de-topbar">
