@@ -2079,8 +2079,9 @@ class Culture_Directory_Tools {
 			wp_send_json_error( array( 'message' => 'Invalid job_key.' ) );
 		}
 
-		$raw_params = $_POST['params'] ?? array();
-		$params     = array();
+		$raw_params    = $_POST['params'] ?? array();
+		$params        = array();
+		$resume_offset = 0;
 
 		if ( $job_key === 'backfill' ) {
 			$params = array(
@@ -2108,9 +2109,19 @@ class Culture_Directory_Tools {
 				'cron_secret' => $cron_secret,
 			);
 		} elseif ( $job_key === 'seed' ) {
-			$titles = array_map( 'sanitize_text_field', (array) ( $raw_params['titles'] ?? array() ) );
-			if ( empty( $titles ) ) {
-				wp_send_json_error( array( 'message' => 'No titles provided.' ) );
+			// If titles is a string it's the redacted count sent back by ajax_bg_status — this is a resume.
+			if ( is_string( $raw_params['titles'] ?? null ) ) {
+				$existing = get_option( 'culture_dir_bg_seed', array() );
+				$titles   = $existing['params']['titles'] ?? array();
+				if ( empty( $titles ) ) {
+					wp_send_json_error( array( 'message' => 'Cannot resume: title list not found. Start a new job instead.' ) );
+				}
+				$resume_offset = (int) ( $existing['progress']['offset'] ?? 0 );
+			} else {
+				$titles = array_map( 'sanitize_text_field', (array) ( $raw_params['titles'] ?? array() ) );
+				if ( empty( $titles ) ) {
+					wp_send_json_error( array( 'message' => 'No titles provided.' ) );
+				}
 			}
 			$entry_type  = sanitize_text_field( $raw_params['entry_type'] ?? 'concept' );
 			$extra_terms = array();
@@ -2140,7 +2151,12 @@ class Culture_Directory_Tools {
 		$state['params']     = $params;
 		$state['started_at'] = time();
 		$state['updated_at'] = time();
-		self::bg_log( $state, 'Job started.' );
+		if ( $job_key === 'seed' && $resume_offset > 0 ) {
+			$state['progress']['offset'] = $resume_offset;
+			self::bg_log( $state, 'Resuming seed from offset ' . $resume_offset . '.' );
+		} else {
+			self::bg_log( $state, 'Job started.' );
+		}
 		update_option( $option_key, $state, false );
 
 		// Clear any stale lock and schedule first tick.
@@ -3516,6 +3532,8 @@ class Culture_Directory_Tools {
 							if (!res || !res.success) return;
 							var state = res.data;
 							if (!state || state.status === 'idle') return;
+							// Seed BG panel is inside #cdw-seed-panel which is hidden by default; show it.
+							if (j.prefix === 'cdws') { $('#cdw-seed-panel').show(); }
 							updateStatusRow(j.prefix, state);
 							$('#' + j.prefix + '-bg-status-row').show();
 							$('#' + j.prefix + '-bg-log').show();
@@ -3529,6 +3547,11 @@ class Culture_Directory_Tools {
 							} else if (state.status === 'paused') {
 								setPausedUI(j.prefix);
 							}
+							// Scroll status into view so it isn't hidden below the fold.
+							setTimeout(function() {
+								var el = document.getElementById(j.prefix + '-bg-status-row');
+								if (el) el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+							}, 300);
 						});
 					});
 				}());
