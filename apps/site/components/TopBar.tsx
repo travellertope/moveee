@@ -6,23 +6,13 @@ import { useState, useEffect, useRef } from "react";
 import { onOpenSearchModal } from "@/lib/searchModalBus";
 import SearchModal from "@/components/SearchModal";
 import NotificationBell from "@/components/NotificationBell";
-import ComposerModal from "@/components/pulse/ComposerModal";
-// TopBar renders the global "New Post" trigger on every page (it's mounted
-// once in (connect)/layout.tsx), so ComposerModal can open from a page that
-// never itself imports pulse-layout.css — the stylesheet holding every
-// cm-* class the modal's markup uses. Without it the modal renders as
-// completely unstyled raw text (same root cause as the earlier homepage
-// ComposerModal bug, now hit again from an event page's "New Post" button).
-// Importing it here, at the one place that always renders the modal,
-// fixes it for every page at once instead of patching page by page.
-import "@/app/pulse-layout.css";
+import { openComposer } from "@/lib/composerBus";
 import "./top-bar.css";
 
 export default function TopBar() {
   const { data: session, status } = useSession();
   const [searchOpen, setSearchOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
-  const [composerOpen, setComposerOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
   const user = session?.user as any;
 
@@ -106,7 +96,7 @@ export default function TopBar() {
             <NotificationBell />
 
             {status === "authenticated" && (
-              <button type="button" className="tb-new-post-btn" onClick={() => setComposerOpen(true)}>
+              <button type="button" className="tb-new-post-btn" onClick={() => openComposer("update")}>
                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true">
                   <path d="M12 5v14M5 12h14" />
                 </svg>
@@ -177,7 +167,6 @@ export default function TopBar() {
       {/* Single, globally-mounted SearchModal — receives opens from TopBar search button,
           ⌘K shortcut, and any page that calls openSearchModal() via the bus */}
       <SearchModal open={searchOpen} onClose={() => setSearchOpen(false)} />
-      <ComposerModal open={composerOpen} onClose={() => setComposerOpen(false)} />
     </>
   );
 }

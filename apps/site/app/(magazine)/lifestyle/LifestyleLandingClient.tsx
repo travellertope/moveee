@@ -1,12 +1,28 @@
 "use client";
 
 import React, { useState } from "react";
+import Image from "next/image";
+import Link from "next/link";
 import SubscribeForm from "@/components/SubscribeForm";
 import "./lifestyle-landing.css";
 
 type RSVPContext = string;
 
-export default function LifestyleLandingClient() {
+interface PreviewProduct {
+  slug: string;
+  name: string;
+  price: string;
+  proPrice?: string | null;
+  image?: { sourceUrl: string; altText?: string } | null;
+  vendorProfile?: { storeName?: string } | null;
+  stockStatus?: string;
+}
+
+interface Props {
+  previewProducts?: PreviewProduct[];
+}
+
+export default function LifestyleLandingClient({ previewProducts = [] }: Props) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [rsvpContext, setRsvpContext] = useState<RSVPContext | null>(null);
   const [rsvpName, setRsvpName] = useState("");
@@ -296,58 +312,49 @@ export default function LifestyleLandingClient() {
               <a href="#newsletter" className="lsl-btn-primary">Explore the Online Index</a>
             </div>
 
-            <div className="lsl-product-grid">
-              <div className="lsl-product-card">
-                <div className="lsl-product-img">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src="https://images.unsplash.com/photo-1578749556568-bc2c40e68b61?auto=format&fit=crop&w=800&q=80"
-                    alt="Hand-thrown Terracotta Tea Kettle"
-                  />
-                </div>
-                <div className="lsl-product-info">
-                  <div>
-                    <h3>Earthen Clay Kettle</h3>
-                    <p>The Eid Clay · Small Batch</p>
-                  </div>
-                  <span>₦28,500</span>
-                </div>
+            {previewProducts.length > 0 ? (
+              <div className="lsl-product-grid">
+                {previewProducts.map((p, i) => {
+                  const vendor = p.vendorProfile?.storeName;
+                  const outOfStock = p.stockStatus === "OUT_OF_STOCK";
+                  const displayPrice = p.proPrice ? `Pro ${p.proPrice}` : p.price;
+                  return (
+                    <Link
+                      key={p.slug}
+                      href={`/lifestyle/${p.slug}`}
+                      className={`lsl-product-card${i === previewProducts.length - 1 && previewProducts.length % 2 === 1 ? " lsl-product-card-wide" : ""}`}
+                      style={{ textDecoration: "none", color: "inherit" }}
+                    >
+                      <div className="lsl-product-img">
+                        {p.image?.sourceUrl ? (
+                          <Image
+                            src={p.image.sourceUrl}
+                            alt={p.image.altText || p.name}
+                            fill
+                            style={{ objectFit: "cover" }}
+                            sizes="(max-width: 600px) 100vw, 400px"
+                          />
+                        ) : (
+                          <div style={{ width: "100%", height: "100%", background: "var(--paper-deep)" }} />
+                        )}
+                        {outOfStock && (
+                          <div style={{ position: "absolute", inset: 0, background: "rgba(20,17,13,0.45)", display: "flex", alignItems: "center", justifyContent: "center" }}>
+                            <span style={{ color: "#fff", fontSize: "0.75rem", fontWeight: 700, letterSpacing: "0.08em", textTransform: "uppercase" }}>Sold Out</span>
+                          </div>
+                        )}
+                      </div>
+                      <div className="lsl-product-info">
+                        <div>
+                          <h3>{p.name}</h3>
+                          {vendor && <p>{vendor}</p>}
+                        </div>
+                        <span>{outOfStock ? "Sold out" : displayPrice}</span>
+                      </div>
+                    </Link>
+                  );
+                })}
               </div>
-
-              <div className="lsl-product-card">
-                <div className="lsl-product-img">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src="https://images.unsplash.com/photo-1616486029423-aaa4789e8c9a?auto=format&fit=crop&w=800&q=80"
-                    alt="Unglazed Terracotta Braiser Dish"
-                  />
-                </div>
-                <div className="lsl-product-info">
-                  <div>
-                    <h3>Terracotta Table Braiser</h3>
-                    <p>The Eid Clay · Oven &amp; Hearth</p>
-                  </div>
-                  <span>₦34,000</span>
-                </div>
-              </div>
-
-              <div className="lsl-product-card lsl-product-card-wide">
-                <div className="lsl-product-img">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src="https://images.unsplash.com/photo-1544947950-fa07a98d237f?auto=format&fit=crop&w=800&q=80"
-                    alt="Independent Literary Print Edition"
-                  />
-                </div>
-                <div className="lsl-product-info">
-                  <div>
-                    <h3>The Moveee Print Reader</h3>
-                    <p>Essays &amp; Photo Stories</p>
-                  </div>
-                  <span>₦12,000</span>
-                </div>
-              </div>
-            </div>
+            ) : null}
           </div>
         </section>
 
