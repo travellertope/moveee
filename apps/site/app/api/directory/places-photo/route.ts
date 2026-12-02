@@ -19,15 +19,10 @@ export async function GET(req: NextRequest) {
     return new NextResponse(null, { status: 400 });
   }
 
-  const params = new URLSearchParams({
-    photoreference: ref,
-    maxwidth: "600",
-    key: GOOGLE_PLACES_API_KEY,
-  });
+  // Places API (New): ref is the resource name, e.g. "places/xxx/photos/yyy"
+  const photoUrl = `https://places.googleapis.com/v1/${ref}/media?maxWidthPx=600&key=${encodeURIComponent(GOOGLE_PLACES_API_KEY)}`;
 
-  const res = await fetch(
-    `https://maps.googleapis.com/maps/api/place/photo?${params}`
-  ).catch(() => null);
+  const res = await fetch(photoUrl).catch(() => null);
 
   if (!res || !res.ok) {
     return new NextResponse(null, { status: 502 });

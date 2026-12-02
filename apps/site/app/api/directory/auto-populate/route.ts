@@ -124,25 +124,38 @@ async function findRealPlaceCover(title: string, city?: string, postId?: number)
   if (!GOOGLE_PLACES_API_KEY) return null;
   try {
     const query = city ? `${title}, ${city}` : title;
-    const params = new URLSearchParams({ query, key: GOOGLE_PLACES_API_KEY });
-    const res = await fetch(`https://maps.googleapis.com/maps/api/place/textsearch/json?${params}`);
-    if (!res.ok) return null;
-    const data = await res.json().catch(() => null);
-    const place = (Array.isArray(data?.results) ? data.results : [])[0];
-    const photoRef = place?.photos?.[0]?.photo_reference;
-    if (!place?.place_id || !photoRef) return null;
+    // Places API (New): POST to places:searchText
+    const searchRes = await fetch(
+      "https://places.googleapis.com/v1/places:searchText",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-Goog-Api-Key": GOOGLE_PLACES_API_KEY,
+          "X-Goog-FieldMask": "places.id,places.photos",
+        },
+        body: JSON.stringify({ textQuery: query, maxResultCount: 1 }),
+      }
+    );
+    if (!searchRes.ok) return null;
+    const data = await searchRes.json().catch(() => null);
+    const place = (Array.isArray(data?.places) ? data.places : [])[0];
+    // photos[].name is the resource path used by the new photo endpoint
+    const photoName: string | undefined = place?.photos?.[0]?.name;
+    if (!place?.id || !photoName) return null;
 
     // Fetch the actual photo bytes with the key server-side, then re-host on
     // R2 — see the block comment above for why this can't just hotlink the
     // googleapis.com photo URL the way Books/TMDB covers do.
-    const photoParams = new URLSearchParams({ maxwidth: "640", photoreference: photoRef, key: GOOGLE_PLACES_API_KEY });
-    const photoRes = await fetch(`https://maps.googleapis.com/maps/api/place/photo?${photoParams}`);
+    const photoRes = await fetch(
+      `https://places.googleapis.com/v1/${photoName}/media?maxWidthPx=640&key=${encodeURIComponent(GOOGLE_PLACES_API_KEY)}`
+    );
     if (!photoRes.ok) return null;
     const photoBuffer = Buffer.from(await photoRes.arrayBuffer());
     const slug = title.toLowerCase().replace(/[^a-z0-9]+/g, "-").slice(0, 60);
     const r2Url = await uploadToR2(`directory/${slug}-${postId ?? Date.now()}.jpg`, photoBuffer, "image/jpeg");
 
-    return { externalId: place.place_id, coverUrl: r2Url };
+    return { externalId: place.id, coverUrl: r2Url };
   } catch {
     return null;
   }
