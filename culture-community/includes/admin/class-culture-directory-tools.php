@@ -2720,21 +2720,51 @@ class Culture_Directory_Tools {
 							<td>
 								<select id="cdw-entry-type">
 									<?php
-									$dir_types = get_terms( array( 'taxonomy' => 'culture_dir_type', 'hide_empty' => false ) );
+									$dir_types      = get_terms( array( 'taxonomy' => 'culture_dir_type', 'hide_empty' => false ) );
+									$default_type   = 'film'; // most common use-case; JS overrides with sessionStorage if set
 									if ( is_array( $dir_types ) ) {
 										foreach ( $dir_types as $t ) {
-											echo '<option value="' . esc_attr( $t->slug ) . '">' . esc_html( $t->name ) . '</option>';
+											$sel = selected( $t->slug, $default_type, false );
+											echo '<option value="' . esc_attr( $t->slug ) . '"' . $sel . '>' . esc_html( $t->name ) . '</option>';
 										}
 									}
 									?>
 								</select>
+								<script>
+								(function(){
+									var saved = '';
+									try { saved = sessionStorage.getItem('cdw_entry_type') || ''; } catch(e){}
+									if (saved) {
+										var sel = document.getElementById('cdw-entry-type');
+										if (sel) {
+											for (var i = 0; i < sel.options.length; i++) {
+												if (sel.options[i].value === saved) { sel.selectedIndex = i; break; }
+											}
+										}
+									}
+									var el = document.getElementById('cdw-entry-type');
+									if (el) el.addEventListener('change', function(){
+										try { sessionStorage.setItem('cdw_entry_type', this.value); } catch(e){}
+									});
+								}());
+								</script>
 							</td>
 						</tr>
 						<tr>
 							<th><label for="cdw-tax-culture_dir_genre"><?php esc_html_e( 'Genre', 'culture-community' ); ?></label></th>
 							<td>
-								<input type="text" id="cdw-tax-culture_dir_genre" class="cdw-extra-tax regular-text" placeholder="<?php esc_attr_e( 'e.g. indie pop, dream pop', 'culture-community' ); ?>">
-								<p class="description"><?php esc_html_e( 'Comma-separated. Applied to all entries in this batch.', 'culture-community' ); ?></p>
+								<input type="text" id="cdw-tax-culture_dir_genre" class="cdw-extra-tax regular-text" placeholder="<?php esc_attr_e( 'e.g. silent film, drama', 'culture-community' ); ?>">
+								<p class="description"><?php esc_html_e( 'Comma-separated. Applied to all entries in this batch. Leave blank to skip genre.', 'culture-community' ); ?></p>
+								<script>
+								(function(){
+									var inp = document.getElementById('cdw-tax-culture_dir_genre');
+									if (!inp) return;
+									try { var v = sessionStorage.getItem('cdw_genre'); if (v) inp.value = v; } catch(e){}
+									inp.addEventListener('input', function(){
+										try { sessionStorage.setItem('cdw_genre', this.value); } catch(e){}
+									});
+								}());
+								</script>
 							</td>
 						</tr>
 						<tr>
