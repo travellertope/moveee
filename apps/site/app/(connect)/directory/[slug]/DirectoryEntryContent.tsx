@@ -67,7 +67,7 @@ export default function DirectoryEntryContent({
     .slice(0, 10);
 
   const castList = infobox["starring"]
-    ? infobox["starring"].split(/[,;]/).map((s: string) => s.trim()).filter(Boolean).slice(0, 12)
+    ? infobox["starring"].split(/[,;\n]/).map((s: string) => s.trim()).filter(Boolean).slice(0, 12)
     : [];
 
   const [activeTab, setActiveTab] = useState<"overview" | "reviews" | "quotes" | "directory">("overview");
