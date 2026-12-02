@@ -54,15 +54,10 @@ export default function DirectoryEntryContent({
   const entryTitle = decodeHtml(entry.title ?? "").replace(/<[^>]*>/g, "");
   const excerpt = entry.excerpt ? decodeHtml(entry.excerpt.replace(/<[^>]*>/g, "").trim()) : "";
   const hasContent = !!(entry.content?.trim());
-  const bodyLabel = typeSlug === "person" ? "Biography"
-    : typeSlug === "album" ? "About the Album"
-    : typeSlug === "film" ? "About the Film"
-    : typeSlug === "book" ? "About the Book"
-    : typeSlug === "tv-series" ? "About the Series"
-    : typeSlug === "place" ? "About this Place"
-    : typeSlug === "artwork" ? "About this Work"
-    : typeSlug === "food" ? "About this Dish"
-    : "About this Entry";
+  const contentPlainText = entry.content
+    ? decodeHtml(entry.content.replace(/<[^>]*>/g, "").replace(/\s+/g, " ").trim())
+    : "";
+  const aboutText = contentPlainText || excerpt;
 
   const avgRating: number | null = communitySummary.average_rating ?? null;
   const reviewCount: number = communitySummary.total_posts ?? 0;
@@ -76,6 +71,7 @@ export default function DirectoryEntryContent({
     : [];
 
   const [activeTab, setActiveTab] = useState<"overview" | "reviews" | "quotes" | "directory">("overview");
+  const [aboutExpanded, setAboutExpanded] = useState(false);
 
   function getInitials(name: string): string {
     const parts = name.trim().split(/\s+/);
@@ -188,10 +184,29 @@ export default function DirectoryEntryContent({
 
         {activeTab === "overview" && (
           <div className="de-m-panel">
-            {excerpt && (
-              <div className="de-m-synopsis">
-                <span className="de-m-section-label">Synopsis</span>
-                <p className="de-m-synopsis-text">{excerpt}</p>
+            {aboutText && (
+              <div className="de-m-about">
+                <span className="de-m-section-label">About</span>
+                {!aboutExpanded ? (
+                  <>
+                    <p className="de-m-about-teaser">{aboutText}</p>
+                    {hasContent && (
+                      <button type="button" className="de-m-more-btn" onClick={() => setAboutExpanded(true)}>
+                        More
+                      </button>
+                    )}
+                  </>
+                ) : (
+                  canView ? (
+                    <div className="de-m-body dir-single-body" dangerouslySetInnerHTML={{ __html: sanitizeHtml(entry.content) }} />
+                  ) : (
+                    <ContentGate
+                      accessLevel={accessLevel as "member-only" | "patron-only"}
+                      isLoggedIn={isLoggedIn}
+                      callbackUrl={`/directory/${slug}`}
+                    />
+                  )
+                )}
               </div>
             )}
             {keyFacts.length > 0 && (
@@ -246,22 +261,6 @@ export default function DirectoryEntryContent({
                 <span className="de-m-section-label">Community Takes</span>
                 <p className="de-m-empty-text">No reviews yet. Be the first.</p>
               </div>
-            )}
-            {hasContent && (
-              canView ? (
-                <>
-                  <span className="de-m-section-label">{bodyLabel}</span>
-                  <div className="de-m-body dir-single-body" dangerouslySetInnerHTML={{ __html: sanitizeHtml(entry.content) }} />
-                </>
-              ) : (
-                <div className="de-m-body">
-                  <ContentGate
-                    accessLevel={accessLevel as "member-only" | "patron-only"}
-                    isLoggedIn={isLoggedIn}
-                    callbackUrl={`/directory/${slug}`}
-                  />
-                </div>
-              )
             )}
             {interests.length > 0 && (
               <div className="de-m-topics">

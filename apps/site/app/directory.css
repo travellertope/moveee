@@ -3356,13 +3356,37 @@
   margin-bottom: 10px;
 }
 
-/* Synopsis */
+/* Synopsis (legacy — kept for any residual references) */
 .de-m-synopsis-text {
   font-size: 15px;
   line-height: 1.72;
   color: var(--dir-ink);
   margin: 0;
 }
+
+/* About teaser + expand */
+.de-m-about-teaser {
+  font-size: 15px;
+  line-height: 1.72;
+  color: var(--dir-ink);
+  margin: 0 0 8px;
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.de-m-more-btn {
+  background: none;
+  border: none;
+  padding: 0;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--dir-ochre);
+  cursor: pointer;
+  letter-spacing: 0.01em;
+}
+.de-m-more-btn:hover { text-decoration: underline; }
 
 /* Facts grid */
 .de-m-facts-grid {
