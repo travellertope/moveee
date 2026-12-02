@@ -3,7 +3,7 @@
 import { useState, useEffect, useRef, type ReactNode, type CSSProperties } from "react";
 import { useSession } from "next-auth/react";
 import ComposerModal from "@/components/pulse/ComposerModal";
-import type { ComposerTab } from "@/components/pulse/ComposerModal";
+import type { ComposerTab, InitialQuote, InitialReview } from "@/components/pulse/ComposerModal";
 import { onOpenComposer, notifyComposerSuccess } from "@/lib/composerBus";
 // Ensure ComposerModal styles are present on every page this FAB is mounted on
 import "@/app/pulse-layout.css";
@@ -45,13 +45,17 @@ export default function ComposeFAB() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [composerOpen, setComposerOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<ComposerTab>("review");
+  const [prefillQuote, setPrefillQuote] = useState<InitialQuote | undefined>(undefined);
+  const [prefillReview, setPrefillReview] = useState<InitialReview | undefined>(undefined);
   const [hidden, setHidden] = useState(false);
   const lastYRef = useRef(0);
 
   // Listen to the global composer bus — any component site-wide can call
-  // openComposer(tab) to open this single, globally-mounted modal instance.
-  useEffect(() => onOpenComposer((tab) => {
+  // openComposer(tab, { initialQuote, initialReview }) to open this modal.
+  useEffect(() => onOpenComposer(({ tab, initialQuote, initialReview }) => {
     setActiveTab(tab);
+    setPrefillQuote(initialQuote);
+    setPrefillReview(initialReview);
     setComposerOpen(true);
     setMenuOpen(false);
     setHidden(false);
@@ -86,6 +90,8 @@ export default function ComposeFAB() {
   function pick(tab: ComposerTab) {
     setMenuOpen(false);
     setActiveTab(tab);
+    setPrefillQuote(undefined);
+    setPrefillReview(undefined);
     setComposerOpen(true);
   }
 
@@ -146,11 +152,15 @@ export default function ComposeFAB() {
 
       <ComposerModal
         open={composerOpen}
-        onClose={() => setComposerOpen(false)}
+        onClose={() => { setComposerOpen(false); setPrefillQuote(undefined); setPrefillReview(undefined); }}
         initialTab={activeTab}
+        initialQuote={prefillQuote}
+        initialReview={prefillReview}
         hideTabs
         onSuccess={() => {
           setComposerOpen(false);
+          setPrefillQuote(undefined);
+          setPrefillReview(undefined);
           notifyComposerSuccess(activeTab);
         }}
       />

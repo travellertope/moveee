@@ -1,8 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import ComposerModal from "@/components/pulse/ComposerModal";
-import "@/app/pulse-layout.css";
+import { openComposer } from "@/lib/composerBus";
 import {
   SHELF_STATUSES,
   statusLabel,
@@ -48,8 +47,6 @@ export default function EntryActionBar({
 }) {
   const [state, setState]       = useState<EntryState | null>(null);
   const [logOpen, setLogOpen]   = useState(false);
-  const [saveOpen, setSaveOpen] = useState(false);
-  const [reviewOpen, setReviewOpen] = useState(false);
   const [busy, setBusy]         = useState(false);
   const [followStatus, setFollowStatus] = useState<DirectoryFollowStatus | null>(null);
   const [followBusy, setFollowBusy]     = useState(false);
@@ -162,7 +159,7 @@ export default function EntryActionBar({
           <button
             type="button"
             className="dir-action-btn"
-            onClick={() => setReviewOpen(true)}
+            onClick={() => openComposer("review", { initialReview: initialReview })}
             aria-label="Write a review"
           >
             <svg className="dir-action-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
@@ -195,7 +192,7 @@ export default function EntryActionBar({
         <button
           type="button"
           className="dir-action-btn"
-          onClick={() => setSaveOpen(true)}
+          onClick={() => openComposer("quote", { initialQuote: { authorEntry, sourceEntry, quoteType, authorName: prefilledAuthor } })}
           aria-label="Save a line"
         >
           <svg className="dir-action-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
@@ -287,19 +284,6 @@ export default function EntryActionBar({
         </div>
       )}
 
-      {/* Modals */}
-      <ComposerModal
-        open={saveOpen}
-        onClose={() => setSaveOpen(false)}
-        initialTab="quote"
-        initialQuote={{ authorEntry, sourceEntry, quoteType, authorName: prefilledAuthor }}
-      />
-      <ComposerModal
-        open={reviewOpen}
-        onClose={() => setReviewOpen(false)}
-        initialTab="review"
-        initialReview={initialReview}
-      />
     </div>
   );
 }

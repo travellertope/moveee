@@ -120,7 +120,7 @@ interface Stop {
   image_uploading?: boolean;
 }
 
-interface InitialQuote {
+export interface InitialQuote {
   authorEntry?: { id: number; title: string };
   sourceEntry?: { id: number; title: string };
   quoteType?: string;
@@ -130,7 +130,7 @@ interface InitialQuote {
   authorName?: string;
 }
 
-interface InitialReview {
+export interface InitialReview {
   subtype: ReviewSubtype;
   entry: { id: number; title: string; slug?: string; thumbnail?: string | null; city?: string; about?: string };
 }
