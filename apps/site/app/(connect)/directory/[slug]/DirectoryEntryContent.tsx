@@ -52,8 +52,17 @@ export default function DirectoryEntryContent({
 }: DirectoryEntryContentProps) {
 
   const entryTitle = decodeHtml(entry.title ?? "").replace(/<[^>]*>/g, "");
-  const excerpt = entry.excerpt ? entry.excerpt.replace(/<[^>]*>/g, "").trim() : "";
+  const excerpt = entry.excerpt ? decodeHtml(entry.excerpt.replace(/<[^>]*>/g, "").trim()) : "";
   const hasContent = !!(entry.content?.trim());
+  const bodyLabel = typeSlug === "person" ? "Biography"
+    : typeSlug === "album" ? "About the Album"
+    : typeSlug === "film" ? "About the Film"
+    : typeSlug === "book" ? "About the Book"
+    : typeSlug === "tv-series" ? "About the Series"
+    : typeSlug === "place" ? "About this Place"
+    : typeSlug === "artwork" ? "About this Work"
+    : typeSlug === "food" ? "About this Dish"
+    : "About this Entry";
 
   const avgRating: number | null = communitySummary.average_rating ?? null;
   const reviewCount: number = communitySummary.total_posts ?? 0;
@@ -240,7 +249,10 @@ export default function DirectoryEntryContent({
             )}
             {hasContent && (
               canView ? (
-                <div className="de-m-body dir-single-body" dangerouslySetInnerHTML={{ __html: sanitizeHtml(entry.content) }} />
+                <>
+                  <span className="de-m-section-label">{bodyLabel}</span>
+                  <div className="de-m-body dir-single-body" dangerouslySetInnerHTML={{ __html: sanitizeHtml(entry.content) }} />
+                </>
               ) : (
                 <div className="de-m-body">
                   <ContentGate
