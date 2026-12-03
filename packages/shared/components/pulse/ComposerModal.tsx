@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useRef, useCallback, useEffect } from "react";
+import { Star, PenLine, Palette, BarChart2, MessageSquare, Map, CalendarDays, Film, BookOpen, Music2, MapPin, type LucideIcon } from "lucide-react";
 import { useSession } from "next-auth/react";
 import { isProfileComplete } from "@/lib/profileComplete";
 import { renderMessageWithUpgradeLink } from "@/lib/linkifyUpgrade";
@@ -101,14 +102,14 @@ function inferCategories(text: string): string[] {
   return result.slice(0, 3);
 }
 
-const TABS: { key: ComposerTab; label: string; icon: string }[] = [
-  { key: "review",    label: "Log",          icon: "⭐" },
-  { key: "update",    label: "Update",       icon: "✏️" },
-  { key: "art",       label: "Project",        icon: "🎨" },
-  { key: "poll",      label: "Poll",         icon: "📊" },
-  { key: "quote",     label: "Quote",        icon: "💬" },
-  { key: "itinerary", label: "Itinerary",    icon: "🗺️" },
-  { key: "event",     label: "Event",        icon: "📅" },
+const TABS: { key: ComposerTab; label: string; Icon: LucideIcon }[] = [
+  { key: "review",    label: "Log",       Icon: Star         },
+  { key: "update",    label: "Update",    Icon: PenLine      },
+  { key: "art",       label: "Project",   Icon: Palette      },
+  { key: "poll",      label: "Poll",      Icon: BarChart2    },
+  { key: "quote",     label: "Quote",     Icon: MessageSquare },
+  { key: "itinerary", label: "Itinerary", Icon: Map          },
+  { key: "event",     label: "Event",     Icon: CalendarDays },
 ];
 
 interface Stop {
@@ -855,7 +856,7 @@ export default function ComposerModal({ open, onClose, onSuccess, initialTab = "
                 className={`cm-tab${activeTab === tab.key ? " cm-tab--active" : ""}`}
                 onClick={() => { setActiveTab(tab.key); setGallery([]); }}
               >
-                <span aria-hidden="true">{tab.icon}</span>
+                <tab.Icon size={13} strokeWidth={2} aria-hidden="true" />
                 {tab.label}
               </button>
             ))}
@@ -893,11 +894,11 @@ export default function ComposerModal({ open, onClose, onSuccess, initialTab = "
               {!editItem && (
                 <div className="cm-rev-type-row" role="group" aria-label="Review type">
                   {([
-                    { key: "film",  icon: "🎬", label: "Film"  },
-                    { key: "book",  icon: "📖", label: "Book"  },
-                    { key: "music", icon: "🎵", label: "Music" },
-                    { key: "place", icon: "📍", label: "Place" },
-                  ] as { key: ReviewSubtype; icon: string; label: string }[]).map(({ key, icon, label }) => (
+                    { key: "film",  Icon: Film,     label: "Film"  },
+                    { key: "book",  Icon: BookOpen, label: "Book"  },
+                    { key: "music", Icon: Music2,   label: "Music" },
+                    { key: "place", Icon: MapPin,   label: "Place" },
+                  ] as { key: ReviewSubtype; Icon: LucideIcon; label: string }[]).map(({ key, Icon, label }) => (
                     <button
                       key={key}
                       type="button"
@@ -905,7 +906,7 @@ export default function ComposerModal({ open, onClose, onSuccess, initialTab = "
                       onClick={() => { setRevSubtype(key); setRevEntry(null); setRevTitle(""); setGallery([]); }}
                       aria-pressed={revSubtype === key}
                     >
-                      <span className="cm-rev-type-icon" aria-hidden="true">{icon}</span>
+                      <span className="cm-rev-type-icon" aria-hidden="true"><Icon size={16} strokeWidth={2} /></span>
                       <span className="cm-rev-type-label">{label}</span>
                     </button>
                   ))}

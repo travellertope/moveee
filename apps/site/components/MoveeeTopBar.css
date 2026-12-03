@@ -76,9 +76,7 @@
   font-weight: 600;
 }
 
-/* On narrow screens hide the product nav text; keep the home anchor */
 @media (max-width: 540px) {
-  .mtb-link { display: none; }
-  .mtb-link.is-active { display: block; }
   .mtb-divider { margin: 0 10px; }
+  .mtb-link { padding: 0 8px; }
 }

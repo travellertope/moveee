@@ -1,9 +1,9 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import React, { useState, useRef, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
-import { Flag } from "lucide-react";
+import { Flag, MapPin } from "lucide-react";
 import Link from "next/link";
 import HashtagText from "@/components/pulse/HashtagText";
 import ReactionBar from "@/components/pulse/ReactionBar";
@@ -222,6 +222,47 @@ function CommentItem({
   );
 }
 
+function PostGalleryCarousel({ images }: { images: string[] }) {
+  const count = images.length;
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const [activeIdx, setActiveIdx] = useState(0);
+  const handleScroll = () => {
+    const el = scrollRef.current;
+    if (!el) return;
+    setActiveIdx(Math.round(el.scrollLeft / (el.scrollWidth / count)));
+  };
+  if (count === 1) {
+    return (
+      <div style={{ borderRadius: "var(--radius-xl, 12px)", overflow: "hidden", border: "1px solid #e8e2d8", marginBottom: "1rem" }}>
+        <img src={images[0]} alt="" style={{ width: "100%", display: "block", objectFit: "cover" }} loading="lazy" />
+      </div>
+    );
+  }
+  return (
+    <div style={{ position: "relative", borderRadius: "var(--radius-xl, 12px)", overflow: "hidden", border: "1px solid #e8e2d8", marginBottom: "1rem" }}>
+      <div
+        ref={scrollRef}
+        onScroll={handleScroll}
+        className="hide-scrollbar"
+        style={{ display: "flex", gap: "3px", overflowX: "auto", scrollSnapType: "x mandatory", WebkitOverflowScrolling: "touch" } as React.CSSProperties}
+      >
+        {images.map((img, i) => (
+          <img
+            key={i}
+            src={img}
+            alt=""
+            style={{ flexShrink: 0, width: "calc(48% - 2px)", aspectRatio: "1", objectFit: "cover", scrollSnapAlign: "start", display: "block" }}
+            loading="lazy"
+          />
+        ))}
+      </div>
+      <div style={{ position: "absolute", top: 8, right: 8, background: "rgba(0,0,0,0.55)", color: "#fff", fontSize: "0.65rem", fontWeight: 600, padding: "2px 7px", borderRadius: "999px", pointerEvents: "none", lineHeight: 1.5 }}>
+        {activeIdx + 1} / {count}
+      </div>
+    </div>
+  );
+}
+
 export default function CommunityPostClient({
   text, wpId, postId, initialReactions, shareUrl, initialComments,
   templateType, starRating, locationName, pollOptions, pollExpiresAt,
@@ -410,9 +451,11 @@ export default function CommunityPostClient({
 
       {/* Location badge (not shown for cultural-take since it's in the badge) */}
       {locationName && templateType !== "cultural-take" && (
-        <div style={{ fontSize: "0.82rem", color: "#7a6f5c", marginBottom: "0.5rem", display: "flex", alignItems: "center", gap: "5px" }}>
-          <span>📍</span> {locationName}
-        </div>
+        <CardLink slug={linkedDirectorySlug}>
+          <div style={{ fontSize: "0.82rem", color: "#7a6f5c", marginBottom: "0.5rem", display: "flex", alignItems: "center", gap: "5px", cursor: linkedDirectorySlug ? "pointer" : undefined }}>
+            <MapPin size={13} strokeWidth={2} /> {locationName}
+          </div>
+        </CardLink>
       )}
 
       {/* Actions row: owner options */}
@@ -605,13 +648,7 @@ export default function CommunityPostClient({
 
       {/* Gallery */}
       {galleryImages && galleryImages.length >= 1 && (
-        <div style={{ borderRadius: "var(--radius-xl, 12px)", overflow: "hidden", border: "1px solid #e8e2d8", marginBottom: "1rem" }}>
-          <div className="hide-scrollbar" style={{ display: "flex", gap: "2px", overflowX: "auto" }}>
-            {galleryImages.map((img, i) => (
-              <img key={i} src={img} alt="" style={{ height: "240px", objectFit: "cover", flexShrink: 0 }} loading="lazy" />
-            ))}
-          </div>
-        </div>
+        <PostGalleryCarousel images={galleryImages} />
       )}
 
       {/* Video embed */}

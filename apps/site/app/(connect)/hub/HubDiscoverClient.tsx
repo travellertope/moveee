@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
+import { Search, Hash } from "lucide-react";
 import { HUB_CATEGORIES } from "@/lib/hubCategories";
 
 interface Hub {
@@ -38,9 +39,9 @@ function HubCard({ hub }: { hub: Hub }) {
         <div style={{
           width: "100%", height: 100, borderRadius: "var(--radius-md, 4px)",
           background: "var(--paper-deep, #f2f2f2)", display: "flex", alignItems: "center", justifyContent: "center",
-          fontSize: "1.6rem",
+          color: "var(--mute, #9e978e)",
         }}>
-          🏷
+          <Hash size={28} strokeWidth={1.5} />
         </div>
       )}
       <span style={{ fontFamily: "var(--font-fraunces), serif", fontWeight: 700, fontSize: 16, color: "#14110d" }}>
@@ -138,7 +139,7 @@ export default function HubDiscoverClient({
           background: "var(--paper-deep, #f5f5f5)", border: "1px solid rgba(42,36,28,.15)", borderRadius: "999px",
           padding: "8px 14px",
         }}>
-          <span style={{ fontSize: "0.85rem", color: "#7a6f5c" }}>🔍</span>
+          <Search size={15} strokeWidth={2} style={{ color: "#7a6f5c", flexShrink: 0 }} />
           <input
             type="text"
             placeholder="Search Hubs…"

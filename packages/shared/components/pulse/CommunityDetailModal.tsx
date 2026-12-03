@@ -1,7 +1,7 @@
 "use client";
 
-import React, { useEffect, useState, useCallback } from "react";
-import { Flag } from "lucide-react";
+import React, { useEffect, useState, useCallback, useRef } from "react";
+import { Flag, MapPin, Ticket } from "lucide-react";
 import { useSession } from "next-auth/react";
 import Link from "next/link";
 import type { WpComment } from "@/lib/pulse-wordpress";
@@ -431,6 +431,48 @@ interface CommunityDetailModalProps {
   onDelete?: (id: string) => void;
 }
 
+function ModalGalleryCarousel({ images, onImageClick }: { images: string[]; onImageClick: (i: number) => void }) {
+  const count = images.length;
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const [activeIdx, setActiveIdx] = useState(0);
+  const handleScroll = () => {
+    const el = scrollRef.current;
+    if (!el) return;
+    const itemW = el.scrollWidth / count;
+    setActiveIdx(Math.round(el.scrollLeft / itemW));
+  };
+  if (count === 1) {
+    return (
+      <div style={{ borderRadius: "var(--radius-xl, 12px)", overflow: "hidden", border: "1px solid var(--rule)", marginBottom: "0.75rem" }}>
+        <img src={images[0]} alt="" onClick={() => onImageClick(0)} style={{ width: "100%", aspectRatio: "1", objectFit: "cover", cursor: "zoom-in", display: "block" }} loading="lazy" />
+      </div>
+    );
+  }
+  return (
+    <div style={{ position: "relative", marginBottom: "0.75rem", borderRadius: "var(--radius-xl, 12px)", overflow: "hidden", border: "1px solid var(--rule)" }}>
+      <div
+        ref={scrollRef}
+        onScroll={handleScroll}
+        style={{ display: "flex", gap: "3px", overflowX: "auto", scrollSnapType: "x mandatory", scrollbarWidth: "none", WebkitOverflowScrolling: "touch" } as React.CSSProperties}
+      >
+        {images.map((img, i) => (
+          <img
+            key={i}
+            src={img}
+            alt=""
+            onClick={() => onImageClick(i)}
+            style={{ flexShrink: 0, width: "calc(48% - 2px)", aspectRatio: "1", objectFit: "cover", cursor: "zoom-in", scrollSnapAlign: "start" }}
+            loading="lazy"
+          />
+        ))}
+      </div>
+      <div style={{ position: "absolute", top: 8, right: 8, background: "rgba(0,0,0,0.55)", color: "#fff", fontSize: "0.65rem", fontWeight: 600, padding: "2px 7px", borderRadius: "999px", pointerEvents: "none", lineHeight: 1.5 }}>
+        {activeIdx + 1} / {count}
+      </div>
+    </div>
+  );
+}
+
 export default function CommunityDetailModal({ item, onClose, onMentionClick, onDelete }: CommunityDetailModalProps) {
   const { data: session } = useSession();
   const [comments, setComments] = useState<WpComment[]>([]);
@@ -730,11 +772,13 @@ export default function CommunityDetailModal({ item, onClose, onMentionClick, on
             </div>
           )}
 
-          {/* Location badge */}
+          {/* Location badge — links to directory when a slug is available */}
           {item.locationName && item.templateType !== "cultural-take" && (
-            <div style={{ fontSize: "0.78rem", color: "var(--mute)", marginBottom: "0.4rem", display: "flex", alignItems: "center", gap: "4px" }}>
-              <span>📍</span> {item.locationName}
-            </div>
+            <CardLink slug={item.linkedDirectorySlug}>
+              <div style={{ fontSize: "0.78rem", color: "var(--mute)", marginBottom: "0.4rem", display: "flex", alignItems: "center", gap: "4px", cursor: item.linkedDirectorySlug ? "pointer" : undefined }}>
+                <MapPin size={12} strokeWidth={2} /> {item.locationName}
+              </div>
+            </CardLink>
           )}
 
           {/* Post text */}
@@ -940,9 +984,9 @@ export default function CommunityDetailModal({ item, onClose, onMentionClick, on
                 </div>
               )}
               {(item.location || item.city) && (
-                <div>📍 {[item.location, item.city].filter(Boolean).join(", ")}</div>
+                <div style={{ display: "flex", alignItems: "center", gap: 4 }}><MapPin size={13} strokeWidth={2} />{[item.location, item.city].filter(Boolean).join(", ")}</div>
               )}
-              {item.admission && <div>🎟 {item.admission}</div>}
+              {item.admission && <div style={{ display: "flex", alignItems: "center", gap: 4 }}><Ticket size={13} strokeWidth={2} />{item.admission}</div>}
               {item.organiserName && item.organiserSlug && (
                 <div>
                   Organised by{" "}
@@ -962,22 +1006,12 @@ export default function CommunityDetailModal({ item, onClose, onMentionClick, on
             <RsvpDisplay postId={item.wpId} capacity={item.rsvpCapacity} initialCount={item.rsvpCount} price={item.rsvpPrice} priceCurrency={item.rsvpPriceCurrency} />
           )}
 
-          {/* Gallery */}
+          {/* Gallery — horizontal carousel, 2 visible + peek, count badge */}
           {item.galleryImages && item.galleryImages.length >= 1 && (
-            <div style={{ borderRadius: "var(--radius-xl, 12px)", overflow: "hidden", border: "1px solid var(--rule)", marginBottom: "0.75rem" }}>
-              <div style={{ display: "flex", gap: "2px" }}>
-                {item.galleryImages.map((img: string, i: number) => (
-                  <img
-                    key={i}
-                    src={img}
-                    alt=""
-                    onClick={() => setLightbox({ images: item.galleryImages!, index: i })}
-                    style={{ flex: "1 1 0", minWidth: 0, maxWidth: "300px", aspectRatio: "1", height: "auto", objectFit: "cover", cursor: "zoom-in" }}
-                    loading="lazy"
-                  />
-                ))}
-              </div>
-            </div>
+            <ModalGalleryCarousel
+              images={item.galleryImages}
+              onImageClick={(i) => setLightbox({ images: item.galleryImages!, index: i })}
+            />
           )}
 
           {/* Video embed — uses ytUrl which covers videoUrl, sourceUrl-is-YouTube, and inline YouTube */}

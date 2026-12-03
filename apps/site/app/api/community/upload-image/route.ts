@@ -42,6 +42,7 @@ export async function POST(req: NextRequest) {
   } else {
     try {
       uploadBuffer = await sharp(rawBuffer)
+        .rotate()
         .resize({ width: 1600, height: 1600, fit: "inside", withoutEnlargement: true })
         .webp({ quality: 82 })
         .toBuffer();

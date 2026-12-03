@@ -406,32 +406,37 @@
   color: var(--stp2-muted);
   pointer-events: none;
 }
-.stp2-search {
-  font-family: inherit;
-  font-size: 0.875rem;
-  border: 1.5px solid var(--stp2-stone-200);
-  border-radius: var(--radius-lg, 6px);
-  padding: 9px 12px 9px 36px;
-  width: 100%;
-  background: #fff;
-  color: var(--stp2-stone-900);
-  outline: none;
-  transition: border-color 0.15s;
-}
-.stp2-search:focus { border-color: var(--stp2-stone-900); }
-.stp2-search::placeholder { color: var(--stp2-stone-300); }
+.stp2-search,
 .stp2-select {
   font-family: inherit;
   font-size: 0.875rem;
   border: 1.5px solid var(--stp2-stone-200);
   border-radius: var(--radius-lg, 6px);
-  padding: 9px 12px;
   background: #fff;
   color: var(--stp2-stone-900);
   outline: none;
-  cursor: pointer;
+  box-sizing: border-box;
+  height: 42px;
   transition: border-color 0.15s;
 }
+.stp2-search {
+  padding: 0 12px 0 36px;
+  width: 100%;
+}
+.stp2-select {
+  padding: 0 12px;
+  cursor: pointer;
+  flex-shrink: 0;
+  -webkit-appearance: none;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23888' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  padding-right: 30px;
+}
+.stp2-search:focus,
+.stp2-select:focus { border-color: var(--stp2-stone-900); }
+.stp2-search::placeholder { color: var(--stp2-stone-300); }
 .stp2-select:focus { border-color: var(--stp2-stone-900); }
 
 .stp2-groups-grid {
