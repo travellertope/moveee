@@ -18,8 +18,7 @@ const NAV_MAIN = [
 ] as const;
 
 const NAV_PERSONAL = [
-  { href: "/member/bookmarks", label: "My Bookmarks", icon: "bookmark"  },
-  { href: "/member/portfolio", label: "My Portfolio", icon: "portfolio" },
+  { href: "/member/bookmarks", label: "My Bookmarks", icon: "bookmark" },
 ] as const;
 
 const HUB_SPACES = [
@@ -149,6 +148,9 @@ export default function ConnectHeader() {
       <Link href="/member" className="ch-user-item" role="menuitem" onClick={closeMenu}>My Dashboard</Link>
       {user?.username && (
         <Link href={`/connect/${user.username}?tab=shelf`} className="ch-user-item" role="menuitem" onClick={closeMenu}>My Shelf</Link>
+      )}
+      {user?.username && (
+        <Link href={`/connect/${user.username}?tab=portfolio`} className="ch-user-item" role="menuitem" onClick={closeMenu}>My Portfolio</Link>
       )}
       <Link href="/member/wallet" className="ch-user-item" role="menuitem" onClick={closeMenu}>Wallet</Link>
       <Link href="/member/analytics" className="ch-user-item" role="menuitem" onClick={closeMenu}>Analytics</Link>

@@ -18,6 +18,7 @@ interface Profile {
 
 interface Props {
   profile: Profile;
+  isOwnProfile: boolean;
 }
 
 const TEMPLATE_FILTERS = [
@@ -29,7 +30,7 @@ const TEMPLATE_FILTERS = [
   { value: "poll",              label: "Polls" },
 ];
 
-export default function ProfileTabs({ profile }: Props) {
+export default function ProfileTabs({ profile, isOwnProfile }: Props) {
   const searchParams = useSearchParams();
   const initialTab = searchParams.get("tab") === "shelf" ? "shelf"
     : searchParams.get("tab") === "portfolio" ? "portfolio"
@@ -130,6 +131,7 @@ export default function ProfileTabs({ profile }: Props) {
             username={profile.username}
             unlocked={portfolioUnlocked}
             reputationTier={profile.reputation_tier}
+            isOwnProfile={isOwnProfile}
           />
         )}
       </div>
