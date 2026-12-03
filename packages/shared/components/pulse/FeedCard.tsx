@@ -509,6 +509,15 @@ function stripTrailingUrl(text: string, sourceUrl?: string): string {
 
 function GalleryCarousel({ images, onTap }: { images: string[]; onTap: (index: number) => void }) {
   const count = images.length;
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const [activeIdx, setActiveIdx] = useState(0);
+
+  function handleScroll() {
+    const el = scrollRef.current;
+    if (!el || count === 0) return;
+    const imgWidth = el.scrollWidth / count;
+    setActiveIdx(Math.min(Math.round(el.scrollLeft / imgWidth), count - 1));
+  }
 
   if (count === 0) return null;
 
@@ -526,40 +535,62 @@ function GalleryCarousel({ images, onTap }: { images: string[]; onTap: (index: n
     );
   }
 
-  // Scrollable carousel — shows ~2 images at a time, scroll to see more
   return (
-    <div
-      style={{
-        display: "flex",
-        gap: "8px",
-        marginBottom: "0.6rem",
-        overflowX: "auto",
-        scrollSnapType: "x mandatory",
-        WebkitOverflowScrolling: "touch",
-        scrollbarWidth: "none",
-        msOverflowStyle: "none",
-      } as React.CSSProperties}
-    >
-      {images.map((img, i) => (
-        <img
-          key={i}
-          src={img}
-          alt=""
-          onClick={() => onTap(i)}
-          style={{
-            flex: "0 0 calc(50% - 4px)",
-            width: "calc(50% - 4px)",
-            aspectRatio: "1",
-            objectFit: "cover",
-            display: "block",
-            borderRadius: "8px",
-            border: "1px solid var(--rule)",
-            cursor: "zoom-in",
-            scrollSnapAlign: "start",
-          }}
-          loading="lazy"
-        />
-      ))}
+    <div style={{ position: "relative", marginBottom: "0.6rem" }}>
+      {/* Count badge */}
+      <div style={{
+        position: "absolute",
+        top: "8px",
+        right: "8px",
+        zIndex: 2,
+        background: "rgba(0,0,0,0.55)",
+        color: "#fff",
+        fontSize: "11px",
+        fontWeight: 600,
+        lineHeight: 1,
+        padding: "4px 7px",
+        borderRadius: "9999px",
+        pointerEvents: "none",
+        letterSpacing: "0.02em",
+      }}>
+        {activeIdx + 1} / {count}
+      </div>
+
+      {/* Scrollable strip — images slightly narrow so the next one peeks */}
+      <div
+        ref={scrollRef}
+        onScroll={handleScroll}
+        style={{
+          display: "flex",
+          gap: "8px",
+          overflowX: "auto",
+          scrollSnapType: "x mandatory",
+          WebkitOverflowScrolling: "touch",
+          scrollbarWidth: "none",
+          msOverflowStyle: "none",
+        } as React.CSSProperties}
+      >
+        {images.map((img, i) => (
+          <img
+            key={i}
+            src={img}
+            alt=""
+            onClick={() => onTap(i)}
+            style={{
+              flex: "0 0 calc(46% - 4px)",
+              width: "calc(46% - 4px)",
+              aspectRatio: "1",
+              objectFit: "cover",
+              display: "block",
+              borderRadius: "8px",
+              border: "1px solid var(--rule)",
+              cursor: "zoom-in",
+              scrollSnapAlign: "start",
+            }}
+            loading="lazy"
+          />
+        ))}
+      </div>
     </div>
   );
 }
