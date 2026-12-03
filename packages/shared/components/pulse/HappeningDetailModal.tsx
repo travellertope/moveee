@@ -2,6 +2,7 @@
 
 import { useEffect, useCallback } from "react";
 import Link from "next/link";
+import { CalendarDays, MapPin, Ticket } from "lucide-react";
 import type { FeedItem } from "@/lib/unified-feed";
 import { decodeHtml } from "@/lib/decode-html";
 import { sanitizeHtml } from "@/lib/sanitize";
@@ -124,7 +125,7 @@ export default function HappeningDetailModal({ item, onClose }: Props) {
           }}>
             {eventDateStr && (
               <div style={{ display: "flex", gap: "0.5rem", alignItems: "flex-start" }}>
-                <span style={{ color: "var(--cat-happening-fg)", fontSize: "0.88rem", flexShrink: 0 }}>📅</span>
+                <CalendarDays size={15} strokeWidth={2} style={{ color: "var(--cat-happening-fg)", flexShrink: 0 }} />
                 <div style={{ fontSize: "0.85rem", color: "var(--ink)", lineHeight: 1.45 }}>
                   {eventDateStr}
                   {endDateStr && endDateStr !== eventDateStr && (
@@ -138,7 +139,7 @@ export default function HappeningDetailModal({ item, onClose }: Props) {
             )}
             {(item.location || item.city) && (
               <div style={{ display: "flex", gap: "0.5rem", alignItems: "flex-start" }}>
-                <span style={{ color: "var(--cat-happening-fg)", fontSize: "0.88rem", flexShrink: 0 }}>📍</span>
+                <MapPin size={15} strokeWidth={2} style={{ color: "var(--cat-happening-fg)", flexShrink: 0 }} />
                 <div style={{ fontSize: "0.85rem", color: "var(--ink)", lineHeight: 1.45 }}>
                   {item.location && <div>{item.location}</div>}
                   {item.venueAddress && (
@@ -152,7 +153,7 @@ export default function HappeningDetailModal({ item, onClose }: Props) {
             )}
             {item.admission && (
               <div style={{ display: "flex", gap: "0.5rem", alignItems: "center" }}>
-                <span style={{ color: "var(--cat-happening-fg)", fontSize: "0.88rem", flexShrink: 0 }}>🎟</span>
+                <Ticket size={15} strokeWidth={2} style={{ color: "var(--cat-happening-fg)", flexShrink: 0 }} />
                 <span style={{ fontSize: "0.85rem", color: "var(--ink)", fontWeight: 600 }}>{item.admission}</span>
               </div>
             )}

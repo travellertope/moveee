@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
 import Link from "next/link";
 import dynamic from "next/dynamic";
-import { MessageCircle, Flag } from "lucide-react";
+import { MessageCircle, Flag, Map, Gem, BarChart2, Palette, MessageSquare, CalendarDays, Tag, MapPin, PenLine, Film, Trash2, type LucideIcon } from "lucide-react";
 import type { FeedItem } from "@/lib/unified-feed";
 import ReactionBar from "./ReactionBar";
 import HashtagText from "./HashtagText";
@@ -465,7 +465,7 @@ function HubBadgeRow({ hubId, hubName, hubSlug, hubIsOfficial }: { hubId: number
           textDecoration: "none", whiteSpace: "nowrap",
         }}
       >
-        🏷 {hubName ?? "Hub"}
+        <Tag size={9} strokeWidth={2.5} /> {hubName ?? "Hub"}
       </Link>
       <button
         type="button"
@@ -992,16 +992,16 @@ export default function FeedCard({
               {/* Right: type badge + hub/section badge */}
               <div style={{ display: "flex", gap: "0.3rem", alignItems: "center", flexShrink: 0 }}>
                 {item.templateType && item.templateType !== "post" && (() => {
-                  const typeMap: Record<string, { label: string; color: string; bg: string }> = {
-                    "itinerary":         { label: "🗺 Itinerary",    color: "#4f46e5", bg: "rgba(79,70,229,0.10)" },
-                    "hidden-gem":        { label: "💎 Place",        color: "#d97706", bg: "rgba(217,119,6,0.10)" },
+                  const typeMap: Record<string, { label: string; color: string; bg: string; Icon: LucideIcon }> = {
+                    "itinerary":         { label: "Itinerary",  color: "#4f46e5", bg: "rgba(79,70,229,0.10)",  Icon: Map          },
+                    "hidden-gem":        { label: "Place",      color: "#d97706", bg: "rgba(217,119,6,0.10)",  Icon: Gem          },
                     // review types: info card already conveys the type — no separate badge
 
-                    "poll":              { label: "📊 Poll",         color: "#059669", bg: "rgba(5,150,105,0.10)" },
-                    "project":           { label: "🎨 Project",      color: "#2563eb", bg: "rgba(37,99,235,0.10)" },
-                    "cultural-take":     { label: "💭 Take",         color: "#7c3aed", bg: "rgba(124,58,237,0.10)" },
-                    "happening":         { label: "📅 Event",        color: "#e11d48", bg: "rgba(225,29,72,0.10)" },
-                    "event":             { label: "📅 Event",        color: "#e11d48", bg: "rgba(225,29,72,0.10)" },
+                    "poll":              { label: "Poll",       color: "#059669", bg: "rgba(5,150,105,0.10)",  Icon: BarChart2    },
+                    "project":           { label: "Project",    color: "#2563eb", bg: "rgba(37,99,235,0.10)",  Icon: Palette      },
+                    "cultural-take":     { label: "Take",       color: "#7c3aed", bg: "rgba(124,58,237,0.10)", Icon: MessageSquare },
+                    "happening":         { label: "Event",      color: "#e11d48", bg: "rgba(225,29,72,0.10)",  Icon: CalendarDays },
+                    "event":             { label: "Event",      color: "#e11d48", bg: "rgba(225,29,72,0.10)",  Icon: CalendarDays },
                   };
                   const t = typeMap[item.templateType];
                   if (!t) return null;
@@ -1010,8 +1010,9 @@ export default function FeedCard({
                       fontSize: "0.6rem", fontWeight: 600, padding: "2px 8px",
                       borderRadius: "999px", color: t.color, background: t.bg,
                       whiteSpace: "nowrap", fontFamily: "var(--font-sans), sans-serif",
+                      display: "inline-flex", alignItems: "center", gap: "3px",
                     }}>
-                      {t.label}
+                      <t.Icon size={8} strokeWidth={2.5} />{t.label}
                     </span>
                   );
                 })()}
@@ -1061,7 +1062,7 @@ export default function FeedCard({
               {/* Location badge */}
               {item.locationName && (
                 <div style={{ fontSize: "0.72rem", color: "var(--mute)", marginBottom: "0.3rem", display: "flex", alignItems: "center", gap: "4px" }}>
-                  <span>📍</span> {item.locationName}
+                  <MapPin size={11} strokeWidth={2} /> {item.locationName}
                 </div>
               )}
 
@@ -1152,7 +1153,7 @@ export default function FeedCard({
                   <div style={{ width: 78, height: 110, borderRadius: "var(--radius-md)", overflow: "hidden", flexShrink: 0, background: "rgba(20,17,13,0.07)", display: "flex", alignItems: "center", justifyContent: "center" }}>
                     {item.filmCoverUrl
                       ? <img src={item.filmCoverUrl} alt="" style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
-                      : <span style={{ fontSize: "28px" }}>🎬</span>}
+                      : <Film size={28} strokeWidth={1.5} style={{ color: "var(--mute)" }} />}
                   </div>
                   <div style={{ flex: 1, minWidth: 0 }}>
                     {item.filmTitle && <div style={{ fontWeight: 700, fontSize: "0.95rem", color: "var(--ink)", lineHeight: 1.3, marginBottom: "2px" }}>{item.filmTitle}</div>}
@@ -1370,7 +1371,7 @@ export default function FeedCard({
                           <img src={stop.image_url} alt={stop.name} style={{ width: "100%", height: "96px", objectFit: "cover", display: "block" }} loading="lazy" />
                         ) : (
                           <div style={{ width: "100%", height: "96px", background: "var(--paper-deep)", display: "flex", alignItems: "center", justifyContent: "center" }}>
-                            <span style={{ fontSize: "1.4rem" }}>📍</span>
+                            <MapPin size={28} strokeWidth={1.5} style={{ color: "var(--mute)" }} />
                           </div>
                         )}
                         <div style={{ position: "absolute", bottom: 0, left: 0, right: 0, background: "linear-gradient(to top, rgba(20,17,13,0.75) 0%, transparent 100%)", padding: "6px 6px 5px" }}>
@@ -1565,7 +1566,7 @@ export default function FeedCard({
                       fontFamily: "inherit", fontWeight: 500,
                     }}
                   >
-                    ✏️ Edit post
+                    <PenLine size={13} strokeWidth={2} style={{ verticalAlign: "middle", marginRight: 5 }} />Edit post
                   </button>
                 )}
                 <button
@@ -1578,7 +1579,7 @@ export default function FeedCard({
                     fontFamily: "inherit", fontWeight: 500,
                   }}
                 >
-                  🗑 Delete post
+                  <Trash2 size={13} strokeWidth={2} style={{ verticalAlign: "middle", marginRight: 5 }} />Delete post
                 </button>
                 <button
                   onClick={() => setOwnerMenuOpen(false)}

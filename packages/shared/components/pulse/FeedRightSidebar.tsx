@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
+import { User, Building2, UtensilsCrossed, BookOpen, Film, Music2, Waves, Palette, Lightbulb, Shirt, Tv, Sparkles, Flame, type LucideIcon } from "lucide-react";
 
 const HUB_SLUGS: Record<string, string> = {
   Music: "music", Fashion: "fashion", Art: "art", Film: "film", Food: "food",
@@ -9,10 +10,10 @@ const HUB_SLUGS: Record<string, string> = {
   Design: "design", Tech: "tech",
 };
 
-const DIR_TYPE_EMOJI: Record<string, string> = {
-  person: "👤", place: "🏛", food: "🍽", book: "📚", film: "🎬",
-  genre: "🎵", movement: "🌊", artwork: "🎨", concept: "💡",
-  fashion: "👗", "tv-series": "📺",
+const DIR_TYPE_ICON: Record<string, LucideIcon> = {
+  person: User, place: Building2, food: UtensilsCrossed, book: BookOpen, film: Film,
+  genre: Music2, movement: Waves, artwork: Palette, concept: Lightbulb,
+  fashion: Shirt, "tv-series": Tv,
 };
 
 interface DirectoryEntry {
@@ -49,13 +50,13 @@ export default function FeedRightSidebar() {
         <div className="pf-sidebar-section">
           <div className="pf-section-header">
             <div className="pf-section-title-row">
-              <span className="pf-section-icon">🔥</span>
+              <span className="pf-section-icon"><Flame size={15} strokeWidth={2} /></span>
               <h3 className="pf-section-title">{trendingLabel}</h3>
             </div>
           </div>
           {trending.map((entry) => (
             <Link key={entry.id} href={`/directory/${entry.slug}`} className="pf-trending-card">
-              <div className="pf-trending-emoji">{DIR_TYPE_EMOJI[entry.type] ?? "✦"}</div>
+              <div className="pf-trending-emoji">{(() => { const I = DIR_TYPE_ICON[entry.type] ?? Sparkles; return <I size={15} strokeWidth={1.5} />; })()}</div>
               <div style={{ minWidth: 0 }}>
                 <p className="pf-trending-name">{entry.title}</p>
                 {entry.reviewCount > 0 && (

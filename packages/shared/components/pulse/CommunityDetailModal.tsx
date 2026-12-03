@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useState, useCallback, useRef } from "react";
-import { Flag } from "lucide-react";
+import { Flag, MapPin, Ticket } from "lucide-react";
 import { useSession } from "next-auth/react";
 import Link from "next/link";
 import type { WpComment } from "@/lib/pulse-wordpress";
@@ -776,7 +776,7 @@ export default function CommunityDetailModal({ item, onClose, onMentionClick, on
           {item.locationName && item.templateType !== "cultural-take" && (
             <CardLink slug={item.linkedDirectorySlug}>
               <div style={{ fontSize: "0.78rem", color: "var(--mute)", marginBottom: "0.4rem", display: "flex", alignItems: "center", gap: "4px", cursor: item.linkedDirectorySlug ? "pointer" : undefined }}>
-                <span>📍</span> {item.locationName}
+                <MapPin size={12} strokeWidth={2} /> {item.locationName}
               </div>
             </CardLink>
           )}
@@ -984,9 +984,9 @@ export default function CommunityDetailModal({ item, onClose, onMentionClick, on
                 </div>
               )}
               {(item.location || item.city) && (
-                <div>📍 {[item.location, item.city].filter(Boolean).join(", ")}</div>
+                <div style={{ display: "flex", alignItems: "center", gap: 4 }}><MapPin size={13} strokeWidth={2} />{[item.location, item.city].filter(Boolean).join(", ")}</div>
               )}
-              {item.admission && <div>🎟 {item.admission}</div>}
+              {item.admission && <div style={{ display: "flex", alignItems: "center", gap: 4 }}><Ticket size={13} strokeWidth={2} />{item.admission}</div>}
               {item.organiserName && item.organiserSlug && (
                 <div>
                   Organised by{" "}

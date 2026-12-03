@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
+import { Bookmark, Heart } from "lucide-react";
 import FeedCard from "@/components/pulse/FeedCard";
 import type { FeedItem } from "@/lib/unified-feed";
 
@@ -90,14 +91,14 @@ export default function CollectionTabs() {
             className={`coll-tab${tab === "bookmarked" ? " coll-tab--active" : ""}`}
             onClick={() => setTab("bookmarked")}
           >
-            <span>🔖</span> Saved
+            <Bookmark size={13} strokeWidth={2} /> Saved
             {!loading && <span className="coll-tab-count">{bookmarkedCount}</span>}
           </button>
           <button
             className={`coll-tab${tab === "liked" ? " coll-tab--active" : ""}`}
             onClick={() => setTab("liked")}
           >
-            <span>♥</span> Liked
+            <Heart size={13} strokeWidth={2} /> Liked
             {!loading && <span className="coll-tab-count">{likedCount}</span>}
           </button>
         </div>
@@ -121,7 +122,7 @@ export default function CollectionTabs() {
 
       {!loading && !error && items.length === 0 && (
         <div className="coll-empty-state">
-          <div className="coll-empty-icon">{tab === "bookmarked" ? "🔖" : "♥"}</div>
+          <div className="coll-empty-icon">{tab === "bookmarked" ? <Bookmark size={32} strokeWidth={1.5} /> : <Heart size={32} strokeWidth={1.5} />}</div>
           <p className="coll-empty-label">
             {tab === "bookmarked" ? "No saved bookmarks yet" : "Nothing liked yet"}
           </p>

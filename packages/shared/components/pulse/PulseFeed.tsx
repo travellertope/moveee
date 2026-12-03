@@ -13,6 +13,7 @@ import StoopReminderCard from "./StoopReminderCard";
 import { type ComposerTab } from "./ComposerModal";
 import { openComposer, onComposerSuccess } from "@/lib/composerBus";
 import StoopsNearYouWidget from "./StoopsNearYouWidget";
+import { Star, PenLine, Palette, BarChart2, MessageSquare, Map, CalendarDays, Flame, User, Building2, UtensilsCrossed, BookOpen, Film, Music2, Waves, Lightbulb, Shirt, Tv, Sparkles, type LucideIcon } from "lucide-react";
 import "@/app/pulse-layout.css";
 import "@/app/stoop.css";
 
@@ -23,30 +24,30 @@ const SECTION_HUB_SLUGS: Record<string, string> = {
   Design: "design", Tech: "tech",
 };
 
-const COMPOSER_PILLS: { tab: ComposerTab; label: string; sub: string; emoji: string; bg: string; border: string }[] = [
-  { tab: "review",    label: "Log",       sub: "Rate & review",  emoji: "⭐", bg: "rgba(179,130,56,.12)",  border: "rgba(179,130,56,.3)"  },
-  { tab: "update",    label: "Update",    sub: "Quick thought",  emoji: "✏️", bg: "rgba(122,36,28,.12)",   border: "rgba(122,36,28,.3)"   },
-  { tab: "art",       label: "Project",   sub: "Showcase work",  emoji: "🎨", bg: "rgba(107,72,168,.12)",  border: "rgba(107,72,168,.3)"  },
-  { tab: "poll",      label: "Poll",      sub: "Ask the feed",   emoji: "📊", bg: "rgba(45,106,79,.12)",   border: "rgba(45,106,79,.3)"   },
-  { tab: "quote",     label: "Quote",     sub: "Memorable line", emoji: "💬", bg: "rgba(13,115,119,.12)",  border: "rgba(13,115,119,.3)"  },
-  { tab: "itinerary", label: "Itinerary", sub: "Curated route",  emoji: "🗺️", bg: "rgba(45,106,79,.12)",   border: "rgba(45,106,79,.3)"   },
-  { tab: "event",     label: "Event",     sub: "Drop a date",    emoji: "📅", bg: "rgba(192,57,43,.12)",   border: "rgba(192,57,43,.3)"   },
+const COMPOSER_PILLS: { tab: ComposerTab; label: string; sub: string; Icon: LucideIcon; bg: string; border: string }[] = [
+  { tab: "review",    label: "Log",       sub: "Rate & review",  Icon: Star,          bg: "rgba(179,130,56,.12)",  border: "rgba(179,130,56,.3)"  },
+  { tab: "update",    label: "Update",    sub: "Quick thought",  Icon: PenLine,        bg: "rgba(122,36,28,.12)",   border: "rgba(122,36,28,.3)"   },
+  { tab: "art",       label: "Project",   sub: "Showcase work",  Icon: Palette,        bg: "rgba(107,72,168,.12)",  border: "rgba(107,72,168,.3)"  },
+  { tab: "poll",      label: "Poll",      sub: "Ask the feed",   Icon: BarChart2,      bg: "rgba(45,106,79,.12)",   border: "rgba(45,106,79,.3)"   },
+  { tab: "quote",     label: "Quote",     sub: "Memorable line", Icon: MessageSquare,  bg: "rgba(13,115,119,.12)",  border: "rgba(13,115,119,.3)"  },
+  { tab: "itinerary", label: "Itinerary", sub: "Curated route",  Icon: Map,            bg: "rgba(45,106,79,.12)",   border: "rgba(45,106,79,.3)"   },
+  { tab: "event",     label: "Event",     sub: "Drop a date",    Icon: CalendarDays,   bg: "rgba(192,57,43,.12)",   border: "rgba(192,57,43,.3)"   },
 ];
 
-const DIR_TYPE_EMOJI: Record<string, string> = {
-  person: "👤", place: "🏛", food: "🍽", book: "📚", film: "🎬",
-  genre: "🎵", movement: "🌊", artwork: "🎨", concept: "💡",
-  fashion: "👗", "tv-series": "📺",
+const DIR_TYPE_ICON: Record<string, LucideIcon> = {
+  person: User, place: Building2, food: UtensilsCrossed, book: BookOpen, film: Film,
+  genre: Music2, movement: Waves, artwork: Palette, concept: Lightbulb,
+  fashion: Shirt, "tv-series": Tv,
 };
 
 const TEMPLATE_TABS = [
-  { key: "reviews",  label: "Reviews & Gems",  emoji: "⭐", templates: ["hidden-gem", "food-review", "book-review", "music-review", "film-review"] },
-  { key: "travel",   label: "Travel Routes",    emoji: "🗺️",  templates: ["itinerary"] },
-  { key: "showcase", label: "Projects",          emoji: "🎨", templates: ["project"] },
-  { key: "polls",    label: "Polls",            emoji: "📊", templates: ["poll"] },
-  { key: "updates",  label: "Updates",          emoji: "✍️",  templates: ["post"] },
-  { key: "quotes",   label: "Quotes",           emoji: "💬", templates: ["quote"] },
-  { key: "events",   label: "Events",           emoji: "📅", templates: ["event"] },
+  { key: "reviews",  label: "Reviews & Gems",  Icon: Star,         templates: ["hidden-gem", "food-review", "book-review", "music-review", "film-review"] },
+  { key: "travel",   label: "Travel Routes",    Icon: Map,          templates: ["itinerary"] },
+  { key: "showcase", label: "Projects",          Icon: Palette,      templates: ["project"] },
+  { key: "polls",    label: "Polls",            Icon: BarChart2,    templates: ["poll"] },
+  { key: "updates",  label: "Updates",          Icon: PenLine,      templates: ["post"] },
+  { key: "quotes",   label: "Quotes",           Icon: MessageSquare, templates: ["quote"] },
+  { key: "events",   label: "Events",           Icon: CalendarDays, templates: ["event"] },
 ] as const;
 
 interface TrendingDirectoryEntry {
@@ -404,7 +405,7 @@ export default function PulseFeed({ initialItems }: PulseFeedProps) {
                     className="cql-pill"
                     onClick={() => openComposer(pill.tab)}
                   >
-                    <span className="cql-pill-icon" style={{ background: pill.bg, borderColor: pill.border }}>{pill.emoji}</span>
+                    <span className="cql-pill-icon" style={{ background: pill.bg, borderColor: pill.border }}><pill.Icon size={14} strokeWidth={2} /></span>
                     <span className="cql-pill-text">
                       <span className="cql-pill-label">{pill.label}</span>
                       <span className="cql-pill-sub">{pill.sub}</span>
@@ -443,7 +444,7 @@ export default function PulseFeed({ initialItems }: PulseFeedProps) {
             <div className="feed-type-wrapper">
               {(() => {
                 const activeTab = TEMPLATE_TABS.find(t => t.key === activeTemplate);
-                const label = activeTab ? `${activeTab.emoji} ${activeTab.label}` : "All Posts";
+                const label = activeTab ? activeTab.label : "All Posts";
                 const isFiltered = !!(activeTemplate);
                 return (
                   <button
@@ -490,7 +491,7 @@ export default function PulseFeed({ initialItems }: PulseFeedProps) {
                           onClick={() => { handleTemplate(tab.key); setFeedTypeSheetOpen(false); }}
                         >
                           <span className="feed-type-row-label">
-                            <span aria-hidden="true">{tab.emoji}</span> {tab.label}
+                            <tab.Icon size={12} strokeWidth={2} aria-hidden="true" style={{ verticalAlign: "middle", marginRight: 4 }} /> {tab.label}
                           </span>
                           {activeTemplate === tab.key && (
                             <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
@@ -608,13 +609,13 @@ export default function PulseFeed({ initialItems }: PulseFeedProps) {
             <div className="pf-sidebar-section">
               <div className="pf-section-header">
                 <div className="pf-section-title-row">
-                  <span className="pf-section-icon">🔥</span>
+                  <span className="pf-section-icon"><Flame size={15} strokeWidth={2} /></span>
                   <h3 className="pf-section-title">Trending Now</h3>
                 </div>
               </div>
               {trendingDirectory.map(entry => (
                 <Link key={entry.id} href={`/directory/${entry.slug}`} className="pf-trending-card">
-                  <div className="pf-trending-emoji">{DIR_TYPE_EMOJI[entry.type] ?? "✦"}</div>
+                  <div className="pf-trending-emoji">{(() => { const I = DIR_TYPE_ICON[entry.type] ?? Sparkles; return <I size={15} strokeWidth={1.5} />; })()}</div>
                   <div style={{ minWidth: 0 }}>
                     <p className="pf-trending-name">{entry.title}</p>
                     {entry.reviewCount > 0 && (

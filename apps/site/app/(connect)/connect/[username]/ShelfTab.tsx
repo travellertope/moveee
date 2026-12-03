@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
+import { BookOpen, Music2, Film, UtensilsCrossed, MapPin, type LucideIcon } from "lucide-react";
 
 interface TasteItem {
   id: number;
@@ -26,12 +27,12 @@ interface Props {
   username: string;
 }
 
-const SECTION_META: Record<string, { label: string; emoji: string; creatorLabel: string }> = {
-  books:  { label: "Books",   emoji: "📚", creatorLabel: "by" },
-  music:  { label: "Music",   emoji: "🎵", creatorLabel: "by" },
-  film:   { label: "Film",    emoji: "🎬", creatorLabel: "dir." },
-  food:   { label: "Food",    emoji: "🍽️", creatorLabel: "at" },
-  places: { label: "Places",  emoji: "📍", creatorLabel: "" },
+const SECTION_META: Record<string, { label: string; Icon: LucideIcon; creatorLabel: string }> = {
+  books:  { label: "Books",   Icon: BookOpen,        creatorLabel: "by" },
+  music:  { label: "Music",   Icon: Music2,          creatorLabel: "by" },
+  film:   { label: "Film",    Icon: Film,            creatorLabel: "dir." },
+  food:   { label: "Food",    Icon: UtensilsCrossed, creatorLabel: "at" },
+  places: { label: "Places",  Icon: MapPin,          creatorLabel: "" },
 };
 
 const SHELF_STATUS_COLORS: Record<string, string> = {
@@ -73,7 +74,7 @@ function TasteCard({ item, section }: { item: TasteItem; section: string }) {
           <img src={item.cover_url} alt={item.title} className="tst-card-img" loading="lazy" />
         ) : (
           <div className="tst-card-placeholder">
-            <span>{meta.emoji}</span>
+            <meta.Icon size={22} strokeWidth={1.5} style={{ color: "var(--mute)" }} />
           </div>
         )}
         {item.shelf_status && (
@@ -112,7 +113,7 @@ function TasteCarousel({ items, section }: { items: TasteItem[]; section: string
     <div className="tst-section">
       <div className="tst-section-header">
         <h3 className="tst-section-title">
-          <span className="tst-section-emoji" aria-hidden="true">{meta.emoji}</span>
+          <meta.Icon size={14} strokeWidth={2} className="tst-section-emoji" aria-hidden="true" />
           {meta.label}
           <span className="tst-section-count">{items.length}</span>
         </h3>

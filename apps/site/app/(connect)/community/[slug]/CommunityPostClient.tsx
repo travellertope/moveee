@@ -3,7 +3,7 @@
 import React, { useState, useRef, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
-import { Flag } from "lucide-react";
+import { Flag, MapPin } from "lucide-react";
 import Link from "next/link";
 import HashtagText from "@/components/pulse/HashtagText";
 import ReactionBar from "@/components/pulse/ReactionBar";
@@ -453,7 +453,7 @@ export default function CommunityPostClient({
       {locationName && templateType !== "cultural-take" && (
         <CardLink slug={linkedDirectorySlug}>
           <div style={{ fontSize: "0.82rem", color: "#7a6f5c", marginBottom: "0.5rem", display: "flex", alignItems: "center", gap: "5px", cursor: linkedDirectorySlug ? "pointer" : undefined }}>
-            <span>📍</span> {locationName}
+            <MapPin size={13} strokeWidth={2} /> {locationName}
           </div>
         </CardLink>
       )}

@@ -2,6 +2,12 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import {
+  Coins, Award, Clock, Ticket, CheckCircle2, RotateCcw, Unlock,
+  MessageCircle, Zap, Bell, Gift, AtSign, UserPlus, Newspaper,
+  CalendarCheck, Home, Hourglass, Vote, Landmark, CalendarDays,
+  Shield, Trash2, LogOut, Bookmark, type LucideIcon,
+} from "lucide-react";
 
 interface Notification {
   id: number;
@@ -14,32 +20,32 @@ interface Notification {
 }
 
 /* Icon + color per notification type */
-const TYPE_ICON: Record<string, { icon: string; color: string }> = {
-  credit_earned:            { icon: "💰", color: "var(--gold)" },
-  badge_unlocked:           { icon: "🏅", color: "var(--gold)" },
-  perk_expiring:            { icon: "⏰", color: "#f59e0b" },
-  perk_redeemed:            { icon: "🎟", color: "#8b5cf6" },
-  cashout_approved:         { icon: "✅", color: "#10b981" },
-  cashout_rejected:         { icon: "↩️", color: "#ef4444" },
-  escrow_released:          { icon: "🔓", color: "#10b981" },
-  comment_received:         { icon: "💬", color: "#3b82f6" },
-  post_validated:           { icon: "🚀", color: "var(--ochre)" },
-  system:                   { icon: "📣", color: "var(--mute)" },
-  referral_received:        { icon: "🎉", color: "var(--gold)" },
-  mention:                  { icon: "📌", color: "#f59e0b" },
-  new_follower:             { icon: "👤", color: "#3b82f6" },
-  new_follower_post:        { icon: "📰", color: "#6b7280" },
-  event_rsvp:               { icon: "🎫", color: "#8b5cf6" },
-  cluster_activated:        { icon: "🏘️", color: "var(--ochre)" },
-  cluster_forming_expired:  { icon: "⌛", color: "#9ca3af" },
-  cluster_new_host:         { icon: "🗳️", color: "#3b82f6" },
-  cluster_election_started: { icon: "🏛️", color: "#3b82f6" },
-  cluster_checkin_reminder: { icon: "📅", color: "#f59e0b" },
-  hub_mod_appointed:        { icon: "🛡️", color: "#3b82f6" },
-  hub_post_removed:         { icon: "🗑️", color: "#ef4444" },
-  hub_member_removed:       { icon: "🚪", color: "#ef4444" },
-  hub_new_post:             { icon: "📰", color: "#6b7280" },
-  directory_new_post:       { icon: "🔖", color: "var(--gold)" },
+const TYPE_ICON: Record<string, { Icon: LucideIcon; color: string }> = {
+  credit_earned:            { Icon: Coins,         color: "var(--gold)" },
+  badge_unlocked:           { Icon: Award,         color: "var(--gold)" },
+  perk_expiring:            { Icon: Clock,         color: "#f59e0b" },
+  perk_redeemed:            { Icon: Ticket,        color: "#8b5cf6" },
+  cashout_approved:         { Icon: CheckCircle2,  color: "#10b981" },
+  cashout_rejected:         { Icon: RotateCcw,     color: "#ef4444" },
+  escrow_released:          { Icon: Unlock,        color: "#10b981" },
+  comment_received:         { Icon: MessageCircle, color: "#3b82f6" },
+  post_validated:           { Icon: Zap,           color: "var(--ochre)" },
+  system:                   { Icon: Bell,          color: "var(--mute)" },
+  referral_received:        { Icon: Gift,          color: "var(--gold)" },
+  mention:                  { Icon: AtSign,        color: "#f59e0b" },
+  new_follower:             { Icon: UserPlus,      color: "#3b82f6" },
+  new_follower_post:        { Icon: Newspaper,     color: "#6b7280" },
+  event_rsvp:               { Icon: CalendarCheck, color: "#8b5cf6" },
+  cluster_activated:        { Icon: Home,          color: "var(--ochre)" },
+  cluster_forming_expired:  { Icon: Hourglass,     color: "#9ca3af" },
+  cluster_new_host:         { Icon: Vote,          color: "#3b82f6" },
+  cluster_election_started: { Icon: Landmark,      color: "#3b82f6" },
+  cluster_checkin_reminder: { Icon: CalendarDays,  color: "#f59e0b" },
+  hub_mod_appointed:        { Icon: Shield,        color: "#3b82f6" },
+  hub_post_removed:         { Icon: Trash2,        color: "#ef4444" },
+  hub_member_removed:       { Icon: LogOut,        color: "#ef4444" },
+  hub_new_post:             { Icon: Newspaper,     color: "#6b7280" },
+  directory_new_post:       { Icon: Bookmark,      color: "var(--gold)" },
 };
 
 function relativeTime(iso: string): string {
@@ -101,11 +107,11 @@ export default function NotificationsClient({ initialItems }: { initialItems: No
         <div className="ntf-list">
           {visibleItems.map(n => {
             const isUnread = !n.read_at;
-            const meta = TYPE_ICON[n.type] ?? { icon: "📣", color: "var(--mute)" };
+            const meta = TYPE_ICON[n.type] ?? { Icon: Bell, color: "var(--mute)" };
             const content = (
               <>
                 <div className="ntf-icon-ring" style={{ "--ntf-icon-color": meta.color } as React.CSSProperties}>
-                  <span className="ntf-icon-glyph">{meta.icon}</span>
+                  <span className="ntf-icon-glyph"><meta.Icon size={18} strokeWidth={2} /></span>
                 </div>
                 <div className="ntf-text-body">
                   <span className={`ntf-text-title${isUnread ? " ntf-text-title--unread" : ""}`}>{n.title}</span>

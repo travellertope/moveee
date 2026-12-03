@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
+import { Pin } from "lucide-react";
 import { useSearchParams, useRouter, usePathname } from "next/navigation";
 import { useSession } from "next-auth/react";
 import FeedCard from "@/components/pulse/FeedCard";
@@ -144,7 +145,7 @@ export default function HubFeed({
             <div key={item.id}>
               {item.isPinned && (
                 <p style={{ fontSize: 11, fontFamily: "'JetBrains Mono', monospace", color: "var(--ochre)", textTransform: "uppercase", margin: "0 0 4px" }}>
-                  📌 Pinned
+                  <Pin size={9} strokeWidth={2.5} style={{ verticalAlign: "middle", marginRight: 4 }} />Pinned
                 </p>
               )}
               <FeedCard item={item} />

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
+import { MapPin, Sprout, Users, CalendarDays, Ticket } from "lucide-react";
 import type { FeedItem } from "@/lib/unified-feed";
 
 const HappeningDetailModal = dynamic(() => import("./HappeningDetailModal"), { ssr: false });
@@ -97,8 +98,8 @@ function SpotlightCard({ item, onOpen }: { item: FeedItem; onOpen: () => void })
           {item.title}
         </h3>
         {venue && (
-          <span style={{ fontSize: 12, color: "var(--mute, #7a6f5c)", marginTop: 4, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
-            📍 {venue}
+          <span style={{ fontSize: 12, color: "var(--mute, #7a6f5c)", marginTop: 4, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", display: "flex", alignItems: "center", gap: 3 }}>
+            <MapPin size={11} strokeWidth={2} style={{ flexShrink: 0 }} /> {venue}
           </span>
         )}
       </div>
@@ -109,14 +110,14 @@ function SpotlightCard({ item, onOpen }: { item: FeedItem; onOpen: () => void })
           </span>
           {isCommunity && (
             <span style={{ background: "var(--cat-community-bg, #edf7ed)", padding: "2px 6px", borderRadius: 999, display: "inline-flex", alignItems: "center", height: 16 }}>
-              <span style={{ fontSize: 9, fontWeight: 700, color: "var(--cat-community-fg, #2e7d32)", textTransform: "uppercase", lineHeight: 1 }}>
-                🌱 Community
+              <span style={{ fontSize: 9, fontWeight: 700, color: "var(--cat-community-fg, #2e7d32)", textTransform: "uppercase", lineHeight: 1, display: "flex", alignItems: "center", gap: 3 }}>
+                <Sprout size={9} strokeWidth={2} />Community
               </span>
             </span>
           )}
         </div>
         {Number(item.rsvpCount) > 0 && (
-          <span style={{ fontSize: 11, color: "var(--mute, #7a6f5c)" }}>👥 {item.rsvpCount} going</span>
+          <span style={{ fontSize: 11, color: "var(--mute, #7a6f5c)", display: "inline-flex", alignItems: "center", gap: 3 }}><Users size={11} strokeWidth={2} /> {item.rsvpCount} going</span>
         )}
       </div>
     </div>
@@ -132,7 +133,7 @@ export default function EventSpotlightCarousel({ events }: { events: FeedItem[] 
     <div style={{ background: "var(--paper, #ffffff)", padding: "16px 0", marginBottom: 24, borderTop: "1px solid var(--rule, #e8e2d8)", borderBottom: "1px solid var(--rule, #e8e2d8)" }}>
       <div style={{ padding: "0 16px", marginBottom: 12, display: "flex", alignItems: "center", justifyContent: "space-between" }}>
         <h2 style={{ fontSize: 14, fontWeight: 700, color: "var(--ink, #14110d)", margin: 0, display: "flex", alignItems: "center", gap: 6 }}>
-          📅 Upcoming Near You
+          <CalendarDays size={14} strokeWidth={2} /> Upcoming Near You
         </h2>
         <Link href="/events" style={{ fontSize: 12, fontWeight: 700, color: "var(--ochre, #7a241c)", textDecoration: "none" }}>
           See all →
