@@ -30,7 +30,7 @@
 /* ── NAV ── */
 .stp2-nav {
   position: sticky;
-  top: 0;
+  top: var(--topbar-h);
   z-index: 100;
   background: rgba(250, 249, 246, 0.95);
   backdrop-filter: blur(8px);

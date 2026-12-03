@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Plus_Jakarta_Sans } from "next/font/google";
+import MoveeeTopBar from "@/components/MoveeeTopBar";
 
 // Plus Jakarta Sans: variable weight font (no weight param = full variable range)
 const plusJakarta = Plus_Jakarta_Sans({
@@ -22,7 +23,8 @@ export const metadata: Metadata = {
 
 export default function OriginsLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className={`ori-root ${plusJakarta.variable}`}>
+    <div className={`ori-root ${plusJakarta.variable}`} style={{ paddingTop: "var(--topbar-h)" }}>
+      <MoveeeTopBar />
       {children}
     </div>
   );

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Newsreader, IBM_Plex_Sans, IBM_Plex_Mono } from "next/font/google";
 import CommonsMasthead from "@/components/CommonsMasthead";
 import CommonsFooter from "@/components/CommonsFooter";
+import MoveeeTopBar from "@/components/MoveeeTopBar";
 
 // Fonts scoped to this route tree only, same "nested layout, not the root
 // one" pattern as app/literary/layout.tsx — deliberately distinct from
@@ -57,7 +58,8 @@ export default function CommonsLayout({ children }: { children: React.ReactNode 
   // isCommonsPath check) — The Moveee Commons is a standalone mini-site
   // with its own chrome, not a themed sub-section.
   return (
-    <div className={`comm-page ${newsreader.variable} ${plexSans.variable} ${plexMono.variable}`}>
+    <div className={`comm-page ${newsreader.variable} ${plexSans.variable} ${plexMono.variable}`} style={{ paddingTop: "var(--topbar-h)" }}>
+      <MoveeeTopBar />
       <CommonsMasthead />
       {children}
       <CommonsFooter />

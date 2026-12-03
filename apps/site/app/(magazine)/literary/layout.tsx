@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Bodoni_Moda, Cormorant_Garamond, EB_Garamond, Inter } from "next/font/google";
 import LiteraryMasthead from "@/components/LiteraryMasthead";
 import LiteraryFooter from "@/components/LiteraryFooter";
+import MoveeeTopBar from "@/components/MoveeeTopBar";
 
 // Fonts scoped to this route tree only (per docs/the-moveee-literary-brand-guide.pdf
 // §09 Typography) — loaded from a nested layout rather than the root one so
@@ -63,7 +64,8 @@ export default function LiteraryLayout({ children }: { children: React.ReactNode
   // and ConditionalFooter.tsx's isLiteraryPath check) — The Moveee Literary
   // is a standalone mini-site with its own chrome, not a themed sub-section.
   return (
-    <div className={`lit-page ${bodoniModa.variable} ${cormorant.variable} ${ebGaramond.variable} ${inter.variable}`}>
+    <div className={`lit-page ${bodoniModa.variable} ${cormorant.variable} ${ebGaramond.variable} ${inter.variable}`} style={{ paddingTop: "var(--topbar-h)" }}>
+      <MoveeeTopBar />
       <LiteraryMasthead />
       {children}
       <LiteraryFooter />

@@ -1,5 +1,6 @@
 import ShopHeader from "@/components/ShopHeader";
 import ShopFooter from "@/components/ShopFooter";
+import MoveeeTopBar from "@/components/MoveeeTopBar";
 import { bricolage } from "@/lib/lifestyle-font";
 import "./shop-chrome.css";
 
@@ -19,7 +20,8 @@ import "./shop-chrome.css";
 
 export default function ShopLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className={bricolage.variable}>
+    <div className={bricolage.variable} style={{ paddingTop: "var(--topbar-h)" }}>
+      <MoveeeTopBar />
       <ShopHeader />
       {children}
       <ShopFooter />
