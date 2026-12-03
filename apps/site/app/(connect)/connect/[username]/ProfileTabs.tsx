@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { useSearchParams } from "next/navigation";
 import CommunityTab from "./CommunityTab";
 import PortfolioTab from "./PortfolioTab";
 import ShelfTab from "./ShelfTab";
@@ -29,7 +30,11 @@ const TEMPLATE_FILTERS = [
 ];
 
 export default function ProfileTabs({ profile }: Props) {
-  const [tab, setTab] = useState<"community" | "shelf" | "portfolio">("community");
+  const searchParams = useSearchParams();
+  const initialTab = searchParams.get("tab") === "shelf" ? "shelf"
+    : searchParams.get("tab") === "portfolio" ? "portfolio"
+    : "community";
+  const [tab, setTab] = useState<"community" | "shelf" | "portfolio">(initialTab);
   const [template, setTemplate] = useState("");
   const [dropdownOpen, setDropdownOpen] = useState(false);
 
