@@ -137,7 +137,7 @@ export default function MemberPageClient({
             </div>
           </div>
           <div className="mb-banner-actions">
-            <Link href="/member/security" className="mb-banner-cta">Set up</Link>
+            <Link href="/member/settings/security" className="mb-banner-cta">Set up</Link>
             <button
               type="button"
               className="mb-banner-dismiss"

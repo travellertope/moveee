@@ -4962,6 +4962,7 @@ select.mem-field-input { cursor: pointer; }
   .mb-bento-top {
     grid-template-columns: repeat(12, 1fr);
     gap: 14px;
+    align-items: stretch;
   }
 }
 
@@ -4981,7 +4982,6 @@ select.mem-field-input { cursor: pointer; }
 @media (min-width: 768px) {
   .mb-membership-card {
     grid-column: span 4;
-    min-height: 180px;
   }
 }
 .mb-membership-eyebrow {
