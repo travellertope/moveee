@@ -392,11 +392,13 @@
   margin-bottom: 48px;
   flex-wrap: wrap;
 }
-.stp2-filters { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+.stp2-filters { display: flex; gap: 12px; align-items: center; }
 .stp2-search-wrap {
   position: relative;
   display: flex;
   align-items: center;
+  flex: 1;
+  min-width: 0;
 }
 .stp2-search-icon {
   position: absolute;
@@ -410,7 +412,7 @@
   border: 1.5px solid var(--stp2-stone-200);
   border-radius: var(--radius-lg, 6px);
   padding: 9px 12px 9px 36px;
-  width: 240px;
+  width: 100%;
   background: #fff;
   color: var(--stp2-stone-900);
   outline: none;
