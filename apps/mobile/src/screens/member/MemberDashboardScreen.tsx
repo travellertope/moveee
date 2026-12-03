@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState, useMemo } from "react";
 import {
   View, Text, Image, StyleSheet, SafeAreaView, TouchableOpacity,
-  ScrollView, Share, Alert, Animated, Modal,
+  ScrollView, Share, Alert, Animated, Modal, Linking,
 } from "react-native";
 import { useNav } from "../../hooks/useNav";
 import { useColorScheme } from "react-native";
@@ -270,6 +270,17 @@ export default function MemberDashboardScreen() {
               ) : null}
             </View>
           </View>
+          {user.username ? (
+            <TouchableOpacity
+              style={styles.publicProfileLink}
+              onPress={() => Linking.openURL(`https://themoveee.com/connect/${user.username}`)}
+              activeOpacity={0.7}
+            >
+              <Ionicons name="person-circle-outline" size={14} color={c.ochre} />
+              <Text style={styles.publicProfileLinkText}>View public profile</Text>
+              <Ionicons name="open-outline" size={12} color={c.ochre} />
+            </TouchableOpacity>
+          ) : null}
         </View>
 
         {/* Card 2: Passkey Banner */}
@@ -554,6 +565,23 @@ function createStyles(c: ColorPalette) { return StyleSheet.create({
     fontFamily: fonts.mono,
     fontSize: 10,
     color: c.ghost,
+  },
+  publicProfileLink: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 4,
+    alignSelf: "flex-start",
+    marginTop: 10,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 20,
+    backgroundColor: c.paperDeep,
+  },
+  publicProfileLinkText: {
+    fontFamily: fonts.sans,
+    fontSize: 12,
+    color: c.ochre,
+    fontWeight: "600",
   },
 
   /* ── Card 2: Passkey Banner ── */
