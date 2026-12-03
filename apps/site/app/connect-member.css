@@ -4860,8 +4860,8 @@ select.mem-field-input { cursor: pointer; }
 
 /* ── Passkey banner ── */
 .mb-banner {
-  background: var(--ink);
-  color: var(--paper);
+  background: #14110d;
+  color: #f3ece0;
   padding: 10px 14px;
   border-radius: var(--radius-xl);
   display: flex;
@@ -4890,7 +4890,7 @@ select.mem-field-input { cursor: pointer; }
   font-family: var(--font-inter), 'Inter', sans-serif;
   font-size: 13px;
   font-weight: 700;
-  color: var(--paper);
+  color: #f3ece0;
   line-height: 1.2;
 }
 .mb-banner-desc {
@@ -4911,8 +4911,8 @@ select.mem-field-input { cursor: pointer; }
   align-items: center;
   height: 30px;
   padding: 0 14px;
-  background: var(--paper);
-  color: var(--ink);
+  background: #f3ece0;
+  color: #14110d;
   border-radius: var(--radius-full);
   font-family: var(--font-inter), 'Inter', sans-serif;
   font-size: 11px;
@@ -4933,23 +4933,6 @@ select.mem-field-input { cursor: pointer; }
 }
 .mb-banner-dismiss:hover { color: var(--paper); }
 
-/* ── Banner dark-mode override (ink flips to cream in dark theme) ── */
-[data-theme="dark"] .cw-shell .mb-banner {
-  background: var(--paper-deep, #2d2820);
-  color: var(--ink, #f3ece0);
-  border: 1px solid var(--ochre, #954f49);
-}
-@media (prefers-color-scheme: dark) {
-  .cw-shell:not([data-theme="light"]) .mb-banner {
-    background: var(--paper-deep, #2d2820);
-    color: var(--ink, #f3ece0);
-    border: 1px solid var(--ochre, #954f49);
-  }
-}
-[data-theme="dark"] .cw-shell .mb-banner-cta { background: var(--ochre, #954f49); color: #fff; }
-@media (prefers-color-scheme: dark) {
-  .cw-shell:not([data-theme="light"]) .mb-banner-cta { background: var(--ochre, #954f49); color: #fff; }
-}
 
 /* ── Bento top: membership card full-width on mobile, 12-col on desktop ── */
 .mb-bento-top {
