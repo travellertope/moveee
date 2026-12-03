@@ -25,6 +25,11 @@ export default function MoveeeTopBar() {
   const pathname = usePathname();
   const current  = activeKey(pathname);
 
+  const ordered = [
+    ...PRODUCTS.filter((p) => p.key === current),
+    ...PRODUCTS.filter((p) => p.key !== current),
+  ];
+
   return (
     <div className="mtb" role="navigation" aria-label="Moveee products">
       {/* Home anchor — logo links back to main site */}
@@ -36,7 +41,7 @@ export default function MoveeeTopBar() {
       <div className="mtb-divider" aria-hidden="true" />
 
       <nav className="mtb-nav">
-        {PRODUCTS.map(({ label, href, key }) => (
+        {ordered.map(({ label, href, key }) => (
           <a
             key={key}
             href={key === "magazine" ? "https://themoveee.com" : href}
