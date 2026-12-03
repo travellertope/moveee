@@ -4976,6 +4976,7 @@ select.mem-field-input { cursor: pointer; }
   flex-direction: column;
   gap: 4px;
   min-width: 0;
+  min-height: 110px; /* anchors row height so stat cells stretch to match */
   grid-column: 1 / -1; /* full width on 2-col mobile */
 }
 @media (min-width: 768px) {
