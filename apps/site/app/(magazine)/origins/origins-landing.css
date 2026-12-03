@@ -55,6 +55,7 @@
   margin: 0 auto;
   padding: 0 1.5rem;
   height: 5rem;
+  /* reduced on mobile — see breakpoint below */
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -77,6 +78,7 @@
   margin: 0;
   padding: 0;
 }
+@media (max-width: 767px) { .ori-nav-inner { height: 3.25rem; } }
 @media (min-width: 768px) { .ori-nav-links { display: flex; } }
 .ori-nav-links a { text-decoration: none; transition: color 0.15s; }
 .ori-nav-links a:hover { color: var(--ori-brand-deep); }
