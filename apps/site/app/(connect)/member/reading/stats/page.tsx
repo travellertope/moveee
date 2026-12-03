@@ -29,9 +29,11 @@ export default async function ReadingStatsPage() {
         <div className="acct-page-head">
           <p className="acct-page-eyebrow">Books</p>
           <h2 className="acct-page-title">Your Year in Culture</h2>
-          <p className="acct-page-sub">
-            <Link href="/member/reading" className="rt-stats-back">← Back to your Culture Log</Link>
-          </p>
+          {(user as any)?.username && (
+            <p className="acct-page-sub">
+              <Link href={`/connect/${(user as any).username}?tab=shelf`} className="rt-stats-back">← Back to your Shelf</Link>
+            </p>
+          )}
         </div>
 
         <ReadingStatsClient />

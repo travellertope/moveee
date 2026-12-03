@@ -267,7 +267,7 @@ export default async function PublicProfilePage(
                 tier: profile.tier,
                 reputation: profile.reputation,
                 reputation_tier: profile.reputation_tier,
-              }} />
+              }} isOwnProfile={!!isOwnProfile} />
             </div>
 
           </div>

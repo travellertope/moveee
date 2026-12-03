@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { useSearchParams } from "next/navigation";
 import CommunityTab from "./CommunityTab";
 import PortfolioTab from "./PortfolioTab";
 import ShelfTab from "./ShelfTab";
@@ -17,6 +18,7 @@ interface Profile {
 
 interface Props {
   profile: Profile;
+  isOwnProfile: boolean;
 }
 
 const TEMPLATE_FILTERS = [
@@ -28,8 +30,12 @@ const TEMPLATE_FILTERS = [
   { value: "poll",              label: "Polls" },
 ];
 
-export default function ProfileTabs({ profile }: Props) {
-  const [tab, setTab] = useState<"community" | "shelf" | "portfolio">("community");
+export default function ProfileTabs({ profile, isOwnProfile }: Props) {
+  const searchParams = useSearchParams();
+  const initialTab = searchParams.get("tab") === "shelf" ? "shelf"
+    : searchParams.get("tab") === "portfolio" ? "portfolio"
+    : "community";
+  const [tab, setTab] = useState<"community" | "shelf" | "portfolio">(initialTab);
   const [template, setTemplate] = useState("");
   const [dropdownOpen, setDropdownOpen] = useState(false);
 
@@ -125,6 +131,7 @@ export default function ProfileTabs({ profile }: Props) {
             username={profile.username}
             unlocked={portfolioUnlocked}
             reputationTier={profile.reputation_tier}
+            isOwnProfile={isOwnProfile}
           />
         )}
       </div>

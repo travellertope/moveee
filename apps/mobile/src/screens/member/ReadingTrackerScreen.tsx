@@ -176,7 +176,7 @@ export default function ReadingTrackerScreen() {
   }
 
   function removeFromShelf(directoryId: number) {
-    Alert.alert("Remove from your log?", "This will be taken off your Culture Log.", [
+    Alert.alert("Remove from Shelf?", "This will be removed from your Shelf.", [
       { text: "Cancel", style: "cancel" },
       {
         text: "Remove", style: "destructive", onPress: () => {
@@ -210,7 +210,7 @@ export default function ReadingTrackerScreen() {
         <TouchableOpacity style={styles.backBtn} onPress={() => nav.goBack()}>
           <Ionicons name="chevron-back" size={22} color={c.ink} />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>Culture Log</Text>
+        <Text style={styles.headerTitle}>Shelf</Text>
         <TouchableOpacity style={styles.addBtn} onPress={() => setAddOpen(true)}>
           <Ionicons name="add" size={24} color={c.ink} />
         </TouchableOpacity>

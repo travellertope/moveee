@@ -116,7 +116,7 @@ export default function EntryLogControl({
   const medium = state.medium;
   const isRead = state.status === "read";
 
-  const label = state.status ? statusLabel(state.status, medium) : "Add to Log";
+  const label = state.status ? statusLabel(state.status, medium) : "Add to Shelf";
 
   return (
     <div className="dir-log" ref={wrapRef}>
@@ -154,7 +154,7 @@ export default function EntryLogControl({
           {state.status && (
             <button type="button" className="dir-log-option dir-log-option--remove" onClick={() => { setOpen(false); remove(); }} disabled={busy}>
               <span className="dir-log-option-check" />
-              Remove from log
+              Remove from Shelf
             </button>
           )}
         </div>

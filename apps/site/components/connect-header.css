@@ -97,6 +97,8 @@
 .ch-user-item:hover { background: var(--paper-deep); color: var(--ink); }
 .ch-user-item--danger { color: #c0392b; }
 .ch-user-item--danger:hover { background: color-mix(in srgb, #c0392b 8%, transparent); }
+.ch-user-item--profile { color: var(--ochre); font-weight: 600; }
+.ch-user-item--profile:hover { background: color-mix(in srgb, var(--ochre) 8%, transparent); color: var(--ochre); }
 
 /* ══════════════════════════════════════════════════════
    DESKTOP LEFT RAIL (≥860px)
