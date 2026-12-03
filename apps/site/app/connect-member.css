@@ -5331,11 +5331,11 @@ select.mem-field-input { cursor: pointer; }
 }
 .mb-link-inline:hover { text-decoration: underline; }
 
-/* ── Upgrade card ── */
+/* ── Upgrade card — intentionally always dark regardless of theme ── */
 .mb-card--upgrade {
-  background: var(--ink);
-  border-color: var(--ink);
-  color: var(--paper);
+  background: #14110d;
+  border-color: #14110d;
+  color: #f3ece0;
 }
 .mb-upgrade-label {
   font-family: var(--font-inter), 'Inter', sans-serif;
@@ -5349,7 +5349,7 @@ select.mem-field-input { cursor: pointer; }
   font-size: 20px;
   font-weight: 700;
   line-height: 1.1;
-  color: var(--paper);
+  color: #f3ece0;
   margin: 0;
 }
 .mb-upgrade-perks {
