@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import MoveeeTopBar from "@/components/MoveeeTopBar";
 import "./stoop.css";
 
 export const metadata: Metadata = {
@@ -14,5 +15,10 @@ export const metadata: Metadata = {
 };
 
 export default function StoopLayout({ children }: { children: React.ReactNode }) {
-  return <>{children}</>;
+  return (
+    <div style={{ paddingTop: "var(--topbar-h)" }}>
+      <MoveeeTopBar />
+      {children}
+    </div>
+  );
 }

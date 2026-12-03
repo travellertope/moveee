@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import SubscribeForm from "@/components/SubscribeForm";
+import type { LifestyleGathering } from "@/lib/fetchLifestyleGatherings";
 import "./lifestyle-landing.css";
 
 type RSVPContext = string;
@@ -18,11 +19,19 @@ interface PreviewProduct {
   stockStatus?: string;
 }
 
+const STATIC_GATHERINGS: LifestyleGathering[] = [
+  { id: 0, title: "Midweek Book Club & Reading Hour", excerpt: "Bring whatever you are reading for forty minutes of quiet pages, followed by an open discussion on this month's pick.", schedule: "Wednesdays · 6 PM", imageUrl: null },
+  { id: 1, title: "Neighborhood Film Screening", excerpt: "Independent African cinema, classic shorts, and documentaries projected on the back wall with warm drinks and conversation after.", schedule: "Fridays · 7 PM", imageUrl: null },
+  { id: 2, title: "Album Listening & Open Mic Evening", excerpt: "Uninterrupted front-to-back record playback followed by acoustic sets, poetry, and stories from local voices.", schedule: "Sundays · 5 PM", imageUrl: null },
+];
+
 interface Props {
   previewProducts?: PreviewProduct[];
+  gatherings?: LifestyleGathering[];
 }
 
-export default function LifestyleLandingClient({ previewProducts = [] }: Props) {
+export default function LifestyleLandingClient({ previewProducts = [], gatherings = [] }: Props) {
+  const eventList = gatherings.length > 0 ? gatherings : STATIC_GATHERINGS;
   const [mobileOpen, setMobileOpen] = useState(false);
   const [rsvpContext, setRsvpContext] = useState<RSVPContext | null>(null);
   const [rsvpName, setRsvpName] = useState("");
@@ -74,7 +83,9 @@ export default function LifestyleLandingClient({ previewProducts = [] }: Props) 
       {/* ── NAV ── */}
       <header className="lsl-nav">
         <div className="lsl-nav-inner">
-          <a href="#" className="lsl-nav-logo">The Moveee Lifestyle</a>
+          <a href="#" className="lsl-nav-logo">
+            <Image src="/logo-lifestyle-black.png" alt="The Moveee Lifestyle" width={140} height={47} priority />
+          </a>
 
           <nav className="lsl-nav-links">
             <a href="#about">The Space</a>
@@ -211,38 +222,18 @@ export default function LifestyleLandingClient({ previewProducts = [] }: Props) 
             </div>
 
             <div className="lsl-event-list">
-              <div className="lsl-event-row">
-                <div className="lsl-event-info">
-                  <span className="lsl-event-time">Wednesdays · 6 PM</span>
-                  <div>
-                    <h3>Midweek Book Club &amp; Reading Hour</h3>
-                    <p>Bring whatever you are reading for forty minutes of quiet pages, followed by an open discussion on this month&apos;s pick.</p>
+              {eventList.map((ev) => (
+                <div key={ev.id} className="lsl-event-row">
+                  <div className="lsl-event-info">
+                    {ev.schedule && <span className="lsl-event-time">{ev.schedule}</span>}
+                    <div>
+                      <h3>{ev.title}</h3>
+                      {ev.excerpt && <p>{ev.excerpt}</p>}
+                    </div>
                   </div>
+                  <button className="lsl-save-spot" onClick={() => openRsvp(ev.title)}>Save Spot</button>
                 </div>
-                <button className="lsl-save-spot" onClick={() => openRsvp("Midweek Book Club")}>Save Spot</button>
-              </div>
-
-              <div className="lsl-event-row">
-                <div className="lsl-event-info">
-                  <span className="lsl-event-time">Fridays · 7 PM</span>
-                  <div>
-                    <h3>Neighborhood Film Screening</h3>
-                    <p>Independent African cinema, classic shorts, and documentaries projected on the back wall with warm drinks and conversation after.</p>
-                  </div>
-                </div>
-                <button className="lsl-save-spot" onClick={() => openRsvp("Neighborhood Film Screening")}>Save Spot</button>
-              </div>
-
-              <div className="lsl-event-row">
-                <div className="lsl-event-info">
-                  <span className="lsl-event-time">Sundays · 5 PM</span>
-                  <div>
-                    <h3>Album Listening &amp; Open Mic Evening</h3>
-                    <p>Uninterrupted front-to-back record playback followed by acoustic sets, poetry, and stories from local voices.</p>
-                  </div>
-                </div>
-                <button className="lsl-save-spot" onClick={() => openRsvp("Album Listening & Open Mic")}>Save Spot</button>
-              </div>
+              ))}
             </div>
           </div>
         </section>
@@ -378,7 +369,7 @@ export default function LifestyleLandingClient({ previewProducts = [] }: Props) 
       <footer className="lsl-footer">
         <div className="lsl-container lsl-footer-inner">
           <div className="lsl-footer-brand">
-            <p className="lsl-footer-logo">The Moveee Lifestyle</p>
+            <Image src="/logo-lifestyle-black.png" alt="The Moveee Lifestyle" width={120} height={40} className="lsl-footer-logo-img" />
             <p className="lsl-footer-address">39b Oba Adesida Road, Akure · Part of The Moveee</p>
           </div>
           <nav className="lsl-footer-links">

@@ -54,6 +54,9 @@
   --gold: #b38238;
   --rule-strong: rgba(20, 17, 13, .22);
 
+  /* MoveeeTopBar height — fixed bar above standalone product navs */
+  --topbar-h: 32px;
+
   /* Radius scale (mirrors apps/connect/app/globals.css + apps/mobile/src/theme.ts radius —
      site-wide, June 2026, see CLAUDE.md "Border-radius convention") */
   --radius-sm: 2px;

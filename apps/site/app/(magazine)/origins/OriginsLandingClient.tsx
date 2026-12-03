@@ -593,13 +593,8 @@ export default function OriginsLandingClient({ tours: toursProp, stays: staysPro
       <nav className="ori-nav">
         <div className="ori-nav-inner">
           <Link href="/origins" className="ori-nav-logo">
-            <span className="ori-nav-logo-icon">
-              <IconCompass size={18} />
-            </span>
-            <span>
-              <span className="ori-nav-logo-name">Tour Origins</span>
-              <span className="ori-nav-logo-sub">by The Moveee</span>
-            </span>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/logo-black.png" alt="Moveee" className="ori-nav-logo-img" />
           </Link>
 
           <ul className="ori-nav-links">
@@ -1104,13 +1099,8 @@ export default function OriginsLandingClient({ tours: toursProp, stays: staysPro
       <footer className="ori-footer">
         <div className="ori-footer-inner">
           <div className="ori-footer-logo">
-            <div className="ori-footer-logo-icon">
-              <IconCompass size={18} />
-            </div>
-            <div>
-              <span className="ori-footer-logo-name">Tour Origins</span>
-              <span className="ori-footer-logo-sub">by The Moveee</span>
-            </div>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/logo-white.png" alt="Moveee" className="ori-footer-logo-img" />
           </div>
           <div className="ori-footer-links">
             <button onClick={() => setModal("policy")}>Cancellation &amp; Escrow Policy</button>

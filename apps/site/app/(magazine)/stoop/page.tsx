@@ -10,14 +10,33 @@ import {
 } from "lucide-react";
 import "./stoop.css";
 
-const stoopGroups = [
-  { id: 1, name: "Maple Street Books & Tea", neighborhood: "Northside / Maple District", day: "Tuesday", time: "6:30 PM", venueType: "Host's Living Room", spotsFilled: 7, capacity: 10, stepFree: true, vibe: "Fiction, essays, herbal tea, quiet conversation" },
-  { id: 2, name: "Corner Bakery Film Club", neighborhood: "Old Town Square", day: "Wednesday", time: "7:00 PM", venueType: "Local Café", spotsFilled: 9, capacity: 12, stepFree: true, vibe: "World cinema, indie releases, pastries" },
-  { id: 3, name: "Oakwood Vinyl & Supper", neighborhood: "Oakwood Heights", day: "Thursday", time: "7:30 PM", venueType: "Shared Studio", spotsFilled: 8, capacity: 10, stepFree: true, vibe: "Bringing records on repeat & potluck dishes" },
-  { id: 4, name: "Sunday Morning Market Walkers", neighborhood: "Riverside Park", day: "Sunday", time: "10:00 AM", venueType: "Outdoor / Café Patio", spotsFilled: 5, capacity: 8, stepFree: true, vibe: "Coffee, farmers market browsing, art zines" },
-  { id: 5, name: "East End Architecture & Sketch", neighborhood: "East Quarter", day: "Thursday", time: "6:00 PM", venueType: "Host's Courtyard", spotsFilled: 4, capacity: 8, stepFree: false, vibe: "Urban design, photography, local history" },
-  { id: 6, name: "New Stoop: Westside Cooking", neighborhood: "Westside Gardens", day: "Tuesday", time: "7:00 PM", venueType: "Host's Kitchen", spotsFilled: 3, capacity: 8, stepFree: true, vibe: "Needs 1 more neighbor to unlock!" },
-];
+interface StoopGroup {
+  id: number;
+  name: string;
+  neighborhood: string;
+  day: string;
+  time: string;
+  venueType: string;
+  spotsFilled: number;
+  capacity: number;
+  stepFree: boolean;
+  vibe: string;
+}
+
+function clusterToGroup(c: any): StoopGroup {
+  return {
+    id: c.id,
+    name: c.name,
+    neighborhood: c.locationNote || c.city || "",
+    day: c.meetingDay || "",
+    time: c.meetingTime || "",
+    venueType: c.venueType || "",
+    spotsFilled: c.memberCount ?? 0,
+    capacity: c.capacity ?? 0,
+    stepFree: Boolean(c.accessible),
+    vibe: c.hostNote || "",
+  };
+}
 
 const faqs = [
   { q: "Does it cost anything?", a: "No. Stoop is completely free and open to everyone. There are no membership fees or hidden charges to join or host a group." },
@@ -34,6 +53,9 @@ export default function StoopPage() {
   const { data: session } = useSession();
   const router = useRouter();
 
+  const [stoopGroups, setStoopGroups] = useState<StoopGroup[]>([]);
+  const [groupsLoading, setGroupsLoading] = useState(true);
+
   const [mobileOpen, setMobileOpen] = useState(false);
   const [modal, setModal] = useState<{ type: ModalType; group?: string }>({ type: null });
   const [openFaqs, setOpenFaqs] = useState<Set<number>>(new Set());
@@ -41,6 +63,18 @@ export default function StoopPage() {
   const [dayFilter, setDayFilter] = useState("all");
   const [toast, setToast] = useState("");
   const [toastVisible, setToastVisible] = useState(false);
+
+  useEffect(() => {
+    fetch("/api/cluster/public-discover?per_page=50")
+      .then(r => r.json())
+      .then(data => {
+        if (Array.isArray(data?.clusters)) {
+          setStoopGroups(data.clusters.map(clusterToGroup));
+        }
+      })
+      .catch(() => {})
+      .finally(() => setGroupsLoading(false));
+  }, []);
 
   // OTP auth state
   const [otpStep, setOtpStep] = useState<"email" | "code">("email");
@@ -155,8 +189,8 @@ export default function StoopPage() {
       <header className="stp2-nav">
         <div className="stp2-nav-inner">
           <a href="#" className="stp2-logo">
-            <span className="stp2-logo-mark">s.</span>
-            <span className="stp2-logo-name">Stoop</span>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/logo-black.png" alt="Moveee" className="stp2-logo-img" />
           </a>
 
           <nav className="stp2-nav-links">
@@ -296,16 +330,17 @@ export default function StoopPage() {
               </div>
               <select value={dayFilter} onChange={e => setDayFilter(e.target.value)} className="stp2-select">
                 <option value="all">All Days</option>
-                <option value="Tuesday">Tuesdays</option>
-                <option value="Wednesday">Wednesdays</option>
-                <option value="Thursday">Thursdays</option>
-                <option value="Sunday">Sundays</option>
+                {Array.from(new Set(stoopGroups.map(g => g.day).filter(Boolean))).sort().map(day => (
+                  <option key={day} value={day}>{day}s</option>
+                ))}
               </select>
             </div>
           </div>
 
           <div className="stp2-groups-grid">
-            {filtered.length === 0 ? (
+            {groupsLoading ? (
+              <div className="stp2-empty-state"><p>Loading groups…</p></div>
+            ) : filtered.length === 0 ? (
               <div className="stp2-empty-state">
                 <p>No matching groups found.</p>
                 <button onClick={() => session ? router.push("/cluster/create") : openModal("start-group")}>Start this group yourself →</button>
