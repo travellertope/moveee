@@ -289,8 +289,6 @@ export default function MemberPageClient({
         )}
       </div>
 
-      </div>{/* end hub card */}
-
       {/* ── Sidebar: upgrade + referral + quick links ── */}
       <div className="mb-sidebar">
 
