@@ -153,7 +153,6 @@ export default function MemberPageClient({
       {/* ── Membership card + stat cells bento ── */}
       <div className="mb-bento-top">
         <div className="mb-membership-card">
-          <div className="mb-membership-eyebrow">Moveee Member</div>
           <div className="mb-membership-name">{userName || userEmail}</div>
           <div className="mb-membership-meta">
             <span className={`mb-tier-pill${isPatron ? ' mb-tier-pill--pro' : ''}`}>
