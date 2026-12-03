@@ -410,9 +410,11 @@ export default function CommunityPostClient({
 
       {/* Location badge (not shown for cultural-take since it's in the badge) */}
       {locationName && templateType !== "cultural-take" && (
-        <div style={{ fontSize: "0.82rem", color: "#7a6f5c", marginBottom: "0.5rem", display: "flex", alignItems: "center", gap: "5px" }}>
-          <span>📍</span> {locationName}
-        </div>
+        <CardLink slug={linkedDirectorySlug}>
+          <div style={{ fontSize: "0.82rem", color: "#7a6f5c", marginBottom: "0.5rem", display: "flex", alignItems: "center", gap: "5px", cursor: linkedDirectorySlug ? "pointer" : undefined }}>
+            <span>📍</span> {locationName}
+          </div>
+        </CardLink>
       )}
 
       {/* Actions row: owner options */}

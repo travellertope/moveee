@@ -772,11 +772,13 @@ export default function CommunityDetailModal({ item, onClose, onMentionClick, on
             </div>
           )}
 
-          {/* Location badge */}
+          {/* Location badge — links to directory when a slug is available */}
           {item.locationName && item.templateType !== "cultural-take" && (
-            <div style={{ fontSize: "0.78rem", color: "var(--mute)", marginBottom: "0.4rem", display: "flex", alignItems: "center", gap: "4px" }}>
-              <span>📍</span> {item.locationName}
-            </div>
+            <CardLink slug={item.linkedDirectorySlug}>
+              <div style={{ fontSize: "0.78rem", color: "var(--mute)", marginBottom: "0.4rem", display: "flex", alignItems: "center", gap: "4px", cursor: item.linkedDirectorySlug ? "pointer" : undefined }}>
+                <span>📍</span> {item.locationName}
+              </div>
+            </CardLink>
           )}
 
           {/* Post text */}
