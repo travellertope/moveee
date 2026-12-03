@@ -75,6 +75,9 @@
 .rrr-rail--book .rrr-card   { width: clamp(140px, 12vw, 170px); }
 .rrr-rail--book .rrr-card-img { aspect-ratio: 3 / 4; }
 
+.rrr-rail--place .rrr-card  { width: clamp(220px, 20vw, 280px); }
+.rrr-rail--place .rrr-card-img { aspect-ratio: 16 / 9; }
+
 /* ── Card image ── */
 .rrr-card-img {
   width: 100%;

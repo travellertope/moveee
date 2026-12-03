@@ -37,7 +37,7 @@ const EMPTY: HomeSections = {
   featureStory: null,
   kafartStories: [],
   trendingCategories: [],
-  recentlyReviewed: { film: [], music: [], book: [] },
+  recentlyReviewed: { film: [], music: [], book: [], place: [] },
 };
 
 async function loadHomeSections(edition: EditionSlug): Promise<HomeSections> {
@@ -133,6 +133,7 @@ export default async function HomepageView({ edition }: { edition: EditionSlug }
       <RecentlyReviewedRail type="film"  entries={recentlyReviewed.film} />
       <RecentlyReviewedRail type="music" entries={recentlyReviewed.music} />
       <RecentlyReviewedRail type="book"  entries={recentlyReviewed.book} />
+      <RecentlyReviewedRail type="place" entries={recentlyReviewed.place} />
     </div>
   );
 }
