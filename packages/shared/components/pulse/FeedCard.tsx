@@ -509,6 +509,15 @@ function stripTrailingUrl(text: string, sourceUrl?: string): string {
 
 function GalleryCarousel({ images, onTap }: { images: string[]; onTap: (index: number) => void }) {
   const count = images.length;
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const [activeIdx, setActiveIdx] = useState(0);
+
+  function handleScroll() {
+    const el = scrollRef.current;
+    if (!el || count === 0) return;
+    const imgWidth = el.scrollWidth / count;
+    setActiveIdx(Math.min(Math.round(el.scrollLeft / imgWidth), count - 1));
+  }
 
   if (count === 0) return null;
 
@@ -528,38 +537,57 @@ function GalleryCarousel({ images, onTap }: { images: string[]; onTap: (index: n
 
   // Scrollable carousel — shows ~2 images at a time, scroll to see more
   return (
-    <div
-      style={{
-        display: "flex",
-        gap: "8px",
-        marginBottom: "0.6rem",
-        overflowX: "auto",
-        scrollSnapType: "x mandatory",
-        WebkitOverflowScrolling: "touch",
-        scrollbarWidth: "none",
-        msOverflowStyle: "none",
-      } as React.CSSProperties}
-    >
-      {images.map((img, i) => (
-        <img
-          key={i}
-          src={img}
-          alt=""
-          onClick={() => onTap(i)}
-          style={{
-            flex: "0 0 calc(50% - 4px)",
-            width: "calc(50% - 4px)",
-            aspectRatio: "1",
-            objectFit: "cover",
-            display: "block",
-            borderRadius: "8px",
-            border: "1px solid var(--rule)",
-            cursor: "zoom-in",
-            scrollSnapAlign: "start",
-          }}
-          loading="lazy"
-        />
-      ))}
+    <div style={{ marginBottom: "0.6rem" }}>
+      <div
+        ref={scrollRef}
+        onScroll={handleScroll}
+        style={{
+          display: "flex",
+          gap: "8px",
+          overflowX: "auto",
+          scrollSnapType: "x mandatory",
+          WebkitOverflowScrolling: "touch",
+          scrollbarWidth: "none",
+          msOverflowStyle: "none",
+        } as React.CSSProperties}
+      >
+        {images.map((img, i) => (
+          <img
+            key={i}
+            src={img}
+            alt=""
+            onClick={() => onTap(i)}
+            style={{
+              flex: "0 0 calc(50% - 4px)",
+              width: "calc(50% - 4px)",
+              aspectRatio: "1",
+              objectFit: "cover",
+              display: "block",
+              borderRadius: "8px",
+              border: "1px solid var(--rule)",
+              cursor: "zoom-in",
+              scrollSnapAlign: "start",
+            }}
+            loading="lazy"
+          />
+        ))}
+      </div>
+      {/* Dot indicators */}
+      <div style={{ display: "flex", justifyContent: "center", alignItems: "center", gap: "5px", marginTop: "8px" }}>
+        {images.map((_, i) => (
+          <div
+            key={i}
+            style={{
+              height: "6px",
+              width: i === activeIdx ? "16px" : "6px",
+              borderRadius: "9999px",
+              background: i === activeIdx ? "var(--ink)" : "var(--rule)",
+              transition: "width 0.2s ease, background 0.2s ease",
+              flexShrink: 0,
+            }}
+          />
+        ))}
+      </div>
     </div>
   );
 }
