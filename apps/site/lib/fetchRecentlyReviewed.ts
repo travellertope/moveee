@@ -25,10 +25,11 @@ export interface RecentlyReviewedByType {
   film: RecentlyReviewedEntry[];
   music: RecentlyReviewedEntry[];
   book: RecentlyReviewedEntry[];
+  place: RecentlyReviewedEntry[];
 }
 
 export async function fetchRecentlyReviewed(): Promise<RecentlyReviewedByType> {
-  const empty: RecentlyReviewedByType = { film: [], music: [], book: [] };
+  const empty: RecentlyReviewedByType = { film: [], music: [], book: [], place: [] };
   try {
     const res = await fetch(
       `${WP_URL}/wp-json/culture/v1/directory/recently-reviewed`,
@@ -40,6 +41,7 @@ export async function fetchRecentlyReviewed(): Promise<RecentlyReviewedByType> {
       film:  Array.isArray(data?.film)  ? data.film  : [],
       music: Array.isArray(data?.music) ? data.music : [],
       book:  Array.isArray(data?.book)  ? data.book  : [],
+      place: Array.isArray(data?.place) ? data.place : [],
     };
   } catch {
     return empty;

@@ -50,16 +50,18 @@ const LABEL: Record<string, string> = {
   film:  "Film",
   music: "Music",
   book:  "Books",
+  place: "Places",
 };
 
 const VIEW_ALL_TYPE: Record<string, string> = {
   film:  "film",
   music: "album",
   book:  "book",
+  place: "place",
 };
 
 interface Props {
-  type: "film" | "music" | "book";
+  type: "film" | "music" | "book" | "place";
   entries: RecentlyReviewedEntry[];
 }
 

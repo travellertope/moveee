@@ -7919,7 +7919,7 @@ class Culture_REST_API {
         global $wpdb;
 
         $per_type = max( 1, min( 10, (int) ( $request->get_param( 'per_type' ) ?: 6 ) ) );
-        $empty    = array( 'film' => array(), 'music' => array(), 'book' => array() );
+        $empty    = array( 'film' => array(), 'music' => array(), 'book' => array(), 'place' => array() );
 
         // 1. Grab the most recent published review posts that link to a directory
         //    entry.  We fetch up to per_type * 5 candidates per type (3 types)
@@ -7938,7 +7938,7 @@ class Culture_REST_API {
              FROM {$wpdb->posts} cp
              INNER JOIN {$wpdb->postmeta} tm
                  ON tm.post_id = cp.ID AND tm.meta_key = '_template_type'
-                 AND tm.meta_value IN ('film-review','music-review','book-review')
+                 AND tm.meta_value IN ('film-review','music-review','book-review','hidden-gem')
              LEFT JOIN {$wpdb->postmeta} dm
                  ON dm.post_id = cp.ID AND dm.meta_key = '_linked_directory_id'
              LEFT JOIN {$wpdb->postmeta} am
@@ -7958,6 +7958,7 @@ class Culture_REST_API {
             'film-review'  => 'film',
             'music-review' => 'music',
             'book-review'  => 'book',
+            'hidden-gem'   => 'place',
         );
         $seen     = array(); // "type:dir_id" => true
         $kept     = array(); // type => [row, ...]
@@ -7994,7 +7995,7 @@ class Culture_REST_API {
         $pmeta_rows = $wpdb->get_results(
             "SELECT post_id, meta_key, meta_value FROM {$wpdb->postmeta}
              WHERE post_id IN ({$post_ids_in})
-             AND meta_key IN ('_film_overall_rating','_music_overall_rating','_book_overall_rating')",
+             AND meta_key IN ('_film_overall_rating','_music_overall_rating','_book_overall_rating','_star_rating')",
             ARRAY_A
         );
         $post_meta_map = array();
@@ -8021,7 +8022,8 @@ class Culture_REST_API {
                  AND meta_key IN (
                      '_film_title','_film_cover_url','_film_director',
                      '_music_title','_music_cover_url','_music_artist',
-                     '_book_title','_book_cover_url','_book_author'
+                     '_book_title','_book_cover_url','_book_author',
+                     '_location_name','community_image_url'
                  )",
                 ARRAY_A
             );
@@ -8094,11 +8096,12 @@ class Culture_REST_API {
             'film-review'  => '_film_overall_rating',
             'music-review' => '_music_overall_rating',
             'book-review'  => '_book_overall_rating',
+            'hidden-gem'   => '_star_rating',
         );
-        $title_meta_key   = array( 'film' => '_film_title',      'music' => '_music_title',    'book' => '_book_title'    );
-        $cover_meta_key   = array( 'film' => '_film_cover_url',  'music' => '_music_cover_url', 'book' => '_book_cover_url' );
-        $creator_meta_key = array( 'film' => '_film_director',   'music' => '_music_artist',   'book' => '_book_author'   );
-        $result = array( 'film' => array(), 'music' => array(), 'book' => array() );
+        $title_meta_key   = array( 'film' => '_film_title',      'music' => '_music_title',    'book' => '_book_title',    'place' => '_location_name'      );
+        $cover_meta_key   = array( 'film' => '_film_cover_url',  'music' => '_music_cover_url', 'book' => '_book_cover_url', 'place' => 'community_image_url' );
+        $creator_meta_key = array( 'film' => '_film_director',   'music' => '_music_artist',   'book' => '_book_author',   'place' => ''                    );
+        $result = array( 'film' => array(), 'music' => array(), 'book' => array(), 'place' => array() );
 
         foreach ( $kept as $type => $type_rows ) {
             foreach ( $type_rows as $row ) {
