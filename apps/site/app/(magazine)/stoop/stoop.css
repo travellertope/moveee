@@ -48,20 +48,9 @@
 .stp2-logo {
   display: flex;
   align-items: center;
-  gap: 8px;
   text-decoration: none;
-  font-weight: 700;
-  font-size: 1.1rem;
-  color: var(--stp2-stone-900);
 }
-.stp2-logo-mark {
-  font-family: "Newsreader", Georgia, serif;
-  font-size: 1.5rem;
-  font-weight: 600;
-  font-style: italic;
-  color: var(--stp2-terra);
-}
-.stp2-logo-name { letter-spacing: -0.02em; }
+.stp2-logo-img { display: block; height: 32px; width: auto; }
 .stp2-nav-links {
   display: flex;
   gap: 24px;

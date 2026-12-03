@@ -155,8 +155,8 @@ export default function StoopPage() {
       <header className="stp2-nav">
         <div className="stp2-nav-inner">
           <a href="#" className="stp2-logo">
-            <span className="stp2-logo-mark">s.</span>
-            <span className="stp2-logo-name">Stoop</span>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/logo-black.png" alt="Moveee" className="stp2-logo-img" />
           </a>
 
           <nav className="stp2-nav-links">

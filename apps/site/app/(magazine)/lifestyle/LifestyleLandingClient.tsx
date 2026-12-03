@@ -74,7 +74,9 @@ export default function LifestyleLandingClient({ previewProducts = [] }: Props) 
       {/* ── NAV ── */}
       <header className="lsl-nav">
         <div className="lsl-nav-inner">
-          <a href="#" className="lsl-nav-logo">The Moveee Lifestyle</a>
+          <a href="#" className="lsl-nav-logo">
+            <Image src="/logo-lifestyle-black.png" alt="The Moveee Lifestyle" width={140} height={47} priority />
+          </a>
 
           <nav className="lsl-nav-links">
             <a href="#about">The Space</a>
@@ -378,7 +380,7 @@ export default function LifestyleLandingClient({ previewProducts = [] }: Props) 
       <footer className="lsl-footer">
         <div className="lsl-container lsl-footer-inner">
           <div className="lsl-footer-brand">
-            <p className="lsl-footer-logo">The Moveee Lifestyle</p>
+            <Image src="/logo-lifestyle-black.png" alt="The Moveee Lifestyle" width={120} height={40} className="lsl-footer-logo-img" />
             <p className="lsl-footer-address">39b Oba Adesida Road, Akure · Part of The Moveee</p>
           </div>
           <nav className="lsl-footer-links">

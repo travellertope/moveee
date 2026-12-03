@@ -62,40 +62,10 @@
 .ori-nav-logo {
   display: flex;
   align-items: center;
-  gap: 0.625rem;
   text-decoration: none;
   flex-shrink: 0;
 }
-.ori-nav-logo-icon {
-  width: 2.5rem;
-  height: 2.5rem;
-  border-radius: 0.75rem;
-  background: var(--ori-forest-900);
-  color: var(--ori-brand);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow: 0 1px 3px rgba(0,0,0,.12);
-  transition: transform 0.15s;
-}
-.ori-nav-logo:hover .ori-nav-logo-icon { transform: scale(1.05); }
-.ori-nav-logo-name {
-  font-family: "Fraunces", serif;
-  font-weight: 700;
-  font-size: 1.25rem;
-  letter-spacing: -0.015em;
-  color: var(--ori-forest-950);
-  line-height: 1;
-  display: block;
-}
-.ori-nav-logo-sub {
-  font-size: 0.6875rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--ori-stone-500);
-  display: block;
-}
+.ori-nav-logo-img { display: block; height: 32px; width: auto; }
 .ori-nav-links {
   display: none;
   align-items: center;
@@ -810,19 +780,8 @@
   gap: 1.5rem;
 }
 @media (min-width: 768px) { .ori-footer-inner { flex-direction: row; justify-content: space-between; } }
-.ori-footer-logo { display: flex; align-items: center; gap: 0.75rem; }
-.ori-footer-logo-icon {
-  width: 2.25rem;
-  height: 2.25rem;
-  border-radius: 0.75rem;
-  background: var(--ori-brand);
-  color: white;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-.ori-footer-logo-name { font-family: "Fraunces", serif; font-weight: 700; font-size: 1.125rem; color: white; display: block; line-height: 1; }
-.ori-footer-logo-sub { font-size: 0.6875rem; letter-spacing: 0.1em; text-transform: uppercase; color: rgba(168,162,158,1); display: block; }
+.ori-footer-logo { display: flex; align-items: center; }
+.ori-footer-logo-img { display: block; height: 28px; width: auto; }
 .ori-footer-links {
   display: flex;
   flex-wrap: wrap;
