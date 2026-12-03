@@ -126,7 +126,16 @@ export default function TopBar() {
                     <div className="tb-user-name">{user.displayName || user.name}</div>
                     <div className="tb-user-tier">{user.tier === "patron" ? "Moveee Pro" : "Moveee Citizen"}</div>
                     <div className="tb-user-divider" />
+                    {user?.username && (
+                      <a href={`https://themoveee.com/connect/${user.username}`} target="_blank" rel="noopener noreferrer" className="tb-user-item tb-user-item--profile" role="menuitem" onClick={() => setMenuOpen(false)}>View public profile ↗</a>
+                    )}
                     <Link href="/member" className="tb-user-item" role="menuitem" onClick={() => setMenuOpen(false)}>My Dashboard</Link>
+                    {user?.username && (
+                      <Link href={`/connect/${user.username}?tab=shelf`} className="tb-user-item" role="menuitem" onClick={() => setMenuOpen(false)}>My Shelf</Link>
+                    )}
+                    {user?.username && (
+                      <Link href={`/connect/${user.username}?tab=portfolio`} className="tb-user-item" role="menuitem" onClick={() => setMenuOpen(false)}>My Portfolio</Link>
+                    )}
                     <Link href="/member/wallet" className="tb-user-item" role="menuitem" onClick={() => setMenuOpen(false)}>Wallet</Link>
                     <Link href="/member/analytics" className="tb-user-item" role="menuitem" onClick={() => setMenuOpen(false)}>Analytics</Link>
                     <Link href="/member/analytics#referrals" className="tb-user-item" role="menuitem" onClick={() => setMenuOpen(false)}>Referrals</Link>

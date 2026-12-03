@@ -223,6 +223,8 @@
   background: color-mix(in srgb, #c0392b 8%, transparent);
   color: #c0392b;
 }
+.tb-user-item--profile { color: var(--ochre); font-weight: 600; }
+.tb-user-item--profile:hover { background: color-mix(in srgb, var(--ochre) 8%, transparent); color: var(--ochre); }
 
 /* ── Sign in / Join buttons ── */
 .tb-btn-ghost {
