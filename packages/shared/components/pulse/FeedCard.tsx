@@ -1060,9 +1060,19 @@ export default function FeedCard({
 
               {/* Location badge */}
               {item.locationName && (
-                <div style={{ fontSize: "0.72rem", color: "var(--mute)", marginBottom: "0.3rem", display: "flex", alignItems: "center", gap: "4px" }}>
-                  <span>📍</span> {item.locationName}
-                </div>
+                item.linkedDirectorySlug ? (
+                  <a
+                    href={`/directory/${item.linkedDirectorySlug}`}
+                    onClick={(e) => e.stopPropagation()}
+                    style={{ fontSize: "0.72rem", color: "var(--mute)", marginBottom: "0.3rem", display: "inline-flex", alignItems: "center", gap: "4px", textDecoration: "none" }}
+                  >
+                    <span>📍</span> {item.locationName}
+                  </a>
+                ) : (
+                  <div style={{ fontSize: "0.72rem", color: "var(--mute)", marginBottom: "0.3rem", display: "flex", alignItems: "center", gap: "4px" }}>
+                    <span>📍</span> {item.locationName}
+                  </div>
+                )
               )}
 
               {/* Post text — review types strip the title paragraph (shown in info card below) */}

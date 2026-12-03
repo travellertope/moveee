@@ -1437,7 +1437,13 @@ function HiddenGemCard({ item, onPress, onAuthorPress, forYouBadge, onMentionPre
         <View style={{ paddingHorizontal: 14 }}>
           <BadgePill label="💎 PLACE" bg={c.templateGemBg} color={c.templateGemText} styles={styles} />
           {(item.placeLocation ?? item.locationName) ? (
-            <Text style={[styles.locationText, { marginTop: 6 }]}>📍 {item.placeLocation ?? item.locationName}</Text>
+            item.linkedDirectoryId ? (
+              <TouchableOpacity onPress={(e) => { (e as any).stopPropagation?.(); nav.navigate("DirectoryDetail", { id: item.linkedDirectoryId }); }} activeOpacity={0.7} style={{ marginTop: 6 }}>
+                <Text style={styles.locationText}>📍 {item.placeLocation ?? item.locationName}</Text>
+              </TouchableOpacity>
+            ) : (
+              <Text style={[styles.locationText, { marginTop: 6 }]}>📍 {item.placeLocation ?? item.locationName}</Text>
+            )
           ) : null}
           <View style={{ marginTop: 8 }}>
             <HashtagText text={item.body ?? item.excerpt ?? item.title ?? ""} numberOfLines={4} style={styles.cardBody} onMentionPress={handleMentionPress} />
@@ -1482,6 +1488,7 @@ function CulturalTakeCard({ item, onPress, onAuthorPress, forYouBadge, onMention
 function FoodReviewCard({ item, onPress, onAuthorPress }: FeedCardProps) {
   const c = useColors();
   const styles = useMemo(() => createStyles(c), [c]);
+  const nav = useNav();
   const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
   const gallery = item.galleryImages ?? [];
   return (
@@ -1490,7 +1497,13 @@ function FoodReviewCard({ item, onPress, onAuthorPress }: FeedCardProps) {
         <AuthorRow item={item} onAuthorPress={onAuthorPress} />
         <View style={{ paddingHorizontal: 14 }}>
           {(item.placeLocation ?? item.locationName) ? (
-            <Text style={[styles.locationText, { marginTop: 6 }]}>📍 {item.placeLocation ?? item.locationName}</Text>
+            item.linkedDirectoryId ? (
+              <TouchableOpacity onPress={(e) => { (e as any).stopPropagation?.(); nav.navigate("DirectoryDetail", { id: item.linkedDirectoryId }); }} activeOpacity={0.7} style={{ marginTop: 6 }}>
+                <Text style={styles.locationText}>📍 {item.placeLocation ?? item.locationName}</Text>
+              </TouchableOpacity>
+            ) : (
+              <Text style={[styles.locationText, { marginTop: 6 }]}>📍 {item.placeLocation ?? item.locationName}</Text>
+            )
           ) : null}
           {/* Food info card: image + ratings */}
           {item.image ? (
