@@ -546,7 +546,7 @@ export default function ComposerModal({ open, onClose, onSuccess, initialTab = "
       if (!res.ok) throw new Error(data.error || "Upload failed");
       setStops(prev => prev.map(s => s.id === stopId ? { ...s, image_url: data.url, image_uploading: false } : s));
     } catch (e: any) {
-      setError(e.message || "Stop image upload failed");
+      setError((e.message || "Stop image upload failed").replace(/<[^>]*>/g, "").trim());
       setStops(prev => prev.map(s => s.id === stopId ? { ...s, image_uploading: false } : s));
     }
   }
@@ -814,7 +814,8 @@ export default function ComposerModal({ open, onClose, onSuccess, initialTab = "
       onClose();
       onSuccess?.();
     } catch (e: any) {
-      setError(e.message || "Something went wrong. Please try again.");
+      const raw = e.message || "Something went wrong. Please try again.";
+      setError(raw.replace(/<[^>]*>/g, "").trim());
     } finally {
       setSubmitting(false);
     }
