@@ -433,14 +433,6 @@ interface CommunityDetailModalProps {
 
 function ModalGalleryCarousel({ images, onImageClick }: { images: string[]; onImageClick: (i: number) => void }) {
   const count = images.length;
-  const scrollRef = useRef<HTMLDivElement>(null);
-  const [activeIdx, setActiveIdx] = useState(0);
-  const handleScroll = () => {
-    const el = scrollRef.current;
-    if (!el) return;
-    const itemW = el.scrollWidth / count;
-    setActiveIdx(Math.round(el.scrollLeft / itemW));
-  };
   if (count === 1) {
     return (
       <div style={{ borderRadius: "var(--radius-xl, 12px)", overflow: "hidden", border: "1px solid var(--rule)", marginBottom: "0.75rem" }}>
@@ -449,25 +441,22 @@ function ModalGalleryCarousel({ images, onImageClick }: { images: string[]; onIm
     );
   }
   return (
-    <div style={{ position: "relative", marginBottom: "0.75rem", borderRadius: "var(--radius-xl, 12px)", overflow: "hidden", border: "1px solid var(--rule)" }}>
+    <div style={{ marginBottom: "0.75rem" }}>
       <div
-        ref={scrollRef}
-        onScroll={handleScroll}
         style={{ display: "flex", gap: "3px", overflowX: "auto", scrollSnapType: "x mandatory", scrollbarWidth: "none", WebkitOverflowScrolling: "touch" } as React.CSSProperties}
       >
         {images.map((img, i) => (
-          <img
+          <div
             key={i}
-            src={img}
-            alt=""
+            style={{ position: "relative", flexShrink: 0, width: "calc(48% - 2px)", aspectRatio: "1", borderRadius: "var(--radius-xl, 12px)", overflow: "hidden", border: "1px solid var(--rule)", scrollSnapAlign: "start", cursor: "zoom-in" }}
             onClick={() => onImageClick(i)}
-            style={{ flexShrink: 0, width: "calc(48% - 2px)", aspectRatio: "1", objectFit: "cover", cursor: "zoom-in", scrollSnapAlign: "start" }}
-            loading="lazy"
-          />
+          >
+            <img src={img} alt="" style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} loading="lazy" />
+            <div style={{ position: "absolute", top: 6, right: 6, background: "rgba(0,0,0,0.55)", color: "#fff", fontSize: "0.6rem", fontWeight: 600, padding: "2px 6px", borderRadius: "999px", pointerEvents: "none", lineHeight: 1.5 }}>
+              {i + 1} / {count}
+            </div>
+          </div>
         ))}
-      </div>
-      <div style={{ position: "absolute", top: 8, right: 8, background: "rgba(0,0,0,0.55)", color: "#fff", fontSize: "0.65rem", fontWeight: 600, padding: "2px 7px", borderRadius: "999px", pointerEvents: "none", lineHeight: 1.5 }}>
-        {activeIdx + 1} / {count}
       </div>
     </div>
   );
