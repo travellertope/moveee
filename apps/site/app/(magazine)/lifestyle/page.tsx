@@ -9,6 +9,7 @@ import {
   GET_PRODUCTS_EXTRA_UNORDERED,
 } from "@/lib/wp";
 import { getShopCountryParam } from "./components/shopCountry";
+import { fetchLifestyleGatherings } from "@/lib/fetchLifestyleGatherings";
 
 export const revalidate = 3600;
 
@@ -73,6 +74,7 @@ export default async function LifestyleLandingPage() {
   const featured = products.filter((p: any) => p.featured);
   const rest = products.filter((p: any) => !p.featured);
   const previewProducts = [...featured, ...rest].slice(0, 4);
+  const gatherings = await fetchLifestyleGatherings().catch(() => []);
 
-  return <LifestyleLandingClient previewProducts={previewProducts} />;
+  return <LifestyleLandingClient previewProducts={previewProducts} gatherings={gatherings} />;
 }

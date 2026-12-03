@@ -424,6 +424,8 @@ class Culture_Activator {
             // Event-specific categories used by the member submission form.
             'event-performance'  => 'Performance',
             'event-community'    => 'Community',
+            // Lifestyle space — weekly in-venue gatherings at The Moveee Lifestyle.
+            'lifestyle-gathering' => 'Lifestyle Gathering',
         );
 
         foreach ( $terms as $slug => $name ) {
