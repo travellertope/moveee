@@ -6888,6 +6888,9 @@ class Culture_REST_API {
 
         $user = get_user_by( 'login', $username );
         if ( ! $user ) {
+            $user = get_user_by( 'slug', $username ); // nicename fallback (login may have changed)
+        }
+        if ( ! $user ) {
             return new WP_Error( 'not_found', 'Member not found.', array( 'status' => 404 ) );
         }
 
