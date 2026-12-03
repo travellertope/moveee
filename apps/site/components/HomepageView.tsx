@@ -47,7 +47,7 @@ async function loadHomeSections(edition: EditionSlug): Promise<HomeSections> {
       getMagazineSections("global"),
       getNewslettersWithFallback(10).catch(() => []),
       fetchTrendingDirectory().catch(() => []),
-      fetchRecentlyReviewed().catch(() => ({ film: [], music: [], book: [] })),
+      fetchRecentlyReviewed().catch(() => ({ film: [], music: [], book: [], place: [] })),
     ]);
 
     const { coverStory, featuredPool: heroPlusFeatured, products, kafartStories: rawKafart } = homepageData;
