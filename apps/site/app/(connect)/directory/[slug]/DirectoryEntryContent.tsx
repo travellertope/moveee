@@ -402,411 +402,429 @@ export default function DirectoryEntryContent({
       </div>
 
       {/* ── DESKTOP LAYOUT (≥769px only, hidden on mobile via CSS) ── */}
+      <div className="dd-layout">
 
-      {/* Back link */}
-      <div className="de-topbar">
-        <Link href="/discover" className="de-back">← Discover</Link>
-      </div>
+        {/* ── CENTER: hero + tabbed card ── */}
+        <main className="dd-center">
 
-      {/* 3-column grid */}
-      <div className="de-grid">
+          {/* Hero card */}
+          <section className={`dd-hero ${heroGradientClass}`}>
+            <div className="dd-hero-inner">
+              {img ? (
+                <div className={`dd-hero-art${coverAspect === "portrait" ? " dd-hero-art--portrait" : ""}`}>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={img} alt={entryTitle} />
+                </div>
+              ) : showMonogram ? (
+                <div className="dd-hero-monogram">{getInitials(entryTitle)}</div>
+              ) : null}
 
-        {/* ── LEFT COLUMN: Related sidebar ── */}
-        <aside className="de-sidebar">
-          <div className="de-related-panel">
-            <h3 className="de-related-heading">Related {typeLabel}s</h3>
+              <div className="dd-hero-info">
+                <div className="dd-hero-top">
+                  <span className="dd-hero-type">{typeLabel}</span>
+                  {creatorLine && <span className="dd-hero-creator">{creatorLine}</span>}
+                </div>
+                <h1 className="dd-hero-title" dangerouslySetInnerHTML={{ __html: sanitizeHtml(entry.title) }} />
+                {tagPills.length > 0 && (
+                  <div className="dd-hero-pills">
+                    {tagPills.map((p, i) => <span key={i} className="dd-hero-pill">{p}</span>)}
+                  </div>
+                )}
+                {entry.databaseId && (
+                  <div className="dd-hero-actions">
+                    <EntryActionBar
+                      directoryId={entry.databaseId}
+                      isLoggedIn={isLoggedIn}
+                      slug={slug}
+                      entryTitle={entryTitle}
+                      quoteLinkRole={quoteLinkRole}
+                      quoteLinkType={quoteLinkType || undefined}
+                      typeSlug={typeSlug}
+                      prefilledAuthor={quoteAuthorName || undefined}
+                    />
+                  </div>
+                )}
+              </div>
+            </div>
+          </section>
+
+          {/* Tabbed content card */}
+          <div className="dd-card">
+            <nav className="dd-tab-nav">
+              <div className="dd-tab-row">
+                <button
+                  type="button"
+                  className={`dd-tab${activeTab === "overview" ? " dd-tab--active" : ""}`}
+                  onClick={() => setActiveTab("overview")}
+                >Overview</button>
+                <button
+                  type="button"
+                  className={`dd-tab${activeTab === "reviews" ? " dd-tab--active" : ""}`}
+                  onClick={() => setActiveTab("reviews")}
+                >
+                  Community Takes
+                  {reviewCount > 0 && <span className="dd-tab-badge">{reviewCount}</span>}
+                </button>
+                <button
+                  type="button"
+                  className={`dd-tab${activeTab === "quotes" ? " dd-tab--active" : ""}`}
+                  onClick={() => setActiveTab("quotes")}
+                >
+                  Saved Lines
+                  {directoryQuotes.length > 0 && <span className="dd-tab-badge">{directoryQuotes.length}</span>}
+                </button>
+              </div>
+              {date && <span className="dd-added-date">Added {date}</span>}
+            </nav>
+
+            {/* Overview */}
+            {activeTab === "overview" && (
+              <div className="dd-panel">
+
+                {hasContent ? (
+                  canView ? (
+                    <div>
+                      <h2 className="dd-section-label">{typeSlug === "person" ? "About" : "Synopsis"}</h2>
+                      <div
+                        className="de-body dir-single-body"
+                        dangerouslySetInnerHTML={{ __html: sanitizeHtml(entry.content) }}
+                      />
+                    </div>
+                  ) : (
+                    <ContentGate
+                      accessLevel={accessLevel as "member-only" | "patron-only"}
+                      isLoggedIn={isLoggedIn}
+                      callbackUrl={`/directory/${slug}`}
+                    />
+                  )
+                ) : excerpt ? (
+                  <div>
+                    <h2 className="dd-section-label">{typeSlug === "person" ? "About" : "Synopsis"}</h2>
+                    <p className="dd-overview-body">{excerpt}</p>
+                  </div>
+                ) : null}
+
+                {castList.length > 0 && (
+                  <div className="dd-overview-section">
+                    <h2 className="dd-section-label">Cast</h2>
+                    <div className="dd-credits-grid">
+                      {castList.map((name: string, i: number) => (
+                        castSlugs[name]
+                          ? <Link key={i} href={`/directory/${castSlugs[name]}`} className="dd-credit-chip dd-credit-chip--link">{name}</Link>
+                          : <span key={i} className="dd-credit-chip">{name}</span>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {interests.length > 0 && (
+                  <div className="dd-overview-section">
+                    <h2 className="dd-section-label">Topics</h2>
+                    <div className="dd-credits-grid">
+                      {interests.map((t: any) => (
+                        <Link key={t.slug} href={`/discover?interest=${t.slug}`} className="dd-credit-chip dd-credit-chip--link">{t.name}</Link>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {typeSlug === "person" && works.length > 0 && (
+                  <div className="dd-overview-section">
+                    <h2 className="dd-section-label">Selected Works</h2>
+                    <div className="de-works-grid">
+                      {works.map((w, i) => (
+                        <div key={i} className="de-work-card">
+                          <div className="de-work-cover">
+                            {w.imageUrl ? (
+                              // eslint-disable-next-line @next/next/no-img-element
+                              <img src={w.imageUrl} alt={w.title} loading="lazy" />
+                            ) : (
+                              <div className="de-work-placeholder" />
+                            )}
+                          </div>
+                          <span className="de-work-title">{w.title}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {typeSlug === "person" && personWorks.length > 0 && (
+                  <div className="dd-overview-section">
+                    <h2 className="dd-section-label">In the Directory</h2>
+                    <div className="dir-person-works-grid">
+                      {personWorks.map(w => (
+                        <Link key={w.id} href={`/directory/${w.slug}`} className="dir-person-work-card">
+                          <div className="dir-person-work-cover">
+                            {w.thumbnail ? (
+                              // eslint-disable-next-line @next/next/no-img-element
+                              <img src={w.thumbnail} alt="" loading="lazy" className="dir-person-work-img" />
+                            ) : (
+                              <div className="dir-person-work-placeholder" />
+                            )}
+                          </div>
+                          <div className="dir-person-work-info">
+                            <span className="dir-person-work-title">{w.title}</span>
+                            {w.year && <span className="dir-person-work-year">{w.year}</span>}
+                          </div>
+                        </Link>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {typeSlug === "place" && entry.databaseId && (
+                  <StoopProximityBanner directoryId={entry.databaseId} isLoggedIn={isLoggedIn} />
+                )}
+
+                {typeSlug === "book" && entry.databaseId && (
+                  <BookMoodPace directoryId={entry.databaseId} isLoggedIn={isLoggedIn} />
+                )}
+
+                {directoryEvents.length > 0 && (
+                  <div className="dd-overview-section">
+                    <h2 className="dd-section-label">Upcoming Events</h2>
+                    <div className="de-events-list">
+                      {directoryEvents.map(ev => {
+                        const evDate = ev.event_date
+                          ? new Date(ev.event_date).toLocaleDateString("en-GB", {
+                              weekday: "short", day: "numeric", month: "short", year: "numeric",
+                            }).toUpperCase()
+                          : null;
+                        return (
+                          <Link key={ev.id} href={ev.href} className="de-event-card">
+                            {ev.image && (
+                              <div className="de-event-img-wrap">
+                                {/* eslint-disable-next-line @next/next/no-img-element */}
+                                <img src={ev.image} alt={ev.title} loading="lazy" />
+                              </div>
+                            )}
+                            <div className="de-event-info">
+                              <span className="de-event-badge">HAPPENING</span>
+                              {evDate && <div className="de-event-date">{evDate}</div>}
+                              <h3 className="de-event-title">{ev.title}</h3>
+                              {(ev.location || ev.city) && (
+                                <span className="de-event-loc">
+                                  {[ev.location, ev.city].filter(Boolean).join(" · ")}
+                                  {ev.admission ? ` · ${ev.admission}` : ""}
+                                </span>
+                              )}
+                            </div>
+                          </Link>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+
+                {entry.databaseId && (
+                  <div className="de-social-row">
+                    <SocialProofLine directoryId={entry.databaseId} isLoggedIn={isLoggedIn} />
+                    {!["person", "movement", "artwork", "genre", "concept", "fashion"].includes(typeSlug) && (
+                      <DirectoryFollowButton
+                        directoryId={entry.databaseId}
+                        entryType={typeSlug}
+                        isLoggedIn={isLoggedIn}
+                      />
+                    )}
+                  </div>
+                )}
+
+                <div className="dd-take-prompt">
+                  <div>
+                    <div className="dd-take-prompt-title">Have a take on this entry?</div>
+                    <div className="dd-take-prompt-desc">Share a rating or save a memorable line to the community archive.</div>
+                  </div>
+                </div>
+
+              </div>
+            )}
+
+            {/* Community Takes */}
+            {activeTab === "reviews" && (
+              <div className="dd-panel">
+                {communityPosts.length > 0 ? (
+                  <>
+                    {avgRating !== null && avgRating > 0 && reviewCount > 0 && (
+                      <div className="de-rating-row">
+                        <span className="de-rating-stars">{"★".repeat(Math.round(avgRating))}</span>
+                        <span className="de-rating-num">{avgRating.toFixed(1)}</span>
+                        <span className="de-rating-count">({reviewCount} {reviewCount === 1 ? "review" : "reviews"})</span>
+                      </div>
+                    )}
+                    <div className="de-review-cards">
+                      {communityPosts.map(post => (
+                        <div key={post.id} className="de-review-card">
+                          <div className="de-review-card-header">
+                            <div className="de-review-author-row">
+                              {/* eslint-disable-next-line @next/next/no-img-element */}
+                              <img src={post.author.avatar} alt="" className="de-review-avatar" />
+                              <div className="de-review-author-info">
+                                <div className="de-review-author-name-row">
+                                  <span className="de-review-author-name">{post.author.name}</span>
+                                  {post.author.tier === "patron" && (
+                                    <span className="de-pro-badge">PRO</span>
+                                  )}
+                                </div>
+                                <span className="de-review-date">
+                                  {new Date(post.created_at).toLocaleDateString("en-GB", {
+                                    day: "numeric", month: "short", year: "numeric",
+                                  })}
+                                </span>
+                              </div>
+                            </div>
+                            {post.star_rating && (
+                              <span className="de-review-stars">{"★".repeat(post.star_rating)}</span>
+                            )}
+                          </div>
+                          <p className="de-review-text">{post.content}</p>
+                          <div className="de-review-footer">
+                            {Object.keys(post.reactions ?? {}).length > 0 && (
+                              <div className="de-review-reactions">
+                                {Object.entries(post.reactions).map(([emoji, count]) =>
+                                  (count as number) > 0 ? (
+                                    <span key={emoji} className="de-review-reaction">
+                                      {emoji} {count as number}
+                                    </span>
+                                  ) : null
+                                )}
+                              </div>
+                            )}
+                            {post.slug && (
+                              <a href={`/community/${post.slug}`} className="de-review-link">
+                                Read full post →
+                              </a>
+                            )}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </>
+                ) : (
+                  <p className="dd-empty-state">No takes yet. Be the first.</p>
+                )}
+              </div>
+            )}
+
+            {/* Saved Lines */}
+            {activeTab === "quotes" && (
+              <div className="dd-panel">
+                {directoryQuotes.length > 0 ? (
+                  <div className="dir-quotes">
+                    {directoryQuotes.map(q => (
+                      <figure key={q.id} className="dir-quote-card">
+                        <blockquote className="dir-quote-text">{q.text}</blockquote>
+                        <figcaption className="dir-quote-meta">
+                          {typeSlug === "person"
+                            ? q.source && <span className="dir-quote-source">{q.source}</span>
+                            : q.author && <span className="dir-quote-source">{q.author}</span>}
+                          <span className="dir-quote-saved">Saved by {q.saved_by.name}</span>
+                          <a href={q.href} className="dir-community-read-more">Open →</a>
+                        </figcaption>
+                      </figure>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="dd-empty-state">No lines saved yet.</p>
+                )}
+              </div>
+            )}
+          </div>
+
+        </main>
+
+        {/* ── RIGHT SIDEBAR ── */}
+        <aside className="dd-sidebar">
+
+          {/* Key facts */}
+          <div className="dd-facts-card">
+            <div className="dd-facts-header">
+              <h3 className="dd-facts-title">Key Facts</h3>
+              <span className="dd-facts-type-pill">{typeLabel}</span>
+            </div>
+            <div className="dd-facts-dl">
+              {date && (
+                <div className="dd-fact-row">
+                  <span className="dd-fact-dt">Added</span>
+                  <span className="dd-fact-dd">{date}</span>
+                </div>
+              )}
+              {keyFacts.map(({ label, key }) => (
+                <div key={key} className="dd-fact-row">
+                  <span className="dd-fact-dt">{label}</span>
+                  <span className="dd-fact-dd">{infobox[key]}</span>
+                </div>
+              ))}
+              {websiteUrl && (
+                <div className="dd-fact-row">
+                  <span className="dd-fact-dt">Website</span>
+                  <span className="dd-fact-dd">
+                    <a href={websiteUrl} target="_blank" rel="noopener noreferrer" className="dd-fact-link">
+                      {websiteUrl.replace(/^https?:\/\//, "").replace(/\/$/, "")}
+                    </a>
+                  </span>
+                </div>
+              )}
+              {instagramHandle && (
+                <div className="dd-fact-row">
+                  <span className="dd-fact-dt">Instagram</span>
+                  <span className="dd-fact-dd">
+                    <a href={`https://instagram.com/${instagramHandle.replace(/^@/, "")}`} target="_blank" rel="noopener noreferrer" className="dd-fact-link">
+                      @{instagramHandle.replace(/^@/, "")}
+                    </a>
+                  </span>
+                </div>
+              )}
+              {twitterHandle && (
+                <div className="dd-fact-row">
+                  <span className="dd-fact-dt">Twitter/X</span>
+                  <span className="dd-fact-dd">
+                    <a href={`https://x.com/${twitterHandle.replace(/^@/, "")}`} target="_blank" rel="noopener noreferrer" className="dd-fact-link">
+                      @{twitterHandle.replace(/^@/, "")}
+                    </a>
+                  </span>
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* Related entries */}
+          <div className="dd-related-card">
+            <div className="dd-related-header">
+              <h3 className="dd-related-title">Related {typeLabel}s</h3>
+              <Link href={`/discover?type=${typeSlug}`} className="dd-related-see-all">See all →</Link>
+            </div>
             {relatedEntries.length === 0 ? (
-              <div className="de-related-empty">No related entries yet.</div>
+              <p className="dd-related-empty">No related entries yet.</p>
             ) : (
-              <div className="de-related-list">
+              <div className="dd-related-list">
                 {relatedEntries.map(e => {
                   const eCover = e.featuredImage?.node?.sourceUrl || e.externalCoverUrl || null;
                   return (
-                    <Link key={e.slug} href={`/directory/${e.slug}`} className="de-related-item">
-                      <div className="de-related-thumb">
+                    <Link key={e.slug} href={`/directory/${e.slug}`} className="dd-related-item">
+                      <div className="dd-related-thumb">
                         {eCover && (
                           // eslint-disable-next-line @next/next/no-img-element
                           <img src={eCover} alt="" loading="lazy" />
                         )}
                       </div>
-                      <span className="de-related-title">{e.title}</span>
+                      <span className="dd-related-item-title">{e.title}</span>
                     </Link>
                   );
                 })}
               </div>
             )}
-            <div className="de-related-footer">
-              <Link href={`/discover?type=${typeSlug}`} className="de-see-all">
-                See all {typeLabel}s →
-              </Link>
-            </div>
           </div>
 
-          <div className="de-wiki-cta">
-            <span className="de-wiki-label">★ Community Wiki</span>
-            <p className="de-wiki-desc">Know more? Help improve this entry.</p>
-            <Link href={`/directory/submit?improve=${slug}`} className="de-wiki-btn">
+          {/* Wiki CTA */}
+          <div className="dd-wiki-card">
+            <div className="dd-wiki-label">✦ Community Wiki</div>
+            <p className="dd-wiki-desc">Know more? Help improve this entry.</p>
+            <Link href={`/directory/submit?improve=${slug}`} className="dd-wiki-btn">
               Improve →
             </Link>
           </div>
-        </aside>
 
-        {/* ── CENTER COLUMN: Article ── */}
-        <main className="de-article">
-          <span className="de-type-eyebrow">{typeLabel}</span>
-          <h1 className="de-title" dangerouslySetInnerHTML={{ __html: sanitizeHtml(entry.title) }} />
-
-          {excerpt && <p className="de-lead">{excerpt}</p>}
-
-          {date && (
-            <div className="de-added-date">Added to directory {date}</div>
-          )}
-
-          <hr className="de-rule" />
-
-          {/* Action bar */}
-          {entry.databaseId && (
-            <div className="de-action-row">
-              <EntryActionBar
-                directoryId={entry.databaseId}
-                isLoggedIn={isLoggedIn}
-                slug={slug}
-                entryTitle={entryTitle}
-                quoteLinkRole={quoteLinkRole}
-                quoteLinkType={quoteLinkType || undefined}
-                typeSlug={typeSlug}
-                prefilledAuthor={quoteAuthorName || undefined}
-              />
-            </div>
-          )}
-
-          {/* Body content */}
-          {hasContent ? (
-            canView ? (
-              <div
-                className="de-body dir-single-body"
-                dangerouslySetInnerHTML={{ __html: sanitizeHtml(entry.content) }}
-              />
-            ) : (
-              <div className="de-body">
-                <ContentGate
-                  accessLevel={accessLevel as "member-only" | "patron-only"}
-                  isLoggedIn={isLoggedIn}
-                  callbackUrl={`/directory/${slug}`}
-                />
-              </div>
-            )
-          ) : (
-            <div className="de-body">
-              <p className="de-empty-body-text">
-                Full article coming soon. Know this subject? Help us build it.
-              </p>
-            </div>
-          )}
-
-          {/* Cast strip — film / tv-series */}
-          {castList.length > 0 && (
-            <div className="de-cast-section">
-              <span className="de-section-mono">Cast</span>
-              <div className="de-chip-strip">
-                {castList.map((name: string, i: number) => (
-                  castSlugs[name]
-                    ? <Link key={i} href={`/directory/${castSlugs[name]}`} className="de-chip de-chip--link">{name}</Link>
-                    : <span key={i} className="de-chip">{name}</span>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {/* Topics */}
-          {interests.length > 0 && (
-            <div className="de-topics-section">
-              <span className="de-section-mono">Topics</span>
-              <div className="de-topic-pills">
-                {interests.map((t: any) => (
-                  <Link key={t.slug} href={`/discover?interest=${t.slug}`} className="de-topic-pill">
-                    {t.name}
-                  </Link>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {/* Selected Works — person type (CMS works) */}
-          {typeSlug === "person" && works.length > 0 && (
-            <div className="de-works-section">
-              <h2 className="de-h2">Selected Works</h2>
-              <div className="de-works-grid">
-                {works.map((w, i) => (
-                  <div key={i} className="de-work-card">
-                    <div className="de-work-cover">
-                      {w.imageUrl ? (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img src={w.imageUrl} alt={w.title} loading="lazy" />
-                      ) : (
-                        <div className="de-work-placeholder" />
-                      )}
-                    </div>
-                    <span className="de-work-title">{w.title}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {/* In the Directory — person type */}
-          {typeSlug === "person" && personWorks.length > 0 && (
-            <div className="de-works-section">
-              <h2 className="de-h2">In the Directory</h2>
-              <div className="dir-person-works-grid">
-                {personWorks.map(w => (
-                  <Link key={w.id} href={`/directory/${w.slug}`} className="dir-person-work-card">
-                    <div className="dir-person-work-cover">
-                      {w.thumbnail ? (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img src={w.thumbnail} alt="" loading="lazy" className="dir-person-work-img" />
-                      ) : (
-                        <div className="dir-person-work-placeholder" />
-                      )}
-                    </div>
-                    <div className="dir-person-work-info">
-                      <span className="dir-person-work-title">{w.title}</span>
-                      {w.year && <span className="dir-person-work-year">{w.year}</span>}
-                    </div>
-                  </Link>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {/* Stoop proximity — place type */}
-          {typeSlug === "place" && entry.databaseId && (
-            <StoopProximityBanner directoryId={entry.databaseId} isLoggedIn={isLoggedIn} />
-          )}
-
-          {/* Book mood/pace */}
-          {typeSlug === "book" && entry.databaseId && (
-            <BookMoodPace directoryId={entry.databaseId} isLoggedIn={isLoggedIn} />
-          )}
-
-          {/* Community Reviews & Takes */}
-          {communityPosts.length > 0 && (
-            <div className="de-reviews-section">
-              <div className="de-reviews-heading">
-                <h2 className="de-h2">Community Reviews &amp; Takes</h2>
-                {avgRating !== null && avgRating > 0 && reviewCount > 0 && (
-                  <div className="de-rating-row">
-                    <span className="de-rating-stars">{"★".repeat(Math.round(avgRating))}</span>
-                    <span className="de-rating-num">{avgRating.toFixed(1)}</span>
-                    <span className="de-rating-count">({reviewCount} {reviewCount === 1 ? "review" : "reviews"})</span>
-                  </div>
-                )}
-              </div>
-              <div className="de-review-cards">
-                {communityPosts.map(post => (
-                  <div key={post.id} className="de-review-card">
-                    <div className="de-review-card-header">
-                      <div className="de-review-author-row">
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img src={post.author.avatar} alt="" className="de-review-avatar" />
-                        <div className="de-review-author-info">
-                          <div className="de-review-author-name-row">
-                            <span className="de-review-author-name">{post.author.name}</span>
-                            {post.author.tier === "patron" && (
-                              <span className="de-pro-badge">PRO</span>
-                            )}
-                          </div>
-                          <span className="de-review-date">
-                            {new Date(post.created_at).toLocaleDateString("en-GB", {
-                              day: "numeric", month: "short", year: "numeric",
-                            })}
-                          </span>
-                        </div>
-                      </div>
-                      {post.star_rating && (
-                        <span className="de-review-stars">{"★".repeat(post.star_rating)}</span>
-                      )}
-                    </div>
-                    <p className="de-review-text">{post.content}</p>
-                    <div className="de-review-footer">
-                      {Object.keys(post.reactions ?? {}).length > 0 && (
-                        <div className="de-review-reactions">
-                          {Object.entries(post.reactions).map(([emoji, count]) =>
-                            (count as number) > 0 ? (
-                              <span key={emoji} className="de-review-reaction">
-                                {emoji} {count as number}
-                              </span>
-                            ) : null
-                          )}
-                        </div>
-                      )}
-                      {post.slug && (
-                        <a href={`/community/${post.slug}`} className="de-review-link">
-                          Read full post →
-                        </a>
-                      )}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {/* Upcoming Events */}
-          {directoryEvents.length > 0 && (
-            <div className="de-events-section">
-              <h2 className="de-h2">Upcoming Events</h2>
-              <div className="de-events-list">
-                {directoryEvents.map(ev => {
-                  const evDate = ev.event_date
-                    ? new Date(ev.event_date).toLocaleDateString("en-GB", {
-                        weekday: "short", day: "numeric", month: "short", year: "numeric",
-                      }).toUpperCase()
-                    : null;
-                  return (
-                    <Link key={ev.id} href={ev.href} className="de-event-card">
-                      {ev.image && (
-                        <div className="de-event-img-wrap">
-                          {/* eslint-disable-next-line @next/next/no-img-element */}
-                          <img src={ev.image} alt={ev.title} loading="lazy" />
-                        </div>
-                      )}
-                      <div className="de-event-info">
-                        <span className="de-event-badge">HAPPENING</span>
-                        {evDate && <div className="de-event-date">{evDate}</div>}
-                        <h3 className="de-event-title">{ev.title}</h3>
-                        {(ev.location || ev.city) && (
-                          <span className="de-event-loc">
-                            {[ev.location, ev.city].filter(Boolean).join(" · ")}
-                            {ev.admission ? ` · ${ev.admission}` : ""}
-                          </span>
-                        )}
-                      </div>
-                    </Link>
-                  );
-                })}
-              </div>
-            </div>
-          )}
-
-          {/* Social proof + follow pill */}
-          {entry.databaseId && (
-            <div className="de-social-row">
-              <SocialProofLine directoryId={entry.databaseId} isLoggedIn={isLoggedIn} />
-              {!["person", "movement", "artwork", "genre", "concept", "fashion"].includes(typeSlug) && (
-                <DirectoryFollowButton
-                  directoryId={entry.databaseId}
-                  entryType={typeSlug}
-                  isLoggedIn={isLoggedIn}
-                />
-              )}
-            </div>
-          )}
-
-          {/* Lines & Quotes */}
-          {directoryQuotes.length > 0 && (
-            <div className="de-quotes-section">
-              <h2 className="de-h2">Lines &amp; Quotes</h2>
-              <div className="dir-quotes">
-                {directoryQuotes.map(q => (
-                  <figure key={q.id} className="dir-quote-card">
-                    <blockquote className="dir-quote-text">{q.text}</blockquote>
-                    <figcaption className="dir-quote-meta">
-                      {typeSlug === "person"
-                        ? q.source && <span className="dir-quote-source">{q.source}</span>
-                        : q.author && <span className="dir-quote-source">{q.author}</span>}
-                      <span className="dir-quote-saved">Saved by {q.saved_by.name}</span>
-                      <a href={q.href} className="dir-community-read-more">Open →</a>
-                    </figcaption>
-                  </figure>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {/* External links */}
-          {(websiteUrl || instagramHandle || twitterHandle) && (
-            <div className="de-ext-links">
-              {websiteUrl && (
-                <a
-                  href={websiteUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="de-ext-link"
-                >
-                  {websiteUrl.replace(/^https?:\/\//, "").replace(/\/$/, "")} ↗
-                </a>
-              )}
-              {instagramHandle && (
-                <a
-                  href={`https://instagram.com/${instagramHandle.replace(/^@/, "")}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="de-ext-link"
-                >
-                  @{instagramHandle.replace(/^@/, "")} ↗
-                </a>
-              )}
-              {twitterHandle && (
-                <a
-                  href={`https://x.com/${twitterHandle.replace(/^@/, "")}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="de-ext-link"
-                >
-                  @{twitterHandle.replace(/^@/, "")} ↗
-                </a>
-              )}
-            </div>
-          )}
-        </main>
-
-        {/* ── RIGHT COLUMN: Infobox ── */}
-        <aside className="de-infobox-col">
-          <div className="de-infobox-card">
-            {img && (
-              <div className="de-infobox-image">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={img} alt={entryTitle} />
-              </div>
-            )}
-            <div className="de-nameplate">{entryTitle}</div>
-            <div className="de-facts-table">
-              <div className="de-fact-row">
-                <span className="de-fact-key">Type</span>
-                <span className="de-fact-val">{typeLabel}</span>
-              </div>
-              {date && (
-                <div className="de-fact-row">
-                  <span className="de-fact-key">Added</span>
-                  <span className="de-fact-val">{date}</span>
-                </div>
-              )}
-              {keyFacts.length > 0 && <div className="de-fact-divider" />}
-              {keyFacts.map(({ label, key }) => (
-                <div key={key} className="de-fact-row">
-                  <span className="de-fact-key">{label}</span>
-                  <span className="de-fact-val">{infobox[key]}</span>
-                </div>
-              ))}
-              {websiteUrl && (
-                <>
-                  <div className="de-fact-divider" />
-                  <div className="de-fact-row">
-                    <span className="de-fact-key">Website</span>
-                    <a
-                      href={websiteUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="de-fact-link"
-                    >
-                      {websiteUrl.replace(/^https?:\/\//, "").replace(/\/$/, "")}
-                    </a>
-                  </div>
-                </>
-              )}
-            </div>
-          </div>
         </aside>
 
       </div>
