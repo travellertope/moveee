@@ -356,6 +356,7 @@ function mapRestDirectoryToFrontendShape(item: any) {
       return null;
     })(),
     externalCoverUrl: pick(acf.external_cover_url, acf.externalCoverUrl) ?? null,
+    communityPhotoCover: null,
     selectedWorks: [],
     infobox: (acf.infobox && typeof acf.infobox === "object") ? acf.infobox : null,
   };
@@ -1972,13 +1973,14 @@ const DIRECTORY_FIELDS_FRAGMENT = `
     aboutValue
     externalCoverUrl
     externalPreviewUrl
+    communityPhotoCover
     selectedWorks {
       title
       imageUrl
     }
     infobox {
       born died nationality occupation knownFor originCity activeYears awards labels education
-      country region population officialLanguage currency founded area
+      address country region population officialLanguage currency founded area
       founders originCountry activePeriod ideology keyFigures relatedMovements
       originDecade instruments tempoBpm keyArtists relatedGenres subgenres
       keyThinkers period relatedConcepts

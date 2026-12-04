@@ -37,6 +37,10 @@ interface ExternalResult {
   description?: string;
   /** Structured infobox fields — stored as dir_infobox_* meta via quick-create. */
   infobox?: Record<string, string>;
+  /** Google Places only — parsed city, coordinates. */
+  city?: string;
+  lat?: number | null;
+  lng?: number | null;
 }
 
 interface Props {
@@ -209,11 +213,28 @@ export default function DirectorySearch({ onSelect, selected, label, placeholder
         } catch { /* director/runtime optional */ }
       }
 
+      // Google Places — `about` = formatted address; store it in the infobox
+      // as `address` so it surfaces on the place page, pass city/lat/lng as
+      // dedicated params, and clear `about` (it's not a creator field).
+      let locationCity: string | undefined;
+      let locationLat: number | undefined;
+      let locationLng: number | undefined;
+      if (externalSource === "google_places") {
+        if (r.about) infobox.address = r.about;
+        locationCity = r.city || undefined;
+        locationLat  = r.lat ?? undefined;
+        locationLng  = r.lng ?? undefined;
+        about = undefined;
+      }
+
       const entry = await api.post<DirectoryEntry>(`${PROXY}/directory/quick-create`, {
         title: r.title,
         entry_type: typeFilter || "place",
         about_label: aboutFieldLabel || undefined,
         about_value: about || undefined,
+        city: locationCity,
+        location_lat: locationLat,
+        location_lng: locationLng,
         external_source: externalSource,
         external_id: r.externalId,
         cover_image_url: r.coverUrl || undefined,

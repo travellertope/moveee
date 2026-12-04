@@ -53,7 +53,7 @@ export default async function DirectoryEntryPage({ params }: { params: Promise<{
   const typeNode = entry.cultureDirectoryTypes?.nodes?.[0];
   const typeSlug = typeNode?.slug ?? "";
   const typeLabel = TYPE_LABELS[typeSlug] ?? typeNode?.name ?? "Entry";
-  const img = entry.featuredImage?.node?.sourceUrl || entry.externalCoverUrl || null;
+  const img = entry.featuredImage?.node?.sourceUrl || entry.externalCoverUrl || entry.communityPhotoCover || null;
 
   const LINE_SOURCE_TYPES: Record<string, string> = { book: "book", film: "film", album: "album", "tv-series": "film" };
   const quoteLinkRole = typeSlug === "person" ? "author" : "source";
@@ -146,6 +146,7 @@ export default async function DirectoryEntryPage({ params }: { params: Promise<{
       { label: "Notable Awards",        key: "awards" },
     ],
     place: [
+      { label: "Address",           key: "address" },
       { label: "Country",           key: "country" },
       { label: "Region / State",    key: "region" },
       { label: "Population",        key: "population" },

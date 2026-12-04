@@ -5387,7 +5387,9 @@ class Culture_Mobile_API {
             }
         }
 
-        $image_url      = get_the_post_thumbnail_url( $pid, 'large' ) ?: null;
+        $image_url      = class_exists( 'Culture_Directory' )
+            ? Culture_Directory::get_cover_with_review_fallback( $pid, 'large' )
+            : ( get_the_post_thumbnail_url( $pid, 'large' ) ?: null );
         $about_raw      = get_post_meta( $pid, '_about_fields', true );
         $about_fields   = $about_raw ? json_decode( $about_raw, true ) : array();
         $entry_quote    = get_post_meta( $pid, '_entry_quote', true ) ?: '';

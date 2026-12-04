@@ -860,6 +860,22 @@ class Culture_Post_Types {
                 return $v ? (string) $v : null;
             },
         ) );
+        // First community review photo linked to this entry — used as a cover
+        // fallback on the place detail page when no featured image or external
+        // cover URL is set (e.g. places imported from Google Maps arrive with
+        // no cover art; a reviewer's uploaded photo fills the gap lazily).
+        register_graphql_field( 'CultureDirectory', 'communityPhotoCover', array(
+            'type'    => 'String',
+            'resolve' => function( $post ) {
+                if ( ! class_exists( 'Culture_Directory' ) ) return null;
+                // Only compute the fallback when there's no primary image,
+                // to avoid the extra DB query on well-covered entries.
+                $thumb = get_the_post_thumbnail_url( $post->databaseId, 'large' );
+                $ext   = get_post_meta( $post->databaseId, '_external_cover_url', true );
+                if ( $thumb || $ext ) return null;
+                return Culture_Directory::get_cover_with_review_fallback( $post->databaseId, 'large' );
+            },
+        ) );
         register_graphql_field( 'CultureDirectory', 'websiteUrl', array(
             'type'    => 'String',
             'resolve' => function( $post ) {
@@ -925,6 +941,7 @@ class Culture_Post_Types {
             'labels'             => 'dir_infobox_labels',
             'education'          => 'dir_infobox_education',
             // place
+            'address'            => 'dir_infobox_address',
             'country'            => 'dir_infobox_country',
             'region'             => 'dir_infobox_region',
             'population'         => 'dir_infobox_population',
