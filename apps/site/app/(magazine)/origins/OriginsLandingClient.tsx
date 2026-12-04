@@ -656,7 +656,7 @@ export default function OriginsLandingClient({ tours: toursProp, stays: staysPro
             </h1>
 
             <p className="ori-hero-lead">
-              Break free from the monotonous <strong>&ldquo;work, eat, scroll, sleep&rdquo;</strong> cycle. Join <strong>Tour Origins</strong>—the discovery &amp; travel club giving young people vetted partner tours with <strong>Pay Small-Small</strong> installments, price-filtered short-stays, and inspiring travel stories.
+              Break free from the monotonous <strong>&ldquo;work, eat, scroll, sleep&rdquo;</strong> cycle. Join <strong>Tour Origins</strong>—the discovery &amp; exploration club giving young people the freedom and power to stop dreaming about travel and actually go.
             </p>
 
             <div className="ori-hero-ctas">

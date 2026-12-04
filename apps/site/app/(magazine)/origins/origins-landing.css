@@ -171,10 +171,10 @@
 /* ── Hero ── */
 .ori-hero {
   position: relative;
-  padding: 2.5rem 0 5rem;
+  padding: 3.5rem 0 5rem;
   overflow: hidden;
 }
-@media (min-width: 1024px) { .ori-hero { padding: 4rem 0 7rem; } }
+@media (min-width: 1024px) { .ori-hero { padding: 5rem 0 7rem; } }
 .ori-hero-inner {
   max-width: 80rem;
   margin: 0 auto;

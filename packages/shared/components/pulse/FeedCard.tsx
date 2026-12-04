@@ -509,15 +509,6 @@ function stripTrailingUrl(text: string, sourceUrl?: string): string {
 
 function GalleryCarousel({ images, onTap }: { images: string[]; onTap: (index: number) => void }) {
   const count = images.length;
-  const scrollRef = useRef<HTMLDivElement>(null);
-  const [activeIdx, setActiveIdx] = useState(0);
-
-  function handleScroll() {
-    const el = scrollRef.current;
-    if (!el || count === 0) return;
-    const imgWidth = el.scrollWidth / count;
-    setActiveIdx(Math.min(Math.round(el.scrollLeft / imgWidth), count - 1));
-  }
 
   if (count === 0) return null;
 
@@ -536,30 +527,9 @@ function GalleryCarousel({ images, onTap }: { images: string[]; onTap: (index: n
   }
 
   return (
-    <div style={{ position: "relative", marginBottom: "0.6rem" }}>
-      {/* Count badge */}
-      <div style={{
-        position: "absolute",
-        top: "8px",
-        right: "8px",
-        zIndex: 2,
-        background: "rgba(0,0,0,0.55)",
-        color: "#fff",
-        fontSize: "11px",
-        fontWeight: 600,
-        lineHeight: 1,
-        padding: "4px 7px",
-        borderRadius: "9999px",
-        pointerEvents: "none",
-        letterSpacing: "0.02em",
-      }}>
-        {activeIdx + 1} / {count}
-      </div>
-
+    <div style={{ marginBottom: "0.6rem" }}>
       {/* Scrollable strip — images slightly narrow so the next one peeks */}
       <div
-        ref={scrollRef}
-        onScroll={handleScroll}
         style={{
           display: "flex",
           gap: "8px",
@@ -571,24 +541,45 @@ function GalleryCarousel({ images, onTap }: { images: string[]; onTap: (index: n
         } as React.CSSProperties}
       >
         {images.map((img, i) => (
-          <img
+          <div
             key={i}
-            src={img}
-            alt=""
-            onClick={() => onTap(i)}
             style={{
+              position: "relative",
               flex: "0 0 calc(46% - 4px)",
               width: "calc(46% - 4px)",
               aspectRatio: "1",
-              objectFit: "cover",
-              display: "block",
               borderRadius: "8px",
+              overflow: "hidden",
               border: "1px solid var(--rule)",
-              cursor: "zoom-in",
               scrollSnapAlign: "start",
+              cursor: "zoom-in",
             }}
-            loading="lazy"
-          />
+            onClick={() => onTap(i)}
+          >
+            <img
+              src={img}
+              alt=""
+              style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}
+              loading="lazy"
+            />
+            {/* Per-image static counter */}
+            <div style={{
+              position: "absolute",
+              top: "6px",
+              right: "6px",
+              background: "rgba(0,0,0,0.55)",
+              color: "#fff",
+              fontSize: "10px",
+              fontWeight: 600,
+              lineHeight: 1,
+              padding: "3px 6px",
+              borderRadius: "9999px",
+              pointerEvents: "none",
+              letterSpacing: "0.02em",
+            }}>
+              {i + 1} / {count}
+            </div>
+          </div>
         ))}
       </div>
     </div>

@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import {
-  KeyRound, X, Newspaper, Compass, LogOut,
+  KeyRound, X, Newspaper, Compass,
   Star, Lock, ChevronDown, ChevronUp,
   MapPin, Calendar, Eye, Globe, MessageSquare,
   PenLine, BookOpen, Bookmark, TrendingUp, Lightbulb,
@@ -153,8 +153,6 @@ export default function MemberPageClient({
       {/* ── Membership card + stat cells bento ── */}
       <div className="mb-bento-top">
         <div className="mb-membership-card">
-          <div className="mb-membership-eyebrow">Moveee Member</div>
-          <div className="mb-membership-avatar">{initials}</div>
           <div className="mb-membership-name">{userName || userEmail}</div>
           <div className="mb-membership-meta">
             <span className={`mb-tier-pill${isPatron ? ' mb-tier-pill--pro' : ''}`}>
@@ -354,14 +352,6 @@ export default function MemberPageClient({
 
       </div>{/* end mb-main-split */}
 
-      {/* ── Footer row ── */}
-      <div className="mb-footer-row">
-        <Link href="/member/settings" className="mb-footer-link">Settings</Link>
-        <Link href="/api/auth/signout" className="mb-footer-signout">
-          <LogOut size={13} strokeWidth={2} />
-          Sign out
-        </Link>
-      </div>
 
     </div>
   );
