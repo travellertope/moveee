@@ -683,7 +683,7 @@
   top: 11px;
 }
 
-.ar-wrap .prose-content img { width: 100%; border-radius: 4px; margin: 2em 0; }
+.ar-wrap .prose-content img { width: 100%; border-radius: 4px; margin: 2em 0; cursor: zoom-in; }
 .ar-wrap .prose-content hr { border: none; border-top: 1px solid var(--ar-ghost-light); margin: 3em 0; }
 .ar-wrap .prose-content figure { margin: 2em 0; }
 /* Caption: a mono ochre label over an italic description — the label

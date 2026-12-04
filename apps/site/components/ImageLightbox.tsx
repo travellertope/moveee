@@ -12,10 +12,25 @@ export default function ImageLightbox({ children }: { children: React.ReactNode 
     if (!el) return;
 
     const handler = (e: MouseEvent) => {
-      const img = (e.target as HTMLElement).closest(".prose-content img") as HTMLImageElement | null;
+      const target = e.target as HTMLElement;
+
+      // Bail early if the click is outside .prose-content altogether
+      if (!target.closest(".prose-content")) return;
+
+      // Click may land on the <img> itself, on a <figure> / wp-block wrapper,
+      // on a <figcaption>, or on an <a> that wraps the image — handle all cases.
+      let img: HTMLImageElement | null = null;
+      if (target instanceof HTMLImageElement) {
+        img = target;
+      } else {
+        // Find the nearest block-level image container and grab its <img>
+        const wrapper = target.closest("figure, [class*='wp-block-image'], .wp-block-cover");
+        if (wrapper) img = wrapper.querySelector("img");
+      }
+
       if (!img) return;
       e.preventDefault();
-      // Prefer data-src (srcset optimised) or fall back to current src
+      // Prefer data-src (lazy-load placeholder) or fall back to current src
       setSrc(img.getAttribute("data-src") || img.src);
       setAlt(img.alt || "");
     };
