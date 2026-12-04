@@ -1,4 +1,4 @@
-import { getWPData, GET_DIRECTORY_ENTRY_BY_SLUG, getDirectoryEntriesWithFallback, getDirectoryPosts, getDirectoryEvents, getPersonWorks, type DirectoryEvent, type PersonWork } from "@/lib/wp";
+import { getDirectoryEntryWithFallback, getDirectoryEntriesWithFallback, getDirectoryPosts, getDirectoryEvents, getPersonWorks, type DirectoryEvent, type PersonWork } from "@/lib/wp";
 import { notFound } from "next/navigation";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
@@ -26,9 +26,7 @@ const TYPE_LABELS: Record<string, string> = {
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  let data: any;
-  try { data = await getWPData(GET_DIRECTORY_ENTRY_BY_SLUG, { slug }); } catch {}
-  const entry = data?.cultureDirectory;
+  const entry = await getDirectoryEntryWithFallback(slug);
   if (!entry) return { title: { absolute: "Culture Directory | Moveee" } };
   const imageUrl = entry.featuredImage?.node?.sourceUrl || "/og-fallback.png";
   const desc = entry.excerpt?.replace(/<[^>]*>/g, "").slice(0, 160);
@@ -43,9 +41,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 export default async function DirectoryEntryPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
 
-  let data: any;
-  try { data = await getWPData(GET_DIRECTORY_ENTRY_BY_SLUG, { slug }); } catch {}
-  const entry = data?.cultureDirectory;
+  const entry = await getDirectoryEntryWithFallback(slug);
   if (!entry) notFound();
 
   const session = await getServerSession(authOptions);
@@ -57,7 +53,7 @@ export default async function DirectoryEntryPage({ params }: { params: Promise<{
   const typeNode = entry.cultureDirectoryTypes?.nodes?.[0];
   const typeSlug = typeNode?.slug ?? "";
   const typeLabel = TYPE_LABELS[typeSlug] ?? typeNode?.name ?? "Entry";
-  const img = entry.featuredImage?.node?.sourceUrl || entry.externalCoverUrl || null;
+  const img = entry.featuredImage?.node?.sourceUrl || entry.externalCoverUrl || entry.communityPhotoCover || null;
 
   const LINE_SOURCE_TYPES: Record<string, string> = { book: "book", film: "film", album: "album", "tv-series": "film" };
   const quoteLinkRole = typeSlug === "person" ? "author" : "source";
@@ -150,6 +146,7 @@ export default async function DirectoryEntryPage({ params }: { params: Promise<{
       { label: "Notable Awards",        key: "awards" },
     ],
     place: [
+      { label: "Address",           key: "address" },
       { label: "Country",           key: "country" },
       { label: "Region / State",    key: "region" },
       { label: "Population",        key: "population" },

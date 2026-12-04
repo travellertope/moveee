@@ -31,6 +31,58 @@ class Culture_Directory {
     );
 
     /**
+     * Return the best available cover image URL for a directory entry.
+     *
+     * Priority:
+     *   1. WP featured image (post thumbnail attachment).
+     *   2. _external_cover_url meta (TMDB/Google Books/iTunes quick-create cover).
+     *   3. The first image uploaded by any community reviewer for this entry
+     *      (community_image_url or first item of _gallery_images on a linked
+     *      culture_post) — the "review photo fallback" for place entries
+     *      imported from Google Maps that arrive with no cover art at all.
+     *
+     * @param int    $post_id culture_directory post ID.
+     * @param string $size    WP image size for the featured image (default 'large').
+     * @return string|null
+     */
+    public static function get_cover_with_review_fallback( int $post_id, string $size = 'large' ): ?string {
+        $url = get_the_post_thumbnail_url( $post_id, $size ) ?: null;
+        if ( $url ) return $url;
+
+        $url = get_post_meta( $post_id, '_external_cover_url', true ) ?: null;
+        if ( $url ) return $url;
+
+        global $wpdb;
+        $rows = $wpdb->get_results( $wpdb->prepare(
+            "SELECT pm_img.meta_value AS img, pm_gal.meta_value AS gallery
+             FROM {$wpdb->posts} p
+             INNER JOIN {$wpdb->postmeta} pm_link
+                     ON pm_link.post_id = p.ID
+                    AND pm_link.meta_key = '_linked_directory_id'
+                    AND pm_link.meta_value = %d
+             LEFT  JOIN {$wpdb->postmeta} pm_img
+                     ON pm_img.post_id = p.ID AND pm_img.meta_key = 'community_image_url'
+             LEFT  JOIN {$wpdb->postmeta} pm_gal
+                     ON pm_gal.post_id = p.ID AND pm_gal.meta_key = '_gallery_images'
+             WHERE p.post_type = 'culture_post' AND p.post_status = 'publish'
+               AND ( pm_img.meta_value IS NOT NULL OR pm_gal.meta_value IS NOT NULL )
+             ORDER BY p.post_date DESC
+             LIMIT 10",
+            $post_id
+        ), ARRAY_A );
+
+        foreach ( (array) $rows as $row ) {
+            if ( ! empty( $row['img'] ) ) return (string) $row['img'];
+            if ( ! empty( $row['gallery'] ) ) {
+                $imgs = json_decode( $row['gallery'], true );
+                if ( is_array( $imgs ) && ! empty( $imgs[0] ) ) return (string) $imgs[0];
+            }
+        }
+
+        return null;
+    }
+
+    /**
      * Verify the shared bearer secret sent from the Next.js backend.
      *
      * The secret is stored in the WP option `culture_api_secret` and must match

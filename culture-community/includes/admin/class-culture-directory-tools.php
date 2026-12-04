@@ -2109,9 +2109,12 @@ class Culture_Directory_Tools {
 			wp_send_json_error( array( 'message' => 'No titles provided.' ) );
 		}
 
-		$entry_type = sanitize_text_field( $_POST['entry_type'] ?? 'film' );
-		$offset     = max( 0, (int) ( $_POST['offset']     ?? 0 ) );
-		$batch_size = max( 1, min( 10, (int) ( $_POST['batch_size'] ?? 5 ) ) );
+		$entry_type  = sanitize_text_field( $_POST['entry_type'] ?? 'film' );
+		$offset      = max( 0, (int) ( $_POST['offset']      ?? 0 ) );
+		$batch_size  = max( 1, min( 10, (int) ( $_POST['batch_size'] ?? 5 ) ) );
+		// total_count is set by the JS slim-request path (sends only the current slice
+		// of titles to avoid PHP's max_input_vars truncation on large lists).
+		$total_count = max( 0, (int) ( $_POST['total_count'] ?? 0 ) );
 
 		$extra_terms = array();
 		$raw_et      = $_POST['extra_terms'] ?? array();
@@ -2128,6 +2131,25 @@ class Culture_Directory_Tools {
 
 		@set_time_limit( 180 );
 
+		if ( $total_count > 0 ) {
+			// Slim-request mode: $titles is already the current batch slice.
+			// Process all of them (offset within the slice is 0), but report
+			// progress against the full $total_count so the UI stays accurate.
+			$result = self::run_seed_batch( array(
+				'titles'        => $titles,
+				'offset'        => 0,
+				'batch_size'    => count( $titles ),
+				'entry_type'    => $entry_type,
+				'extra_terms'   => $extra_terms,
+				'skip_existing' => $skip_existing,
+			) );
+			if ( ! is_wp_error( $result ) ) {
+				$new_offset        = $offset + count( $result['results'] ?? array() );
+				$result['offset']  = $new_offset;
+				$result['total']   = $total_count;
+				$result['done']    = $new_offset >= $total_count;
+			}
+		} else {
 		$result = self::run_seed_batch( array(
 			'titles'        => $titles,
 			'offset'        => $offset,
@@ -2136,6 +2158,7 @@ class Culture_Directory_Tools {
 			'extra_terms'   => $extra_terms,
 			'skip_existing' => $skip_existing,
 		) );
+		}
 
 		if ( is_wp_error( $result ) ) {
 			wp_send_json_error( array( 'message' => $result->get_error_message() ) );
@@ -3732,6 +3755,7 @@ class Culture_Directory_Tools {
 				var seedSkip      = true;
 				var seedSeeded    = 0;
 				var seedSkippedCt = 0;
+				var seedRunId     = 0; // incremented on every new run; stale callbacks check this
 
 				function seedLog(msg, isErr) {
 					var $log = $('#cdws-log');
@@ -3741,25 +3765,31 @@ class Culture_Directory_Tools {
 					$log[0].scrollTop = $log[0].scrollHeight;
 				}
 
-				function runSeedBatch(offset) {
-					if (seedStopped) {
-						$('#cdw-seed-btn').prop('disabled', false);
-						$('#cdws-stop-btn').prop('disabled', false).text('Stop').hide();
-						$('#cdws-spinner').hide();
-						seedLog('Stopped.');
+				function runSeedBatch(offset, runId) {
+					if (seedStopped || runId !== seedRunId) {
+						if (runId === seedRunId) {
+							$('#cdw-seed-btn').prop('disabled', false);
+							$('#cdws-stop-btn').prop('disabled', false).text('Stop').hide();
+							$('#cdws-spinner').hide();
+							seedLog('Stopped.');
+						}
 						return;
 					}
+					var batchSize   = 5;
+					var batchTitles = seedTitles.slice(offset, offset + batchSize);
 					$.post(ajaxUrl, {
 						action:        'culture_dir_seed_batch',
 						nonce:         nonce,
-						titles:        seedTitles,
+						titles:        batchTitles,
+						total_count:   seedTitles.length,
 						offset:        offset,
-						batch_size:    5,
+						batch_size:    batchSize,
 						entry_type:    seedEntryType,
 						extra_terms:   seedExtra,
 						skip_existing: seedSkip ? '1' : '',
 					})
 					.done(function(res) {
+						if (runId !== seedRunId) return; // stale callback — discard
 						if (!res || !res.success) {
 							seedLog('Error: ' + (res && res.data && res.data.message ? res.data.message : 'Request failed.'), true);
 							$('#cdw-seed-btn').prop('disabled', false);
@@ -3783,12 +3813,13 @@ class Culture_Directory_Tools {
 							$('#cdws-stop-btn').hide();
 							$('#cdws-spinner').hide();
 						} else {
-							runSeedBatch(d.offset);
+							runSeedBatch(d.offset, runId);
 						}
 					})
 					.fail(function() {
+						if (runId !== seedRunId) return;
 						seedLog('Network error — retrying in 3 s…');
-						setTimeout(function() { runSeedBatch(offset); }, 3000);
+						setTimeout(function() { runSeedBatch(offset, runId); }, 3000);
 					});
 				}
 
@@ -3808,6 +3839,7 @@ class Culture_Directory_Tools {
 					seedStopped   = false;
 					seedSeeded    = 0;
 					seedSkippedCt = 0;
+					seedRunId++;
 
 					$('#cdws-log').empty().show();
 					$('#cdws-progress').show();
@@ -3819,7 +3851,7 @@ class Culture_Directory_Tools {
 					$('#cdws-stop-btn').prop('disabled', false).text('Stop').show();
 					$('#cdws-spinner').show();
 
-					runSeedBatch(0);
+					runSeedBatch(0, seedRunId);
 				});
 
 				$('#cdws-stop-btn').on('click', function() {

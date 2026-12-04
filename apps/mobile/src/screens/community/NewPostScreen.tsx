@@ -36,6 +36,8 @@ interface TemplateMeta {
   id: TemplateId;
   minText: number;
   maxText: number;
+  minWords: number;
+  maxWords: number;
   placeholder: string;
   showPhoto: boolean;
   showAt: boolean;
@@ -43,59 +45,63 @@ interface TemplateMeta {
   multiPhoto: boolean;
 }
 
+function countWords(s: string): number {
+  return s.trim() === "" ? 0 : s.trim().split(/\s+/).length;
+}
+
 const TEMPLATES: TemplateMeta[] = [
   {
-    id: "post", minText: 1, maxText: 3000,
+    id: "post", minText: 1, maxText: 3000, minWords: 1, maxWords: 300,
     placeholder: "What's on your cultural mind?",
     showPhoto: true, showAt: true, showLocation: false, multiPhoto: true,
   },
   {
-    id: "hidden-gem", minText: 50, maxText: 500,
+    id: "hidden-gem", minText: 50, maxText: 500, minWords: 10, maxWords: 100,
     placeholder: "Tell people why this place is special…",
     showPhoto: true, showAt: false, showLocation: false, multiPhoto: true,
   },
   {
-    id: "food-review", minText: 50, maxText: 500,
+    id: "food-review", minText: 50, maxText: 500, minWords: 10, maxWords: 100,
     placeholder: "Review: What did you eat and what did you think?",
     showPhoto: true, showAt: false, showLocation: false, multiPhoto: true,
   },
   {
-    id: "book-review", minText: 50, maxText: 800,
+    id: "book-review", minText: 50, maxText: 800, minWords: 10, maxWords: 150,
     placeholder: "Review: What did you think of the book? Who would love it?",
     showPhoto: false, showAt: false, showLocation: false, multiPhoto: false,
   },
   {
-    id: "music-review", minText: 50, maxText: 800,
+    id: "music-review", minText: 50, maxText: 800, minWords: 10, maxWords: 150,
     placeholder: "Review: What did you think? What stood out?",
     showPhoto: false, showAt: false, showLocation: false, multiPhoto: false,
   },
   {
-    id: "film-review", minText: 50, maxText: 800,
+    id: "film-review", minText: 50, maxText: 800, minWords: 10, maxWords: 150,
     placeholder: "Review: What did you think? Any standout scenes?",
     showPhoto: false, showAt: false, showLocation: false, multiPhoto: false,
   },
   {
-    id: "project", minText: 0, maxText: 500,
+    id: "project", minText: 0, maxText: 500, minWords: 0, maxWords: 100,
     placeholder: "Tell us about the work, your process, or inspiration…",
     showPhoto: true, showAt: false, showLocation: false, multiPhoto: true,
   },
   {
-    id: "poll", minText: 10, maxText: 280,
+    id: "poll", minText: 10, maxText: 280, minWords: 2, maxWords: 50,
     placeholder: "Poll title",
     showPhoto: false, showAt: false, showLocation: false, multiPhoto: false,
   },
   {
-    id: "itinerary", minText: 0, maxText: 300,
+    id: "itinerary", minText: 0, maxText: 300, minWords: 0, maxWords: 60,
     placeholder: "Set the scene — where is this route and who is it for?",
     showPhoto: true, showAt: false, showLocation: true, multiPhoto: true,
   },
   {
-    id: "event", minText: 0, maxText: 1000,
+    id: "event", minText: 0, maxText: 1000, minWords: 0, maxWords: 200,
     placeholder: "What to expect…",
     showPhoto: true, showAt: false, showLocation: false, multiPhoto: true,
   },
   {
-    id: "quote", minText: 10, maxText: 600,
+    id: "quote", minText: 10, maxText: 600, minWords: 2, maxWords: 100,
     placeholder: "The quote…",
     showPhoto: false, showAt: false, showLocation: false, multiPhoto: false,
   },
@@ -490,6 +496,7 @@ export default function NewPostScreen() {
   const tmplDef = TEMPLATE_DEFS.find((t) => t.id === template)!;
 
   const handleTextChange = (v: string) => {
+    if (tmpl.maxWords > 0 && countWords(v) > tmpl.maxWords && v.length > text.length) return;
     setText(v);
     if (tagLocked) return;
     if (v.length < 20) { setSectionTag(null); return; }
@@ -642,17 +649,17 @@ const uploadImages = async (): Promise<string[]> => {
       if (!eventDate) { Alert.alert("Date required", "Select a start date and time."); return; }
     } else if (template === "hidden-gem") {
       if (!linkedEntry) { Alert.alert("Place required", "Please link a directory entry."); return; }
-      if (text.trim().length < tmpl.minText) {
-        Alert.alert("Too short", `Need at least ${tmpl.minText} characters.`); return;
+      if (countWords(text) < tmpl.minWords) {
+        Alert.alert("Too short", `Need at least ${tmpl.minWords} words.`); return;
       }
     } else if (template === "food-review") {
       if (!foodEntry) { Alert.alert("Dish required", "Search and select or add a dish."); return; }
       if (foodRatings.taste === 0) { Alert.alert("Rating required", "Please add a taste rating."); return; }
-      if (text.trim().length < tmpl.minText) {
-        Alert.alert("Too short", `Need at least ${tmpl.minText} characters.`); return;
+      if (countWords(text) < tmpl.minWords) {
+        Alert.alert("Too short", `Need at least ${tmpl.minWords} words.`); return;
       }
-    } else if (text.length < tmpl.minText) {
-      Alert.alert("Too short", `Need at least ${tmpl.minText} characters for this template.`); return;
+    } else if (tmpl.minWords > 0 && countWords(text) < tmpl.minWords) {
+      Alert.alert("Too short", `Need at least ${tmpl.minWords} words for this template.`); return;
     }
 
     if (template === "poll" && poll.options.filter((o) => o.trim()).length < 2) {
@@ -859,7 +866,8 @@ const uploadImages = async (): Promise<string[]> => {
     }
   };
 
-  const remaining = tmpl.maxText - text.length;
+  const wordCount = countWords(text);
+  const remaining = tmpl.maxWords - wordCount;
 
   const isSubmitDisabled = useMemo(() => {
     if (submitting) return true;
@@ -869,12 +877,12 @@ const uploadImages = async (): Promise<string[]> => {
     if (template === "music-review") return !musicEntry || ((musicShelfStatus === "Listened" || !musicShelfStatus) && musicOverallRating === 0);
     if (template === "film-review") return !filmEntry || ((filmShelfStatus === "Watched" || !filmShelfStatus) && filmOverallRating === 0);
     if (template === "itinerary") return !itineraryTitle.trim() || stops.filter((s) => s.name.trim()).length < 2;
-    if (template === "hidden-gem") return !linkedEntry || text.trim().length < tmpl.minText;
-    return text.length < tmpl.minText;
+    if (template === "hidden-gem") return !linkedEntry || countWords(text) < tmpl.minWords;
+    return tmpl.minWords > 0 ? countWords(text) < tmpl.minWords : false;
   }, [submitting, template, text, eventTitle, eventDate, showcaseTitle, images.length,
     bookEntry, bookStatus, bookOverallRating, musicEntry, musicShelfStatus, musicOverallRating,
     filmEntry, filmShelfStatus, filmOverallRating,
-    itineraryTitle, stops, linkedEntry, tmpl.minText]);
+    itineraryTitle, stops, linkedEntry, tmpl.minWords]);
 
   /** Gates the wizard's "Next" button — lighter, per-step version of the
    * validateAndSubmit()/isSubmitDisabled checks above, so a step can't be
@@ -884,11 +892,11 @@ const uploadImages = async (): Promise<string[]> => {
     switch (template) {
       case "hidden-gem":
         if (step === 0) return !!linkedEntry;
-        if (step === 1) return text.trim().length >= tmpl.minText;
+        if (step === 1) return countWords(text) >= tmpl.minWords;
         return true;
       case "food-review":
         if (step === 0) return !!foodEntry;
-        if (step === 1) return foodRatings.taste > 0 && text.trim().length >= tmpl.minText;
+        if (step === 1) return foodRatings.taste > 0 && countWords(text) >= tmpl.minWords;
         return true;
       case "book-review":
         if (step === 0) return !!bookEntry && !!bookStatus;
@@ -915,7 +923,7 @@ const uploadImages = async (): Promise<string[]> => {
       default:
         return true;
     }
-  }, [template, step, linkedEntry, text, tmpl.minText, foodEntry, foodRatings.taste,
+  }, [template, step, linkedEntry, text, tmpl.minWords, foodEntry, foodRatings.taste,
     bookEntry, bookStatus, bookOverallRating, musicEntry, musicShelfStatus, musicOverallRating,
     filmEntry, filmShelfStatus, filmOverallRating, showcaseTitle, itineraryTitle, stops, eventTitle, eventDate]);
 
@@ -1078,7 +1086,6 @@ const uploadImages = async (): Promise<string[]> => {
         multiline
         placeholder={tmpl.placeholder}
         placeholderTextColor={c.ghost}
-        maxLength={tmpl.maxText + 50}
         textAlignVertical="top"
         autoFocus
       />
@@ -1166,7 +1173,6 @@ const uploadImages = async (): Promise<string[]> => {
               multiline
               placeholder="Review: Tell people why this place is special…"
               placeholderTextColor={c.ghost}
-              maxLength={tmpl.maxText + 50}
               textAlignVertical="top"
             />
           </View>
@@ -1222,7 +1228,6 @@ const uploadImages = async (): Promise<string[]> => {
               multiline
               placeholder="Review: What did you eat and what did you think?"
               placeholderTextColor={c.ghost}
-              maxLength={tmpl.maxText + 50}
               textAlignVertical="top"
             />
           </View>
@@ -1281,7 +1286,6 @@ const uploadImages = async (): Promise<string[]> => {
               multiline
               placeholder="Tell us about the work, your process, or inspiration…"
               placeholderTextColor={c.ghost}
-              maxLength={tmpl.maxText + 50}
               textAlignVertical="top"
             />
           </View>
@@ -1442,7 +1446,6 @@ const uploadImages = async (): Promise<string[]> => {
               multiline
               placeholder="Review: What did you think? Who would love it?"
               placeholderTextColor={c.ghost}
-              maxLength={tmpl.maxText + 50}
               textAlignVertical="top"
             />
           </View>
@@ -1542,7 +1545,6 @@ const uploadImages = async (): Promise<string[]> => {
             multiline
             placeholder="Review: What did you think? What stood out?"
             placeholderTextColor={c.ghost}
-            maxLength={tmpl.maxText + 50}
             textAlignVertical="top"
           />
         </View>
@@ -1640,7 +1642,6 @@ const uploadImages = async (): Promise<string[]> => {
             multiline
             placeholder="Review: What did you think? Any standout scenes?"
             placeholderTextColor={c.ghost}
-            maxLength={tmpl.maxText + 50}
             textAlignVertical="top"
           />
         </View>
@@ -1681,7 +1682,6 @@ const uploadImages = async (): Promise<string[]> => {
           multiline
           placeholder="Poll title"
           placeholderTextColor={c.ghost}
-          maxLength={tmpl.maxText + 50}
           textAlignVertical="top"
         />
       </View>
@@ -2009,7 +2009,6 @@ const uploadImages = async (): Promise<string[]> => {
           multiline
           placeholder="The quote…"
           placeholderTextColor={c.ghost}
-          maxLength={tmpl.maxText + 50}
           textAlignVertical="top"
         />
       </View>
@@ -2119,7 +2118,7 @@ const uploadImages = async (): Promise<string[]> => {
           </TouchableOpacity>
           <View style={styles.topBarRight}>
             <CharRing
-              progress={tmpl.maxText > 0 ? text.length / tmpl.maxText : 0}
+              progress={tmpl.maxWords > 0 ? wordCount / tmpl.maxWords : 0}
               color={remaining < 0 ? c.error : c.ochre}
               track={c.rule}
             />
@@ -2208,7 +2207,7 @@ const uploadImages = async (): Promise<string[]> => {
             {toolbarIcons}
           </View>
           <Text style={[styles.toolbarCount, remaining < 0 && styles.toolbarCountError]}>
-            {text.length} / {tmpl.maxText}
+            {wordCount} / {tmpl.maxWords} words
           </Text>
         </View>
 
