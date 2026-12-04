@@ -132,6 +132,9 @@ export default function DirectoryEntryContent({
                   ))}
                 </div>
               )}
+              {typeSlug === "place" && infobox["address"] && (
+                <p className="de-m-hero-address">{infobox["address"]}</p>
+              )}
             </div>
           </div>
         </div>
@@ -429,6 +432,9 @@ export default function DirectoryEntryContent({
                   <div className="dd-hero-pills">
                     {tagPills.map((p, i) => <span key={i} className="dd-hero-pill">{p}</span>)}
                   </div>
+                )}
+                {typeSlug === "place" && infobox["address"] && (
+                  <p className="dd-hero-address">{infobox["address"]}</p>
                 )}
                 {entry.databaseId && (
                   <div className="dd-hero-actions">
