@@ -3755,6 +3755,7 @@ class Culture_Directory_Tools {
 				var seedSkip      = true;
 				var seedSeeded    = 0;
 				var seedSkippedCt = 0;
+				var seedRunId     = 0; // incremented on every new run; stale callbacks check this
 
 				function seedLog(msg, isErr) {
 					var $log = $('#cdws-log');
@@ -3764,12 +3765,14 @@ class Culture_Directory_Tools {
 					$log[0].scrollTop = $log[0].scrollHeight;
 				}
 
-				function runSeedBatch(offset) {
-					if (seedStopped) {
-						$('#cdw-seed-btn').prop('disabled', false);
-						$('#cdws-stop-btn').prop('disabled', false).text('Stop').hide();
-						$('#cdws-spinner').hide();
-						seedLog('Stopped.');
+				function runSeedBatch(offset, runId) {
+					if (seedStopped || runId !== seedRunId) {
+						if (runId === seedRunId) {
+							$('#cdw-seed-btn').prop('disabled', false);
+							$('#cdws-stop-btn').prop('disabled', false).text('Stop').hide();
+							$('#cdws-spinner').hide();
+							seedLog('Stopped.');
+						}
 						return;
 					}
 					var batchSize   = 5;
@@ -3786,6 +3789,7 @@ class Culture_Directory_Tools {
 						skip_existing: seedSkip ? '1' : '',
 					})
 					.done(function(res) {
+						if (runId !== seedRunId) return; // stale callback — discard
 						if (!res || !res.success) {
 							seedLog('Error: ' + (res && res.data && res.data.message ? res.data.message : 'Request failed.'), true);
 							$('#cdw-seed-btn').prop('disabled', false);
@@ -3809,12 +3813,13 @@ class Culture_Directory_Tools {
 							$('#cdws-stop-btn').hide();
 							$('#cdws-spinner').hide();
 						} else {
-							runSeedBatch(d.offset);
+							runSeedBatch(d.offset, runId);
 						}
 					})
 					.fail(function() {
+						if (runId !== seedRunId) return;
 						seedLog('Network error — retrying in 3 s…');
-						setTimeout(function() { runSeedBatch(offset); }, 3000);
+						setTimeout(function() { runSeedBatch(offset, runId); }, 3000);
 					});
 				}
 
@@ -3834,6 +3839,7 @@ class Culture_Directory_Tools {
 					seedStopped   = false;
 					seedSeeded    = 0;
 					seedSkippedCt = 0;
+					seedRunId++;
 
 					$('#cdws-log').empty().show();
 					$('#cdws-progress').show();
@@ -3845,7 +3851,7 @@ class Culture_Directory_Tools {
 					$('#cdws-stop-btn').prop('disabled', false).text('Stop').show();
 					$('#cdws-spinner').show();
 
-					runSeedBatch(0);
+					runSeedBatch(0, seedRunId);
 				});
 
 				$('#cdws-stop-btn').on('click', function() {
