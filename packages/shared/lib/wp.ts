@@ -355,8 +355,9 @@ function mapRestDirectoryToFrontendShape(item: any) {
       }
       return null;
     })(),
+    externalCoverUrl: pick(acf.external_cover_url, acf.externalCoverUrl) ?? null,
     selectedWorks: [],
-    infobox: null,
+    infobox: (acf.infobox && typeof acf.infobox === "object") ? acf.infobox : null,
   };
 }
 
@@ -396,6 +397,31 @@ export async function getDirectoryEntriesWithFallback(first = 200, options: any 
   } catch {
     return [];
   }
+}
+
+export async function getDirectoryEntryWithFallback(slug: string, options: any = {}) {
+  // Try WPGraphQL first (cached via Vercel KV)
+  try {
+    const data = await getWPData(GET_DIRECTORY_ENTRY_BY_SLUG, { slug }, options);
+    if (data?.cultureDirectory) return data.cultureDirectory;
+  } catch {}
+
+  // REST fallback — bypasses KV cache, hits WP directly with a short TTL
+  try {
+    const fields = "id,slug,title,date,excerpt,acf,meta,_links,_embedded";
+    const url = `${WP_BASE_URL}/wp-json/wp/v2/culture_directory?slug=${encodeURIComponent(slug)}&status=publish&_embed=1&_fields=${fields}`;
+    const res = await fetch(url, {
+      method: "GET",
+      headers: { "Content-Type": "application/json" },
+      next: { revalidate: 60 },
+    });
+    if (!res.ok) return null;
+    const json = await res.json();
+    if (!Array.isArray(json) || json.length === 0) return null;
+    return mapRestDirectoryToFrontendShape(json[0]);
+  } catch {}
+
+  return null;
 }
 
 function isEventExpired(event: any): boolean {

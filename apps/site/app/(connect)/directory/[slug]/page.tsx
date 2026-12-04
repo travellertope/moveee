@@ -1,4 +1,4 @@
-import { getWPData, GET_DIRECTORY_ENTRY_BY_SLUG, getDirectoryEntriesWithFallback, getDirectoryPosts, getDirectoryEvents, getPersonWorks, type DirectoryEvent, type PersonWork } from "@/lib/wp";
+import { getDirectoryEntryWithFallback, getDirectoryEntriesWithFallback, getDirectoryPosts, getDirectoryEvents, getPersonWorks, type DirectoryEvent, type PersonWork } from "@/lib/wp";
 import { notFound } from "next/navigation";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
@@ -26,9 +26,7 @@ const TYPE_LABELS: Record<string, string> = {
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  let data: any;
-  try { data = await getWPData(GET_DIRECTORY_ENTRY_BY_SLUG, { slug }); } catch {}
-  const entry = data?.cultureDirectory;
+  const entry = await getDirectoryEntryWithFallback(slug);
   if (!entry) return { title: { absolute: "Culture Directory | Moveee" } };
   const imageUrl = entry.featuredImage?.node?.sourceUrl || "/og-fallback.png";
   const desc = entry.excerpt?.replace(/<[^>]*>/g, "").slice(0, 160);
@@ -43,9 +41,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 export default async function DirectoryEntryPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
 
-  let data: any;
-  try { data = await getWPData(GET_DIRECTORY_ENTRY_BY_SLUG, { slug }); } catch {}
-  const entry = data?.cultureDirectory;
+  const entry = await getDirectoryEntryWithFallback(slug);
   if (!entry) notFound();
 
   const session = await getServerSession(authOptions);
