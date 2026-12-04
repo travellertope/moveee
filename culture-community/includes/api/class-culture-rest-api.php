@@ -8127,9 +8127,7 @@ class Culture_REST_API {
                 if ( $dir_id > 0 && isset( $dir_post_map[ $dir_id ] ) ) {
                     // Linked to a directory entry — use directory data.
                     $dp         = $dir_post_map[ $dir_id ];
-                    $thumbnail  = get_post_meta( $dir_id, '_external_cover_url', true )
-                        ?: get_post_meta( $dir_id, '_culture_dir_image_url', true )
-                        ?: ( get_the_post_thumbnail_url( $dir_id, 'medium' ) ?: null );
+                    $thumbnail  = Culture_Directory::get_cover_with_review_fallback( $dir_id, 'medium' );
                     $type_slug  = $dir_type_map[ $dir_id ] ?? '';
                     $avg_rating = (float) ( get_post_meta( $dir_id, '_average_rating', true ) ?: 0 );
                     $rev_count  = (int)   ( get_post_meta( $dir_id, '_community_review_count', true ) ?: 0 );
