@@ -1107,17 +1107,20 @@
   font-size: 0.67rem;
 }
 
-/* Multi-image gallery grid */
+/* Multi-image gallery grid — horizontal scroll so thumbnails never shrink */
 .cm-gallery-grid {
   display: flex;
   gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  scrollbar-width: none;
 }
+.cm-gallery-grid::-webkit-scrollbar { display: none; }
 .cm-gallery-thumb {
   position: relative;
-  flex: 1 1 0;
-  aspect-ratio: 1;
-  min-width: 0;
-  max-width: 120px;
+  flex: 0 0 80px;
+  width: 80px;
+  height: 80px;
   border-radius: var(--radius-lg);
   overflow: hidden;
 }
@@ -1143,10 +1146,9 @@
 }
 .cm-gallery-remove:hover { background: rgba(0,0,0,0.9); }
 .cm-gallery-add {
-  flex: 1 1 0;
-  aspect-ratio: 1;
-  min-width: 0;
-  max-width: 120px;
+  flex: 0 0 80px;
+  width: 80px;
+  height: 80px;
   border-radius: var(--radius-lg);
   border: 2px dashed var(--rule, rgba(20,17,13,0.15));
   background: var(--paper-deep, #ece6d8);
@@ -1194,14 +1196,24 @@
 .cm-gallery-error-overlay {
   position: absolute;
   inset: 0;
-  background: rgba(180, 0, 0, 0.5);
+  background: rgba(140, 0, 0, 0.72);
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
+  gap: 3px;
   border-radius: inherit;
   color: #fff;
-  font-size: 1.1rem;
+  font-size: 1.2rem;
   cursor: default;
+}
+.cm-gallery-error-overlay::after {
+  content: "Failed";
+  font-family: var(--font-inter, 'Inter', sans-serif);
+  font-size: 0.55rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
 }
 
 /* 2-column grid for small paired fields */
