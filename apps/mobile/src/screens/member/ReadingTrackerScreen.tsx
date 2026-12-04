@@ -670,7 +670,8 @@ function createStyles(c: ColorPalette) {
       padding: 16, gap: 14, paddingBottom: 40,
     },
     card: {
-      width: "47%", backgroundColor: c.paper, borderRadius: radius.xl,
+      width: "47%", backgroundColor: c.paper,
+      borderTopLeftRadius: radius.xl, borderTopRightRadius: radius.xl,
       padding: 12, ...shadows.card,
     },
     cover: { width: "100%", aspectRatio: 2 / 3, borderTopLeftRadius: radius.md, borderTopRightRadius: radius.md, marginBottom: 8 },
