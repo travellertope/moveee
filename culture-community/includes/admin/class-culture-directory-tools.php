@@ -2109,9 +2109,12 @@ class Culture_Directory_Tools {
 			wp_send_json_error( array( 'message' => 'No titles provided.' ) );
 		}
 
-		$entry_type = sanitize_text_field( $_POST['entry_type'] ?? 'film' );
-		$offset     = max( 0, (int) ( $_POST['offset']     ?? 0 ) );
-		$batch_size = max( 1, min( 10, (int) ( $_POST['batch_size'] ?? 5 ) ) );
+		$entry_type  = sanitize_text_field( $_POST['entry_type'] ?? 'film' );
+		$offset      = max( 0, (int) ( $_POST['offset']      ?? 0 ) );
+		$batch_size  = max( 1, min( 10, (int) ( $_POST['batch_size'] ?? 5 ) ) );
+		// total_count is set by the JS slim-request path (sends only the current slice
+		// of titles to avoid PHP's max_input_vars truncation on large lists).
+		$total_count = max( 0, (int) ( $_POST['total_count'] ?? 0 ) );
 
 		$extra_terms = array();
 		$raw_et      = $_POST['extra_terms'] ?? array();
@@ -2128,6 +2131,25 @@ class Culture_Directory_Tools {
 
 		@set_time_limit( 180 );
 
+		if ( $total_count > 0 ) {
+			// Slim-request mode: $titles is already the current batch slice.
+			// Process all of them (offset within the slice is 0), but report
+			// progress against the full $total_count so the UI stays accurate.
+			$result = self::run_seed_batch( array(
+				'titles'        => $titles,
+				'offset'        => 0,
+				'batch_size'    => count( $titles ),
+				'entry_type'    => $entry_type,
+				'extra_terms'   => $extra_terms,
+				'skip_existing' => $skip_existing,
+			) );
+			if ( ! is_wp_error( $result ) ) {
+				$new_offset        = $offset + count( $result['results'] ?? array() );
+				$result['offset']  = $new_offset;
+				$result['total']   = $total_count;
+				$result['done']    = $new_offset >= $total_count;
+			}
+		} else {
 		$result = self::run_seed_batch( array(
 			'titles'        => $titles,
 			'offset'        => $offset,
@@ -2136,6 +2158,7 @@ class Culture_Directory_Tools {
 			'extra_terms'   => $extra_terms,
 			'skip_existing' => $skip_existing,
 		) );
+		}
 
 		if ( is_wp_error( $result ) ) {
 			wp_send_json_error( array( 'message' => $result->get_error_message() ) );
@@ -3749,12 +3772,15 @@ class Culture_Directory_Tools {
 						seedLog('Stopped.');
 						return;
 					}
+					var batchSize   = 5;
+					var batchTitles = seedTitles.slice(offset, offset + batchSize);
 					$.post(ajaxUrl, {
 						action:        'culture_dir_seed_batch',
 						nonce:         nonce,
-						titles:        seedTitles,
+						titles:        batchTitles,
+						total_count:   seedTitles.length,
 						offset:        offset,
-						batch_size:    5,
+						batch_size:    batchSize,
 						entry_type:    seedEntryType,
 						extra_terms:   seedExtra,
 						skip_existing: seedSkip ? '1' : '',
