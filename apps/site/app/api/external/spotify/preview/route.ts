@@ -2,18 +2,45 @@ import { NextRequest, NextResponse } from "next/server";
 
 export const runtime = "nodejs";
 
-// Lazily resolves a 30s preview clip for an album via iTunes Lookup API.
+// Lazily resolves a 30s preview clip for a music result.
 // Called only when the user actually selects a search result.
-// albumId is in the form "itunes:<collectionId>" (set by the search route).
-// iTunes preview_url availability varies by track/region — can return null.
+//
+// Supported albumId prefixes:
+//   "itunes:<collectionId>"    — look up the album's first track on iTunes
+//   "itunes:track:<trackId>"  — look up the track directly on iTunes
+//   "deezer:album:<albumId>"  — fetch the album's first track on Deezer
+//   "deezer:track:<trackId>"  — fetch the track directly on Deezer
 export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url);
   const albumId = searchParams.get("albumId")?.trim() ?? "";
   if (!albumId) return NextResponse.json({ previewUrl: null });
 
-  // Strip the "itunes:" prefix; handle both collection IDs and track IDs.
-  // "itunes:track:<trackId>" — individual track result from song search
-  // "itunes:<collectionId>"  — album/EP/single-as-collection
+  // --- Deezer track ---
+  if (albumId.startsWith("deezer:track:")) {
+    const trackId = albumId.slice("deezer:track:".length);
+    if (!trackId) return NextResponse.json({ previewUrl: null });
+    const res = await fetch(`https://api.deezer.com/track/${encodeURIComponent(trackId)}`, {
+      next: { revalidate: 3600 },
+    }).catch(() => null);
+    if (!res || !res.ok) return NextResponse.json({ previewUrl: null });
+    const data = await res.json().catch(() => null);
+    return NextResponse.json({ previewUrl: data?.preview ?? null });
+  }
+
+  // --- Deezer album: return first track's preview ---
+  if (albumId.startsWith("deezer:album:")) {
+    const deezerAlbumId = albumId.slice("deezer:album:".length);
+    if (!deezerAlbumId) return NextResponse.json({ previewUrl: null });
+    const res = await fetch(`https://api.deezer.com/album/${encodeURIComponent(deezerAlbumId)}/tracks?limit=1`, {
+      next: { revalidate: 3600 },
+    }).catch(() => null);
+    if (!res || !res.ok) return NextResponse.json({ previewUrl: null });
+    const data = await res.json().catch(() => null);
+    const track = Array.isArray(data?.data) ? data.data[0] : null;
+    return NextResponse.json({ previewUrl: track?.preview ?? null });
+  }
+
+  // --- iTunes ---
   const isTrack = albumId.startsWith("itunes:track:");
   const rawId = isTrack
     ? albumId.slice("itunes:track:".length)
@@ -25,12 +52,7 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ previewUrl: null });
   }
 
-  // For individual tracks the preview URL is already embedded in the search
-  // result; this lookup is a fallback for cases where it wasn't set.
-  const params = isTrack
-    ? new URLSearchParams({ id: rawId, entity: "song", limit: "1" })
-    : new URLSearchParams({ id: rawId, entity: "song", limit: "1" });
-
+  const params = new URLSearchParams({ id: rawId, entity: "song", limit: "1" });
   const res = await fetch(`https://itunes.apple.com/lookup?${params}`, {
     next: { revalidate: 3600 },
   }).catch((e) => {
@@ -42,12 +64,8 @@ export async function GET(req: NextRequest) {
 
   const data = await res.json().catch(() => null);
   const results: any[] = Array.isArray(data?.results) ? data.results : [];
-  // For a track lookup, results[0] is the track itself; for a collection
-  // lookup, the first track is the second result (wrapperType: "track").
   const track = isTrack
     ? results[0]
     : results.find((r) => r.wrapperType === "track");
-  const previewUrl = track?.previewUrl ?? null;
-
-  return NextResponse.json({ previewUrl });
+  return NextResponse.json({ previewUrl: track?.previewUrl ?? null });
 }

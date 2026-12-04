@@ -350,19 +350,25 @@ interface ToastProps extends ToastConfig {
 }
 
 export function Toast({ message, type = "info", duration = 3000, visible, onHide }: ToastProps) {
-  const opacity = useRef(new Animated.Value(0)).current;
-  const progress = useRef(new Animated.Value(1)).current;
+  const opacity   = useRef(new Animated.Value(0)).current;
+  const translateY = useRef(new Animated.Value(16)).current;
+  const progress  = useRef(new Animated.Value(1)).current;
   const meta = TOAST_META[type];
 
   useEffect(() => {
     if (!visible) return;
     progress.setValue(1);
+    translateY.setValue(16);
     Animated.parallel([
-      Animated.timing(opacity,   { toValue: 1, duration: 200, useNativeDriver: true }),
-      Animated.timing(progress,  { toValue: 0, duration, useNativeDriver: false }),
+      Animated.timing(opacity,    { toValue: 1, duration: 220, useNativeDriver: true }),
+      Animated.timing(translateY, { toValue: 0, duration: 220, useNativeDriver: true }),
+      Animated.timing(progress,   { toValue: 0, duration, useNativeDriver: false }),
     ]).start();
     const t = setTimeout(() => {
-      Animated.timing(opacity, { toValue: 0, duration: 200, useNativeDriver: true }).start(onHide);
+      Animated.parallel([
+        Animated.timing(opacity,    { toValue: 0, duration: 200, useNativeDriver: true }),
+        Animated.timing(translateY, { toValue: 16, duration: 200, useNativeDriver: true }),
+      ]).start(onHide);
     }, duration);
     return () => clearTimeout(t);
   }, [visible, message]);
@@ -372,8 +378,8 @@ export function Toast({ message, type = "info", duration = 3000, visible, onHide
   const barWidth = progress.interpolate({ inputRange: [0, 1], outputRange: ["0%", "100%"] });
 
   return (
-    <Animated.View style={[styles.toast, { opacity, borderLeftColor: meta.border }]}>
-      <Ionicons name={meta.icon} size={20} color={meta.iconColor} style={{ marginRight: 12 }} />
+    <Animated.View style={[styles.toast, { opacity, borderLeftColor: meta.border, transform: [{ translateY }] }]}>
+      <Ionicons name={meta.icon} size={18} color={meta.iconColor} style={{ marginRight: 10 }} />
       <Text style={styles.toastText} numberOfLines={2}>{message}</Text>
       <Animated.View style={[styles.toastBar, { width: barWidth, backgroundColor: meta.progressColor }]} />
     </Animated.View>
@@ -572,19 +578,19 @@ const styles = StyleSheet.create({
     marginHorizontal: 16, marginVertical: 4,
   },
 
-  // Toast
+  // Toast — bottom-right floating chip
   toast: {
-    position: "absolute", top: 56, alignSelf: "center",
-    width: W - 32, backgroundColor: colors.paper,
-    borderRadius: 8, padding: 16,
+    position: "absolute", bottom: 96, right: 16,
+    maxWidth: 280, backgroundColor: colors.paper,
+    borderRadius: 10, paddingVertical: 12, paddingHorizontal: 14,
     flexDirection: "row", alignItems: "center",
-    borderLeftWidth: 4,
+    borderLeftWidth: 3,
     shadowColor: "#14110D", shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.15, shadowRadius: 16, elevation: 10,
+    shadowOpacity: 0.18, shadowRadius: 16, elevation: 12,
     overflow: "hidden",
     zIndex: 9999,
   },
-  toastText: { flex: 1, fontFamily: fonts.sansBold, fontSize: 14, color: colors.ink, lineHeight: 18 },
+  toastText: { flex: 1, fontFamily: fonts.sansBold, fontSize: 13, color: colors.ink, lineHeight: 18 },
   toastBar: {
     position: "absolute", bottom: 0, left: 0, height: 3,
     borderTopRightRadius: 2, borderBottomRightRadius: 2,

@@ -42,6 +42,7 @@ import type { TemplateId } from "../../components/community/TemplatePickerSheet"
 import { fonts, fontSize, space, radius, shadows, type ColorPalette } from "../../theme";
 import { useColors } from "../../hooks/useColors";
 import { FeedSkeleton } from "../../components/ui/Skeleton";
+import { useToast } from "../../components/ui/Overlays";
 import type { FeedItem } from "../../types";
 
 const SPOTLIGHT_MARKER_ID = "__event-spotlight__";
@@ -155,6 +156,7 @@ export default function ConnectFeedScreen() {
   const [sheetItem, setSheetItem] = useState<FeedItem | null>(null);
   const [pickerVisible, setPickerVisible] = useState(false);
   const flatListRef = useRef<FlatList>(null);
+  const { show: showToast, ToastNode } = useToast();
 
   useEffect(() => {
     const unsubscribe = nav.getParent()?.addListener("tabPress" as any, () => {
@@ -177,8 +179,9 @@ export default function ConnectFeedScreen() {
       lastJustPosted.current = justPosted;
       refresh();
       flatListRef.current?.scrollToOffset({ offset: 0, animated: true });
+      showToast({ message: "Your post is live!", type: "success", duration: 3500 });
     }
-  }, [route?.params?.justPosted, refresh]);
+  }, [route?.params?.justPosted, refresh, showToast]);
 
   const interestTagSet = useMemo(
     () => new Set((user?.interests ?? []).map((s) => s.toLowerCase())),
@@ -669,6 +672,8 @@ export default function ConnectFeedScreen() {
         onClose={() => setPickerVisible(false)}
         onSelect={(id: TemplateId) => nav.navigate("NewPost", { template: id })}
       />
+
+      {ToastNode}
     </SafeAreaView>
   );
 }
