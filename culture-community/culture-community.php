@@ -13,7 +13,7 @@ if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
 
-define( 'CULTURE_VERSION', '3.8.3' );
+define( 'CULTURE_VERSION', '3.8.4' );
 define( 'CULTURE_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'CULTURE_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
 define( 'CULTURE_PLUGIN_FILE', __FILE__ );
@@ -134,6 +134,30 @@ register_activation_hook( __FILE__, 'culture_community_activate' );
 function culture_community_maybe_upgrade() {
     if ( get_option( 'culture_db_version' ) !== CULTURE_VERSION ) {
         Culture_Activator::create_tables();
+
+        // 3.8.4 — back-fill dir_infobox_address from _entry_about for place
+        // entries that were imported via Google Maps before the address was
+        // routed into the infobox. Only fills where the infobox key is absent.
+        global $wpdb;
+        $rows = $wpdb->get_results(
+            "SELECT p.ID, pm.meta_value AS about
+             FROM {$wpdb->posts} p
+             INNER JOIN {$wpdb->postmeta} pm
+                     ON pm.post_id = p.ID
+                    AND pm.meta_key = '_entry_about'
+                    AND pm.meta_value != ''
+             LEFT  JOIN {$wpdb->postmeta} pm2
+                     ON pm2.post_id = p.ID
+                    AND pm2.meta_key = 'dir_infobox_address'
+             WHERE p.post_type = 'culture_directory'
+               AND p.post_status IN ('publish','draft')
+               AND pm2.meta_value IS NULL",
+            ARRAY_A
+        );
+        foreach ( (array) $rows as $row ) {
+            update_post_meta( (int) $row['ID'], 'dir_infobox_address', $row['about'] );
+        }
+
         update_option( 'culture_db_version', CULTURE_VERSION );
     }
 }
