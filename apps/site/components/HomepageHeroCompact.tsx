@@ -32,7 +32,8 @@ export default function HomepageHeroCompact({ mosaicItems }: { mosaicItems: Mosa
               for the culture you live.
             </h1>
             <p className="hpv3-hero-sub">
-              Moveee is a community and discovery platform built for people who live for culture.
+              The Moveee is your social culture discovery and diary. Earn redeemable rewards for
+              engaging in the film, music, experiences, and books you enjoy.
             </p>
             <div className="hpv3-hero-ctas">
               <Link href="/feed" className="hpv3-btn-primary">
