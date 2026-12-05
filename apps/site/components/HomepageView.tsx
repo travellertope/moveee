@@ -1,10 +1,12 @@
 import React from "react";
+import { decodeHtml } from "@/lib/decode-html";
 import { type EditionSlug } from "@/lib/editions";
 import { fetchHomepageData } from "@/lib/fetchHomepageData";
 import { getMagazineSections, getNewslettersWithFallback } from "@/lib/wp";
 import { fetchTrendingDirectory, type TrendingCategory } from "@/lib/fetchTrendingDirectory";
 import { fetchRecentlyReviewed } from "@/lib/fetchRecentlyReviewed";
 import type { RecentlyReviewedByType } from "@/lib/fetchRecentlyReviewed";
+import HomepageHeader from "@/components/HomepageHeader";
 import HomepageHeroCompact, { type MosaicEntry } from "@/components/HomepageHeroCompact";
 import HomepageMagazineBento from "@/components/HomepageMagazineBento";
 import HomepageDiscoveryV3 from "@/components/HomepageDiscoveryV3";
@@ -109,24 +111,28 @@ export default async function HomepageView({ edition }: { edition: EditionSlug }
     recentlyReviewed,
   } = await loadHomeSections(edition);
 
-  // Build mosaic entries for the hero: 1 per type (film, music, book, place)
-  const findFirst = (key: string) =>
-    trendingCategories.find((c) => c.key === key)?.entries[0];
+  // Build mosaic entries for the hero: 1 per type, sourced from recentlyReviewed
+  // so each tile is guaranteed to have at least one review. averageRating falls
+  // back to the most recent review's individual rating when no aggregate exists.
+  const rv = recentlyReviewed;
+  const rvRating = (e: { averageRating: number | null; recentReview?: { rating: number | null } | null }) =>
+    e.averageRating ?? e.recentReview?.rating ?? null;
 
-  const filmEntry  = findFirst("film");
-  const musicEntry = findFirst("music");
-  const bookEntry  = findFirst("book");
-  const placeEntry = recentlyReviewed.place[0] ?? null;
+  const filmEntry  = rv.film[0]  ?? trendingCategories.find((c) => c.key === "film")?.entries[0]  ?? null;
+  const musicEntry = rv.music[0] ?? trendingCategories.find((c) => c.key === "music")?.entries[0] ?? null;
+  const bookEntry  = rv.book[0]  ?? trendingCategories.find((c) => c.key === "book")?.entries[0]  ?? null;
+  const placeEntry = rv.place[0] ?? null;
 
   const mosaicItems: MosaicEntry[] = [
-    filmEntry  && { title: filmEntry.title,  typeKey: "film",  typeLabel: "Film",  creator: filmEntry.creator  ?? null, rating: filmEntry.averageRating,  slug: filmEntry.slug },
-    musicEntry && { title: musicEntry.title, typeKey: "music", typeLabel: "Music", creator: musicEntry.creator ?? null, rating: musicEntry.averageRating, slug: musicEntry.slug },
-    bookEntry  && { title: bookEntry.title,  typeKey: "book",  typeLabel: "Book",  creator: bookEntry.creator  ?? null, rating: bookEntry.averageRating,  slug: bookEntry.slug },
-    placeEntry && { title: placeEntry.title, typeKey: "place", typeLabel: "Place", creator: placeEntry.creator ?? null, rating: placeEntry.averageRating, slug: placeEntry.slug },
+    filmEntry  && { title: decodeHtml(filmEntry.title),  typeKey: "film",  typeLabel: "Film",  creator: filmEntry.creator  ? decodeHtml(filmEntry.creator)  : null, rating: rvRating(filmEntry),  slug: filmEntry.slug,  thumbnail: filmEntry.thumbnail },
+    musicEntry && { title: decodeHtml(musicEntry.title), typeKey: "music", typeLabel: "Music", creator: musicEntry.creator ? decodeHtml(musicEntry.creator) : null, rating: rvRating(musicEntry), slug: musicEntry.slug, thumbnail: musicEntry.thumbnail },
+    bookEntry  && { title: decodeHtml(bookEntry.title),  typeKey: "book",  typeLabel: "Book",  creator: bookEntry.creator  ? decodeHtml(bookEntry.creator)  : null, rating: rvRating(bookEntry),  slug: bookEntry.slug,  thumbnail: bookEntry.thumbnail },
+    placeEntry && { title: decodeHtml(placeEntry.title), typeKey: "place", typeLabel: "Place", creator: placeEntry.creator ? decodeHtml(placeEntry.creator) : null, rating: rvRating(placeEntry), slug: placeEntry.slug, thumbnail: placeEntry.thumbnail },
   ].filter((x): x is MosaicEntry => Boolean(x));
 
   return (
     <div className="hpv2">
+      <HomepageHeader />
       <HomepageHeroCompact mosaicItems={mosaicItems} />
 
       <HomepageDiscoveryV3

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { DM_Sans, Fraunces, Inter, JetBrains_Mono, Pacifico } from "next/font/google";
+import { DM_Sans, Fraunces, Instrument_Serif, Inter, JetBrains_Mono, Pacifico } from "next/font/google";
 import "./globals.css";
 import "./connect-globals.css";
 import { LanguageProvider } from "@/context/LanguageContext";
@@ -16,6 +16,14 @@ const dmSans = DM_Sans({
 const fraunces = Fraunces({
   subsets: ["latin"],
   variable: "--font-fraunces",
+  display: "swap",
+});
+
+const instrumentSerif = Instrument_Serif({
+  subsets: ["latin"],
+  weight: "400",
+  style: ["normal", "italic"],
+  variable: "--font-instrument-serif",
   display: "swap",
 });
 
@@ -153,7 +161,7 @@ export default async function RootLayout({
         />
       </head>
       <body
-        className={`${dmSans.variable} ${fraunces.variable} ${jetBrainsMono.variable} ${inter.variable} ${pacifico.variable}`}
+        className={`${dmSans.variable} ${fraunces.variable} ${instrumentSerif.variable} ${jetBrainsMono.variable} ${inter.variable} ${pacifico.variable}`}
       >
         <SessionProvider>
           <CurrencyProvider

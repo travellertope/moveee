@@ -70,6 +70,7 @@
 .mfoot-social a:hover { background: var(--paper); color: var(--ink); border-color: var(--paper); }
 
 .mfoot-columns { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 48px; padding-top: clamp(40px, 5vw, 64px); border-top: 1px solid rgba(243, 236, 224, 0.14); }
+.mfoot-columns:first-child { border-top: none; padding-top: 0; }
 .mfoot-column { display: flex; flex-direction: column; gap: 14px; min-width: 140px; }
 .mfoot-column-label {
   font-family: "JetBrains Mono", monospace;

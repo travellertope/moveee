@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { openComposer } from "@/lib/composerBus";
+import { decodeHtml } from "@/lib/decode-html";
 import type { TrendingCategory, TrendingDirectoryEntry } from "@/lib/fetchTrendingDirectory";
 import type { RecentlyReviewedByType, RecentlyReviewedEntry } from "@/lib/fetchRecentlyReviewed";
 
@@ -59,12 +61,12 @@ function buildAddedItems(cats: TrendingCategory[]): AddedItem[] {
   return cats.flatMap((cat) =>
     cat.entries.map((e: TrendingDirectoryEntry) => ({
       id: e.id,
-      title: e.title,
+      title: decodeHtml(e.title),
       slug: e.slug,
       entryType: e.type,
       categoryKey: cat.key,
       thumbnail: e.thumbnail,
-      creator: e.creator ?? null,
+      creator: e.creator ? decodeHtml(e.creator) : null,
       rating: e.averageRating,
     }))
   );
@@ -80,22 +82,22 @@ function buildTakeItems(rv: RecentlyReviewedByType): TakeItem[] {
   return map.flatMap(([key, typeKey]) =>
     (rv[key] ?? []).map((e: RecentlyReviewedEntry) => ({
       id: e.id,
-      title: e.title,
+      title: decodeHtml(e.title),
       slug: e.slug,
       href: e.href ?? null,
       typeKey,
       thumbnail: e.thumbnail,
-      creator: e.creator,
+      creator: e.creator ? decodeHtml(e.creator) : null,
       rating: e.averageRating,
       reviewerUsername: e.recentReview?.reviewerUsername ?? "",
-      excerpt: e.recentReview?.excerpt ?? "",
+      excerpt: decodeHtml(e.recentReview?.excerpt ?? ""),
     }))
   );
 }
 
-const ADDED_FILTERS = ["all", "film", "music", "book"] as const;
+const ADDED_FILTERS = ["all", "film", "music", "book", "place"] as const;
 const ADDED_FILTER_LABELS: Record<string, string> = {
-  all: "All", film: "Film", music: "Music", book: "Books",
+  all: "All", film: "Film", music: "Music", book: "Books", place: "Places",
 };
 
 const TAKES_FILTERS = ["all", "film", "music", "book", "place"] as const;
@@ -109,7 +111,17 @@ function starString(rating: number | null): string {
 }
 
 export default function HomepageDiscoveryV3({ trendingCategories, recentlyReviewed }: Props) {
-  const allAdded = buildAddedItems(trendingCategories);
+  const placeItems: AddedItem[] = recentlyReviewed.place.map((e) => ({
+    id: e.id,
+    title: decodeHtml(e.title),
+    slug: e.slug,
+    entryType: "place",
+    categoryKey: "place",
+    thumbnail: e.thumbnail,
+    creator: e.creator ? decodeHtml(e.creator) : null,
+    rating: e.averageRating,
+  }));
+  const allAdded = [...buildAddedItems(trendingCategories), ...placeItems];
   const allTakes = buildTakeItems(recentlyReviewed);
 
   const [addedFilter, setAddedFilter] = useState<string>("all");
@@ -130,20 +142,39 @@ export default function HomepageDiscoveryV3({ trendingCategories, recentlyReview
     <>
       {/* ── RECENTLY ADDED ── */}
       {allAdded.length > 0 && (
-        <section className="hpv3-section">
+        <section id="discover" className="hpv3-section">
           <div className="wrap">
             <div className="hpv3-sec-top">
-              <span className="hpv3-sec-title">Recently Added</span>
-              <div className="hpv3-pill-row">
-                {ADDED_FILTERS.map((f) => (
-                  <button
-                    key={f}
-                    className={`hpv3-pill${addedFilter === f ? " hpv3-pill--active" : ""}`}
-                    onClick={() => setAddedFilter(f)}
+              <div className="hpv3-sec-left">
+                <span className="hpv3-sec-title">Recent</span>
+                {/* Desktop: scrollable pills */}
+                <div className="hpv3-pill-row hpv3-added-pills-desktop">
+                  {ADDED_FILTERS.map((f) => (
+                    <button
+                      key={f}
+                      className={`hpv3-pill${addedFilter === f ? " hpv3-pill--active" : ""}`}
+                      onClick={() => setAddedFilter(f)}
+                    >
+                      {ADDED_FILTER_LABELS[f]}
+                    </button>
+                  ))}
+                </div>
+                {/* Mobile: styled select dropdown */}
+                <div className="hpv3-added-filter-mobile">
+                  <select
+                    value={addedFilter}
+                    onChange={(e) => setAddedFilter(e.target.value)}
+                    className={`hpv3-added-select${addedFilter !== "all" ? " hpv3-added-select--active" : ""}`}
+                    aria-label="Filter by type"
                   >
-                    {ADDED_FILTER_LABELS[f]}
-                  </button>
-                ))}
+                    {ADDED_FILTERS.map((f) => (
+                      <option key={f} value={f}>{ADDED_FILTER_LABELS[f]}</option>
+                    ))}
+                  </select>
+                  <svg className="hpv3-added-select-caret" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M6 9l6 6 6-6"/>
+                  </svg>
+                </div>
               </div>
               <Link href="/directory" className="hpv3-sec-link">Explore all →</Link>
             </div>
@@ -166,36 +197,32 @@ export default function HomepageDiscoveryV3({ trendingCategories, recentlyReview
                           <div className="hpv3-added-art-top">
                             <span className="hpv3-added-art-rating">{starString(item.rating)}</span>
                           </div>
-                          <div className="hpv3-added-art-bottom">
-                            <div className="hpv3-added-art-label">{item.title}</div>
-                          </div>
-                        </div>
-                        <div className="hpv3-added-info">
-                          <div className="hpv3-added-name">{item.title}</div>
-                          <div className="hpv3-added-sub">
-                            {TYPE_LABEL[item.entryType] ?? item.entryType}
-                            {item.creator ? ` · ${item.creator}` : ""}
-                          </div>
+                          {!item.thumbnail && (
+                            <div className="hpv3-added-art-bottom">
+                              <div className="hpv3-added-art-label">{item.title}</div>
+                            </div>
+                          )}
                         </div>
                       </Link>
-                      {/* Action row (not inside the Link) */}
-                      <div className="hpv3-added-actions">
-                        <button
-                          className="hpv3-added-btn"
-                          onClick={() => {
-                            window.dispatchEvent(new CustomEvent("open-auth-modal"));
-                          }}
-                        >
-                          + Review
-                        </button>
-                        <button
-                          className="hpv3-added-btn"
-                          onClick={() => {
-                            window.dispatchEvent(new CustomEvent("open-auth-modal"));
-                          }}
-                        >
-                          + Log
-                        </button>
+                      {/* Info row — outside the Link so the review button is tappable */}
+                      <div className="hpv3-added-info">
+                        <Link href={`/directory/${item.slug}`} className="hpv3-added-name">{item.title}</Link>
+                        <div className="hpv3-added-sub-row">
+                          <span className="hpv3-added-sub">
+                            {TYPE_LABEL[item.entryType] ?? item.entryType}
+                            {item.creator ? ` · ${item.creator}` : ""}
+                          </span>
+                          <button
+                            className="hpv3-added-review-icon"
+                            onClick={() => window.dispatchEvent(new CustomEvent("open-auth-modal"))}
+                            aria-label="Write a review"
+                            title="Write a review"
+                          >
+                            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                              <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+                            </svg>
+                          </button>
+                        </div>
                       </div>
                     </div>
                   );
@@ -208,22 +235,24 @@ export default function HomepageDiscoveryV3({ trendingCategories, recentlyReview
 
       {/* ── COMMUNITY TAKES ── */}
       {allTakes.length > 0 && (
-        <section className="hpv3-section">
+        <section id="takes" className="hpv3-section">
           <div className="wrap">
             <div className="hpv3-sec-top">
-              <span className="hpv3-sec-title">Community Takes</span>
-              <div className="hpv3-pill-row">
-                {TAKES_FILTERS.map((f) => (
-                  <button
-                    key={f}
-                    className={`hpv3-pill${takesFilter === f ? " hpv3-pill--active" : ""}`}
-                    onClick={() => setTakesFilter(f)}
-                  >
-                    {TAKES_FILTER_LABELS[f]}
-                  </button>
-                ))}
+              <div className="hpv3-sec-left">
+                <span className="hpv3-sec-title">Reviews</span>
+                <div className="hpv3-pill-row">
+                  {TAKES_FILTERS.map((f) => (
+                    <button
+                      key={f}
+                      className={`hpv3-pill${takesFilter === f ? " hpv3-pill--active" : ""}`}
+                      onClick={() => setTakesFilter(f)}
+                    >
+                      {TAKES_FILTER_LABELS[f]}
+                    </button>
+                  ))}
+                </div>
               </div>
-              <Link href="/feed" className="hpv3-sec-link">+ Post take</Link>
+              <button className="hpv3-sec-link" onClick={() => openComposer("review")}>+ Post take</button>
             </div>
 
             {showTakes && (
@@ -272,12 +301,11 @@ export default function HomepageDiscoveryV3({ trendingCategories, recentlyReview
 
                       {/* Actions */}
                       <div className="hpv3-take-actions">
-                        <button className="hpv3-take-like-btn">
-                          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
-                          </svg>
-                          Helpful
-                        </button>
+                        {take.reviewerUsername ? (
+                          <Link href={`/connect/${take.reviewerUsername}`} className="hpv3-take-profile-link">
+                            @{take.reviewerUsername}
+                          </Link>
+                        ) : null}
                         <Link href={entryHref} className="hpv3-take-read-link">
                           Read take →
                         </Link>

@@ -5,6 +5,7 @@ import { useSession, signIn } from "next-auth/react";
 import type { WpComment } from "@/lib/pulse-wordpress";
 import { isProfileComplete } from "@/lib/profileComplete";
 import { renderMessageWithUpgradeLink } from "@/lib/linkifyUpgrade";
+import { decodeHtml } from "@/lib/decode-html";
 
 function formatCommentDate(dateStr: string): string {
   return new Date(dateStr).toLocaleDateString("en-GB", {
@@ -12,10 +13,6 @@ function formatCommentDate(dateStr: string): string {
     month: "short",
     year: "numeric",
   });
-}
-
-function stripHtml(html: string): string {
-  return html.replace(/<[^>]*>/g, "").trim();
 }
 
 interface CommentThreadProps {
@@ -130,7 +127,7 @@ export default function CommentThread({ postId, initialComments }: CommentThread
                     </span>
                   </div>
                   <p style={{ color: "var(--ink-soft, #3a342b)", fontSize: "0.84rem", lineHeight: 1.6, margin: 0 }}>
-                    {stripHtml(c.content?.rendered ?? "")}
+                    {decodeHtml(c.content?.rendered ?? "")}
                   </p>
                 </div>
               </div>
