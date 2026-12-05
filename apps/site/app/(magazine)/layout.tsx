@@ -12,6 +12,7 @@ import "../homepage.css";
 import "../header.css";
 import "../footer.css";
 import "../homepage-v2.css";
+import "../homepage-v3.css";
 import "../moveee-zone.css";
 import "../features.css";
 import "../editorial.css";

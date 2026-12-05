@@ -1,0 +1,295 @@
+"use client";
+
+import { useState } from "react";
+import Link from "next/link";
+import type { TrendingCategory, TrendingDirectoryEntry } from "@/lib/fetchTrendingDirectory";
+import type { RecentlyReviewedByType, RecentlyReviewedEntry } from "@/lib/fetchRecentlyReviewed";
+
+const TYPE_GRADIENT: Record<string, string> = {
+  film:  "linear-gradient(135deg, #92400e 0%, #c2410c 50%, #0c0a09 100%)",
+  album: "linear-gradient(135deg, #6b21a8 0%, #a21caf 50%, #0c0a09 100%)",
+  book:  "linear-gradient(135deg, #065f46 0%, #0d9488 50%, #0c0a09 100%)",
+  place: "linear-gradient(135deg, #0e7490 0%, #0f766e 50%, #0c0a09 100%)",
+};
+
+const KEY_TO_TYPE: Record<string, string> = {
+  film: "film",
+  music: "album",
+  book: "book",
+  place: "place",
+};
+
+const TYPE_LABEL: Record<string, string> = {
+  film: "Film",
+  album: "Music",
+  book: "Book",
+  place: "Place",
+};
+
+interface AddedItem {
+  id: number;
+  title: string;
+  slug: string;
+  entryType: string; // "film" | "album" | "book"
+  categoryKey: string; // "film" | "music" | "book"
+  thumbnail: string | null;
+  creator: string | null;
+  rating: number | null;
+}
+
+interface TakeItem {
+  id: number;
+  title: string;
+  slug: string;
+  href: string | null;
+  typeKey: string; // "film" | "music" | "book" | "place"
+  thumbnail: string | null;
+  creator: string | null;
+  rating: number | null;
+  reviewerUsername: string;
+  excerpt: string;
+}
+
+interface Props {
+  trendingCategories: TrendingCategory[];
+  recentlyReviewed: RecentlyReviewedByType;
+}
+
+function buildAddedItems(cats: TrendingCategory[]): AddedItem[] {
+  return cats.flatMap((cat) =>
+    cat.entries.map((e: TrendingDirectoryEntry) => ({
+      id: e.id,
+      title: e.title,
+      slug: e.slug,
+      entryType: e.type,
+      categoryKey: cat.key,
+      thumbnail: e.thumbnail,
+      creator: e.creator ?? null,
+      rating: e.averageRating,
+    }))
+  );
+}
+
+function buildTakeItems(rv: RecentlyReviewedByType): TakeItem[] {
+  const map: Array<[keyof RecentlyReviewedByType, string]> = [
+    ["film", "film"],
+    ["music", "music"],
+    ["book", "book"],
+    ["place", "place"],
+  ];
+  return map.flatMap(([key, typeKey]) =>
+    (rv[key] ?? []).map((e: RecentlyReviewedEntry) => ({
+      id: e.id,
+      title: e.title,
+      slug: e.slug,
+      href: e.href ?? null,
+      typeKey,
+      thumbnail: e.thumbnail,
+      creator: e.creator,
+      rating: e.averageRating,
+      reviewerUsername: e.recentReview?.reviewerUsername ?? "",
+      excerpt: e.recentReview?.excerpt ?? "",
+    }))
+  );
+}
+
+const ADDED_FILTERS = ["all", "film", "music", "book"] as const;
+const ADDED_FILTER_LABELS: Record<string, string> = {
+  all: "All", film: "Film", music: "Music", book: "Books",
+};
+
+const TAKES_FILTERS = ["all", "film", "music", "book", "place"] as const;
+const TAKES_FILTER_LABELS: Record<string, string> = {
+  all: "All", film: "Film", music: "Music", book: "Books", place: "Places",
+};
+
+function starString(rating: number | null): string {
+  if (rating == null) return "";
+  return `★ ${rating.toFixed(1)}`;
+}
+
+export default function HomepageDiscoveryV3({ trendingCategories, recentlyReviewed }: Props) {
+  const allAdded = buildAddedItems(trendingCategories);
+  const allTakes = buildTakeItems(recentlyReviewed);
+
+  const [addedFilter, setAddedFilter] = useState<string>("all");
+  const [takesFilter, setTakesFilter] = useState<string>("all");
+
+  const filteredAdded = addedFilter === "all"
+    ? allAdded
+    : allAdded.filter((i) => i.categoryKey === addedFilter);
+
+  const filteredTakes = takesFilter === "all"
+    ? allTakes
+    : allTakes.filter((i) => i.typeKey === takesFilter);
+
+  const showAdded = filteredAdded.length > 0;
+  const showTakes = filteredTakes.length > 0;
+
+  return (
+    <>
+      {/* ── RECENTLY ADDED ── */}
+      {allAdded.length > 0 && (
+        <section className="hpv3-section">
+          <div className="wrap">
+            <div className="hpv3-sec-top">
+              <span className="hpv3-sec-title">Recently Added</span>
+              <div className="hpv3-pill-row">
+                {ADDED_FILTERS.map((f) => (
+                  <button
+                    key={f}
+                    className={`hpv3-pill${addedFilter === f ? " hpv3-pill--active" : ""}`}
+                    onClick={() => setAddedFilter(f)}
+                  >
+                    {ADDED_FILTER_LABELS[f]}
+                  </button>
+                ))}
+              </div>
+              <Link href="/directory" className="hpv3-sec-link">Explore all →</Link>
+            </div>
+
+            {showAdded && (
+              <div className="hpv3-added-grid">
+                {filteredAdded.slice(0, 8).map((item) => {
+                  const gradient = TYPE_GRADIENT[item.entryType] ?? TYPE_GRADIENT.film;
+                  return (
+                    <div key={item.id} className="hpv3-added-card">
+                      {/* Art tile */}
+                      <Link href={`/directory/${item.slug}`} style={{ display: "block", textDecoration: "none" }}>
+                        <div className="hpv3-added-art" style={{ background: gradient }}>
+                          {item.thumbnail && (
+                            <>
+                              <img src={item.thumbnail} alt={item.title} loading="lazy" />
+                              <div className="hpv3-added-art-overlay" />
+                            </>
+                          )}
+                          <div className="hpv3-added-art-top">
+                            <span className="hpv3-added-art-rating">{starString(item.rating)}</span>
+                          </div>
+                          <div className="hpv3-added-art-bottom">
+                            <div className="hpv3-added-art-label">{item.title}</div>
+                          </div>
+                        </div>
+                        <div className="hpv3-added-info">
+                          <div className="hpv3-added-name">{item.title}</div>
+                          <div className="hpv3-added-sub">
+                            {TYPE_LABEL[item.entryType] ?? item.entryType}
+                            {item.creator ? ` · ${item.creator}` : ""}
+                          </div>
+                        </div>
+                      </Link>
+                      {/* Action row (not inside the Link) */}
+                      <div className="hpv3-added-actions">
+                        <button
+                          className="hpv3-added-btn"
+                          onClick={() => {
+                            window.dispatchEvent(new CustomEvent("open-auth-modal"));
+                          }}
+                        >
+                          + Review
+                        </button>
+                        <button
+                          className="hpv3-added-btn"
+                          onClick={() => {
+                            window.dispatchEvent(new CustomEvent("open-auth-modal"));
+                          }}
+                        >
+                          + Log
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        </section>
+      )}
+
+      {/* ── COMMUNITY TAKES ── */}
+      {allTakes.length > 0 && (
+        <section className="hpv3-section">
+          <div className="wrap">
+            <div className="hpv3-sec-top">
+              <span className="hpv3-sec-title">Community Takes</span>
+              <div className="hpv3-pill-row">
+                {TAKES_FILTERS.map((f) => (
+                  <button
+                    key={f}
+                    className={`hpv3-pill${takesFilter === f ? " hpv3-pill--active" : ""}`}
+                    onClick={() => setTakesFilter(f)}
+                  >
+                    {TAKES_FILTER_LABELS[f]}
+                  </button>
+                ))}
+              </div>
+              <Link href="/feed" className="hpv3-sec-link">+ Post take</Link>
+            </div>
+
+            {showTakes && (
+              <div className="hpv3-takes-grid">
+                {filteredTakes.slice(0, 8).map((take) => {
+                  const gradient = TYPE_GRADIENT[KEY_TO_TYPE[take.typeKey] ?? take.typeKey] ?? TYPE_GRADIENT.film;
+                  const entryHref = take.href ?? `/directory/${take.slug}`;
+                  const ratingDisplay = take.rating != null
+                    ? Array(Math.round(take.rating)).fill("★").join("").slice(0, 5)
+                    : "★★★★★";
+
+                  return (
+                    <article key={take.id} className="hpv3-take-card">
+                      {/* Art header */}
+                      <div className="hpv3-take-art" style={{ background: gradient }}>
+                        {take.thumbnail && (
+                          <>
+                            <img
+                              src={take.thumbnail}
+                              alt={take.title}
+                              loading="lazy"
+                              style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" }}
+                            />
+                            <div style={{ position: "absolute", inset: 0, background: "linear-gradient(to top, rgba(0,0,0,.7) 0%, rgba(0,0,0,.2) 60%, transparent 100%)" }} />
+                          </>
+                        )}
+                        <span className="hpv3-take-art-title" style={{ position: "relative" }}>{take.title}</span>
+                        <span className="hpv3-take-art-stars" style={{ position: "relative" }}>{ratingDisplay}</span>
+                      </div>
+
+                      {/* Body */}
+                      <div className="hpv3-take-body">
+                        <div className="hpv3-take-meta-row">
+                          <span className="hpv3-take-meta">
+                            {TYPE_LABEL[KEY_TO_TYPE[take.typeKey] ?? take.typeKey] ?? take.typeKey}
+                            {take.creator ? ` · ${take.creator}` : ""}
+                          </span>
+                          {take.reviewerUsername && (
+                            <span className="hpv3-take-user">@{take.reviewerUsername}</span>
+                          )}
+                        </div>
+                        {take.excerpt && (
+                          <p className="hpv3-take-quote">"{take.excerpt}"</p>
+                        )}
+                      </div>
+
+                      {/* Actions */}
+                      <div className="hpv3-take-actions">
+                        <button className="hpv3-take-like-btn">
+                          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
+                          </svg>
+                          Helpful
+                        </button>
+                        <Link href={entryHref} className="hpv3-take-read-link">
+                          Read take →
+                        </Link>
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        </section>
+      )}
+    </>
+  );
+}
