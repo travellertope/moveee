@@ -329,7 +329,7 @@ export default function HomepageDiscoveryV3({ trendingCategories, recentlyReview
                           </Link>
                         ) : null}
                         <Link href={entryHref} className="hpv3-take-read-link">
-                          Read take →
+                          More →
                         </Link>
                       </div>
                     </article>
