@@ -664,11 +664,6 @@ export default function OriginsLandingClient({ tours: toursProp, stays: staysPro
       <section className="ori-hero">
         <div className="ori-hero-inner">
           <div>
-            <div style={{ display: "inline-flex", alignItems: "center", gap: "0.5rem", padding: "0.375rem 0.875rem", borderRadius: "9999px", background: "rgba(249,115,22,.12)", color: "var(--ori-brand-deep)", fontSize: "0.75rem", fontWeight: 700, letterSpacing: "0.04em", textTransform: "uppercase", marginBottom: "1.25rem" }}>
-              <span style={{ width: "0.5rem", height: "0.5rem", borderRadius: "50%", background: "var(--ori-brand)", display: "inline-block", animation: "ori-ping 2s infinite" }} />
-              Free articles &amp; memoirs · Pay Small-Small from ₦900/mo
-            </div>
-
             <h1 className="ori-hero-h1">
               Life is too big to live between your{" "}
               <em>bedroom</em>{" "}
@@ -677,7 +672,7 @@ export default function OriginsLandingClient({ tours: toursProp, stays: staysPro
             </h1>
 
             <p className="ori-hero-lead">
-              Break free from the monotonous <strong>&ldquo;work, eat, scroll, sleep&rdquo;</strong> cycle. Claim a <strong>Free Explorer Pass</strong> for unlimited city blueprints and community travel memoirs, or upgrade from <strong>₦900/mo</strong> to unlock <strong>Pay Small-Small</strong> on vetted partner tours and our short-stay vault.
+              Break free from the monotonous <strong>&ldquo;work, eat, scroll, sleep&rdquo;</strong> cycle. Join <strong>Tour Origins</strong>—the discovery &amp; exploration club giving young people the freedom and power to stop dreaming about travel and actually go.
             </p>
 
             <div className="ori-hero-ctas">
