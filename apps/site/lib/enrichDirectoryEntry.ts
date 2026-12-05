@@ -6,26 +6,27 @@
  * title rather than selecting from a TMDB/Books search result). Runs with a
  * short timeout so the mobile response isn't blocked long.
  *
- * Film  → TMDB (poster + overview)
+ * Film  → TMDB first (poster + overview); Wikipedia fallback for obscure/local
+ *         films not in TMDB (description + thumbnail from the article's lead image)
  * Book  → Google Books (thumbnail + description)
  * Music → skipped (iTunes/Deezer have no synopsis worth seeding)
  * Place → skipped (Google Places photo requires key re-hosting, handled by
  *         the cron-driven auto-populate job instead)
  */
 
-const WP_URL       = process.env.NEXT_PUBLIC_WP_URL ?? "https://cms.themoveee.com";
-const API_SECRET   = process.env.CULTURE_API_SECRET ?? "";
-const TMDB_API_KEY = process.env.TMDB_API_KEY ?? "";
+const WP_URL        = process.env.NEXT_PUBLIC_WP_URL ?? "https://cms.themoveee.com";
+const API_SECRET    = process.env.CULTURE_API_SECRET ?? "";
+const TMDB_API_KEY  = process.env.TMDB_API_KEY ?? "";
 const BOOKS_API_KEY = process.env.GOOGLE_BOOKS_API_KEY ?? "";
 
 interface CatalogMatch {
-  coverUrl: string;
+  coverUrl?: string;
   description?: string;
   externalId?: string;
   externalSource?: string;
 }
 
-async function findFilmCover(title: string, year?: string): Promise<CatalogMatch | null> {
+async function findFilmOnTmdb(title: string, year?: string): Promise<CatalogMatch | null> {
   if (!TMDB_API_KEY) return null;
   try {
     const params = new URLSearchParams({ api_key: TMDB_API_KEY, query: title, include_adult: "false" });
@@ -34,14 +35,59 @@ async function findFilmCover(title: string, year?: string): Promise<CatalogMatch
     if (!res?.ok) return null;
     const data = await res.json().catch(() => null);
     const match = (Array.isArray(data?.results) ? data.results : [])[0];
-    if (!match?.poster_path) return null;
+    if (!match) return null;
     return {
-      coverUrl: `https://image.tmdb.org/t/p/w500${match.poster_path}`,
+      coverUrl: match.poster_path ? `https://image.tmdb.org/t/p/w500${match.poster_path}` : undefined,
       description: typeof match.overview === "string" && match.overview.trim() ? match.overview : undefined,
       externalId: String(match.id),
       externalSource: "tmdb",
     };
   } catch { return null; }
+}
+
+// Wikipedia REST summary API — no key required, works for virtually any film
+// with a Wikipedia article, including local/indie/international cinema that
+// TMDB might not carry or might have without a poster.
+async function findFilmOnWikipedia(title: string, year?: string): Promise<CatalogMatch | null> {
+  try {
+    // Try the most specific form first: "Title (year film)" or "Title (film)"
+    const candidates = year
+      ? [`${title} (${year} film)`, `${title} (film)`, title]
+      : [`${title} (film)`, title];
+
+    for (const slug of candidates) {
+      const encoded = encodeURIComponent(slug.replace(/ /g, "_"));
+      const res = await fetch(
+        `https://en.wikipedia.org/api/rest_v1/page/summary/${encoded}`,
+        { headers: { "User-Agent": "Moveee/1.0" } }
+      ).catch(() => null);
+      if (!res?.ok) continue;
+      const data = await res.json().catch(() => null);
+      if (!data?.extract) continue;
+      return {
+        coverUrl: data.thumbnail?.source ?? undefined,
+        description: data.extract,
+        externalSource: "wikipedia",
+      };
+    }
+    return null;
+  } catch { return null; }
+}
+
+async function findFilmCover(title: string, year?: string): Promise<CatalogMatch | null> {
+  const tmdb = await findFilmOnTmdb(title, year);
+  // If TMDB found the film with a poster, use it.
+  if (tmdb?.coverUrl) return tmdb;
+  // TMDB matched but had no poster (or no TMDB key): fall back to Wikipedia.
+  // Keep TMDB's description if it had one, prefer Wikipedia's if not.
+  const wiki = await findFilmOnWikipedia(title, year);
+  if (!wiki && !tmdb) return null;
+  return {
+    coverUrl: wiki?.coverUrl ?? tmdb?.coverUrl,
+    description: tmdb?.description ?? wiki?.description,
+    externalId: tmdb?.externalId,
+    externalSource: tmdb?.externalId ? "tmdb" : "wikipedia",
+  };
 }
 
 async function findBookCover(title: string, year?: string): Promise<CatalogMatch | null> {
@@ -87,8 +133,8 @@ export async function enrichDirectoryEntry(
 
   if (!match) return;
 
-  // Attach cover — stores as WP featured image + _external_cover_url fallback.
-  await fetch(`${WP_URL}/wp-json/culture/v1/directory/attach-image`, {
+  // Attach cover when one was found — stores as WP featured image + _external_cover_url.
+  if (match.coverUrl) await fetch(`${WP_URL}/wp-json/culture/v1/directory/attach-image`, {
     method: "POST",
     headers: { "Content-Type": "application/json", Authorization: `Bearer ${API_SECRET}` },
     body: JSON.stringify({
