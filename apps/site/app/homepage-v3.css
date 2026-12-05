@@ -146,7 +146,22 @@
 .hpv3-topbar-avatar:hover { outline-color: rgba(179, 130, 56, 0.75); }
 
 /* ── HERO COMPACT ── */
-.hpv3-hero { padding: 0; }
+/* Pull hero behind the sticky topbar so dark card background fills the
+   topbar area — eliminates the page-bg strip visible in light mode */
+.hpv3-hero {
+  margin-top: -56px; /* topbar height */
+  padding: 0;
+  position: relative;
+  z-index: 1;
+}
+
+/* Force white logo on homepage — topbar is always over the dark hero */
+.hpv3-topbar .hpv3-topbar-logo--light { display: none; }
+.hpv3-topbar .hpv3-topbar-logo--dark  { display: block; }
+
+/* Nav links + icon stroke: light since they sit over the dark hero */
+.hpv3-topbar-navlink { color: rgba(255,255,255,0.72); }
+.hpv3-topbar-navlink:hover { color: #fff; }
 
 .hpv3-hero-card {
   position: relative;
@@ -154,7 +169,8 @@
   border-radius: var(--radius-2xl);
   background: var(--ink);
   color: #fff;
-  padding: clamp(28px, 5vw, 48px);
+  /* Extra top padding absorbs the 56px topbar overlap so content stays clear */
+  padding: calc(56px + clamp(28px, 5vw, 48px)) clamp(28px, 5vw, 48px) clamp(28px, 5vw, 48px);
   display: grid;
   grid-template-columns: 1fr;
   gap: 28px;
