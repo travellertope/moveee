@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { openComposer } from "@/lib/composerBus";
 import type { TrendingCategory, TrendingDirectoryEntry } from "@/lib/fetchTrendingDirectory";
 import type { RecentlyReviewedByType, RecentlyReviewedEntry } from "@/lib/fetchRecentlyReviewed";
 
@@ -254,7 +255,7 @@ export default function HomepageDiscoveryV3({ trendingCategories, recentlyReview
                   ))}
                 </div>
               </div>
-              <Link href="/feed" className="hpv3-sec-link">+ Post take</Link>
+              <button className="hpv3-sec-link" onClick={() => openComposer("review")}>+ Post take</button>
             </div>
 
             {showTakes && (
