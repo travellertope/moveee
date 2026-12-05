@@ -240,7 +240,8 @@ export default function HomepageDiscoveryV3({ trendingCategories, recentlyReview
             <div className="hpv3-sec-top">
               <div className="hpv3-sec-left">
                 <span className="hpv3-sec-title">Reviews</span>
-                <div className="hpv3-pill-row">
+                {/* Desktop: scrollable pills */}
+                <div className="hpv3-pill-row hpv3-added-pills-desktop">
                   {TAKES_FILTERS.map((f) => (
                     <button
                       key={f}
@@ -250,6 +251,22 @@ export default function HomepageDiscoveryV3({ trendingCategories, recentlyReview
                       {TAKES_FILTER_LABELS[f]}
                     </button>
                   ))}
+                </div>
+                {/* Mobile: styled select dropdown */}
+                <div className="hpv3-added-filter-mobile">
+                  <select
+                    value={takesFilter}
+                    onChange={(e) => setTakesFilter(e.target.value)}
+                    className={`hpv3-added-select${takesFilter !== "all" ? " hpv3-added-select--active" : ""}`}
+                    aria-label="Filter by type"
+                  >
+                    {TAKES_FILTERS.map((f) => (
+                      <option key={f} value={f}>{TAKES_FILTER_LABELS[f]}</option>
+                    ))}
+                  </select>
+                  <svg className="hpv3-added-select-caret" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M6 9l6 6 6-6"/>
+                  </svg>
                 </div>
               </div>
               <button className="hpv3-sec-link" onClick={() => openComposer("review")}>+ Post take</button>

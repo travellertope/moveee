@@ -1,11 +1,13 @@
 import Link from "next/link";
 import { decodeHtml } from "@/lib/decode-html";
 
-// 3 gradient backgrounds for the secondary bento cards (position 0, 1, 2)
 const SEC_GRADIENTS = [
   "linear-gradient(135deg, #881337 0%, #450a0a 50%, #0c0a09 100%)",
   "linear-gradient(135deg, #1e1b4b 0%, #4c1d95 50%, #0c0a09 100%)",
   "linear-gradient(135deg, #064e3b 0%, #0d9488 50%, #0c0a09 100%)",
+  "linear-gradient(135deg, #92400e 0%, #c2410c 50%, #0c0a09 100%)",
+  "linear-gradient(135deg, #0e7490 0%, #0f766e 50%, #0c0a09 100%)",
+  "linear-gradient(135deg, #3b0764 0%, #7e22ce 50%, #0c0a09 100%)",
 ];
 
 interface BentoProps {
@@ -16,7 +18,7 @@ interface BentoProps {
 export default function HomepageMagazineBento({ coverStory, editorialStories }: BentoProps) {
   if (!coverStory && !editorialStories?.length) return null;
 
-  const secondaryStories = (editorialStories ?? []).slice(0, 3);
+  const secondaryStories = (editorialStories ?? []).slice(0, 6);
   const leadImage = coverStory?.featuredImage?.node?.sourceUrl;
   const leadTitle = decodeHtml(coverStory?.title ?? "");
   const leadDek = decodeHtml(coverStory?.excerpt ?? "").slice(0, 160);
@@ -26,14 +28,13 @@ export default function HomepageMagazineBento({ coverStory, editorialStories }: 
   return (
     <section className="hpv3-section">
       <div className="wrap">
-        {/* Section header */}
         <div className="arc-hdr" style={{ marginBottom: 16 }}>
           <h2>From the Magazine</h2>
           <Link href="/magazine" className="arc-viewall">All issues →</Link>
         </div>
 
         <div className="hpv3-bento">
-          {/* Lead card */}
+          {/* Cover story — big left card */}
           {coverStory && (
             <Link href={`/magazine/${leadSlug}`} className="hpv3-bento-lead">
               <div className="hpv3-bento-lead-bg">
@@ -56,22 +57,20 @@ export default function HomepageMagazineBento({ coverStory, editorialStories }: 
             </Link>
           )}
 
-          {/* Secondary cards column */}
+          {/* 6 editorial cards — 3×2 desktop, 2×3 mobile */}
           {secondaryStories.length > 0 && (
             <div className="hpv3-bento-secondary">
               {secondaryStories.map((story, i) => {
                 const title = decodeHtml(story?.title ?? "");
                 const dek = decodeHtml(story?.excerpt ?? "").slice(0, 90);
                 const slug = story?.slug ?? "";
-                const isWide = i === 2;
-
                 const image = story?.featuredImage?.node?.sourceUrl ?? null;
 
                 return (
                   <Link
                     key={story?.id ?? i}
                     href={`/magazine/${slug}`}
-                    className={`hpv3-bento-sec${isWide ? " hpv3-bento-sec--wide" : ""}`}
+                    className="hpv3-bento-sec"
                   >
                     <div
                       className="hpv3-bento-sec-bg"
