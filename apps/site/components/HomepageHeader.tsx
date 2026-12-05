@@ -17,7 +17,8 @@ export default function HomepageHeader() {
           {/* Brand */}
           <div className="hpv3-topbar-left">
             <Link href="/" className="hpv3-topbar-brand" aria-label="Moveee home">
-              moveee<span className="hpv3-topbar-dot">.</span>
+              <img src="/logo-black.png" alt="Moveee" className="hpv3-topbar-logo hpv3-topbar-logo--light" />
+              <img src="/logo-white.png" alt="" aria-hidden="true" className="hpv3-topbar-logo hpv3-topbar-logo--dark" />
             </Link>
             <nav className="hpv3-topbar-nav" aria-label="Homepage navigation">
               <Link href="/directory" className="hpv3-topbar-navlink">Discover</Link>

@@ -31,9 +31,12 @@ export default function HomepageHeroCompact({ mosaicItems }: { mosaicItems: Mosa
               <em>rewards</em>{" "}
               for the culture you live.
             </h1>
+            <p className="hpv3-hero-sub">
+              Moveee is a community and discovery platform built for people who live for culture.
+            </p>
             <div className="hpv3-hero-ctas">
-              <Link href="/directory" className="hpv3-btn-primary">
-                Explore directory
+              <Link href="/feed" className="hpv3-btn-primary">
+                Explore Feed
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M5 12h14M12 5l7 7-7 7"/>
                 </svg>
