@@ -68,6 +68,8 @@ export default function HomepageMagazineBento({ coverStory, editorialStories }: 
                 const slug = story?.slug ?? "";
                 const isWide = i === 2;
 
+                const image = story?.featuredImage?.node?.sourceUrl ?? null;
+
                 return (
                   <Link
                     key={story?.id ?? i}
@@ -76,8 +78,17 @@ export default function HomepageMagazineBento({ coverStory, editorialStories }: 
                   >
                     <div
                       className="hpv3-bento-sec-bg"
-                      style={{ background: SEC_GRADIENTS[i % SEC_GRADIENTS.length] }}
-                    />
+                      style={!image ? { background: SEC_GRADIENTS[i % SEC_GRADIENTS.length] } : undefined}
+                    >
+                      {image && (
+                        <img
+                          src={image}
+                          alt={story?.featuredImage?.node?.altText ?? title}
+                          loading="lazy"
+                          style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" }}
+                        />
+                      )}
+                    </div>
                     <span className="hpv3-bento-arrow" aria-hidden="true">
                       <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                         <path d="M7 17L17 7M17 7H7M17 7v10"/>
