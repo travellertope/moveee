@@ -16,11 +16,11 @@ interface BentoProps {
 export default function HomepageMagazineBento({ coverStory, editorialStories }: BentoProps) {
   if (!coverStory && !editorialStories?.length) return null;
 
-  // All stories: cover story first, then up to 5 editorial — fills the 3×2 grid
+  // Cover story + up to 6 editorial: cover on the left, 6 in the right grid
   const allStories = [
     coverStory,
-    ...((editorialStories ?? []).slice(0, 5)),
-  ].filter(Boolean).slice(0, 6);
+    ...((editorialStories ?? []).slice(0, 6)),
+  ].filter(Boolean).slice(0, 7);
 
   return (
     <section className="hpv3-section">
