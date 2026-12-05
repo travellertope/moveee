@@ -780,3 +780,70 @@
 /* ── Loading skeleton ── */
 .ori-skeleton { background: linear-gradient(90deg, #f5f5f4 25%, #ebe3d5 50%, #f5f5f4 75%); background-size: 200% 100%; animation: ori-shimmer 1.4s infinite; border-radius: var(--radius-md); }
 @keyframes ori-shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+
+/* ── Daydreamer (free tier) gating ── */
+.ori-gate-banner {
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  border-radius: var(--radius-2xl);
+  padding: 20px 24px;
+  margin-bottom: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.ori-gate-banner-inner {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+}
+.ori-gate-banner-icon {
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  background: #dcfce7;
+  border-radius: var(--radius-full);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #15803d;
+}
+.ori-gate-banner-icon svg { width: 18px; height: 18px; }
+.ori-gate-banner-title { font-weight: 700; font-size: 0.875rem; color: #14532d; margin-bottom: 4px; }
+.ori-gate-banner-body  { font-size: 0.8rem; color: #166534; line-height: 1.55; }
+.ori-btn-upgrade {
+  display: inline-block;
+  background: var(--ori-forest-900);
+  color: white;
+  border: none;
+  border-radius: var(--radius-xl);
+  padding: 10px 20px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background 0.15s;
+  align-self: flex-start;
+}
+.ori-btn-upgrade:hover { background: var(--ori-forest-800); }
+
+.ori-stay-card--locked { opacity: 0.75; }
+.ori-copy-btn--locked {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  padding: 11px;
+  border-radius: var(--radius-xl);
+  background: #f5f5f4;
+  color: #78716c;
+  font-size: 0.75rem;
+  font-weight: 700;
+  border: 1px dashed #d6d3d1;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background 0.15s;
+}
+.ori-copy-btn--locked:hover { background: #e7e5e4; }
+.ori-copy-btn--locked svg { width: 13px; height: 13px; }

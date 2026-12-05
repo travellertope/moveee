@@ -38,6 +38,9 @@ export default async function OriginsDashboard() {
     getWPData(GET_JOURNEYS, { first: 12 }).catch(() => null),
   ]);
 
+  // Not an Origins member at all — send them to the join page.
+  if (!walletData) redirect("/origins");
+
   const tours = (toursData?.cultureJourneys?.nodes ?? []).map((t: Record<string, unknown>) => ({
     id: String(t.id ?? t.databaseId),
     title: String(t.title ?? ""),

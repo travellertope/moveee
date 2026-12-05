@@ -8217,7 +8217,10 @@ class Culture_REST_API {
             $user_id
         ) );
 
-        $tier = get_user_meta( $user_id, 'origins_tier', true ) ?: 'insider';
+        $tier = get_user_meta( $user_id, 'origins_tier', true );
+        if ( ! $tier ) {
+            return new WP_Error( 'not_a_member', 'User is not an Origins member.', array( 'status' => 404 ) );
+        }
 
         return rest_ensure_response( array(
             'balance_kobo' => $balance_kobo,
@@ -8417,7 +8420,7 @@ class Culture_REST_API {
         $city  = $request->get_param( 'city' );
         $tier  = $request->get_param( 'tier' );
 
-        $valid_tiers = array( 'insider', 'explorer', 'nomad' );
+        $valid_tiers = array( 'daydreamer', 'insider', 'explorer', 'nomad' );
         if ( ! in_array( $tier, $valid_tiers, true ) ) {
             $tier = 'insider';
         }
