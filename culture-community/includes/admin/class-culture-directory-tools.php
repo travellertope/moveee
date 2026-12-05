@@ -1199,17 +1199,22 @@ class Culture_Directory_Tools {
 			$body   = json_decode( wp_remote_retrieve_body( $response ), true );
 			$titles = $body[1] ?? array();
 
-			// Return the first result that shares at least one significant word
-			// with the original title (whole-word match, bidirectional).
-			// Skip disambiguation pages by title suffix.
+			// Prefer candidates that name the entry type in their parenthetical
+			// (e.g. "City of God (2002 film)" over bare "City of God"), then
+			// fall back to any candidate that word-matches the original title.
+			// Skip disambiguation pages in both passes.
+			$fallback = null;
 			foreach ( $titles as $candidate ) {
-				if ( ! empty( $candidate )
-					&& strpos( (string) $candidate, '(disambiguation)' ) === false
-					&& self::wiki_title_matches( $validate_against, (string) $candidate ) ) {
-					return (string) $candidate;
+				$c = (string) $candidate;
+				if ( empty( $c ) || strpos( $c, '(disambiguation)' ) !== false ) continue;
+				if ( ! self::wiki_title_matches( $validate_against, $c ) ) continue;
+				// First match whose parenthetical contains the entry-type hint wins immediately.
+				if ( $hint && preg_match( '/\(\d*\s*' . preg_quote( $hint, '/' ) . '\b/i', $c ) ) {
+					return $c;
 				}
+				if ( null === $fallback ) $fallback = $c;
 			}
-			return null;
+			return $fallback;
 		};
 
 		// Pass 0: if the title already has a parenthetical qualifier (e.g. "The Thomas Crown Affair (1999 film)"),
@@ -1294,12 +1299,17 @@ class Culture_Directory_Tools {
 		if ( ! is_wp_error( $fts_response ) ) {
 			$fts_body    = json_decode( wp_remote_retrieve_body( $fts_response ), true );
 			$fts_results = $fts_body['query']['search'] ?? array();
+			$fts_fallback = null;
 			foreach ( $fts_results as $fts_result ) {
-				$fts_title = $fts_result['title'] ?? '';
-				if ( $fts_title && self::wiki_title_matches( $title, $fts_title ) ) {
-					return (string) $fts_title;
+				$fts_title = (string) ( $fts_result['title'] ?? '' );
+				if ( ! $fts_title || ! self::wiki_title_matches( $title, $fts_title ) ) continue;
+				// Same preference as opensearch: type-hinted parenthetical wins first.
+				if ( $hint && preg_match( '/\(\d*\s*' . preg_quote( $hint, '/' ) . '\b/i', $fts_title ) ) {
+					return $fts_title;
 				}
+				if ( null === $fts_fallback ) $fts_fallback = $fts_title;
 			}
+			if ( $fts_fallback ) return $fts_fallback;
 		}
 
 		return null;
