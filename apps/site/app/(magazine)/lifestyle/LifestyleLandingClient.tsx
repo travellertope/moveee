@@ -369,8 +369,7 @@ export default function LifestyleLandingClient({ previewProducts = [], gathering
       <footer className="lsl-footer">
         <div className="lsl-container lsl-footer-inner">
           <div className="lsl-footer-brand">
-            <Image src="/logo-lifestyle-black.png" alt="The Moveee Lifestyle" width={120} height={40} className="lsl-footer-logo-img" />
-            <p className="lsl-footer-address">39b Oba Adesida Road, Akure · Part of The Moveee</p>
+            <Image src="/logo-black.png" alt="Moveee" width={100} height={34} className="lsl-footer-logo-img" />
           </div>
           <nav className="lsl-footer-links">
             <a href="https://instagram.com/moveeelifestyle" target="_blank" rel="noopener noreferrer">Instagram</a>
