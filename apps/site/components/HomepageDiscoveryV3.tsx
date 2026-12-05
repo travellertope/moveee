@@ -140,7 +140,7 @@ export default function HomepageDiscoveryV3({ trendingCategories, recentlyReview
     <>
       {/* ── RECENTLY ADDED ── */}
       {allAdded.length > 0 && (
-        <section className="hpv3-section">
+        <section id="discover" className="hpv3-section">
           <div className="wrap">
             <div className="hpv3-sec-top">
               <div className="hpv3-sec-left">
@@ -237,7 +237,7 @@ export default function HomepageDiscoveryV3({ trendingCategories, recentlyReview
 
       {/* ── COMMUNITY TAKES ── */}
       {allTakes.length > 0 && (
-        <section className="hpv3-section">
+        <section id="takes" className="hpv3-section">
           <div className="wrap">
             <div className="hpv3-sec-top">
               <div className="hpv3-sec-left">

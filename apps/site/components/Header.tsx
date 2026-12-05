@@ -276,7 +276,11 @@ const Header = () => {
   // own standalone masthead/nav/footer (see the comments above) — every
   // hook above still runs unconditionally (Rules of Hooks), only the
   // render is skipped.
-  if (isLiteraryPage || isLifestylePage || isMakersPage || isCommonsPage || isStoopLandingPage || isNewsletterReaderPage || isOriginsPage) return null;
+  // The homepage has its own HomepageHeader rendered inline — the floating
+  // pill has no role there.
+  const isHomepage = pathname === "/";
+
+  if (isHomepage || isLiteraryPage || isLifestylePage || isMakersPage || isCommonsPage || isStoopLandingPage || isNewsletterReaderPage || isOriginsPage) return null;
 
   return (
     <>

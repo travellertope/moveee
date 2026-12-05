@@ -6,9 +6,135 @@
    Uses var(--ink/paper/ochre/rule/mute/ink-soft) + var(--radius-*) tokens.
    ============================================================ */
 
+/* ── HOMEPAGE TOPBAR ── */
+.hpv3-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: rgba(243, 236, 224, 0.9); /* --paper at 90% */
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid rgba(0, 0, 0, 0.09);
+}
+.hpv3-topbar-inner {
+  height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.hpv3-topbar-left {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  min-width: 0;
+}
+.hpv3-topbar-brand {
+  font-family: "Plus Jakarta Sans", "DM Sans", sans-serif;
+  font-weight: 800;
+  font-size: 22px;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+  text-decoration: none;
+  line-height: 1;
+  flex-shrink: 0;
+}
+.hpv3-topbar-dot { color: var(--ochre); }
+
+.hpv3-topbar-nav {
+  display: none;
+  align-items: center;
+  gap: 20px;
+}
+@media (min-width: 768px) { .hpv3-topbar-nav { display: flex; } }
+
+.hpv3-topbar-navlink {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--mute);
+  text-decoration: none;
+  transition: color .12s;
+  white-space: nowrap;
+}
+.hpv3-topbar-navlink:hover { color: var(--ink); }
+
+.hpv3-topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.hpv3-topbar-search {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 14px;
+  border-radius: var(--radius-full);
+  background: #fff;
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  color: var(--mute);
+  font-size: 11px;
+  cursor: pointer;
+  transition: border-color .12s;
+  box-shadow: 0 1px 2px rgba(0,0,0,.04);
+}
+.hpv3-topbar-search:hover { border-color: rgba(0,0,0,.22); }
+
+.hpv3-topbar-search-label { display: none; }
+@media (min-width: 480px) { .hpv3-topbar-search-label { display: inline; } }
+
+.hpv3-topbar-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: var(--radius-full);
+  background: #fff;
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  color: var(--ink-soft);
+  cursor: pointer;
+  transition: background .12s;
+  box-shadow: 0 1px 2px rgba(0,0,0,.04);
+  position: relative;
+}
+.hpv3-topbar-icon:hover { background: rgba(0,0,0,.04); }
+
+.hpv3-topbar-bell-dot {
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  width: 6px;
+  height: 6px;
+  border-radius: var(--radius-full);
+  background: var(--ochre);
+}
+
+.hpv3-topbar-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-full);
+  background: var(--ink);
+  color: var(--paper);
+  font-family: "DM Sans", sans-serif;
+  font-weight: 700;
+  font-size: 11px;
+  cursor: pointer;
+  border: none;
+  outline: 2px solid rgba(179, 130, 56, 0.4); /* --gold tint ring */
+  outline-offset: 1px;
+  transition: outline-color .15s;
+  overflow: hidden;
+}
+.hpv3-topbar-avatar:hover { outline-color: rgba(179, 130, 56, 0.75); }
+
 /* ── HERO COMPACT ── */
-/* padding-top clears the fixed site header (--header-clear: 96px in globals.css) */
-.hpv3-hero { padding: var(--header-clear, 96px) 0 0; }
+/* Small top gap below the sticky topbar (topbar is in flow, not fixed) */
+.hpv3-hero { padding: clamp(12px, 1.5vw, 20px) 0 0; }
 
 .hpv3-hero-card {
   position: relative;

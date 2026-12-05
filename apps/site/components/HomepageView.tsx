@@ -5,6 +5,7 @@ import { getMagazineSections, getNewslettersWithFallback } from "@/lib/wp";
 import { fetchTrendingDirectory, type TrendingCategory } from "@/lib/fetchTrendingDirectory";
 import { fetchRecentlyReviewed } from "@/lib/fetchRecentlyReviewed";
 import type { RecentlyReviewedByType } from "@/lib/fetchRecentlyReviewed";
+import HomepageHeader from "@/components/HomepageHeader";
 import HomepageHeroCompact, { type MosaicEntry } from "@/components/HomepageHeroCompact";
 import HomepageMagazineBento from "@/components/HomepageMagazineBento";
 import HomepageDiscoveryV3 from "@/components/HomepageDiscoveryV3";
@@ -127,6 +128,7 @@ export default async function HomepageView({ edition }: { edition: EditionSlug }
 
   return (
     <div className="hpv2">
+      <HomepageHeader />
       <HomepageHeroCompact mosaicItems={mosaicItems} />
 
       <HomepageDiscoveryV3
