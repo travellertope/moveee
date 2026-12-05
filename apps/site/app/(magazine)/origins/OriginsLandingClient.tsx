@@ -102,7 +102,7 @@ const FALLBACK_ARTICLES = [
     readTime: "8 min read",
     excerpt:
       "For eight months, my life was Slack notifications and traffic. Here is what happened when I finally packed a small backpack and spent 48 hours offline...",
-    previewBody: "For eight months, my life was Slack notifications, generator noise, and staring at my ceiling on Sundays. Joining Tour Origins gave me the push to finally book a weekend out of town...",
+    previewBody: "For eight months, my life was Slack notifications, generator noise, and staring at my ceiling on Sundays. Joining Moveee Origins gave me the push to finally book a weekend out of town...",
   },
   {
     id: "3",
@@ -230,7 +230,7 @@ const FAQS = [
     q: "How does \"Pay Small-Small\" work with Vetted Partner Tours?",
     a: (
       <div className="ori-faq-answer">
-        For any Vetted Partner Tour departing at least 3 weeks out, you can lock in your seat with a 20%–40% initial deposit into your Tour Origins Travel Wallet, then top up weekly or on payday. Your funds stay safely in escrow with The Moveee until your balance is complete 7 days before departure.
+        For any Vetted Partner Tour departing at least 3 weeks out, you can lock in your seat with a 20%–40% initial deposit into your Moveee Origins Travel Wallet, then top up weekly or on payday. Your funds stay safely in escrow with The Moveee until your balance is complete 7 days before departure.
       </div>
     ),
   },
@@ -252,12 +252,12 @@ const FAQS = [
     q: "How do you vet Partner Tours?",
     a: (
       <div className="ori-faq-answer">
-        Before any partner planner is listed on Tour Origins, The Moveee verifies their past trip track record, transport safety standards, emergency protocols, and transparent pricing—and negotiates exclusive member perks on your behalf.
+        Before any partner planner is listed on Moveee Origins, The Moveee verifies their past trip track record, transport safety standards, emergency protocols, and transparent pricing—and negotiates exclusive member perks on your behalf.
       </div>
     ),
   },
   {
-    q: "Do I have to live in Lagos to join Tour Origins?",
+    q: "Do I have to live in Lagos to join Moveee Origins?",
     a: (
       <div className="ori-faq-answer">
         Not at all! While we host physical hangouts across major hubs (Lagos, Abuja, Ibadan, Ado-Ekiti, Port Harcourt, and South-West road trips), our <strong>vetted partner tours, Moveee Origins articles, travel memoirs, and price-filtered short-stay directory</strong> cover cities across Nigeria and West Africa.
@@ -268,7 +268,7 @@ const FAQS = [
     q: "What if I want to come on a trip alone?",
     a: (
       <div className="ori-faq-answer">
-        Over 70% of our members join solo! Every Tour Origins outing and partner trip is designed with icebreakers, group games, and warm community hosts so you leave with genuine new friends.
+        Over 70% of our members join solo! Every Moveee Origins outing and partner trip is designed with icebreakers, group games, and warm community hosts so you leave with genuine new friends.
       </div>
     ),
   },
@@ -1035,7 +1035,7 @@ export default function OriginsLandingClient({ tours: toursProp, stays: staysPro
                     "Standard Pay Small-Small (40% deposit) on tours",
                     "Unlimited Moveee Origins Articles & travel memoirs",
                     "Access to Price-Filtered Short-Stay Directory (Budget & Mid-range)",
-                    "Entry into the Tour Origins Community Channel",
+                    "Entry into the Moveee Origins Community Channel",
                   ].map((f, i) => (
                     <li key={i} className="ori-tier-feature">
                       <IconCheck size={14} style={{ color: "var(--ori-brand)", flexShrink: 0, marginTop: "0.0625rem" }} />
@@ -1155,7 +1155,7 @@ export default function OriginsLandingClient({ tours: toursProp, stays: staysPro
             <button onClick={() => setModal("partner")}>Partner with Us</button>
             <Link href="/origins/dashboard" style={{ color: "rgba(168,162,158,1)", textDecoration: "underline" }}>Member Dashboard</Link>
             <Link href="/" style={{ color: "rgba(168,162,158,1)", textDecoration: "underline" }}>Moveee Magazine</Link>
-            <span>© 2026 Tour Origins by The Moveee.</span>
+            <span>© 2026 Moveee Origins by The Moveee.</span>
           </div>
         </div>
       </footer>
@@ -1204,7 +1204,7 @@ export default function OriginsLandingClient({ tours: toursProp, stays: staysPro
               ) : (
                 <>
                   <span className="ori-modal-pill ori-modal-pill--brand">Joining as {tierLabel[joinTier]}</span>
-                  <h2 className="ori-modal-h3">Join Tour Origins</h2>
+                  <h2 className="ori-modal-h3">Join Moveee Origins</h2>
                   <p className="ori-modal-subtext">
                     {joinTier === "daydreamer" ? "₦0 — free forever. No card required." : yearly ? `${tierYearly[joinTier]}/year — billed annually.` : `${tierMonthly[joinTier]}/month — cancel any time.`}
                   </p>
@@ -1330,7 +1330,7 @@ export default function OriginsLandingClient({ tours: toursProp, stays: staysPro
               {[
                 { title: "Deposit & instalment schedule", body: "All Origins tours require a 25% deposit at booking. The remaining balance is split into equal instalments due at 60, 30, and 14 days before departure. Exact schedules are shown per trip at checkout.", accent: false },
                 { title: "Refund windows", body: "Full refund (including deposit) up to 60 days before departure. 50% refund between 60 and 30 days. No cash refund within 30 days — trip credit valid for 12 months is issued instead.", accent: false },
-                { title: "What happens if a trip is cancelled by Origins?", body: "If Tour Origins cancels a trip, you receive a full refund of all amounts paid within 7 business days — no deductions, no credit-only nonsense.", accent: true },
+                { title: "What happens if a trip is cancelled by Origins?", body: "If Moveee Origins cancels a trip, you receive a full refund of all amounts paid within 7 business days — no deductions, no credit-only nonsense.", accent: true },
                 { title: "Origins Travel Wallet", body: "Funds held in your Origins Travel Wallet are real money — they can be used toward any Origins booking or withdrawn back to your bank account at any time, with a 2–5 day processing window.", accent: false },
               ].map((block, i) => (
                 <div key={i} className={`ori-policy-block${block.accent ? " ori-policy-block--brand" : ""}`}>
@@ -1350,7 +1350,7 @@ export default function OriginsLandingClient({ tours: toursProp, stays: staysPro
           <div className="ori-modal">
             <button className="ori-modal-close" onClick={closeModal} aria-label="Close"><IconX size={16} /></button>
             <span className="ori-modal-pill ori-modal-pill--emerald">Partner Application</span>
-            <h2 className="ori-modal-h3">List on Tour Origins</h2>
+            <h2 className="ori-modal-h3">List on Moveee Origins</h2>
             <p className="ori-modal-subtext">We review all applications within 10 business days.</p>
             <form className="ori-form" onSubmit={(e) => { e.preventDefault(); closeModal(); }}>
               <div>

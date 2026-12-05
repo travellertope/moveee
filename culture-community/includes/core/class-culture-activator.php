@@ -278,7 +278,7 @@ class Culture_Activator {
         // Tour booking payment requests (Flutterwave/Stripe public booking form flow).
         Culture_Tour_Booking_Payment::create_table();
 
-        // Tour Origins — Naira-denominated travel wallet + installment bookings
+        // Moveee Origins — Naira-denominated travel wallet + installment bookings
         // (November 2026). Amounts stored in kobo (₦1 = 100 kobo).
         $tour_bookings_table = $wpdb->prefix . 'culture_tour_bookings';
         dbDelta( "CREATE TABLE {$tour_bookings_table} (

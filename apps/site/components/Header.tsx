@@ -59,7 +59,7 @@ const Header = () => {
   // sitewide pill here too, same reasoning as Literary/Commons above, just
   // for one page rather than a whole vertical.
   const isStoopLandingPage = pathname === "/stoop" || pathname.startsWith("/stoop/");
-  // /origins is the Tour Origins vertical — its own nav/footer are embedded
+  // /origins is the Moveee Origins vertical — its own nav/footer are embedded
   // in the landing page and dashboard components (same standalone pattern as Stoop).
   const isOriginsPage = pathname === "/origins" || pathname.startsWith("/origins/");
   // All /newsletter pages (listing + reader) get their own full-width header;

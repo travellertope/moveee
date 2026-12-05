@@ -10,13 +10,13 @@ const plusJakarta = Plus_Jakarta_Sans({
 });
 
 export const metadata: Metadata = {
-  title: "Tour Origins — Moveee",
+  title: "Moveee Origins — Moveee",
   description:
-    "Vetted group travel experiences, curated short-stays, and a community of culture-first explorers. Join Tour Origins by The Moveee.",
+    "Vetted group travel experiences, curated short-stays, and a community of culture-first explorers. Join Moveee Origins by The Moveee.",
   openGraph: {
     siteName: "Moveee",
     type: "website",
-    title: "Tour Origins",
+    title: "Moveee Origins",
     description: "Vetted travel experiences with Pay Small-Small installments.",
   },
 };

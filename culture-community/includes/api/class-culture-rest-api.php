@@ -1520,7 +1520,7 @@ class Culture_REST_API {
             ),
         ) );
 
-        // ── Tour Origins routes (November 2026) ──────────────────────────
+        // ── Moveee Origins routes (November 2026) ──────────────────────────
         register_rest_route( 'culture/v1', '/origins/wallet', array(
             'methods'             => 'GET',
             'callback'            => array( __CLASS__, 'handle_origins_wallet' ),
@@ -8182,7 +8182,7 @@ class Culture_REST_API {
         return rest_ensure_response( $result );
     }
 
-    // ── Tour Origins handlers (November 2026) ─────────────────────────────
+    // ── Moveee Origins handlers (November 2026) ─────────────────────────────
 
     public static function handle_origins_wallet( $request ) {
         global $wpdb;

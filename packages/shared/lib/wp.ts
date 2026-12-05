@@ -1483,7 +1483,7 @@ export async function getCommonsCategoryPieces(tagSlug?: string, first = 24): Pr
   }
 }
 
-// ── Tour Origins ─────────────────────────────────────────────────────────────
+// ── Moveee Origins ─────────────────────────────────────────────────────────────
 // Origins Journal uses the standard `post` type filtered by this category.
 // Tours and Stays are dedicated CPTs (origins_tour / origins_stay).
 
