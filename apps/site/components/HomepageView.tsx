@@ -5,10 +5,9 @@ import { getMagazineSections, getNewslettersWithFallback } from "@/lib/wp";
 import { fetchTrendingDirectory, type TrendingCategory } from "@/lib/fetchTrendingDirectory";
 import { fetchRecentlyReviewed } from "@/lib/fetchRecentlyReviewed";
 import type { RecentlyReviewedByType } from "@/lib/fetchRecentlyReviewed";
-import HomepageHero, { type HeroSlide } from "@/components/HomepageHero";
-import RecentlyReviewedRail from "@/components/RecentlyReviewedRail";
-import FullBleedHero from "@/components/FullBleedHero";
-import DirectoryDiscovery from "@/components/DirectoryDiscovery";
+import HomepageHeroCompact, { type MosaicEntry } from "@/components/HomepageHeroCompact";
+import HomepageMagazineBento from "@/components/HomepageMagazineBento";
+import HomepageDiscoveryV3 from "@/components/HomepageDiscoveryV3";
 
 interface HomeSections {
   coverStory: any;
@@ -105,35 +104,40 @@ async function loadHomeSections(edition: EditionSlug): Promise<HomeSections> {
 export default async function HomepageView({ edition }: { edition: EditionSlug }) {
   const {
     coverStory,
+    editorialStories,
     trendingCategories,
     recentlyReviewed,
   } = await loadHomeSections(edition);
 
-  // Static hero background slides — the user-provided cinematic photos
-  const heroSlides: HeroSlide[] = [
-    { image: "/hero/avif-web.jpg",     alt: "Cinema audience" },
-    { image: "/hero/frankie-web.jpg",  alt: "Music studio session" },
-    { image: "/hero/christin-web.jpg", alt: "Books on a shelf" },
-    { image: "/hero/cinema-crowd.jpg", alt: "Cinema crowd" },
-  ];
+  // Build mosaic entries for the hero: 1 per type (film, music, book, place)
+  const findFirst = (key: string) =>
+    trendingCategories.find((c) => c.key === key)?.entries[0];
+
+  const filmEntry  = findFirst("film");
+  const musicEntry = findFirst("music");
+  const bookEntry  = findFirst("book");
+  const placeEntry = recentlyReviewed.place[0] ?? null;
+
+  const mosaicItems: MosaicEntry[] = [
+    filmEntry  && { title: filmEntry.title,  typeKey: "film",  typeLabel: "Film",  creator: filmEntry.creator  ?? null, rating: filmEntry.averageRating,  slug: filmEntry.slug },
+    musicEntry && { title: musicEntry.title, typeKey: "music", typeLabel: "Music", creator: musicEntry.creator ?? null, rating: musicEntry.averageRating, slug: musicEntry.slug },
+    bookEntry  && { title: bookEntry.title,  typeKey: "book",  typeLabel: "Book",  creator: bookEntry.creator  ?? null, rating: bookEntry.averageRating,  slug: bookEntry.slug },
+    placeEntry && { title: placeEntry.title, typeKey: "place", typeLabel: "Place", creator: placeEntry.creator ?? null, rating: placeEntry.averageRating, slug: placeEntry.slug },
+  ].filter((x): x is MosaicEntry => Boolean(x));
 
   return (
     <div className="hpv2">
-      <HomepageHero slides={heroSlides} />
+      <HomepageHeroCompact mosaicItems={mosaicItems} />
 
-      <DirectoryDiscovery categories={trendingCategories} />
+      <HomepageDiscoveryV3
+        trendingCategories={trendingCategories}
+        recentlyReviewed={recentlyReviewed}
+      />
 
-      <section className="arc-section fbh-section">
-        <div className="wrap">
-          <FullBleedHero story={coverStory} kicker="From the Magazine" />
-        </div>
-      </section>
-
-      {/* Recently reviewed rails — hidden automatically when empty */}
-      <RecentlyReviewedRail type="film"  entries={recentlyReviewed.film} />
-      <RecentlyReviewedRail type="music" entries={recentlyReviewed.music} />
-      <RecentlyReviewedRail type="book"  entries={recentlyReviewed.book} />
-      <RecentlyReviewedRail type="place" entries={recentlyReviewed.place} />
+      <HomepageMagazineBento
+        coverStory={coverStory}
+        editorialStories={editorialStories}
+      />
     </div>
   );
 }
