@@ -1223,6 +1223,28 @@ class Culture_Directory_Tools {
 			}
 		}
 
+		// Pass 0b: For typed entries without an existing qualifier, try the standard
+		// Wikipedia disambiguation suffix directly (e.g. "City of God (film)") BEFORE
+		// falling through to opensearch. Many titles resolve to unrelated disambiguation
+		// pages or other-topic articles when searched bare — "City of God" returns the
+		// Augustine of Hippo book, not the film. The direct qualified lookup bypasses
+		// opensearch entirely and returns the article if it exists.
+		static $type_qualifiers = array(
+			'film'  => array( '(film)', '(TV film)' ),
+			'book'  => array( '(novel)', '(book)' ),
+			'album' => array( '(album)' ),
+		);
+		if ( $entry_type && isset( $type_qualifiers[ $entry_type ] ) && ! preg_match( '/\s*\([^)]+\)\s*$/', $title ) ) {
+			foreach ( $type_qualifiers[ $entry_type ] as $qualifier ) {
+				$qualified = $title . ' ' . $qualifier;
+				$q_pages   = self::wiki_fetch_pages_batch( array( $qualified ) );
+				if ( ! empty( $q_pages ) ) {
+					$q_page = reset( $q_pages );
+					return (string) ( $q_page['title'] ?? $qualified );
+				}
+			}
+		}
+
 		// Pass 1: full title.
 		$result = $search( $title, $title );
 		if ( $result ) return $result;
