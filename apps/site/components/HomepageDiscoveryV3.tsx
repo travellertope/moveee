@@ -133,17 +133,19 @@ export default function HomepageDiscoveryV3({ trendingCategories, recentlyReview
         <section className="hpv3-section">
           <div className="wrap">
             <div className="hpv3-sec-top">
-              <span className="hpv3-sec-title">Recently Added</span>
-              <div className="hpv3-pill-row">
-                {ADDED_FILTERS.map((f) => (
-                  <button
-                    key={f}
-                    className={`hpv3-pill${addedFilter === f ? " hpv3-pill--active" : ""}`}
-                    onClick={() => setAddedFilter(f)}
-                  >
-                    {ADDED_FILTER_LABELS[f]}
-                  </button>
-                ))}
+              <div className="hpv3-sec-left">
+                <span className="hpv3-sec-title">Recently Added</span>
+                <div className="hpv3-pill-row">
+                  {ADDED_FILTERS.map((f) => (
+                    <button
+                      key={f}
+                      className={`hpv3-pill${addedFilter === f ? " hpv3-pill--active" : ""}`}
+                      onClick={() => setAddedFilter(f)}
+                    >
+                      {ADDED_FILTER_LABELS[f]}
+                    </button>
+                  ))}
+                </div>
               </div>
               <Link href="/directory" className="hpv3-sec-link">Explore all →</Link>
             </div>
@@ -211,17 +213,19 @@ export default function HomepageDiscoveryV3({ trendingCategories, recentlyReview
         <section className="hpv3-section">
           <div className="wrap">
             <div className="hpv3-sec-top">
-              <span className="hpv3-sec-title">Community Takes</span>
-              <div className="hpv3-pill-row">
-                {TAKES_FILTERS.map((f) => (
-                  <button
-                    key={f}
-                    className={`hpv3-pill${takesFilter === f ? " hpv3-pill--active" : ""}`}
-                    onClick={() => setTakesFilter(f)}
-                  >
-                    {TAKES_FILTER_LABELS[f]}
-                  </button>
-                ))}
+              <div className="hpv3-sec-left">
+                <span className="hpv3-sec-title">Community Takes</span>
+                <div className="hpv3-pill-row">
+                  {TAKES_FILTERS.map((f) => (
+                    <button
+                      key={f}
+                      className={`hpv3-pill${takesFilter === f ? " hpv3-pill--active" : ""}`}
+                      onClick={() => setTakesFilter(f)}
+                    >
+                      {TAKES_FILTER_LABELS[f]}
+                    </button>
+                  ))}
+                </div>
               </div>
               <Link href="/feed" className="hpv3-sec-link">+ Post take</Link>
             </div>

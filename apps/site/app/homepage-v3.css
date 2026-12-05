@@ -194,9 +194,22 @@
 .hpv3-sec-top {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: 10px;
   margin-bottom: 14px;
 }
+
+/* Left group: title + pills scroll together; CTA stays outside */
+.hpv3-sec-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  flex: 1;
+  min-width: 0;
+}
+.hpv3-sec-left::-webkit-scrollbar { display: none; }
 
 .hpv3-sec-title {
   font-family: "Plus Jakarta Sans", "DM Sans", sans-serif;
@@ -205,7 +218,6 @@
   letter-spacing: -.01em;
   color: var(--ink);
   white-space: nowrap;
-  margin-right: 4px;
   flex-shrink: 0;
 }
 
@@ -213,12 +225,7 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  overflow-x: auto;
-  scrollbar-width: none;
-  flex: 1;
-  min-width: 0;
 }
-.hpv3-pill-row::-webkit-scrollbar { display: none; }
 
 .hpv3-pill {
   padding: 4px 12px;
@@ -241,7 +248,6 @@
 }
 
 .hpv3-sec-link {
-  margin-left: auto;
   font-family: "DM Sans", sans-serif;
   font-size: 12px;
   font-weight: 700;
