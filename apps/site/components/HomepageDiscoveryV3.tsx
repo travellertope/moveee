@@ -144,7 +144,7 @@ export default function HomepageDiscoveryV3({ trendingCategories, recentlyReview
           <div className="wrap">
             <div className="hpv3-sec-top">
               <div className="hpv3-sec-left">
-                <span className="hpv3-sec-title">Recently Added</span>
+                <span className="hpv3-sec-title">Recent</span>
                 {/* Desktop: scrollable pills */}
                 <div className="hpv3-pill-row hpv3-added-pills-desktop">
                   {ADDED_FILTERS.map((f) => (
@@ -241,7 +241,7 @@ export default function HomepageDiscoveryV3({ trendingCategories, recentlyReview
           <div className="wrap">
             <div className="hpv3-sec-top">
               <div className="hpv3-sec-left">
-                <span className="hpv3-sec-title">Community Takes</span>
+                <span className="hpv3-sec-title">Reviews</span>
                 <div className="hpv3-pill-row">
                   {TAKES_FILTERS.map((f) => (
                     <button
