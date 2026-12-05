@@ -78,7 +78,11 @@ export default function HomepageMagazineBento({ coverStory, editorialStories }: 
                       className="hpv3-bento-sec-bg"
                       style={{ background: SEC_GRADIENTS[i % SEC_GRADIENTS.length] }}
                     />
-                    <span className="hpv3-bento-arrow" aria-hidden="true">↗</span>
+                    <span className="hpv3-bento-arrow" aria-hidden="true">
+                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                        <path d="M7 17L17 7M17 7H7M17 7v10"/>
+                      </svg>
+                    </span>
                     <div className="hpv3-bento-sec-body">
                       <div className="hpv3-bento-sec-title">{title}</div>
                       {dek && <div className="hpv3-bento-sec-dek">{dek}</div>}
