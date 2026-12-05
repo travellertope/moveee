@@ -584,7 +584,8 @@ export default function CommunityDetailModal({ item, onClose, onMentionClick, on
         position: "fixed", inset: 0, zIndex: 8000,
         background: "rgba(20,17,13,0.60)",
         display: "flex", justifyContent: "center", alignItems: "center",
-        padding: "16px",
+        paddingTop: "max(env(safe-area-inset-top, 0px), 16px)",
+        paddingLeft: "16px", paddingRight: "16px", paddingBottom: "max(env(safe-area-inset-bottom, 0px), 16px)",
       }}
     >
       <div

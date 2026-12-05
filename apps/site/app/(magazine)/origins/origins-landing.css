@@ -827,14 +827,17 @@
 .ori-modal-backdrop {
   position: fixed;
   inset: 0;
-  z-index: 50;
+  z-index: 1000;
   display: flex;
   align-items: center;
   justify-content: center;
   background: rgba(9,21,14,.75);
   backdrop-filter: blur(4px);
   -webkit-backdrop-filter: blur(4px);
-  padding: 1rem;
+  padding-top: max(env(safe-area-inset-top, 0px), 1rem);
+  padding-left: 1rem;
+  padding-right: 1rem;
+  padding-bottom: max(env(safe-area-inset-bottom, 0px), 1rem);
 }
 .ori-modal {
   background: white;
