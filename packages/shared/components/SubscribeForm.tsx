@@ -103,7 +103,7 @@ export default function SubscribeForm({
       const vRes = await fetch("/api/auth/magic-otp/verify", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ code, list }),
+        body: JSON.stringify({ code, list, ...(segment ? { source: segment } : {}) }),
       });
       const vData = await vRes.json().catch(() => ({}));
       if (!vRes.ok) {

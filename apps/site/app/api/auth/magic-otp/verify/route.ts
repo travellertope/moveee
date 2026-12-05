@@ -100,6 +100,7 @@ export async function POST(request: NextRequest) {
   // Code is correct — fetch user profile from WP.
   const list = typeof body?.list === "string" ? body.list.trim() : "";
   const referral = typeof body?.referral === "string" ? body.referral.trim() : "";
+  const source = typeof body?.source === "string" ? body.source.trim() : "";
 
   let wpProfile: Record<string, unknown>;
   try {
@@ -111,7 +112,7 @@ export async function POST(request: NextRequest) {
           "Content-Type": "application/json",
           Authorization: `Bearer ${API_SECRET}`,
         },
-        body: JSON.stringify({ email: payload.email, list, referral }),
+        body: JSON.stringify({ email: payload.email, list, referral, source }),
         cache: "no-store",
       }
     );
