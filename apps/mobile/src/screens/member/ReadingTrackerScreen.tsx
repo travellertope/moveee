@@ -673,7 +673,7 @@ function createStyles(c: ColorPalette) {
       width: "47%", backgroundColor: c.paper, borderRadius: radius.xl,
       padding: 12, ...shadows.card,
     },
-    cover: { width: "100%", aspectRatio: 2 / 3, borderRadius: radius.md, marginBottom: 8 },
+    cover: { width: "100%", aspectRatio: 2 / 3, borderTopLeftRadius: radius.md, borderTopRightRadius: radius.md, marginBottom: 8 },
     coverPlaceholderGlyph: { fontSize: 26 },
     coverPlaceholder: { backgroundColor: c.paperDeep, alignItems: "center", justifyContent: "center" },
     cardTitle:  { fontFamily: fonts.serifBold, fontSize: 14, color: c.ink, lineHeight: 18 },
