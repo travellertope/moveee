@@ -29,7 +29,7 @@ export default function HomepageMagazineBento({ coverStory, editorialStories }: 
     <section className="hpv3-section">
       <div className="wrap">
         <div className="arc-hdr" style={{ marginBottom: 16 }}>
-          <h2>From the Magazine</h2>
+          <span className="hpv3-sec-title">From the Magazine</span>
           <Link href="/magazine" className="arc-viewall">All issues →</Link>
         </div>
 
