@@ -1574,6 +1574,14 @@ class Culture_REST_API {
                 'user_id' => array( 'required' => true, 'type' => 'integer', 'sanitize_callback' => 'absint' ),
             ),
         ) );
+        register_rest_route( 'culture/v1', '/origins/membership-status', array(
+            'methods'             => 'GET',
+            'callback'            => array( __CLASS__, 'handle_origins_membership_status' ),
+            'permission_callback' => array( __CLASS__, 'api_key_permission' ),
+            'args'                => array(
+                'user_id' => array( 'required' => true, 'type' => 'integer', 'sanitize_callback' => 'absint' ),
+            ),
+        ) );
         register_rest_route( 'culture/v1', '/origins/join', array(
             'methods'             => 'POST',
             'callback'            => array( __CLASS__, 'handle_origins_join' ),
@@ -8183,6 +8191,17 @@ class Culture_REST_API {
     }
 
     // ── Moveee Origins handlers (November 2026) ─────────────────────────────
+
+    public static function handle_origins_membership_status( $request ) {
+        $user_id = (int) $request->get_param( 'user_id' );
+        if ( ! get_userdata( $user_id ) ) {
+            return new WP_Error( 'not_found', 'User not found.', array( 'status' => 404 ) );
+        }
+        $tier = get_user_meta( $user_id, 'origins_tier', true );
+        return rest_ensure_response( array(
+            'tier' => $tier ? $tier : null,
+        ) );
+    }
 
     public static function handle_origins_wallet( $request ) {
         global $wpdb;

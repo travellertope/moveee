@@ -396,6 +396,26 @@ export default function OriginsLandingClient({ tours: toursProp, stays: staysPro
   const [joinError, setJoinError] = useState("");
   const [joinSuccess, setJoinSuccess] = useState(false);
 
+  /* Origins membership tier (null = not a member, string = tier slug) */
+  const [originsTier, setOriginsTier] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (sessionStatus !== "authenticated") return;
+    fetch("/api/origins/membership-status")
+      .then((r) => r.json())
+      .then((d) => { if (d?.tier) setOriginsTier(d.tier); })
+      .catch(() => {});
+  }, [sessionStatus]);
+
+  /* Route logged-in members to dashboard; non-members to the join modal */
+  const handleMemberCTA = (tier: JoinTier) => {
+    if (originsTier) {
+      router.push("/origins/dashboard");
+    } else {
+      openJoin(tier);
+    }
+  };
+
   /* Sign-in (magic OTP) state */
   const [siStage, setSiStage] = useState<"email" | "code">("email");
   const [siEmail, setSiEmail] = useState("");
@@ -832,7 +852,7 @@ export default function OriginsLandingClient({ tours: toursProp, stays: staysPro
                       <div className="ori-card-price">{tour.price}</div>
                       <div className="ori-card-spots">{tour.spots}</div>
                     </div>
-                    <button className="ori-card-cta-btn" onClick={() => openJoin("insider")}>Book Trip</button>
+                    <button className="ori-card-cta-btn" onClick={() => handleMemberCTA("insider")}>{originsTier ? "View Dashboard" : "Book Trip"}</button>
                   </div>
                 </div>
               </div>
@@ -927,12 +947,12 @@ export default function OriginsLandingClient({ tours: toursProp, stays: staysPro
                   <p style={{ fontSize: "0.75rem", color: "var(--ori-stone-600)" }}>{stay.perks}</p>
                   <div className="ori-card-footer">
                     <div className="ori-stay-price">{stay.price}</div>
-                    {stay.locked ? (
-                      <button className="ori-stay-lock-btn" onClick={() => openJoin("explorer")}>
+                    {stay.locked && !originsTier ? (
+                      <button className="ori-stay-lock-btn" onClick={() => handleMemberCTA("explorer")}>
                         <IconLock size={12} /> Unlock
                       </button>
                     ) : (
-                      <button className="ori-card-cta-btn" onClick={() => openJoin("explorer")}>View Stay</button>
+                      <button className="ori-card-cta-btn" onClick={() => handleMemberCTA("explorer")}>{originsTier ? "View Dashboard" : "View Stay"}</button>
                     )}
                   </div>
                 </div>
@@ -950,8 +970,8 @@ export default function OriginsLandingClient({ tours: toursProp, stays: staysPro
                 <p style={{ fontSize: "0.875rem", color: "var(--ori-stone-600)", margin: 0 }}>Unlock the full live database &amp; member discounts starting at just ₦900/month.</p>
               </div>
             </div>
-            <button className="ori-btn ori-btn-primary ori-btn-sm" style={{ borderRadius: "0.75rem", padding: "0.75rem 1.25rem", whiteSpace: "nowrap", flexShrink: 0 }} onClick={() => openJoin("insider")}>
-              Unlock Full Directory
+            <button className="ori-btn ori-btn-primary ori-btn-sm" style={{ borderRadius: "0.75rem", padding: "0.75rem 1.25rem", whiteSpace: "nowrap", flexShrink: 0 }} onClick={() => handleMemberCTA("insider")}>
+              {originsTier ? "Go to Dashboard" : "Unlock Full Directory"}
             </button>
           </div>
         </div>
@@ -1038,8 +1058,8 @@ export default function OriginsLandingClient({ tours: toursProp, stays: staysPro
                   ))}
                 </ul>
               </div>
-              <button className="ori-tier-cta ori-tier-cta--daydreamer" onClick={() => openJoin("daydreamer")}>
-                Join Free Forever
+              <button className="ori-tier-cta ori-tier-cta--daydreamer" onClick={() => handleMemberCTA("daydreamer")}>
+                {originsTier ? "Go to Dashboard" : "Join Free Forever"}
               </button>
             </div>
 
@@ -1069,8 +1089,8 @@ export default function OriginsLandingClient({ tours: toursProp, stays: staysPro
                   ))}
                 </ul>
               </div>
-              <button className="ori-tier-cta ori-tier-cta--insider" onClick={() => openJoin("insider")}>
-                Start as an Insider
+              <button className="ori-tier-cta ori-tier-cta--insider" onClick={() => handleMemberCTA("insider")}>
+                {originsTier ? "Go to Dashboard" : "Start as an Insider"}
               </button>
             </div>
 
@@ -1099,8 +1119,8 @@ export default function OriginsLandingClient({ tours: toursProp, stays: staysPro
                   ))}
                 </ul>
               </div>
-              <button className="ori-tier-cta ori-tier-cta--explorer" onClick={() => openJoin("explorer")}>
-                Become a City Explorer
+              <button className="ori-tier-cta ori-tier-cta--explorer" onClick={() => handleMemberCTA("explorer")}>
+                {originsTier ? "Go to Dashboard" : "Become a City Explorer"}
               </button>
             </div>
 
@@ -1133,8 +1153,8 @@ export default function OriginsLandingClient({ tours: toursProp, stays: staysPro
                   ))}
                 </ul>
               </div>
-              <button className="ori-tier-cta ori-tier-cta--nomad" onClick={() => openJoin("nomad")}>
-                Go All-Access
+              <button className="ori-tier-cta ori-tier-cta--nomad" onClick={() => handleMemberCTA("nomad")}>
+                {originsTier ? "Go to Dashboard" : "Go All-Access"}
               </button>
             </div>
           </div>
