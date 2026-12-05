@@ -93,9 +93,9 @@ function buildTakeItems(rv: RecentlyReviewedByType): TakeItem[] {
   );
 }
 
-const ADDED_FILTERS = ["all", "film", "music", "book"] as const;
+const ADDED_FILTERS = ["all", "film", "music", "book", "place"] as const;
 const ADDED_FILTER_LABELS: Record<string, string> = {
-  all: "All", film: "Film", music: "Music", book: "Books",
+  all: "All", film: "Film", music: "Music", book: "Books", place: "Places",
 };
 
 const TAKES_FILTERS = ["all", "film", "music", "book", "place"] as const;
@@ -109,7 +109,17 @@ function starString(rating: number | null): string {
 }
 
 export default function HomepageDiscoveryV3({ trendingCategories, recentlyReviewed }: Props) {
-  const allAdded = buildAddedItems(trendingCategories);
+  const placeItems: AddedItem[] = recentlyReviewed.place.map((e) => ({
+    id: e.id,
+    title: e.title,
+    slug: e.slug,
+    entryType: "place",
+    categoryKey: "place",
+    thumbnail: e.thumbnail,
+    creator: e.creator ?? null,
+    rating: e.averageRating,
+  }));
+  const allAdded = [...buildAddedItems(trendingCategories), ...placeItems];
   const allTakes = buildTakeItems(recentlyReviewed);
 
   const [addedFilter, setAddedFilter] = useState<string>("all");
@@ -191,7 +201,7 @@ export default function HomepageDiscoveryV3({ trendingCategories, recentlyReview
                           + Review
                         </button>
                         <button
-                          className="hpv3-added-btn"
+                          className="hpv3-added-btn hpv3-added-btn--log"
                           onClick={() => {
                             window.dispatchEvent(new CustomEvent("open-auth-modal"));
                           }}

@@ -2,9 +2,9 @@ import Link from "next/link";
 
 // 3 gradient backgrounds for the secondary bento cards (position 0, 1, 2)
 const SEC_GRADIENTS = [
-  "linear-gradient(135deg, #881337 0%, #450a0a 50%, #0c0a09 100%)",
-  "linear-gradient(135deg, #1e1b4b 0%, #4c1d95 50%, #0c0a09 100%)",
-  "linear-gradient(135deg, #064e3b 0%, #0d9488 50%, #0c0a09 100%)",
+  "linear-gradient(to top right, #4c0519, #1c1917, rgba(120,53,15,0.4))",
+  "linear-gradient(to top right, #1e1b4b, #0f172a, rgba(112,26,117,0.4))",
+  "linear-gradient(to right, #022c22, #042f2e, rgba(22,78,99,0.5))",
 ];
 
 function stripHtml(html: string): string {
@@ -52,7 +52,6 @@ export default function HomepageMagazineBento({ coverStory, editorialStories }: 
                 )}
               </div>
               <div className="hpv3-bento-lead-body">
-                <span className="hpv3-bento-kicker">{leadCat}</span>
                 <div className="hpv3-bento-lead-title">{leadTitle}</div>
                 {leadDek && <p className="hpv3-bento-lead-dek">{leadDek}</p>}
               </div>
@@ -78,15 +77,24 @@ export default function HomepageMagazineBento({ coverStory, editorialStories }: 
                       className="hpv3-bento-sec-bg"
                       style={{ background: SEC_GRADIENTS[i % SEC_GRADIENTS.length] }}
                     />
-                    <span className="hpv3-bento-arrow" aria-hidden="true">
-                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                        <path d="M7 17L17 7M17 7H7M17 7v10"/>
-                      </svg>
-                    </span>
+                    {!isWide && (
+                      <div className="hpv3-bento-arrow-row" aria-hidden="true">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="hpv3-bento-arrow-icon">
+                          <path d="M7 17L17 7M17 7H7M17 7v10"/>
+                        </svg>
+                      </div>
+                    )}
                     <div className="hpv3-bento-sec-body">
                       <div className="hpv3-bento-sec-title">{title}</div>
                       {dek && <div className="hpv3-bento-sec-dek">{dek}</div>}
                     </div>
+                    {isWide && (
+                      <span className="hpv3-bento-sec-cta" aria-hidden="true">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                          <path d="M5 12h14M12 5l7 7-7 7"/>
+                        </svg>
+                      </span>
+                    )}
                   </Link>
                 );
               })}
