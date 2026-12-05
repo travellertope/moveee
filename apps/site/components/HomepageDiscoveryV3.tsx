@@ -145,7 +145,8 @@ export default function HomepageDiscoveryV3({ trendingCategories, recentlyReview
             <div className="hpv3-sec-top">
               <div className="hpv3-sec-left">
                 <span className="hpv3-sec-title">Recently Added</span>
-                <div className="hpv3-pill-row">
+                {/* Desktop: scrollable pills */}
+                <div className="hpv3-pill-row hpv3-added-pills-desktop">
                   {ADDED_FILTERS.map((f) => (
                     <button
                       key={f}
@@ -155,6 +156,22 @@ export default function HomepageDiscoveryV3({ trendingCategories, recentlyReview
                       {ADDED_FILTER_LABELS[f]}
                     </button>
                   ))}
+                </div>
+                {/* Mobile: styled select dropdown */}
+                <div className="hpv3-added-filter-mobile">
+                  <select
+                    value={addedFilter}
+                    onChange={(e) => setAddedFilter(e.target.value)}
+                    className={`hpv3-added-select${addedFilter !== "all" ? " hpv3-added-select--active" : ""}`}
+                    aria-label="Filter by type"
+                  >
+                    {ADDED_FILTERS.map((f) => (
+                      <option key={f} value={f}>{ADDED_FILTER_LABELS[f]}</option>
+                    ))}
+                  </select>
+                  <svg className="hpv3-added-select-caret" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M6 9l6 6 6-6"/>
+                  </svg>
                 </div>
               </div>
               <Link href="/directory" className="hpv3-sec-link">Explore all →</Link>
@@ -201,7 +218,7 @@ export default function HomepageDiscoveryV3({ trendingCategories, recentlyReview
                           + Review
                         </button>
                         <button
-                          className="hpv3-added-btn hpv3-added-btn--log"
+                          className="hpv3-added-btn"
                           onClick={() => {
                             window.dispatchEvent(new CustomEvent("open-auth-modal"));
                           }}
