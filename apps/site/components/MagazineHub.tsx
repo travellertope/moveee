@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import JoinSection from "./JoinSection";
+import { decodeHtml } from "@/lib/decode-html";
 import type { IssueTerm } from "@/lib/wp";
 import type { EditionSlug } from "@/lib/editions";
 
@@ -75,8 +76,8 @@ export default function MagazineHub({ issues, categories, series, edition, featu
                   <p className="mgh-issue-feature-num">
                     {latestIssue.meta?.issue_number ? `Issue ${latestIssue.meta.issue_number}` : latestIssue.name}
                   </p>
-                  <h3>{latestIssue.name}</h3>
-                  {latestIssue.meta?.issue_subtitle && <p>{latestIssue.meta.issue_subtitle}</p>}
+                  <h3>{decodeHtml(latestIssue.name)}</h3>
+                  {latestIssue.meta?.issue_subtitle && <p>{decodeHtml(latestIssue.meta.issue_subtitle)}</p>}
                   <span className="mgh-issue-feature-cta">Read this issue →</span>
                 </div>
               </Link>
@@ -130,7 +131,7 @@ export default function MagazineHub({ issues, categories, series, edition, featu
                   href={`/magazine/category/${cat.slug}`}
                   className="mgh-cat-box"
                 >
-                  <h3>{cat.name}</h3>
+                  <h3>{decodeHtml(cat.name)}</h3>
                   <span className="mgh-cat-box-arrow">→</span>
                 </Link>
               ))}
@@ -156,8 +157,8 @@ export default function MagazineHub({ issues, categories, series, edition, featu
                   href={`/magazine/series/${s.slug}`}
                   className="mgh-series-box"
                 >
-                  <h3>{s.name}</h3>
-                  {s.description && <p>{s.description}</p>}
+                  <h3>{decodeHtml(s.name)}</h3>
+                  {s.description && <p>{decodeHtml(s.description)}</p>}
                   <span className="mgh-series-box-cta">Read the series →</span>
                 </Link>
               ))}

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { decodeHtml } from "@/lib/decode-html";
 
 // 3 gradient backgrounds for the secondary bento cards (position 0, 1, 2)
 const SEC_GRADIENTS = [
@@ -6,10 +7,6 @@ const SEC_GRADIENTS = [
   "linear-gradient(135deg, #1e1b4b 0%, #4c1d95 50%, #0c0a09 100%)",
   "linear-gradient(135deg, #064e3b 0%, #0d9488 50%, #0c0a09 100%)",
 ];
-
-function stripHtml(html: string): string {
-  return html?.replace(/<[^>]+>/g, "").trim() ?? "";
-}
 
 interface BentoProps {
   coverStory: any;
@@ -21,8 +18,8 @@ export default function HomepageMagazineBento({ coverStory, editorialStories }: 
 
   const secondaryStories = (editorialStories ?? []).slice(0, 3);
   const leadImage = coverStory?.featuredImage?.node?.sourceUrl;
-  const leadTitle = coverStory?.title ?? "";
-  const leadDek = stripHtml(coverStory?.excerpt ?? "").slice(0, 160);
+  const leadTitle = decodeHtml(coverStory?.title ?? "");
+  const leadDek = decodeHtml(coverStory?.excerpt ?? "").slice(0, 160);
   const leadSlug = coverStory?.slug ?? "";
   const leadCat = coverStory?.categories?.nodes?.[0]?.name ?? "Magazine";
 
@@ -63,8 +60,8 @@ export default function HomepageMagazineBento({ coverStory, editorialStories }: 
           {secondaryStories.length > 0 && (
             <div className="hpv3-bento-secondary">
               {secondaryStories.map((story, i) => {
-                const title = story?.title ?? "";
-                const dek = stripHtml(story?.excerpt ?? "").slice(0, 90);
+                const title = decodeHtml(story?.title ?? "");
+                const dek = decodeHtml(story?.excerpt ?? "").slice(0, 90);
                 const slug = story?.slug ?? "";
                 const isWide = i === 2;
 

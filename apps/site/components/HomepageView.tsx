@@ -1,4 +1,5 @@
 import React from "react";
+import { decodeHtml } from "@/lib/decode-html";
 import { type EditionSlug } from "@/lib/editions";
 import { fetchHomepageData } from "@/lib/fetchHomepageData";
 import { getMagazineSections, getNewslettersWithFallback } from "@/lib/wp";
@@ -120,10 +121,10 @@ export default async function HomepageView({ edition }: { edition: EditionSlug }
   const placeEntry = recentlyReviewed.place[0] ?? null;
 
   const mosaicItems: MosaicEntry[] = [
-    filmEntry  && { title: filmEntry.title,  typeKey: "film",  typeLabel: "Film",  creator: filmEntry.creator  ?? null, rating: filmEntry.averageRating,  slug: filmEntry.slug,  thumbnail: filmEntry.thumbnail },
-    musicEntry && { title: musicEntry.title, typeKey: "music", typeLabel: "Music", creator: musicEntry.creator ?? null, rating: musicEntry.averageRating, slug: musicEntry.slug, thumbnail: musicEntry.thumbnail },
-    bookEntry  && { title: bookEntry.title,  typeKey: "book",  typeLabel: "Book",  creator: bookEntry.creator  ?? null, rating: bookEntry.averageRating,  slug: bookEntry.slug,  thumbnail: bookEntry.thumbnail },
-    placeEntry && { title: placeEntry.title, typeKey: "place", typeLabel: "Place", creator: placeEntry.creator ?? null, rating: placeEntry.averageRating, slug: placeEntry.slug, thumbnail: placeEntry.thumbnail },
+    filmEntry  && { title: decodeHtml(filmEntry.title),  typeKey: "film",  typeLabel: "Film",  creator: filmEntry.creator  ? decodeHtml(filmEntry.creator)  : null, rating: filmEntry.averageRating,  slug: filmEntry.slug,  thumbnail: filmEntry.thumbnail },
+    musicEntry && { title: decodeHtml(musicEntry.title), typeKey: "music", typeLabel: "Music", creator: musicEntry.creator ? decodeHtml(musicEntry.creator) : null, rating: musicEntry.averageRating, slug: musicEntry.slug, thumbnail: musicEntry.thumbnail },
+    bookEntry  && { title: decodeHtml(bookEntry.title),  typeKey: "book",  typeLabel: "Book",  creator: bookEntry.creator  ? decodeHtml(bookEntry.creator)  : null, rating: bookEntry.averageRating,  slug: bookEntry.slug,  thumbnail: bookEntry.thumbnail },
+    placeEntry && { title: decodeHtml(placeEntry.title), typeKey: "place", typeLabel: "Place", creator: placeEntry.creator ? decodeHtml(placeEntry.creator) : null, rating: placeEntry.averageRating, slug: placeEntry.slug, thumbnail: placeEntry.thumbnail },
   ].filter((x): x is MosaicEntry => Boolean(x));
 
   return (

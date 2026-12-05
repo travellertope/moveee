@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { openComposer } from "@/lib/composerBus";
+import { decodeHtml } from "@/lib/decode-html";
 import type { TrendingCategory, TrendingDirectoryEntry } from "@/lib/fetchTrendingDirectory";
 import type { RecentlyReviewedByType, RecentlyReviewedEntry } from "@/lib/fetchRecentlyReviewed";
 
@@ -60,12 +61,12 @@ function buildAddedItems(cats: TrendingCategory[]): AddedItem[] {
   return cats.flatMap((cat) =>
     cat.entries.map((e: TrendingDirectoryEntry) => ({
       id: e.id,
-      title: e.title,
+      title: decodeHtml(e.title),
       slug: e.slug,
       entryType: e.type,
       categoryKey: cat.key,
       thumbnail: e.thumbnail,
-      creator: e.creator ?? null,
+      creator: e.creator ? decodeHtml(e.creator) : null,
       rating: e.averageRating,
     }))
   );
@@ -81,15 +82,15 @@ function buildTakeItems(rv: RecentlyReviewedByType): TakeItem[] {
   return map.flatMap(([key, typeKey]) =>
     (rv[key] ?? []).map((e: RecentlyReviewedEntry) => ({
       id: e.id,
-      title: e.title,
+      title: decodeHtml(e.title),
       slug: e.slug,
       href: e.href ?? null,
       typeKey,
       thumbnail: e.thumbnail,
-      creator: e.creator,
+      creator: e.creator ? decodeHtml(e.creator) : null,
       rating: e.averageRating,
       reviewerUsername: e.recentReview?.reviewerUsername ?? "",
-      excerpt: e.recentReview?.excerpt ?? "",
+      excerpt: decodeHtml(e.recentReview?.excerpt ?? ""),
     }))
   );
 }
@@ -112,12 +113,12 @@ function starString(rating: number | null): string {
 export default function HomepageDiscoveryV3({ trendingCategories, recentlyReviewed }: Props) {
   const placeItems: AddedItem[] = recentlyReviewed.place.map((e) => ({
     id: e.id,
-    title: e.title,
+    title: decodeHtml(e.title),
     slug: e.slug,
     entryType: "place",
     categoryKey: "place",
     thumbnail: e.thumbnail,
-    creator: e.creator ?? null,
+    creator: e.creator ? decodeHtml(e.creator) : null,
     rating: e.averageRating,
   }));
   const allAdded = [...buildAddedItems(trendingCategories), ...placeItems];
