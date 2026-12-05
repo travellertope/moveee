@@ -189,11 +189,19 @@ class Culture_Directory_Tools {
 		$terms      = wp_get_object_terms( $post_id, 'culture_dir_type', array( 'fields' => 'slugs' ) );
 		$entry_type = ( ! is_wp_error( $terms ) && ! empty( $terms ) ) ? $terms[0] : '';
 
+		// Pull the year from the infobox — used to narrow the Wikipedia search
+		// (e.g. "City of God (2002 film)" rather than just "City of God (film)").
+		$year = (string) ( get_post_meta( $post_id, 'dir_infobox_year', true ) ?: '' );
+		// Also accept year_published (books) and strip anything non-numeric just in case.
+		if ( ! $year ) $year = (string) ( get_post_meta( $post_id, 'dir_infobox_year_published', true ) ?: '' );
+		$year = preg_replace( '/\D/', '', $year );
+		$year = ( strlen( $year ) === 4 ) ? $year : '';
+
 		// Clear previous wiki tracking so a fresh search can overwrite it
 		delete_post_meta( $post_id, '_wiki_title' );
 		delete_post_meta( $post_id, '_wiki_url' );
 
-		$wiki_title = self::wiki_opensearch( $post->post_title, $entry_type );
+		$wiki_title = self::wiki_opensearch( $post->post_title, $entry_type, $year );
 
 		if ( ! $wiki_title ) {
 			update_post_meta( $post_id, '_wiki_title', '_not_found' );
@@ -961,7 +969,11 @@ class Culture_Directory_Tools {
 				}
 			} else {
 				// Normal / retry: search Wikipedia for the best match.
-				$wiki_title = self::wiki_opensearch( $post->post_title, $entry_type );
+				// Pull the stored year so the search can try the year-specific title first.
+				$bf_year = (string) ( get_post_meta( (int) $post_id, 'dir_infobox_year', true ) ?: '' );
+				if ( ! $bf_year ) $bf_year = (string) ( get_post_meta( (int) $post_id, 'dir_infobox_year_published', true ) ?: '' );
+				$bf_year = ( strlen( preg_replace( '/\D/', '', $bf_year ) ) === 4 ) ? preg_replace( '/\D/', '', $bf_year ) : '';
+				$wiki_title = self::wiki_opensearch( $post->post_title, $entry_type, $bf_year );
 				if ( ! $wiki_title ) {
 					update_post_meta( (int) $post_id, '_wiki_title', '_not_found' );
 					$results[] = array( 'title' => $post->post_title, 'found' => false );
@@ -1177,7 +1189,7 @@ class Culture_Directory_Tools {
 	}
 
 	/** Search Wikipedia for the best-matching article title. */
-	private static function wiki_opensearch( string $title, string $entry_type ): ?string {
+	private static function wiki_opensearch( string $title, string $entry_type, string $year = '' ): ?string {
 		static $hints = array( 'film' => 'film', 'book' => 'novel', 'album' => 'album' );
 		$hint = $hints[ $entry_type ] ?? '';
 
@@ -1229,18 +1241,23 @@ class Culture_Directory_Tools {
 		}
 
 		// Pass 0b: For typed entries without an existing qualifier, try the standard
-		// Wikipedia disambiguation suffix directly (e.g. "City of God (film)") BEFORE
-		// falling through to opensearch. Many titles resolve to unrelated disambiguation
-		// pages or other-topic articles when searched bare — "City of God" returns the
-		// Augustine of Hippo book, not the film. The direct qualified lookup bypasses
-		// opensearch entirely and returns the article if it exists.
+		// Wikipedia disambiguation suffix directly BEFORE falling through to opensearch.
+		// When a year is known, prepend it — "City of God (2002 film)" is unambiguous
+		// and found directly, avoiding the opensearch race between the film and the
+		// Augustine of Hippo book. Falls back to the bare qualifier ("(film)") and
+		// TV variants when no year is given or the year-specific title doesn't exist.
 		static $type_qualifiers = array(
 			'film'  => array( '(film)', '(TV film)' ),
 			'book'  => array( '(novel)', '(book)' ),
 			'album' => array( '(album)' ),
 		);
 		if ( $entry_type && isset( $type_qualifiers[ $entry_type ] ) && ! preg_match( '/\s*\([^)]+\)\s*$/', $title ) ) {
-			foreach ( $type_qualifiers[ $entry_type ] as $qualifier ) {
+			// Year-specific form first (most precise), e.g. "City of God (2002 film)".
+			$year_first = $year && $hint
+				? array( "($year $hint)" )
+				: array();
+			$qualifiers = array_merge( $year_first, $type_qualifiers[ $entry_type ] );
+			foreach ( $qualifiers as $qualifier ) {
 				$qualified = $title . ' ' . $qualifier;
 				$q_pages   = self::wiki_fetch_pages_batch( array( $qualified ) );
 				if ( ! empty( $q_pages ) ) {
