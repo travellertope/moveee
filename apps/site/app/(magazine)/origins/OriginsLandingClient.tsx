@@ -1,8 +1,9 @@
 "use client";
 import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
-import { signIn } from "next-auth/react";
+import { signIn, useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
+import ProductUserMenu from "@/components/ProductUserMenu";
 
 /* ── Static fallback data (shown when CMS has no content yet) ────────────── */
 
@@ -376,6 +377,7 @@ export default function OriginsLandingClient({ tours: toursProp, stays: staysPro
   const ARTICLES: ArticleItem[] = journalProp?.length ? journalProp.map(normaliseJournalPost) : FALLBACK_ARTICLES;
 
   const router = useRouter();
+  const { data: session, status: sessionStatus } = useSession();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [modal, setModal] = useState<ModalState>("none");
   const [modalTab, setModalTab] = useState<"join" | "signin">("join");
@@ -420,6 +422,12 @@ export default function OriginsLandingClient({ tours: toursProp, stays: staysPro
     setJoinError("");
     setJoinSuccess(false);
     setModalTab("join");
+    // Pre-fill the form from the active session so logged-in users don't retype their details
+    if (session?.user) {
+      const u = session.user as any;
+      if (!joinName && (u.name || u.displayName)) setJoinName(u.displayName || u.name || "");
+      if (!joinEmail && u.email) setJoinEmail(u.email);
+    }
     setModal("join");
   };
   const closeModal = () => {
@@ -624,9 +632,16 @@ export default function OriginsLandingClient({ tours: toursProp, stays: staysPro
           </ul>
 
           <div className="ori-nav-cta">
-            <button className="ori-btn ori-btn-dark" onClick={() => openJoin("daydreamer")}>
-              Join Free
-            </button>
+            {sessionStatus !== "loading" && session?.user ? (
+              <ProductUserMenu
+                extraLink={{ label: "Origins Dashboard", href: "/origins/dashboard" }}
+                className="ori-nav-pum"
+              />
+            ) : (
+              <button className="ori-btn ori-btn-dark" onClick={() => openJoin("daydreamer")}>
+                Join Free
+              </button>
+            )}
             <button
               className="ori-mobile-menu-btn"
               aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
@@ -650,12 +665,22 @@ export default function OriginsLandingClient({ tours: toursProp, stays: staysPro
             <a href="#stays" onClick={() => setMobileMenuOpen(false)}>Short-Stay Vault</a>
             <a href="#journal" onClick={() => setMobileMenuOpen(false)}>Origins Journal</a>
             <a href="#pricing" onClick={() => setMobileMenuOpen(false)}>Membership Tiers</a>
-            <button
-              style={{ background: "none", border: "none", cursor: "pointer", textAlign: "left", padding: "0.625rem 0", fontWeight: 700, color: "var(--ori-brand-deep)", fontFamily: "inherit", fontSize: "1rem" }}
-              onClick={() => { setMobileMenuOpen(false); openJoin("daydreamer"); }}
-            >
-              Join Free →
-            </button>
+            {session?.user ? (
+              <Link
+                href="/origins/dashboard"
+                style={{ display: "block", padding: "0.625rem 0", fontWeight: 700, color: "var(--ori-brand-deep)", fontSize: "1rem", textDecoration: "none" }}
+                onClick={() => setMobileMenuOpen(false)}
+              >
+                My Dashboard →
+              </Link>
+            ) : (
+              <button
+                style={{ background: "none", border: "none", cursor: "pointer", textAlign: "left", padding: "0.625rem 0", fontWeight: 700, color: "var(--ori-brand-deep)", fontFamily: "inherit", fontSize: "1rem" }}
+                onClick={() => { setMobileMenuOpen(false); openJoin("daydreamer"); }}
+              >
+                Join Free →
+              </button>
+            )}
           </div>
         )}
       </nav>
@@ -1170,7 +1195,8 @@ export default function OriginsLandingClient({ tours: toursProp, stays: staysPro
               <IconX size={16} />
             </button>
 
-            {!joinSuccess && !siSuccess && (
+            {/* Only show the tab switcher when the user is NOT already logged in */}
+            {!joinSuccess && !siSuccess && !session?.user && (
               <div style={{ display: "flex", gap: 0, marginBottom: "1.25rem", background: "var(--ori-sand-100)", borderRadius: "0.75rem", padding: "0.25rem" }}>
                 {(["join", "signin"] as const).map((tab) => (
                   <button
@@ -1222,6 +1248,12 @@ export default function OriginsLandingClient({ tours: toursProp, stays: staysPro
                     ))}
                   </div>
 
+                  {session?.user && (
+                    <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", padding: "0.5rem 0.75rem", background: "rgba(5,150,105,.08)", border: "1px solid rgba(5,150,105,.2)", borderRadius: "0.5rem", marginBottom: "0.75rem" }}>
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="rgb(5,150,105)" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                      <span style={{ fontSize: "0.75rem", color: "rgb(4,120,87)", fontWeight: 500 }}>Signed in as {(session.user as any).email}</span>
+                    </div>
+                  )}
                   <form className="ori-form" onSubmit={handleJoin}>
                     <div>
                       <label className="ori-form-label" htmlFor="ori-name">Full name</label>
@@ -1395,9 +1427,15 @@ export default function OriginsLandingClient({ tours: toursProp, stays: staysPro
             <p style={{ fontSize: "0.9375rem", color: "var(--ori-stone-700)", lineHeight: 1.7 }}>{activeArticle.previewBody}</p>
             <div style={{ marginTop: "1.5rem", padding: "1rem", background: "var(--ori-brand-50)", border: "1px solid rgba(249,115,22,.2)", borderRadius: "0.75rem" }}>
               <p style={{ fontWeight: 700, color: "var(--ori-brand-900)", margin: "0 0 0.5rem", fontSize: "0.875rem" }}>Full article is available to Origins members.</p>
-              <button className="ori-btn ori-btn-primary ori-btn-sm" onClick={() => { closeModal(); openJoin("insider"); }}>
-                Join Origins →
-              </button>
+              {session?.user ? (
+                <Link href="/origins/dashboard" className="ori-btn ori-btn-primary ori-btn-sm" onClick={closeModal} style={{ textDecoration: "none" }}>
+                  Go to Dashboard →
+                </Link>
+              ) : (
+                <button className="ori-btn ori-btn-primary ori-btn-sm" onClick={() => { closeModal(); openJoin("insider"); }}>
+                  Join Origins →
+                </button>
+              )}
             </div>
           </div>
         </div>

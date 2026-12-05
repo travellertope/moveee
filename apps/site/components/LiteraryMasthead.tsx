@@ -3,9 +3,9 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useSession } from "next-auth/react";
 import LiteraryLogo from "./LiteraryLogo";
 import SearchOverlay from "./SearchOverlay";
+import ProductUserMenu from "./ProductUserMenu";
 import { LITERARY_GENRES } from "@/lib/wp";
 
 const CONNECT_URL = "https://themoveee.com";
@@ -18,7 +18,6 @@ const CONNECT_URL = "https://themoveee.com";
 // this was built from actually shows.
 export default function LiteraryMasthead() {
   const pathname = usePathname();
-  const { data: session } = useSession();
   const [searchOpen, setSearchOpen] = useState(false);
 
   const isActive = (href: string) => pathname === href || pathname.startsWith(href + "/");
@@ -40,18 +39,7 @@ export default function LiteraryMasthead() {
         <div className="lit-wrap lit-masthead-row">
           <LiteraryLogo />
           <div className="lit-masthead-utility">
-            {session?.user ? (
-              <a href={`${CONNECT_URL}/member`} className="lit-util-link">
-                My Account
-              </a>
-            ) : (
-              <a
-                href={`${CONNECT_URL}/login?callbackUrl=${encodeURIComponent("https://themoveee.com" + pathname)}`}
-                className="lit-util-link"
-              >
-                Sign In
-              </a>
-            )}
+            <ProductUserMenu signInLabel="Sign In" signInClassName="lit-util-link" />
             <Link href="/literary/submit" className="lit-btn-pill">
               Submit
             </Link>
