@@ -584,7 +584,8 @@ export default function CommunityDetailModal({ item, onClose, onMentionClick, on
         position: "fixed", inset: 0, zIndex: 8000,
         background: "rgba(20,17,13,0.60)",
         display: "flex", justifyContent: "center", alignItems: "center",
-        padding: "16px",
+        paddingTop: "max(env(safe-area-inset-top, 0px), 16px)",
+        paddingLeft: "16px", paddingRight: "16px", paddingBottom: "max(env(safe-area-inset-bottom, 0px), 16px)",
       }}
     >
       <div
@@ -608,18 +609,15 @@ export default function CommunityDetailModal({ item, onClose, onMentionClick, on
           flexShrink: 0,
           background: "var(--paper-header)", zIndex: 1,
         }}>
-          <div style={{ display: "flex", gap: "0.4rem", alignItems: "center" }}>
+          <div style={{ display: "flex", flexDirection: "column", lineHeight: 1 }}>
             <span style={{
-              background: "var(--cat-community-bg)", color: "var(--cat-community-fg)",
-              fontSize: "0.58rem", fontWeight: 700,
-              letterSpacing: "0.1em", textTransform: "uppercase",
-              padding: "0.18rem 0.45rem", borderRadius: "999px",
-            }}>Community</span>
-            {item.communityTag && !item.hubId && (
-              <span style={{ fontSize: "0.62rem", color: "var(--mute)", letterSpacing: "0.06em", textTransform: "uppercase" }}>
-                {item.communityTag}
-              </span>
-            )}
+              fontSize: "7px", fontWeight: 500, color: "var(--mute)",
+              letterSpacing: "0.02em", textTransform: "lowercase", marginBottom: "1px",
+            }}>the</span>
+            <span style={{
+              fontFamily: "'DM Sans', var(--font-sans), sans-serif", fontWeight: 800,
+              fontSize: "14px", color: "var(--ink)", letterSpacing: "-0.4px",
+            }}>moveee<span style={{ color: "var(--ochre)" }}>.</span></span>
           </div>
           <div style={{ display: "flex", gap: "0.5rem", alignItems: "center" }}>
             {isOwn && (
@@ -1079,9 +1077,8 @@ export default function CommunityDetailModal({ item, onClose, onMentionClick, on
 
           {/* Reactions */}
           {item.wpId && (
-            <div style={{ marginBottom: "0.75rem", paddingBottom: "0.5rem" }}>
+            <div style={{ marginBottom: "0.75rem" }}>
               <ReactionBar
-                noBorder
                 itemId={item.wpId}
                 itemType="community"
                 initialCounts={item.reactions ?? { love: 0, fire: 0, clap: 0 }}

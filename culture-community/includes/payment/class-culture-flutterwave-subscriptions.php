@@ -221,7 +221,7 @@ class Culture_Flutterwave_Subscriptions {
             'name'         => trim( $user->first_name . ' ' . $user->last_name ) ?: $user->display_name,
             'phone'        => get_user_meta( $user_id, '_culture_phone', true ) ?: '',
             'description'  => self::is_origins_tier( $tier )
-                ? 'Tour Origins membership — ' . ucfirst( $cycle )
+                ? 'Moveee Origins membership — ' . ucfirst( $cycle )
                 : 'Moveee membership — ' . ucfirst( $cycle ),
             'title'        => 'Moveee',
             'payment_plan' => $plan_id,

@@ -1,6 +1,6 @@
 <?php
 /**
- * Tour Origins booking — payment initiation + confirmation.
+ * Moveee Origins booking — payment initiation + confirmation.
  *
  * Table: {prefix}culture_tour_booking_requests
  *

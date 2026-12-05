@@ -1,8 +1,9 @@
 "use client";
 import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
-import { signIn } from "next-auth/react";
+import { signIn, useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
+import ProductUserMenu from "@/components/ProductUserMenu";
 
 /* ── Static fallback data (shown when CMS has no content yet) ────────────── */
 
@@ -102,7 +103,7 @@ const FALLBACK_ARTICLES = [
     readTime: "8 min read",
     excerpt:
       "For eight months, my life was Slack notifications and traffic. Here is what happened when I finally packed a small backpack and spent 48 hours offline...",
-    previewBody: "For eight months, my life was Slack notifications, generator noise, and staring at my ceiling on Sundays. Joining Tour Origins gave me the push to finally book a weekend out of town...",
+    previewBody: "For eight months, my life was Slack notifications, generator noise, and staring at my ceiling on Sundays. Joining Moveee Origins gave me the push to finally book a weekend out of town...",
   },
   {
     id: "3",
@@ -230,7 +231,7 @@ const FAQS = [
     q: "How does \"Pay Small-Small\" work with Vetted Partner Tours?",
     a: (
       <div className="ori-faq-answer">
-        For any Vetted Partner Tour departing at least 3 weeks out, you can lock in your seat with a 20%–40% initial deposit into your Tour Origins Travel Wallet, then top up weekly or on payday. Your funds stay safely in escrow with The Moveee until your balance is complete 7 days before departure.
+        For any Vetted Partner Tour departing at least 3 weeks out, you can lock in your seat with a 20%–40% initial deposit into your Moveee Origins Travel Wallet, then top up weekly or on payday. Your funds stay safely in escrow with The Moveee until your balance is complete 7 days before departure.
       </div>
     ),
   },
@@ -252,12 +253,12 @@ const FAQS = [
     q: "How do you vet Partner Tours?",
     a: (
       <div className="ori-faq-answer">
-        Before any partner planner is listed on Tour Origins, The Moveee verifies their past trip track record, transport safety standards, emergency protocols, and transparent pricing—and negotiates exclusive member perks on your behalf.
+        Before any partner planner is listed on Moveee Origins, The Moveee verifies their past trip track record, transport safety standards, emergency protocols, and transparent pricing—and negotiates exclusive member perks on your behalf.
       </div>
     ),
   },
   {
-    q: "Do I have to live in Lagos to join Tour Origins?",
+    q: "Do I have to live in Lagos to join Moveee Origins?",
     a: (
       <div className="ori-faq-answer">
         Not at all! While we host physical hangouts across major hubs (Lagos, Abuja, Ibadan, Ado-Ekiti, Port Harcourt, and South-West road trips), our <strong>vetted partner tours, Moveee Origins articles, travel memoirs, and price-filtered short-stay directory</strong> cover cities across Nigeria and West Africa.
@@ -268,7 +269,7 @@ const FAQS = [
     q: "What if I want to come on a trip alone?",
     a: (
       <div className="ori-faq-answer">
-        Over 70% of our members join solo! Every Tour Origins outing and partner trip is designed with icebreakers, group games, and warm community hosts so you leave with genuine new friends.
+        Over 70% of our members join solo! Every Moveee Origins outing and partner trip is designed with icebreakers, group games, and warm community hosts so you leave with genuine new friends.
       </div>
     ),
   },
@@ -371,11 +372,12 @@ interface OriginsLandingClientProps {
 }
 
 export default function OriginsLandingClient({ tours: toursProp, stays: staysProp, journalPosts: journalProp }: OriginsLandingClientProps = {}) {
-  const TOURS: TourItem[] = toursProp?.length ? toursProp.map(normaliseTour) : FALLBACK_TOURS;
-  const STAYS: StayItem[] = staysProp?.length ? staysProp.map(normaliseStay) : FALLBACK_STAYS;
-  const ARTICLES: ArticleItem[] = journalProp?.length ? journalProp.map(normaliseJournalPost) : FALLBACK_ARTICLES;
+  const TOURS: TourItem[] = toursProp?.length ? toursProp.map(normaliseTour) : [];
+  const STAYS: StayItem[] = staysProp?.length ? staysProp.map(normaliseStay) : [];
+  const ARTICLES: ArticleItem[] = journalProp?.length ? journalProp.map(normaliseJournalPost) : [];
 
   const router = useRouter();
+  const { data: session, status: sessionStatus } = useSession();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [modal, setModal] = useState<ModalState>("none");
   const [modalTab, setModalTab] = useState<"join" | "signin">("join");
@@ -393,6 +395,26 @@ export default function OriginsLandingClient({ tours: toursProp, stays: staysPro
   const [joinLoading, setJoinLoading] = useState(false);
   const [joinError, setJoinError] = useState("");
   const [joinSuccess, setJoinSuccess] = useState(false);
+
+  /* Origins membership tier (null = not a member, string = tier slug) */
+  const [originsTier, setOriginsTier] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (sessionStatus !== "authenticated") return;
+    fetch("/api/origins/membership-status")
+      .then((r) => r.json())
+      .then((d) => { if (d?.tier) setOriginsTier(d.tier); })
+      .catch(() => {});
+  }, [sessionStatus]);
+
+  /* Route logged-in members to dashboard; non-members to the join modal */
+  const handleMemberCTA = (tier: JoinTier) => {
+    if (originsTier) {
+      router.push("/origins/dashboard");
+    } else {
+      openJoin(tier);
+    }
+  };
 
   /* Sign-in (magic OTP) state */
   const [siStage, setSiStage] = useState<"email" | "code">("email");
@@ -420,6 +442,12 @@ export default function OriginsLandingClient({ tours: toursProp, stays: staysPro
     setJoinError("");
     setJoinSuccess(false);
     setModalTab("join");
+    // Pre-fill the form from the active session so logged-in users don't retype their details
+    if (session?.user) {
+      const u = session.user as any;
+      if (!joinName && (u.name || u.displayName)) setJoinName(u.displayName || u.name || "");
+      if (!joinEmail && u.email) setJoinEmail(u.email);
+    }
     setModal("join");
   };
   const closeModal = () => {
@@ -624,9 +652,16 @@ export default function OriginsLandingClient({ tours: toursProp, stays: staysPro
           </ul>
 
           <div className="ori-nav-cta">
-            <button className="ori-btn ori-btn-dark" onClick={() => openJoin("daydreamer")}>
-              Join Free
-            </button>
+            {sessionStatus !== "loading" && session?.user ? (
+              <ProductUserMenu
+                extraLink={{ label: "Origins Dashboard", href: "/origins/dashboard" }}
+                className="ori-nav-pum"
+              />
+            ) : (
+              <button className="ori-btn ori-btn-dark" onClick={() => openJoin("daydreamer")}>
+                Join Free
+              </button>
+            )}
             <button
               className="ori-mobile-menu-btn"
               aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
@@ -650,12 +685,22 @@ export default function OriginsLandingClient({ tours: toursProp, stays: staysPro
             <a href="#stays" onClick={() => setMobileMenuOpen(false)}>Short-Stay Vault</a>
             <a href="#journal" onClick={() => setMobileMenuOpen(false)}>Origins Journal</a>
             <a href="#pricing" onClick={() => setMobileMenuOpen(false)}>Membership Tiers</a>
-            <button
-              style={{ background: "none", border: "none", cursor: "pointer", textAlign: "left", padding: "0.625rem 0", fontWeight: 700, color: "var(--ori-brand-deep)", fontFamily: "inherit", fontSize: "1rem" }}
-              onClick={() => { setMobileMenuOpen(false); openJoin("daydreamer"); }}
-            >
-              Join Free →
-            </button>
+            {session?.user ? (
+              <Link
+                href="/origins/dashboard"
+                style={{ display: "block", padding: "0.625rem 0", fontWeight: 700, color: "var(--ori-brand-deep)", fontSize: "1rem", textDecoration: "none" }}
+                onClick={() => setMobileMenuOpen(false)}
+              >
+                My Dashboard →
+              </Link>
+            ) : (
+              <button
+                style={{ background: "none", border: "none", cursor: "pointer", textAlign: "left", padding: "0.625rem 0", fontWeight: 700, color: "var(--ori-brand-deep)", fontFamily: "inherit", fontSize: "1rem" }}
+                onClick={() => { setMobileMenuOpen(false); openJoin("daydreamer"); }}
+              >
+                Join Free →
+              </button>
+            )}
           </div>
         )}
       </nav>
@@ -664,11 +709,6 @@ export default function OriginsLandingClient({ tours: toursProp, stays: staysPro
       <section className="ori-hero">
         <div className="ori-hero-inner">
           <div>
-            <div style={{ display: "inline-flex", alignItems: "center", gap: "0.5rem", padding: "0.375rem 0.875rem", borderRadius: "9999px", background: "rgba(249,115,22,.12)", color: "var(--ori-brand-deep)", fontSize: "0.75rem", fontWeight: 700, letterSpacing: "0.04em", textTransform: "uppercase", marginBottom: "1.25rem" }}>
-              <span style={{ width: "0.5rem", height: "0.5rem", borderRadius: "50%", background: "var(--ori-brand)", display: "inline-block", animation: "ori-ping 2s infinite" }} />
-              Free articles &amp; memoirs · Pay Small-Small from ₦900/mo
-            </div>
-
             <h1 className="ori-hero-h1">
               Life is too big to live between your{" "}
               <em>bedroom</em>{" "}
@@ -677,18 +717,18 @@ export default function OriginsLandingClient({ tours: toursProp, stays: staysPro
             </h1>
 
             <p className="ori-hero-lead">
-              Break free from the monotonous <strong>&ldquo;work, eat, scroll, sleep&rdquo;</strong> cycle. Claim a <strong>Free Explorer Pass</strong> for unlimited city blueprints and community travel memoirs, or upgrade from <strong>₦900/mo</strong> to unlock <strong>Pay Small-Small</strong> on vetted partner tours and our short-stay vault.
+              Break free from the monotonous <strong>&ldquo;work, eat, scroll, sleep&rdquo;</strong> cycle. Join <strong>Moveee Origins</strong>—the discovery &amp; exploration club giving young people the freedom and power to stop dreaming about travel and actually go.
             </p>
 
             <div className="ori-hero-ctas">
               <button className="ori-btn ori-btn-primary" onClick={() => openJoin("daydreamer")}>
-                Claim Free Explorer Pass
+                Join Now Free
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M5 12h14M12 5l7 7-7 7" />
                 </svg>
               </button>
               <a href="#pricing" className="ori-btn ori-btn-outline">
-                Compare Plans (From ₦900)
+                Compare Plans
               </a>
             </div>
 
@@ -770,7 +810,7 @@ export default function OriginsLandingClient({ tours: toursProp, stays: staysPro
       </section>
 
       {/* ── Vetted Tours ── */}
-      <section className="ori-section" id="tours">
+      {TOURS.length > 0 && <section className="ori-section" id="tours">
         <div className="ori-section-inner">
           <div style={{ display: "flex", flexDirection: "column", gap: "1.5rem", marginBottom: "2rem" }}>
             <div>
@@ -812,7 +852,7 @@ export default function OriginsLandingClient({ tours: toursProp, stays: staysPro
                       <div className="ori-card-price">{tour.price}</div>
                       <div className="ori-card-spots">{tour.spots}</div>
                     </div>
-                    <button className="ori-card-cta-btn" onClick={() => openJoin("insider")}>Book Trip</button>
+                    <button className="ori-card-cta-btn" onClick={() => handleMemberCTA("insider")}>{originsTier ? "View Dashboard" : "Book Trip"}</button>
                   </div>
                 </div>
               </div>
@@ -862,10 +902,10 @@ export default function OriginsLandingClient({ tours: toursProp, stays: staysPro
             </button>
           </div>
         </div>
-      </section>
+      </section>}
 
       {/* ── Short-Stay Vault ── */}
-      <section className="ori-section ori-section--alt" id="stays">
+      {STAYS.length > 0 && <section className="ori-section ori-section--alt" id="stays">
         <div className="ori-section-inner">
           <div style={{ display: "flex", flexDirection: "column", gap: "1.5rem", marginBottom: "2rem" }}>
             <div>
@@ -907,12 +947,12 @@ export default function OriginsLandingClient({ tours: toursProp, stays: staysPro
                   <p style={{ fontSize: "0.75rem", color: "var(--ori-stone-600)" }}>{stay.perks}</p>
                   <div className="ori-card-footer">
                     <div className="ori-stay-price">{stay.price}</div>
-                    {stay.locked ? (
-                      <button className="ori-stay-lock-btn" onClick={() => openJoin("explorer")}>
+                    {stay.locked && !originsTier ? (
+                      <button className="ori-stay-lock-btn" onClick={() => handleMemberCTA("explorer")}>
                         <IconLock size={12} /> Unlock
                       </button>
                     ) : (
-                      <button className="ori-card-cta-btn" onClick={() => openJoin("explorer")}>View Stay</button>
+                      <button className="ori-card-cta-btn" onClick={() => handleMemberCTA("explorer")}>{originsTier ? "View Dashboard" : "View Stay"}</button>
                     )}
                   </div>
                 </div>
@@ -930,15 +970,15 @@ export default function OriginsLandingClient({ tours: toursProp, stays: staysPro
                 <p style={{ fontSize: "0.875rem", color: "var(--ori-stone-600)", margin: 0 }}>Unlock the full live database &amp; member discounts starting at just ₦900/month.</p>
               </div>
             </div>
-            <button className="ori-btn ori-btn-primary ori-btn-sm" style={{ borderRadius: "0.75rem", padding: "0.75rem 1.25rem", whiteSpace: "nowrap", flexShrink: 0 }} onClick={() => openJoin("insider")}>
-              Unlock Full Directory
+            <button className="ori-btn ori-btn-primary ori-btn-sm" style={{ borderRadius: "0.75rem", padding: "0.75rem 1.25rem", whiteSpace: "nowrap", flexShrink: 0 }} onClick={() => handleMemberCTA("insider")}>
+              {originsTier ? "Go to Dashboard" : "Unlock Full Directory"}
             </button>
           </div>
         </div>
-      </section>
+      </section>}
 
       {/* ── Origins Journal ── */}
-      <section className="ori-section" id="journal">
+      {ARTICLES.length > 0 && <section className="ori-section" id="journal">
         <div className="ori-section-inner">
           <div style={{ marginBottom: "2rem" }}>
             <h2 className="ori-section-h2">Guides That Spark Action. Memoirs That Move You.</h2>
@@ -969,7 +1009,7 @@ export default function OriginsLandingClient({ tours: toursProp, stays: staysPro
             ))}
           </div>
         </div>
-      </section>
+      </section>}
 
       {/* ── Pricing ── */}
       <section className="ori-section ori-section--alt" id="pricing">
@@ -1018,8 +1058,8 @@ export default function OriginsLandingClient({ tours: toursProp, stays: staysPro
                   ))}
                 </ul>
               </div>
-              <button className="ori-tier-cta ori-tier-cta--daydreamer" onClick={() => openJoin("daydreamer")}>
-                Join Free Forever
+              <button className="ori-tier-cta ori-tier-cta--daydreamer" onClick={() => handleMemberCTA("daydreamer")}>
+                {originsTier ? "Go to Dashboard" : "Join Free Forever"}
               </button>
             </div>
 
@@ -1040,7 +1080,7 @@ export default function OriginsLandingClient({ tours: toursProp, stays: staysPro
                     "Standard Pay Small-Small (40% deposit) on tours",
                     "Unlimited Moveee Origins Articles & travel memoirs",
                     "Access to Price-Filtered Short-Stay Directory (Budget & Mid-range)",
-                    "Entry into the Tour Origins Community Channel",
+                    "Entry into the Moveee Origins Community Channel",
                   ].map((f, i) => (
                     <li key={i} className="ori-tier-feature">
                       <IconCheck size={14} style={{ color: "var(--ori-brand)", flexShrink: 0, marginTop: "0.0625rem" }} />
@@ -1049,8 +1089,8 @@ export default function OriginsLandingClient({ tours: toursProp, stays: staysPro
                   ))}
                 </ul>
               </div>
-              <button className="ori-tier-cta ori-tier-cta--insider" onClick={() => openJoin("insider")}>
-                Start as an Insider
+              <button className="ori-tier-cta ori-tier-cta--insider" onClick={() => handleMemberCTA("insider")}>
+                {originsTier ? "Go to Dashboard" : "Start as an Insider"}
               </button>
             </div>
 
@@ -1079,8 +1119,8 @@ export default function OriginsLandingClient({ tours: toursProp, stays: staysPro
                   ))}
                 </ul>
               </div>
-              <button className="ori-tier-cta ori-tier-cta--explorer" onClick={() => openJoin("explorer")}>
-                Become a City Explorer
+              <button className="ori-tier-cta ori-tier-cta--explorer" onClick={() => handleMemberCTA("explorer")}>
+                {originsTier ? "Go to Dashboard" : "Become a City Explorer"}
               </button>
             </div>
 
@@ -1113,8 +1153,8 @@ export default function OriginsLandingClient({ tours: toursProp, stays: staysPro
                   ))}
                 </ul>
               </div>
-              <button className="ori-tier-cta ori-tier-cta--nomad" onClick={() => openJoin("nomad")}>
-                Go All-Access
+              <button className="ori-tier-cta ori-tier-cta--nomad" onClick={() => handleMemberCTA("nomad")}>
+                {originsTier ? "Go to Dashboard" : "Go All-Access"}
               </button>
             </div>
           </div>
@@ -1160,7 +1200,7 @@ export default function OriginsLandingClient({ tours: toursProp, stays: staysPro
             <button onClick={() => setModal("partner")}>Partner with Us</button>
             <Link href="/origins/dashboard" style={{ color: "rgba(168,162,158,1)", textDecoration: "underline" }}>Member Dashboard</Link>
             <Link href="/" style={{ color: "rgba(168,162,158,1)", textDecoration: "underline" }}>Moveee Magazine</Link>
-            <span>© 2026 Tour Origins by The Moveee.</span>
+            <span>© 2026 Moveee Origins by The Moveee.</span>
           </div>
         </div>
       </footer>
@@ -1175,7 +1215,8 @@ export default function OriginsLandingClient({ tours: toursProp, stays: staysPro
               <IconX size={16} />
             </button>
 
-            {!joinSuccess && !siSuccess && (
+            {/* Only show the tab switcher when the user is NOT already logged in */}
+            {!joinSuccess && !siSuccess && !session?.user && (
               <div style={{ display: "flex", gap: 0, marginBottom: "1.25rem", background: "var(--ori-sand-100)", borderRadius: "0.75rem", padding: "0.25rem" }}>
                 {(["join", "signin"] as const).map((tab) => (
                   <button
@@ -1209,7 +1250,7 @@ export default function OriginsLandingClient({ tours: toursProp, stays: staysPro
               ) : (
                 <>
                   <span className="ori-modal-pill ori-modal-pill--brand">Joining as {tierLabel[joinTier]}</span>
-                  <h2 className="ori-modal-h3">Join Tour Origins</h2>
+                  <h2 className="ori-modal-h3">Join Moveee Origins</h2>
                   <p className="ori-modal-subtext">
                     {joinTier === "daydreamer" ? "₦0 — free forever. No card required." : yearly ? `${tierYearly[joinTier]}/year — billed annually.` : `${tierMonthly[joinTier]}/month — cancel any time.`}
                   </p>
@@ -1227,6 +1268,12 @@ export default function OriginsLandingClient({ tours: toursProp, stays: staysPro
                     ))}
                   </div>
 
+                  {session?.user && (
+                    <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", padding: "0.5rem 0.75rem", background: "rgba(5,150,105,.08)", border: "1px solid rgba(5,150,105,.2)", borderRadius: "0.5rem", marginBottom: "0.75rem" }}>
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="rgb(5,150,105)" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                      <span style={{ fontSize: "0.75rem", color: "rgb(4,120,87)", fontWeight: 500 }}>Signed in as {(session.user as any).email}</span>
+                    </div>
+                  )}
                   <form className="ori-form" onSubmit={handleJoin}>
                     <div>
                       <label className="ori-form-label" htmlFor="ori-name">Full name</label>
@@ -1250,7 +1297,7 @@ export default function OriginsLandingClient({ tours: toursProp, stays: staysPro
                     </div>
                     {joinError && <p className="ori-error">{joinError}</p>}
                     <button type="submit" className="ori-btn ori-btn-primary" style={{ width: "100%", justifyContent: "center", padding: "0.875rem" }} disabled={joinLoading}>
-                      {joinLoading ? "Setting up your account…" : joinTier === "daydreamer" ? "Claim Free Explorer Pass →" : `Join as ${tierLabel[joinTier]}`}
+                      {joinLoading ? "Setting up your account…" : joinTier === "daydreamer" ? "Join Now Free →" : `Join as ${tierLabel[joinTier]}`}
                     </button>
                     <p style={{ fontSize: "0.75rem", color: "var(--ori-stone-400)", textAlign: "center", margin: 0 }}>
                       By joining you agree to the{" "}
@@ -1335,7 +1382,7 @@ export default function OriginsLandingClient({ tours: toursProp, stays: staysPro
               {[
                 { title: "Deposit & instalment schedule", body: "All Origins tours require a 25% deposit at booking. The remaining balance is split into equal instalments due at 60, 30, and 14 days before departure. Exact schedules are shown per trip at checkout.", accent: false },
                 { title: "Refund windows", body: "Full refund (including deposit) up to 60 days before departure. 50% refund between 60 and 30 days. No cash refund within 30 days — trip credit valid for 12 months is issued instead.", accent: false },
-                { title: "What happens if a trip is cancelled by Origins?", body: "If Tour Origins cancels a trip, you receive a full refund of all amounts paid within 7 business days — no deductions, no credit-only nonsense.", accent: true },
+                { title: "What happens if a trip is cancelled by Origins?", body: "If Moveee Origins cancels a trip, you receive a full refund of all amounts paid within 7 business days — no deductions, no credit-only nonsense.", accent: true },
                 { title: "Origins Travel Wallet", body: "Funds held in your Origins Travel Wallet are real money — they can be used toward any Origins booking or withdrawn back to your bank account at any time, with a 2–5 day processing window.", accent: false },
               ].map((block, i) => (
                 <div key={i} className={`ori-policy-block${block.accent ? " ori-policy-block--brand" : ""}`}>
@@ -1355,7 +1402,7 @@ export default function OriginsLandingClient({ tours: toursProp, stays: staysPro
           <div className="ori-modal">
             <button className="ori-modal-close" onClick={closeModal} aria-label="Close"><IconX size={16} /></button>
             <span className="ori-modal-pill ori-modal-pill--emerald">Partner Application</span>
-            <h2 className="ori-modal-h3">List on Tour Origins</h2>
+            <h2 className="ori-modal-h3">List on Moveee Origins</h2>
             <p className="ori-modal-subtext">We review all applications within 10 business days.</p>
             <form className="ori-form" onSubmit={(e) => { e.preventDefault(); closeModal(); }}>
               <div>
@@ -1400,9 +1447,15 @@ export default function OriginsLandingClient({ tours: toursProp, stays: staysPro
             <p style={{ fontSize: "0.9375rem", color: "var(--ori-stone-700)", lineHeight: 1.7 }}>{activeArticle.previewBody}</p>
             <div style={{ marginTop: "1.5rem", padding: "1rem", background: "var(--ori-brand-50)", border: "1px solid rgba(249,115,22,.2)", borderRadius: "0.75rem" }}>
               <p style={{ fontWeight: 700, color: "var(--ori-brand-900)", margin: "0 0 0.5rem", fontSize: "0.875rem" }}>Full article is available to Origins members.</p>
-              <button className="ori-btn ori-btn-primary ori-btn-sm" onClick={() => { closeModal(); openJoin("insider"); }}>
-                Join Origins →
-              </button>
+              {session?.user ? (
+                <Link href="/origins/dashboard" className="ori-btn ori-btn-primary ori-btn-sm" onClick={closeModal} style={{ textDecoration: "none" }}>
+                  Go to Dashboard →
+                </Link>
+              ) : (
+                <button className="ori-btn ori-btn-primary ori-btn-sm" onClick={() => { closeModal(); openJoin("insider"); }}>
+                  Join Origins →
+                </button>
+              )}
             </div>
           </div>
         </div>

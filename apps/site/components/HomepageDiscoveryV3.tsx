@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { useSession } from "next-auth/react";
 import { openComposer } from "@/lib/composerBus";
 import { decodeHtml } from "@/lib/decode-html";
 import type { TrendingCategory, TrendingDirectoryEntry } from "@/lib/fetchTrendingDirectory";
@@ -111,6 +112,7 @@ function starString(rating: number | null): string {
 }
 
 export default function HomepageDiscoveryV3({ trendingCategories, recentlyReviewed }: Props) {
+  const { status } = useSession();
   const placeItems: AddedItem[] = recentlyReviewed.place.map((e) => ({
     id: e.id,
     title: decodeHtml(e.title),
@@ -214,7 +216,10 @@ export default function HomepageDiscoveryV3({ trendingCategories, recentlyReview
                           </span>
                           <button
                             className="hpv3-added-review-icon"
-                            onClick={() => window.dispatchEvent(new CustomEvent("open-auth-modal"))}
+                            onClick={() => status === "authenticated"
+                              ? openComposer("review")
+                              : window.dispatchEvent(new Event("open-auth-modal"))
+                            }
                             aria-label="Write a review"
                             title="Write a review"
                           >
@@ -324,7 +329,7 @@ export default function HomepageDiscoveryV3({ trendingCategories, recentlyReview
                           </Link>
                         ) : null}
                         <Link href={entryHref} className="hpv3-take-read-link">
-                          Read take →
+                          More →
                         </Link>
                       </div>
                     </article>

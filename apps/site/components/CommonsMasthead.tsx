@@ -3,9 +3,9 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useSession } from "next-auth/react";
 import CommonsLogo from "./CommonsLogo";
 import SearchOverlay from "./SearchOverlay";
+import ProductUserMenu from "./ProductUserMenu";
 import { COMMONS_SECTIONS } from "@/lib/wp";
 
 const CONNECT_URL = "https://themoveee.com";
@@ -17,7 +17,6 @@ const CONNECT_URL = "https://themoveee.com";
 // section archives, and single pieces.
 export default function CommonsMasthead() {
   const pathname = usePathname();
-  const { data: session } = useSession();
   const [searchOpen, setSearchOpen] = useState(false);
 
   const isActive = (href: string) => pathname === href || pathname.startsWith(href + "/");
@@ -35,18 +34,7 @@ export default function CommonsMasthead() {
         <div className="comm-wrap comm-masthead-row">
           <CommonsLogo />
           <div className="comm-masthead-utility">
-            {session?.user ? (
-              <a href={`${CONNECT_URL}/member`} className="comm-util-link">
-                My Account
-              </a>
-            ) : (
-              <a
-                href={`${CONNECT_URL}/login?callbackUrl=${encodeURIComponent("https://themoveee.com" + pathname)}`}
-                className="comm-util-link"
-              >
-                Sign In
-              </a>
-            )}
+            <ProductUserMenu signInLabel="Sign In" signInClassName="comm-util-link" />
             <Link href="/newsletter" className="comm-btn-pill comm-btn-pill--fill">
               Subscribe
             </Link>

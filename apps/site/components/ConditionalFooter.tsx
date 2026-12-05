@@ -61,7 +61,7 @@ function isStoopPath(pathname: string): boolean {
   return pathname === "/stoop" || pathname.startsWith("/stoop/");
 }
 
-// /origins (Tour Origins) has its own embedded nav and footer components
+// /origins (Moveee Origins) has its own embedded nav and footer components
 // — same reasoning as Stoop above.
 function isOriginsPath(pathname: string): boolean {
   return pathname === "/origins" || pathname.startsWith("/origins/");

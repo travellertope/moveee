@@ -523,6 +523,11 @@ class Culture_REST_API {
                     'type'              => 'string',
                     'sanitize_callback' => 'sanitize_key',
                 ),
+                'source' => array(
+                    'required'          => false,
+                    'type'              => 'string',
+                    'sanitize_callback' => 'sanitize_key',
+                ),
             ),
         ) );
 
@@ -1520,7 +1525,7 @@ class Culture_REST_API {
             ),
         ) );
 
-        // ── Tour Origins routes (November 2026) ──────────────────────────
+        // ── Moveee Origins routes (November 2026) ──────────────────────────
         register_rest_route( 'culture/v1', '/origins/wallet', array(
             'methods'             => 'GET',
             'callback'            => array( __CLASS__, 'handle_origins_wallet' ),
@@ -1569,6 +1574,14 @@ class Culture_REST_API {
         register_rest_route( 'culture/v1', '/origins/bookings/(?P<id>\d+)/cancel', array(
             'methods'             => 'POST',
             'callback'            => array( __CLASS__, 'handle_origins_booking_cancel' ),
+            'permission_callback' => array( __CLASS__, 'api_key_permission' ),
+            'args'                => array(
+                'user_id' => array( 'required' => true, 'type' => 'integer', 'sanitize_callback' => 'absint' ),
+            ),
+        ) );
+        register_rest_route( 'culture/v1', '/origins/membership-status', array(
+            'methods'             => 'GET',
+            'callback'            => array( __CLASS__, 'handle_origins_membership_status' ),
             'permission_callback' => array( __CLASS__, 'api_key_permission' ),
             'args'                => array(
                 'user_id' => array( 'required' => true, 'type' => 'integer', 'sanitize_callback' => 'absint' ),
@@ -3904,6 +3917,8 @@ class Culture_REST_API {
         $list      = is_string( $list_raw ) ? $list_raw : '';
         $ref_raw   = $request->get_param( 'referral' );
         $referral  = is_string( $ref_raw ) ? sanitize_key( $ref_raw ) : '';
+        $src_raw   = $request->get_param( 'source' );
+        $source    = is_string( $src_raw ) ? sanitize_key( $src_raw ) : '';
 
         if ( ! is_email( $email ) ) {
             return new WP_Error( 'invalid_email', __( 'Enter a valid email address.', 'culture-community' ), array( 'status' => 400 ) );
@@ -3925,7 +3940,14 @@ class Culture_REST_API {
 
         if ( '' !== $list && class_exists( 'Culture_Subscribers_DB' ) ) {
             try {
-                Culture_Subscribers_DB::subscribe( $email, array( $list ), $user->display_name );
+                $list_slugs = array( $list );
+                // Append a source tag (e.g. 'lifestyle') so subscribers can be
+                // filtered by acquisition surface without a separate list.
+                $allowed_sources = array( 'lifestyle', 'origins', 'literary', 'commons', 'stoop' );
+                if ( $source && in_array( $source, $allowed_sources, true ) ) {
+                    $list_slugs[] = $source;
+                }
+                Culture_Subscribers_DB::subscribe( $email, $list_slugs, $user->display_name );
             } catch ( \Throwable $e ) {
                 error_log( 'OTP subscribe error: ' . $e->getMessage() . ' in ' . $e->getFile() . ':' . $e->getLine() );
             }
@@ -4151,7 +4173,7 @@ class Culture_REST_API {
             $list = 'culture-drop';
         }
 
-        $allowed_segments = array( 'us', 'uk', 'ng', 'gh', 'ke', 'za', 'ca', 'au', '' );
+        $allowed_segments = array( 'us', 'uk', 'ng', 'gh', 'ke', 'za', 'ca', 'au', 'lifestyle', 'origins', 'literary', 'commons', 'stoop', '' );
         if ( ! in_array( $segment, $allowed_segments, true ) ) {
             $segment = '';
         }
@@ -8182,7 +8204,18 @@ class Culture_REST_API {
         return rest_ensure_response( $result );
     }
 
-    // ── Tour Origins handlers (November 2026) ─────────────────────────────
+    // ── Moveee Origins handlers (November 2026) ─────────────────────────────
+
+    public static function handle_origins_membership_status( $request ) {
+        $user_id = (int) $request->get_param( 'user_id' );
+        if ( ! get_userdata( $user_id ) ) {
+            return new WP_Error( 'not_found', 'User not found.', array( 'status' => 404 ) );
+        }
+        $tier = get_user_meta( $user_id, 'origins_tier', true );
+        return rest_ensure_response( array(
+            'tier' => $tier ? $tier : null,
+        ) );
+    }
 
     public static function handle_origins_wallet( $request ) {
         global $wpdb;

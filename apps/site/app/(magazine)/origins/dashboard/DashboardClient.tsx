@@ -228,7 +228,7 @@ export default function DashboardClient({ userId, displayName, initials, wallet:
           <a href="/origins" className="ori-brand">
             <div className="ori-brand-icon"><CompassIcon /></div>
             <div>
-              <span className="ori-brand-name">Tour Origins</span>
+              <span className="ori-brand-name">Moveee Origins</span>
               <span className="ori-brand-sub">Member Portal</span>
             </div>
           </a>
@@ -425,7 +425,7 @@ export default function DashboardClient({ userId, displayName, initials, wallet:
                     )}
                   </div>
                   <div className="ori-tour-body">
-                    <div className="ori-tour-planner">{t.journeyPlanner ?? "Tour Origins"}</div>
+                    <div className="ori-tour-planner">{t.journeyPlanner ?? "Moveee Origins"}</div>
                     <div className="ori-tour-title">{t.title}</div>
                     {t.journeyDates && <div className="ori-tour-date">{t.journeyDates}{t.journeyLocation ? ` • ${t.journeyLocation}` : ""}</div>}
                     <div className="ori-tour-price">

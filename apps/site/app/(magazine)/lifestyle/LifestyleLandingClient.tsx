@@ -57,13 +57,13 @@ export default function LifestyleLandingClient({ previewProducts = [], gathering
     const isEmail = contact.includes("@");
     if (isEmail) {
       try {
-        await fetch("/api/subscribe", {
+        await fetch("/api/newsletter/subscribe", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             email: contact,
             list: "culture-drop",
-            source: `lifestyle-rsvp-${rsvpContext ?? "event"}`,
+            segment: "lifestyle",
           }),
         });
       } catch {
@@ -356,6 +356,7 @@ export default function LifestyleLandingClient({ previewProducts = [], gathering
             <p>Get weekly notes on what is screening, what we are reading, new arrivals on the shelves, and what is happening in the room this week.</p>
             <SubscribeForm
               list="culture-drop"
+              segment="lifestyle"
               placeholder="you@example.com"
               buttonLabel="Join the List"
               inputClassName="lsl-email-input"
@@ -369,8 +370,7 @@ export default function LifestyleLandingClient({ previewProducts = [], gathering
       <footer className="lsl-footer">
         <div className="lsl-container lsl-footer-inner">
           <div className="lsl-footer-brand">
-            <Image src="/logo-lifestyle-black.png" alt="The Moveee Lifestyle" width={120} height={40} className="lsl-footer-logo-img" />
-            <p className="lsl-footer-address">39b Oba Adesida Road, Akure · Part of The Moveee</p>
+            <Image src="/logo-black.png" alt="Moveee" width={100} height={34} className="lsl-footer-logo-img" />
           </div>
           <nav className="lsl-footer-links">
             <a href="https://instagram.com/moveeelifestyle" target="_blank" rel="noopener noreferrer">Instagram</a>

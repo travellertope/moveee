@@ -5,9 +5,9 @@ import { getOriginsTours, getOriginsStays, getOriginsJournalPieces } from "@/lib
 export const dynamic = "force-dynamic";
 
 export const metadata = {
-  title: "Tour Origins — Moveee",
+  title: "Moveee Origins — Moveee",
   description:
-    "Vetted group travel experiences, curated short-stays, and a community of culture-first explorers. Join Tour Origins and travel with people who get it.",
+    "Vetted group travel experiences, curated short-stays, and a community of culture-first explorers. Join Moveee Origins and travel with people who get it.",
 };
 
 export default async function OriginsPage() {

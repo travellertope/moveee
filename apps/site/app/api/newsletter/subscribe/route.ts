@@ -6,7 +6,7 @@ const WP_SUBSCRIBE_URL = process.env.NEXT_PUBLIC_WP_URL
   : "https://cms.themoveee.com/wp-json/culture/v1/newsletter-subscribe";
 
 const VALID_LISTS    = ["getmelit", "culture-drop", "culture-narratives-digest", "vendor-letter", "origins-field-notes"];
-const VALID_SEGMENTS = ["us", "uk", "ng", "gh", "ca", "au", ""];
+const VALID_SEGMENTS = ["us", "uk", "ng", "gh", "ca", "au", "lifestyle", "origins", "literary", "commons", "stoop", ""];
 
 export async function POST(req: NextRequest) {
   const ip = req.headers.get("x-forwarded-for")?.split(",")[0].trim() ?? "unknown";

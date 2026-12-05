@@ -233,7 +233,7 @@ export async function proxy(request: NextRequest) {
   // ── WP Admin redirect manager ────────────────────────────────
   // Skip for any path whose first segment is a known Next.js app route —
   // prevents the WP redirects manager from accidentally overriding live pages
-  // (e.g. a stale /origins → /journeys rule breaking the Tour Origins vertical).
+  // (e.g. a stale /origins → /journeys rule breaking the Moveee Origins vertical).
   if (!APP_ROUTES.has(firstSeg.toLowerCase())) {
     const wpRedirects = await getWPRedirects()
     const wpMatch = wpRedirects.find((r) => r.from === pathname)

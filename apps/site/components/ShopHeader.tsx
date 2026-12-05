@@ -3,10 +3,10 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { useSession } from "next-auth/react";
 import { usePathname } from "next/navigation";
 import { useCart } from "@/context/CartContext";
 import ShopSearchModal from "./ShopSearchModal";
+import ProductUserMenu from "./ProductUserMenu";
 
 const CONNECT_URL = "https://themoveee.com";
 
@@ -33,7 +33,6 @@ const CONNECT_URL = "https://themoveee.com";
 export default function ShopHeader() {
   const pathname = usePathname();
   const { itemCount, openDrawer } = useCart();
-  const { data: session } = useSession();
   const [searchOpen, setSearchOpen] = useState(false);
   const [proDiscountPercent, setProDiscountPercent] = useState(10);
   const [categories, setCategories] = useState<{ name: string; slug: string; count: number }[]>([]);
@@ -54,10 +53,6 @@ export default function ShopHeader() {
   }, []);
 
   if (pathname === "/lifestyle") return null;
-
-  const accountHref = session?.user
-    ? `${CONNECT_URL}/member`
-    : `${CONNECT_URL}/login?callbackUrl=${encodeURIComponent("https://themoveee.com/lifestyle")}`;
 
   return (
     <>
@@ -117,12 +112,7 @@ export default function ShopHeader() {
                 </svg>
               </button>
 
-              <Link href={accountHref} className="icon-btn" aria-label="Account">
-                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                  <circle cx="12" cy="8" r="4" />
-                  <path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7" />
-                </svg>
-              </Link>
+              <ProductUserMenu signInClassName="icon-btn" />
 
               <button
                 className="icon-btn bag-btn"
