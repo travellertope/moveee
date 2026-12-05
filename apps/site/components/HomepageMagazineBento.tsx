@@ -16,12 +16,11 @@ interface BentoProps {
 export default function HomepageMagazineBento({ coverStory, editorialStories }: BentoProps) {
   if (!coverStory && !editorialStories?.length) return null;
 
-  const secondaryStories = (editorialStories ?? []).slice(0, 3);
-  const leadImage = coverStory?.featuredImage?.node?.sourceUrl;
-  const leadTitle = decodeHtml(coverStory?.title ?? "");
-  const leadDek = decodeHtml(coverStory?.excerpt ?? "").slice(0, 160);
-  const leadSlug = coverStory?.slug ?? "";
-  const leadCat = coverStory?.categories?.nodes?.[0]?.name ?? "Magazine";
+  // All stories: cover story first, then up to 5 editorial — fills the 3×2 grid
+  const allStories = [
+    coverStory,
+    ...((editorialStories ?? []).slice(0, 5)),
+  ].filter(Boolean).slice(0, 6);
 
   return (
     <section className="hpv3-section">
@@ -33,73 +32,48 @@ export default function HomepageMagazineBento({ coverStory, editorialStories }: 
         </div>
 
         <div className="hpv3-bento">
-          {/* Lead card */}
-          {coverStory && (
-            <Link href={`/magazine/${leadSlug}`} className="hpv3-bento-lead">
-              <div className="hpv3-bento-lead-bg">
-                {leadImage && (
-                  <img
-                    src={leadImage}
-                    alt={coverStory?.featuredImage?.node?.altText ?? leadTitle}
-                    loading="lazy"
-                  />
-                )}
-                {!leadImage && (
-                  <div style={{ position: "absolute", inset: 0, background: "linear-gradient(135deg, #451a03, #0c0a09)" }} />
-                )}
-              </div>
-              <div className="hpv3-bento-lead-body">
-                <span className="hpv3-bento-kicker">{leadCat}</span>
-                <div className="hpv3-bento-lead-title">{leadTitle}</div>
-                {leadDek && <p className="hpv3-bento-lead-dek">{leadDek}</p>}
-              </div>
-            </Link>
-          )}
+          {allStories.map((story, i) => {
+            const title = decodeHtml(story?.title ?? "");
+            const dek = decodeHtml(story?.excerpt ?? "").slice(0, 100);
+            const slug = story?.slug ?? "";
+            const image = story?.featuredImage?.node?.sourceUrl ?? null;
+            const cat = story?.categories?.nodes?.[0]?.name ?? "Magazine";
+            const isLead = i === 0;
 
-          {/* Secondary cards column */}
-          {secondaryStories.length > 0 && (
-            <div className="hpv3-bento-secondary">
-              {secondaryStories.map((story, i) => {
-                const title = decodeHtml(story?.title ?? "");
-                const dek = decodeHtml(story?.excerpt ?? "").slice(0, 90);
-                const slug = story?.slug ?? "";
-                const isWide = i === 2;
-
-                const image = story?.featuredImage?.node?.sourceUrl ?? null;
-
-                return (
-                  <Link
-                    key={story?.id ?? i}
-                    href={`/magazine/${slug}`}
-                    className={`hpv3-bento-sec${isWide ? " hpv3-bento-sec--wide" : ""}`}
-                  >
-                    <div
-                      className="hpv3-bento-sec-bg"
-                      style={!image ? { background: SEC_GRADIENTS[i % SEC_GRADIENTS.length] } : undefined}
-                    >
-                      {image && (
-                        <img
-                          src={image}
-                          alt={story?.featuredImage?.node?.altText ?? title}
-                          loading="lazy"
-                          style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" }}
-                        />
-                      )}
-                    </div>
-                    <span className="hpv3-bento-arrow" aria-hidden="true">
-                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                        <path d="M7 17L17 7M17 7H7M17 7v10"/>
-                      </svg>
-                    </span>
-                    <div className="hpv3-bento-sec-body">
-                      <div className="hpv3-bento-sec-title">{title}</div>
-                      {dek && <div className="hpv3-bento-sec-dek">{dek}</div>}
-                    </div>
-                  </Link>
-                );
-              })}
-            </div>
-          )}
+            return (
+              <Link
+                key={story?.id ?? i}
+                href={`/magazine/${slug}`}
+                className={`hpv3-bento-card${isLead ? " hpv3-bento-card--lead" : ""}`}
+              >
+                {/* Background */}
+                <div
+                  className="hpv3-bento-card-bg"
+                  style={!image ? { background: i === 0 ? "linear-gradient(135deg, #451a03, #0c0a09)" : SEC_GRADIENTS[(i - 1) % SEC_GRADIENTS.length] } : undefined}
+                >
+                  {image && (
+                    <img
+                      src={image}
+                      alt={story?.featuredImage?.node?.altText ?? title}
+                      loading="lazy"
+                    />
+                  )}
+                </div>
+                {/* Arrow badge */}
+                <span className="hpv3-bento-arrow" aria-hidden="true">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M7 17L17 7M17 7H7M17 7v10"/>
+                  </svg>
+                </span>
+                {/* Body */}
+                <div className="hpv3-bento-card-body">
+                  {isLead && <span className="hpv3-bento-kicker">{cat}</span>}
+                  <div className="hpv3-bento-card-title">{title}</div>
+                  {dek && <div className="hpv3-bento-card-dek">{dek}</div>}
+                </div>
+              </Link>
+            );
+          })}
         </div>
       </div>
     </section>

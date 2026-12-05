@@ -582,117 +582,66 @@
 }
 .hpv3-added-review-icon:hover { color: var(--ochre); background: rgba(122,36,28,.08); }
 
-/* ── MAGAZINE BENTO ── */
+/* ── MAGAZINE BENTO — 3-col × 2-row uniform grid ── */
 .hpv3-bento {
   display: grid;
-  grid-template-columns: repeat(12, 1fr);
+  grid-template-columns: repeat(3, 1fr);
+  grid-auto-rows: 240px;
   gap: 12px;
 }
-@media (max-width: 1024px) { .hpv3-bento { grid-template-columns: 1fr; } }
+@media (max-width: 900px) {
+  .hpv3-bento {
+    grid-template-columns: repeat(2, 1fr);
+    grid-auto-rows: 210px;
+  }
+}
+@media (max-width: 540px) {
+  .hpv3-bento {
+    grid-template-columns: repeat(2, 1fr);
+    grid-auto-rows: 170px;
+  }
+}
 
-.hpv3-bento-lead {
+.hpv3-bento-card {
   position: relative;
   overflow: hidden;
   border-radius: var(--radius-2xl);
-  background: var(--ink);
   color: #fff;
-  min-height: 280px;
-  padding: 24px;
+  padding: 20px;
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
-  grid-column: span 6;
   text-decoration: none;
   transition: transform .2s;
+  background: var(--ink);
 }
-@media (min-width: 1024px) { .hpv3-bento-lead { min-height: 330px; } }
-@media (max-width: 1024px) { .hpv3-bento-lead { min-height: 260px; } }
-.hpv3-bento-lead:hover { transform: scale(1.008); }
+.hpv3-bento-card:hover { transform: scale(1.015); }
 
-.hpv3-bento-lead-bg {
+.hpv3-bento-card-bg {
   position: absolute;
   inset: 0;
 }
-.hpv3-bento-lead-bg img {
+.hpv3-bento-card-bg img {
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
-.hpv3-bento-lead-bg::after {
+.hpv3-bento-card-bg::after {
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(to top, rgba(0,0,0,.85) 0%, rgba(0,0,0,.35) 60%, rgba(0,0,0,.12) 100%);
+  background: linear-gradient(to top, rgba(0,0,0,.8) 0%, rgba(0,0,0,.25) 65%, rgba(0,0,0,.08) 100%);
 }
-
-.hpv3-bento-lead-body { position: relative; z-index: 1; }
 
 .hpv3-bento-kicker {
   font-family: "JetBrains Mono", monospace;
-  font-size: 10px;
+  font-size: 9px;
   font-weight: 700;
   letter-spacing: .1em;
   text-transform: uppercase;
   color: rgba(255,255,255,.6);
-  margin-bottom: 10px;
+  margin-bottom: 8px;
   display: block;
-}
-.hpv3-bento-lead-title {
-  font-family: "Instrument Serif", "Fraunces", serif;
-  font-weight: 400;
-  font-size: clamp(20px, 2.5vw, 30px);
-  line-height: 1.2;
-  color: #fff;
-  transition: color .15s;
-}
-.hpv3-bento-lead:hover .hpv3-bento-lead-title { color: #fcd34d; }
-.hpv3-bento-lead-dek {
-  margin-top: 8px;
-  font-size: 12px;
-  color: rgba(255,255,255,.72);
-  line-height: 1.6;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-
-/* Secondary 3-card column */
-.hpv3-bento-secondary {
-  grid-column: span 6;
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
-}
-@media (max-width: 540px) { .hpv3-bento-secondary { grid-template-columns: 1fr; } }
-
-.hpv3-bento-sec {
-  position: relative;
-  overflow: hidden;
-  border-radius: var(--radius-2xl);
-  color: #fff;
-  min-height: 150px;
-  padding: 18px;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  text-decoration: none;
-  transition: transform .18s;
-}
-.hpv3-bento-sec:hover { transform: scale(1.01); }
-
-.hpv3-bento-sec--wide { grid-column: span 2; }
-@media (max-width: 540px) { .hpv3-bento-sec--wide { grid-column: span 1; } }
-
-.hpv3-bento-sec-bg {
-  position: absolute;
-  inset: 0;
-}
-.hpv3-bento-sec-bg::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(to top, rgba(0,0,0,.72) 0%, rgba(0,0,0,.2) 70%, transparent 100%);
 }
 
 .hpv3-bento-arrow {
@@ -713,25 +662,35 @@
   opacity: .7;
   transition: opacity .15s, background .15s;
 }
-.hpv3-bento-sec:hover .hpv3-bento-arrow {
+.hpv3-bento-card:hover .hpv3-bento-arrow {
   opacity: 1;
   background: rgba(255,255,255,.25);
 }
 
-.hpv3-bento-sec-body { position: relative; z-index: 1; }
-.hpv3-bento-sec-title {
+.hpv3-bento-card-body { position: relative; z-index: 1; }
+.hpv3-bento-card-title {
   font-family: "Instrument Serif", "Fraunces", serif;
   font-weight: 400;
-  font-size: 15px;
-  line-height: 1.35;
+  font-size: 17px;
+  line-height: 1.3;
   color: #fff;
+  transition: color .15s;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
-.hpv3-bento-sec-dek {
-  margin-top: 4px;
+.hpv3-bento-card--lead .hpv3-bento-card-title {
+  font-size: clamp(18px, 2vw, 24px);
+}
+.hpv3-bento-card:hover .hpv3-bento-card-title { color: #fcd34d; }
+.hpv3-bento-card-dek {
+  margin-top: 5px;
   font-size: 11px;
   color: rgba(255,255,255,.65);
+  line-height: 1.55;
   display: -webkit-box;
-  -webkit-line-clamp: 1;
+  -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
