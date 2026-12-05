@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
+import { enrichDirectoryEntry } from "@/lib/enrichDirectoryEntry";
 
 export const runtime = "nodejs";
 
@@ -103,5 +104,19 @@ export async function POST(req: NextRequest) {
   }
 
   const data = await res.json();
+
+  // For new film/book entries where no cover was already supplied (i.e. the
+  // user typed the title rather than picking a TMDB/Books search result),
+  // look up the real cover + description in real-time before responding.
+  // Capped at 5 s so the mobile client isn't blocked on a slow catalog API.
+  if (data?.is_new && data.id && !body.cover_image_url) {
+    try {
+      await Promise.race([
+        enrichDirectoryEntry(data.id, body.title, body.entry_type, body.infobox?.year),
+        new Promise<void>((_, reject) => setTimeout(() => reject(new Error("timeout")), 5000)),
+      ]);
+    } catch { /* enrichment is best-effort — never fail the create */ }
+  }
+
   return NextResponse.json(data);
 }
