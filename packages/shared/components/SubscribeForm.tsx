@@ -64,6 +64,7 @@ export default function SubscribeForm({
   inputClassName = "",
   successMessage = "You're in. First issue arrives Tuesday.",
   list = "culture-drop",
+  segment = "",
 }: SubscribeFormProps) {
   const [email, setEmail] = useState("");
   const [code, setCode] = useState("");
