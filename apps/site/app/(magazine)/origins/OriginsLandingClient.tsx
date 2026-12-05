@@ -372,9 +372,9 @@ interface OriginsLandingClientProps {
 }
 
 export default function OriginsLandingClient({ tours: toursProp, stays: staysProp, journalPosts: journalProp }: OriginsLandingClientProps = {}) {
-  const TOURS: TourItem[] = toursProp?.length ? toursProp.map(normaliseTour) : FALLBACK_TOURS;
-  const STAYS: StayItem[] = staysProp?.length ? staysProp.map(normaliseStay) : FALLBACK_STAYS;
-  const ARTICLES: ArticleItem[] = journalProp?.length ? journalProp.map(normaliseJournalPost) : FALLBACK_ARTICLES;
+  const TOURS: TourItem[] = toursProp?.length ? toursProp.map(normaliseTour) : [];
+  const STAYS: StayItem[] = staysProp?.length ? staysProp.map(normaliseStay) : [];
+  const ARTICLES: ArticleItem[] = journalProp?.length ? journalProp.map(normaliseJournalPost) : [];
 
   const router = useRouter();
   const { data: session, status: sessionStatus } = useSession();
@@ -810,7 +810,7 @@ export default function OriginsLandingClient({ tours: toursProp, stays: staysPro
       </section>
 
       {/* ── Vetted Tours ── */}
-      <section className="ori-section" id="tours">
+      {TOURS.length > 0 && <section className="ori-section" id="tours">
         <div className="ori-section-inner">
           <div style={{ display: "flex", flexDirection: "column", gap: "1.5rem", marginBottom: "2rem" }}>
             <div>
@@ -902,10 +902,10 @@ export default function OriginsLandingClient({ tours: toursProp, stays: staysPro
             </button>
           </div>
         </div>
-      </section>
+      </section>}
 
       {/* ── Short-Stay Vault ── */}
-      <section className="ori-section ori-section--alt" id="stays">
+      {STAYS.length > 0 && <section className="ori-section ori-section--alt" id="stays">
         <div className="ori-section-inner">
           <div style={{ display: "flex", flexDirection: "column", gap: "1.5rem", marginBottom: "2rem" }}>
             <div>
@@ -975,10 +975,10 @@ export default function OriginsLandingClient({ tours: toursProp, stays: staysPro
             </button>
           </div>
         </div>
-      </section>
+      </section>}
 
       {/* ── Origins Journal ── */}
-      <section className="ori-section" id="journal">
+      {ARTICLES.length > 0 && <section className="ori-section" id="journal">
         <div className="ori-section-inner">
           <div style={{ marginBottom: "2rem" }}>
             <h2 className="ori-section-h2">Guides That Spark Action. Memoirs That Move You.</h2>
@@ -1009,7 +1009,7 @@ export default function OriginsLandingClient({ tours: toursProp, stays: staysPro
             ))}
           </div>
         </div>
-      </section>
+      </section>}
 
       {/* ── Pricing ── */}
       <section className="ori-section ori-section--alt" id="pricing">
