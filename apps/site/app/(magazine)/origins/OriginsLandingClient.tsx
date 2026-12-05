@@ -219,6 +219,14 @@ const PILLARS = [
 
 const FAQS = [
   {
+    q: "What is included in the Free Explorer Pass (₦0)?",
+    a: (
+      <div className="ori-faq-answer">
+        With <strong>The Daydreamer (₦0/forever)</strong>, you get <strong>unlimited access to all <em>Moveee Origins</em> articles, city blueprints, and community travel memoirs</strong>, plus access to our Vetted Partner Tours calendar (lump-sum booking) and 3 sample short-stay picks. Upgrading to <strong>Origins Insider (₦900/mo)</strong> unlocks <strong>Pay Small-Small</strong> installments and the full Short-Stay Vault with direct host contacts.
+      </div>
+    ),
+  },
+  {
     q: "How does \"Pay Small-Small\" work with Vetted Partner Tours?",
     a: (
       <div className="ori-faq-answer">
@@ -283,7 +291,7 @@ const OTHER_CITIES = [
 
 /* ── Types ───────────────────────────────────────────────── */
 type ModalState = "none" | "join" | "policy" | "partner" | "article";
-type JoinTier = "insider" | "explorer" | "nomad";
+type JoinTier = "daydreamer" | "insider" | "explorer" | "nomad";
 type TourFilter = "All" | "Day Trip" | "Weekend" | "West Africa";
 type StayFilter = "All" | "Budget" | "Mid" | "Group";
 
@@ -407,7 +415,7 @@ export default function OriginsLandingClient({ tours: toursProp, stays: staysPro
     return () => clearTimeout(t);
   }, [siResendIn]);
 
-  const openJoin = (tier: JoinTier = "insider") => {
+  const openJoin = (tier: JoinTier = "daydreamer") => {
     setJoinTier(tier);
     setJoinError("");
     setJoinSuccess(false);
@@ -537,6 +545,13 @@ export default function OriginsLandingClient({ tours: toursProp, stays: staysPro
       const data = await res.json();
       if (!res.ok) throw new Error(data?.error ?? "Something went wrong");
 
+      // Free tier: no checkout needed — just show success
+      if (joinTier === "daydreamer") {
+        setJoinLoading(false);
+        setJoinSuccess(true);
+        return;
+      }
+
       const initRes = await fetch("/api/origins/membership-init", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -559,16 +574,19 @@ export default function OriginsLandingClient({ tours: toursProp, stays: staysPro
   }
 
   const tierMonthly: Record<JoinTier, string> = {
+    daydreamer: "₦0",
     insider: "₦900",
     explorer: "₦3,500",
     nomad: "₦15,000",
   };
   const tierYearly: Record<JoinTier, string> = {
+    daydreamer: "₦0",
     insider: "₦9,000",
     explorer: "₦35,000",
     nomad: "₦145,000",
   };
   const tierLabel: Record<JoinTier, string> = {
+    daydreamer: "Daydreamer (Free Pass)",
     insider: "Insider",
     explorer: "City Explorer",
     nomad: "All-Access Nomad",
@@ -606,8 +624,8 @@ export default function OriginsLandingClient({ tours: toursProp, stays: staysPro
           </ul>
 
           <div className="ori-nav-cta">
-            <button className="ori-btn ori-btn-dark" onClick={() => openJoin("insider")}>
-              Join from ₦900
+            <button className="ori-btn ori-btn-dark" onClick={() => openJoin("daydreamer")}>
+              Join Free
             </button>
             <button
               className="ori-mobile-menu-btn"
@@ -634,9 +652,9 @@ export default function OriginsLandingClient({ tours: toursProp, stays: staysPro
             <a href="#pricing" onClick={() => setMobileMenuOpen(false)}>Membership Tiers</a>
             <button
               style={{ background: "none", border: "none", cursor: "pointer", textAlign: "left", padding: "0.625rem 0", fontWeight: 700, color: "var(--ori-brand-deep)", fontFamily: "inherit", fontSize: "1rem" }}
-              onClick={() => { setMobileMenuOpen(false); openJoin("insider"); }}
+              onClick={() => { setMobileMenuOpen(false); openJoin("daydreamer"); }}
             >
-              Join Origins →
+              Join Free →
             </button>
           </div>
         )}
@@ -646,7 +664,10 @@ export default function OriginsLandingClient({ tours: toursProp, stays: staysPro
       <section className="ori-hero">
         <div className="ori-hero-inner">
           <div>
-
+            <div style={{ display: "inline-flex", alignItems: "center", gap: "0.5rem", padding: "0.375rem 0.875rem", borderRadius: "9999px", background: "rgba(249,115,22,.12)", color: "var(--ori-brand-deep)", fontSize: "0.75rem", fontWeight: 700, letterSpacing: "0.04em", textTransform: "uppercase", marginBottom: "1.25rem" }}>
+              <span style={{ width: "0.5rem", height: "0.5rem", borderRadius: "50%", background: "var(--ori-brand)", display: "inline-block", animation: "ori-ping 2s infinite" }} />
+              Free articles &amp; memoirs · Pay Small-Small from ₦900/mo
+            </div>
 
             <h1 className="ori-hero-h1">
               Life is too big to live between your{" "}
@@ -656,18 +677,18 @@ export default function OriginsLandingClient({ tours: toursProp, stays: staysPro
             </h1>
 
             <p className="ori-hero-lead">
-              Break free from the monotonous <strong>&ldquo;work, eat, scroll, sleep&rdquo;</strong> cycle. Join <strong>Tour Origins</strong>—the discovery &amp; exploration club giving young people the freedom and power to stop dreaming about travel and actually go.
+              Break free from the monotonous <strong>&ldquo;work, eat, scroll, sleep&rdquo;</strong> cycle. Claim a <strong>Free Explorer Pass</strong> for unlimited city blueprints and community travel memoirs, or upgrade from <strong>₦900/mo</strong> to unlock <strong>Pay Small-Small</strong> on vetted partner tours and our short-stay vault.
             </p>
 
             <div className="ori-hero-ctas">
-              <button className="ori-btn ori-btn-primary" onClick={() => openJoin("insider")}>
-                Join the Club — ₦900/mo
+              <button className="ori-btn ori-btn-primary" onClick={() => openJoin("daydreamer")}>
+                Claim Free Explorer Pass
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5}>
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M5 3l14 9-14 9V3z" />
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M5 12h14M12 5l7 7-7 7" />
                 </svg>
               </button>
-              <a href="#tours" className="ori-btn ori-btn-outline">
-                Browse Vetted Tours
+              <a href="#pricing" className="ori-btn ori-btn-outline">
+                Compare Plans (From ₦900)
               </a>
             </div>
 
@@ -921,7 +942,7 @@ export default function OriginsLandingClient({ tours: toursProp, stays: staysPro
         <div className="ori-section-inner">
           <div style={{ marginBottom: "2rem" }}>
             <h2 className="ori-section-h2">Guides That Spark Action. Memoirs That Move You.</h2>
-            <p className="ori-section-lead">Every week, members receive exclusive city blueprints and personal travel essays written by young Nigerians exploring near and far.</p>
+            <p className="ori-section-lead">Every single <em>Moveee Origins</em> city blueprint, hidden gem guide, and community travel memoir is completely free when you join — no payment needed.</p>
           </div>
 
           <div className="ori-grid-3">
@@ -954,10 +975,11 @@ export default function OriginsLandingClient({ tours: toursProp, stays: staysPro
       <section className="ori-section ori-section--alt" id="pricing">
         <div className="ori-section-inner">
           <div style={{ textAlign: "center", marginBottom: "0.5rem" }}>
+            <span style={{ display: "inline-block", fontSize: "0.75rem", fontWeight: 700, letterSpacing: "0.08em", textTransform: "uppercase", color: "var(--ori-brand-deep)", marginBottom: "0.5rem" }}>Free Forever or Upgrade Anytime</span>
             <h2 style={{ fontFamily: "\"Fraunces\", serif", fontSize: "clamp(1.75rem, 3.5vw, 2.5rem)", fontWeight: 700, color: "var(--ori-forest-950)", margin: "0 0 0.5rem", lineHeight: 1.2 }}>
-              Start Exploring for Less Than a Shawarma.
+              Start Free, or Unlock Full Perks for Less Than a Shawarma.
             </h2>
-            <p style={{ fontSize: "0.9375rem", color: "var(--ori-stone-600)" }}>Choose the level of adventure that fits your lifestyle. Upgrade, downgrade, or cancel anytime.</p>
+            <p style={{ fontSize: "0.9375rem", color: "var(--ori-stone-600)" }}>Read all articles and memoirs free forever — or upgrade from ₦900/mo whenever you&apos;re ready for Pay Small-Small &amp; the Short-Stay Vault.</p>
           </div>
           <div className="ori-pricing-toggle">
             <span style={{ opacity: yearly ? 0.5 : 1 }}>Monthly</span>
@@ -970,6 +992,37 @@ export default function OriginsLandingClient({ tours: toursProp, stays: staysPro
           </div>
 
           <div className="ori-tier-cards">
+            {/* Daydreamer — Free Pass */}
+            <div className="ori-tier-card ori-tier-card--daydreamer">
+              <div>
+                <span style={{ display: "inline-block", fontSize: "0.6875rem", fontWeight: 800, letterSpacing: "0.06em", textTransform: "uppercase", padding: "0.25rem 0.625rem", borderRadius: "9999px", background: "rgb(209,250,229)", color: "rgb(6,95,70)", marginBottom: "0.75rem" }}>
+                  Free Explorer Pass
+                </span>
+                <p className="ori-tier-name">The Daydreamer</p>
+                <p className="ori-tier-desc">Unlimited guides, stories &amp; community memoirs at zero cost.</p>
+                <div className="ori-tier-price-row">
+                  <span className="ori-tier-price">₦0</span>
+                  <span className="ori-tier-period">/forever</span>
+                </div>
+                <ul className="ori-tier-features">
+                  {[
+                    "Unlimited Moveee Origins articles & city blueprints",
+                    "Full community travel memoirs & essays (plus publish yours)",
+                    "Vetted Partner Tours calendar (lump-sum booking)",
+                    "Preview 3 sample picks in the Short-Stay Vault",
+                  ].map((f, i) => (
+                    <li key={i} className="ori-tier-feature">
+                      <IconCheck size={14} style={{ color: "rgb(5,150,105)", flexShrink: 0, marginTop: "0.0625rem" }} />
+                      {f}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              <button className="ori-tier-cta ori-tier-cta--daydreamer" onClick={() => openJoin("daydreamer")}>
+                Join Free Forever
+              </button>
+            </div>
+
             {/* Insider */}
             <div className="ori-tier-card ori-tier-card--insider">
               <span className="ori-tier-popular-badge">Most Popular Entry</span>
@@ -1152,18 +1205,18 @@ export default function OriginsLandingClient({ tours: toursProp, stays: staysPro
                   <span className="ori-modal-pill ori-modal-pill--brand">Joining as {tierLabel[joinTier]}</span>
                   <h2 className="ori-modal-h3">Join Tour Origins</h2>
                   <p className="ori-modal-subtext">
-                    {yearly ? `${tierYearly[joinTier]}/year — billed annually.` : `${tierMonthly[joinTier]}/month — cancel any time.`}
+                    {joinTier === "daydreamer" ? "₦0 — free forever. No card required." : yearly ? `${tierYearly[joinTier]}/year — billed annually.` : `${tierMonthly[joinTier]}/month — cancel any time.`}
                   </p>
 
-                  <div style={{ display: "flex", gap: "0.5rem", margin: "1rem 0" }}>
-                    {(["insider", "explorer", "nomad"] as JoinTier[]).map((t) => (
+                  <div style={{ display: "flex", gap: "0.375rem", margin: "1rem 0", flexWrap: "wrap" }}>
+                    {(["daydreamer", "insider", "explorer", "nomad"] as JoinTier[]).map((t) => (
                       <button
                         key={t}
                         onClick={() => setJoinTier(t)}
-                        style={{ flex: 1, padding: "0.5rem 0.25rem", borderRadius: "0.75rem", border: joinTier === t ? "2px solid var(--ori-brand)" : "1px solid rgba(28,25,23,0.15)", background: joinTier === t ? "var(--ori-brand-50)" : "#fff", color: joinTier === t ? "var(--ori-brand-900)" : "var(--ori-stone-700)", fontWeight: 700, fontSize: "0.6875rem", cursor: "pointer", lineHeight: 1.3, textAlign: "center", fontFamily: "inherit" }}
+                        style={{ flex: "1 1 auto", minWidth: "4.5rem", padding: "0.5rem 0.25rem", borderRadius: "0.75rem", border: joinTier === t ? "2px solid var(--ori-brand)" : "1px solid rgba(28,25,23,0.15)", background: joinTier === t ? "var(--ori-brand-50)" : "#fff", color: joinTier === t ? "var(--ori-brand-900)" : "var(--ori-stone-700)", fontWeight: 700, fontSize: "0.6875rem", cursor: "pointer", lineHeight: 1.3, textAlign: "center", fontFamily: "inherit" }}
                       >
-                        {tierLabel[t]}
-                        <div style={{ fontWeight: 400, opacity: 0.8, marginTop: "0.125rem" }}>{tierMonthly[t]}/mo</div>
+                        {tierLabel[t].replace(" (Free Pass)", "")}
+                        <div style={{ fontWeight: 400, opacity: 0.8, marginTop: "0.125rem" }}>{t === "daydreamer" ? "Free" : `${tierMonthly[t]}/mo`}</div>
                       </button>
                     ))}
                   </div>
@@ -1191,7 +1244,7 @@ export default function OriginsLandingClient({ tours: toursProp, stays: staysPro
                     </div>
                     {joinError && <p className="ori-error">{joinError}</p>}
                     <button type="submit" className="ori-btn ori-btn-primary" style={{ width: "100%", justifyContent: "center", padding: "0.875rem" }} disabled={joinLoading}>
-                      {joinLoading ? "Setting up your membership…" : `Join as ${tierLabel[joinTier]}`}
+                      {joinLoading ? "Setting up your account…" : joinTier === "daydreamer" ? "Claim Free Explorer Pass →" : `Join as ${tierLabel[joinTier]}`}
                     </button>
                     <p style={{ fontSize: "0.75rem", color: "var(--ori-stone-400)", textAlign: "center", margin: 0 }}>
                       By joining you agree to the{" "}
