@@ -197,9 +197,11 @@ export default function HomepageDiscoveryV3({ trendingCategories, recentlyReview
                           <div className="hpv3-added-art-top">
                             <span className="hpv3-added-art-rating">{starString(item.rating)}</span>
                           </div>
-                          <div className="hpv3-added-art-bottom">
-                            <div className="hpv3-added-art-label">{item.title}</div>
-                          </div>
+                          {!item.thumbnail && (
+                            <div className="hpv3-added-art-bottom">
+                              <div className="hpv3-added-art-label">{item.title}</div>
+                            </div>
+                          )}
                         </div>
                         <div className="hpv3-added-info">
                           <div className="hpv3-added-name">{item.title}</div>
