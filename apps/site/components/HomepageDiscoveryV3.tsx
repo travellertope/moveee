@@ -221,14 +221,6 @@ export default function HomepageDiscoveryV3({ trendingCategories, recentlyReview
                         >
                           + Review
                         </button>
-                        <button
-                          className="hpv3-added-btn"
-                          onClick={() => {
-                            window.dispatchEvent(new CustomEvent("open-auth-modal"));
-                          }}
-                        >
-                          + Log
-                        </button>
                       </div>
                     </div>
                   );
