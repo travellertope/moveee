@@ -195,11 +195,17 @@
   display: flex;
   align-items: center;
   gap: 10px;
+  /* Sticky: pins below the fixed site header as the grid scrolls */
+  position: sticky;
+  top: var(--header-clear, 96px);
+  background: var(--paper);
+  z-index: 10;
+  /* Bleed to wrap edges so the background covers the full width */
+  margin: 0 calc(-1 * clamp(20px, 4vw, 64px));
+  padding: 10px clamp(20px, 4vw, 64px);
   margin-bottom: 14px;
-  overflow-x: auto;
-  scrollbar-width: none;
+  border-bottom: 1px solid var(--rule);
 }
-.hpv3-sec-top::-webkit-scrollbar { display: none; }
 
 .hpv3-sec-title {
   font-family: "Plus Jakarta Sans", "DM Sans", sans-serif;
@@ -216,7 +222,12 @@
   display: flex;
   align-items: center;
   gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  flex: 1;
+  min-width: 0;
 }
+.hpv3-pill-row::-webkit-scrollbar { display: none; }
 
 .hpv3-pill {
   padding: 4px 12px;
