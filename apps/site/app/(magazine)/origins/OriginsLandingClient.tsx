@@ -1196,9 +1196,15 @@ export default function OriginsLandingClient({ tours: toursProp, stays: staysPro
                   <div className="ori-success-icon"><IconSuccess size={36} /></div>
                   <h3 style={{ fontFamily: "\"Fraunces\", serif", fontSize: "1.25rem", fontWeight: 700, color: "var(--ori-forest-950)", margin: 0 }}>Welcome to Origins</h3>
                   <p style={{ fontSize: "0.875rem", color: "var(--ori-stone-600)", textAlign: "center", margin: 0 }}>
-                    You’re in as a <strong>{tierLabel[joinTier]}</strong>. Check your email for a sign-in link.
+                    You’re in as a <strong>{tierLabel[joinTier]}</strong>. Check your email for a sign-in link to access your dashboard.
                   </p>
-                  <button className="ori-btn ori-btn-dark" style={{ width: "100%", justifyContent: "center", padding: "0.875rem" }} onClick={closeModal}>Done</button>
+                  {joinTier === "daydreamer" ? (
+                    <Link href="/signin?redirect=/origins/dashboard" className="ori-btn ori-btn-dark" style={{ width: "100%", justifyContent: "center", padding: "0.875rem", textDecoration: "none" }}>
+                      Sign In to Your Dashboard →
+                    </Link>
+                  ) : (
+                    <button className="ori-btn ori-btn-dark" style={{ width: "100%", justifyContent: "center", padding: "0.875rem" }} onClick={closeModal}>Done</button>
+                  )}
                 </div>
               ) : (
                 <>

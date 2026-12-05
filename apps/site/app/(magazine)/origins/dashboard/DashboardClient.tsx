@@ -8,7 +8,7 @@ interface WalletData {
   balance_kobo: number;
   locked_kobo: number;
   stamps: number;
-  tier: "insider" | "explorer" | "nomad";
+  tier: "daydreamer" | "insider" | "explorer" | "nomad";
   deposit_rate: number;
   discount_pct: number;
 }
@@ -69,6 +69,7 @@ function pct(paid: number, total: number) {
 }
 
 const TIER_LABELS: Record<string, string> = {
+  daydreamer: "Free Explorer Pass",
   insider: "Origins Insider",
   explorer: "City Explorer",
   nomad: "All-Access Nomad",
@@ -259,7 +260,19 @@ export default function DashboardClient({ userId, displayName, initials, wallet:
 
         {/* ── Wallet & Bookings panel ── */}
         <div className={`ori-panel ${activeTab === "wallet" ? "ori-panel--active" : ""}`}>
-          <div className="ori-wallet-grid">
+          {wallet?.tier === "daydreamer" && (
+            <div className="ori-gate-banner">
+              <div className="ori-gate-banner-inner">
+                <div className="ori-gate-banner-icon"><ShieldIcon /></div>
+                <div>
+                  <div className="ori-gate-banner-title">Free Explorer Pass — No Wallet Needed</div>
+                  <div className="ori-gate-banner-body">Your Daydreamer plan gives you full access to Origins articles, community memoirs, and the tour calendar. Upgrade to Insider (₦900/month) to unlock Pay Small-Small installment bookings, the Escrow-Protected Travel Wallet, and the full Short-Stay Vault.</div>
+                </div>
+              </div>
+              <a href="/origins#pricing" className="ori-btn-upgrade">Upgrade to Insider from ₦900/mo →</a>
+            </div>
+          )}
+          {wallet?.tier !== "daydreamer" && <><div className="ori-wallet-grid">
             {/* Escrow card */}
             <div className="ori-escrow-card">
               <div>
@@ -385,6 +398,7 @@ export default function DashboardClient({ userId, displayName, initials, wallet:
               </div>
             )}
           </div>
+          </>}
         </div>
 
         {/* ── Vetted Tours panel ── */}
@@ -443,31 +457,48 @@ export default function DashboardClient({ userId, displayName, initials, wallet:
         {/* ── Short-Stay Vault panel ── */}
         <div className={`ori-panel ${activeTab === "stays" ? "ori-panel--active" : ""}`}>
           <div className="ori-tours-header">
-            <div style={{ fontSize: "0.65rem", fontWeight: 800, textTransform: "uppercase", letterSpacing: "0.08em", color: "#065f46", marginBottom: 6 }}>Unlocked Member Directory</div>
+            <div style={{ fontSize: "0.65rem", fontWeight: 800, textTransform: "uppercase", letterSpacing: "0.08em", color: "#065f46", marginBottom: 6 }}>
+              {wallet?.tier === "daydreamer" ? "Free Preview — 3 Sample Picks" : "Unlocked Member Directory"}
+            </div>
             <h2 className="ori-tours-heading">Vetted Short-Stay Vault</h2>
-            <p className="ori-tours-sub">Filter by nightly rate and copy verified contact & discount codes directly.</p>
+            <p className="ori-tours-sub">
+              {wallet?.tier === "daydreamer"
+                ? "Here's a preview of what's inside. Upgrade to Insider to unlock all picks and copy verified contact & discount codes."
+                : "Filter by nightly rate and copy verified contact & discount codes directly."}
+            </p>
           </div>
           <div className="ori-vault-grid">
-            {STAYS.map((s) => (
-              <div key={s.name} className="ori-stay-card">
+            {(wallet?.tier === "daydreamer" ? STAYS.slice(0, 3) : STAYS).map((s) => (
+              <div key={s.name} className={`ori-stay-card${wallet?.tier === "daydreamer" ? " ori-stay-card--locked" : ""}`}>
                 <div>
                   <span className={`ori-stay-tier ori-stay-tier--${s.tier}`}>{s.tierLabel}</span>
                   <div className="ori-stay-name">{s.name}</div>
                   <div className="ori-stay-loc">{s.loc}</div>
                   <div className="ori-stay-desc">{s.desc}</div>
                 </div>
-                <button
-                  className="ori-copy-btn"
-                  onClick={async () => {
-                    try { await navigator.clipboard.writeText(s.code); } catch { /* blocked */ }
-                    showToast("Contact & discount code copied!");
-                  }}
-                >
-                  <CopyIcon />Copy Host Contact & Discount
-                </button>
+                {wallet?.tier === "daydreamer" ? (
+                  <a href="/origins#pricing" className="ori-copy-btn ori-copy-btn--locked">
+                    <ShieldIcon />Upgrade to Unlock Contact & Code
+                  </a>
+                ) : (
+                  <button
+                    className="ori-copy-btn"
+                    onClick={async () => {
+                      try { await navigator.clipboard.writeText(s.code); } catch { /* blocked */ }
+                      showToast("Contact & discount code copied!");
+                    }}
+                  >
+                    <CopyIcon />Copy Host Contact & Discount
+                  </button>
+                )}
               </div>
             ))}
           </div>
+          {wallet?.tier === "daydreamer" && (
+            <div style={{ marginTop: 20, textAlign: "center" }}>
+              <a href="/origins#pricing" className="ori-btn-upgrade">Unlock Full Vault — Upgrade to Insider from ₦900/mo →</a>
+            </div>
+          )}
         </div>
 
         {/* ── Origins Journal panel ── */}
