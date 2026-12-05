@@ -119,10 +119,10 @@ export default async function HomepageView({ edition }: { edition: EditionSlug }
   const placeEntry = recentlyReviewed.place[0] ?? null;
 
   const mosaicItems: MosaicEntry[] = [
-    filmEntry  && { title: filmEntry.title,  typeKey: "film",  typeLabel: "Film",  creator: filmEntry.creator  ?? null, rating: filmEntry.averageRating,  slug: filmEntry.slug },
-    musicEntry && { title: musicEntry.title, typeKey: "music", typeLabel: "Music", creator: musicEntry.creator ?? null, rating: musicEntry.averageRating, slug: musicEntry.slug },
-    bookEntry  && { title: bookEntry.title,  typeKey: "book",  typeLabel: "Book",  creator: bookEntry.creator  ?? null, rating: bookEntry.averageRating,  slug: bookEntry.slug },
-    placeEntry && { title: placeEntry.title, typeKey: "place", typeLabel: "Place", creator: placeEntry.creator ?? null, rating: placeEntry.averageRating, slug: placeEntry.slug },
+    filmEntry  && { title: filmEntry.title,  typeKey: "film",  typeLabel: "Film",  creator: filmEntry.creator  ?? null, rating: filmEntry.averageRating,  slug: filmEntry.slug,  thumbnail: filmEntry.thumbnail },
+    musicEntry && { title: musicEntry.title, typeKey: "music", typeLabel: "Music", creator: musicEntry.creator ?? null, rating: musicEntry.averageRating, slug: musicEntry.slug, thumbnail: musicEntry.thumbnail },
+    bookEntry  && { title: bookEntry.title,  typeKey: "book",  typeLabel: "Book",  creator: bookEntry.creator  ?? null, rating: bookEntry.averageRating,  slug: bookEntry.slug,  thumbnail: bookEntry.thumbnail },
+    placeEntry && { title: placeEntry.title, typeKey: "place", typeLabel: "Place", creator: placeEntry.creator ?? null, rating: placeEntry.averageRating, slug: placeEntry.slug, thumbnail: placeEntry.thumbnail },
   ].filter((x): x is MosaicEntry => Boolean(x));
 
   return (

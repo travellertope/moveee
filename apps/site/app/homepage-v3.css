@@ -7,7 +7,8 @@
    ============================================================ */
 
 /* ── HERO COMPACT ── */
-.hpv3-hero { padding: 12px 0 0; }
+/* padding-top clears the fixed site header (--header-clear: 96px in globals.css) */
+.hpv3-hero { padding: var(--header-clear, 96px) 0 0; }
 
 .hpv3-hero-card {
   position: relative;
@@ -143,7 +144,24 @@
 }
 .hpv3-mosaic-tile:hover { transform: translateY(-2px); }
 
+/* Thumbnail image fills the tile */
+.hpv3-mosaic-tile-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* Dark gradient overlay so text stays legible over any photo */
+.hpv3-mosaic-tile-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(0,0,0,.78) 0%, rgba(0,0,0,.35) 55%, rgba(0,0,0,.18) 100%);
+}
+
 .hpv3-tile-rating {
+  position: relative;
+  z-index: 1;
   font-family: "JetBrains Mono", monospace;
   font-size: 10px;
   font-weight: 700;
@@ -151,18 +169,23 @@
   align-self: flex-end;
   line-height: 1;
 }
+.hpv3-tile-bottom {
+  position: relative;
+  z-index: 1;
+}
 .hpv3-tile-title {
   font-family: "Plus Jakarta Sans", "DM Sans", sans-serif;
   font-weight: 800;
   font-size: 11px;
   line-height: 1.3;
   text-transform: uppercase;
-  text-shadow: 0 1px 4px rgba(0,0,0,.4);
+  text-shadow: 0 1px 6px rgba(0,0,0,.7);
 }
 .hpv3-tile-meta {
   font-size: 10px;
-  opacity: .78;
+  opacity: .82;
   margin-top: 2px;
+  text-shadow: 0 1px 4px rgba(0,0,0,.6);
 }
 
 /* ── SECTION SHARED COMPONENTS (pills, header row) ── */

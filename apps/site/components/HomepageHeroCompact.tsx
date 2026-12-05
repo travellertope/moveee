@@ -7,6 +7,7 @@ export interface MosaicEntry {
   creator: string | null;
   rating: number | null;
   slug: string;
+  thumbnail: string | null;
 }
 
 const TILE_GRADIENT: Record<string, string> = {
@@ -52,10 +53,22 @@ export default function HomepageHeroCompact({ mosaicItems }: { mosaicItems: Mosa
                 className="hpv3-mosaic-tile"
                 style={{ background: TILE_GRADIENT[tile.typeKey] ?? TILE_GRADIENT.film }}
               >
+                {/* Thumbnail image (covers the gradient) */}
+                {tile.thumbnail && (
+                  <img
+                    className="hpv3-mosaic-tile-img"
+                    src={tile.thumbnail}
+                    alt={tile.title}
+                    loading="lazy"
+                  />
+                )}
+                {/* Dark gradient overlay over the photo */}
+                {tile.thumbnail && <div className="hpv3-mosaic-tile-overlay" />}
+
                 <span className="hpv3-tile-rating">
                   {tile.rating != null ? `★ ${tile.rating.toFixed(1)}` : ""}
                 </span>
-                <div>
+                <div className="hpv3-tile-bottom">
                   <div className="hpv3-tile-title">{tile.title}</div>
                   <div className="hpv3-tile-meta">
                     {tile.typeLabel}
