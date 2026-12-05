@@ -583,6 +583,9 @@
 }
 .hpv3-added-review-icon:hover { color: var(--ochre); background: rgba(122,36,28,.08); }
 
+/* Remove arc-hdr rule line on homepage */
+.hpv2 .arc-hdr { border-bottom: none; padding-bottom: 0; }
+
 /* ── MAGAZINE BENTO — big cover left + 3×2 editorial grid right ── */
 .hpv3-bento {
   display: grid;
