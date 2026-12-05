@@ -538,14 +538,23 @@
   overflow: hidden;
 }
 
-.hpv3-added-info { padding: 6px 4px 2px; }
+.hpv3-added-info { padding: 6px 4px 6px; }
 .hpv3-added-name {
+  display: block;
   font-size: 11px;
   font-weight: 700;
   color: var(--ink);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  text-decoration: none;
+}
+.hpv3-added-sub-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  margin-top: 2px;
 }
 .hpv3-added-sub {
   font-size: 10px;
@@ -553,29 +562,25 @@
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  margin-top: 1px;
-}
-.hpv3-added-actions {
-  display: flex;
-  gap: 4px;
-  margin-top: auto;
-  padding-top: 6px;
-  border-top: 1px solid rgba(0,0,0,.06);
-}
-.hpv3-added-btn {
   flex: 1;
-  padding: 4px 0;
-  border-radius: var(--radius-md);
-  background: var(--paper-deep);
-  font-size: 10px;
-  font-weight: 700;
-  color: var(--ink-soft);
-  text-align: center;
-  cursor: pointer;
-  border: none;
-  transition: background .12s, color .12s;
+  min-width: 0;
 }
-.hpv3-added-btn:hover { background: var(--ink); color: var(--paper); }
+.hpv3-added-review-icon {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: var(--radius-full);
+  background: none;
+  border: none;
+  color: var(--mute);
+  cursor: pointer;
+  padding: 0;
+  transition: color .12s, background .12s;
+}
+.hpv3-added-review-icon:hover { color: var(--ochre); background: rgba(122,36,28,.08); }
 
 /* ── MAGAZINE BENTO ── */
 .hpv3-bento {

@@ -203,24 +203,26 @@ export default function HomepageDiscoveryV3({ trendingCategories, recentlyReview
                             </div>
                           )}
                         </div>
-                        <div className="hpv3-added-info">
-                          <div className="hpv3-added-name">{item.title}</div>
-                          <div className="hpv3-added-sub">
+                      </Link>
+                      {/* Info row — outside the Link so the review button is tappable */}
+                      <div className="hpv3-added-info">
+                        <Link href={`/directory/${item.slug}`} className="hpv3-added-name">{item.title}</Link>
+                        <div className="hpv3-added-sub-row">
+                          <span className="hpv3-added-sub">
                             {TYPE_LABEL[item.entryType] ?? item.entryType}
                             {item.creator ? ` · ${item.creator}` : ""}
-                          </div>
+                          </span>
+                          <button
+                            className="hpv3-added-review-icon"
+                            onClick={() => window.dispatchEvent(new CustomEvent("open-auth-modal"))}
+                            aria-label="Write a review"
+                            title="Write a review"
+                          >
+                            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                              <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+                            </svg>
+                          </button>
                         </div>
-                      </Link>
-                      {/* Action row (not inside the Link) */}
-                      <div className="hpv3-added-actions">
-                        <button
-                          className="hpv3-added-btn"
-                          onClick={() => {
-                            window.dispatchEvent(new CustomEvent("open-auth-modal"));
-                          }}
-                        >
-                          + Review
-                        </button>
                       </div>
                     </div>
                   );
