@@ -591,10 +591,10 @@
   display: block;
 }
 .hpv3-bento-lead-title {
-  font-family: "Fraunces", serif;
-  font-weight: 600;
-  font-size: clamp(19px, 2.4vw, 29px);
-  line-height: 1.25;
+  font-family: "Instrument Serif", "Fraunces", serif;
+  font-weight: 400;
+  font-size: clamp(20px, 2.5vw, 30px);
+  line-height: 1.2;
   color: #fff;
   transition: color .15s;
 }
@@ -673,10 +673,10 @@
 
 .hpv3-bento-sec-body { position: relative; z-index: 1; }
 .hpv3-bento-sec-title {
-  font-family: "Plus Jakarta Sans", "DM Sans", sans-serif;
-  font-weight: 700;
-  font-size: 13px;
-  line-height: 1.4;
+  font-family: "Instrument Serif", "Fraunces", serif;
+  font-weight: 400;
+  font-size: 15px;
+  line-height: 1.35;
   color: #fff;
 }
 .hpv3-bento-sec-dek {
