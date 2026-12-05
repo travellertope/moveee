@@ -523,6 +523,11 @@ class Culture_REST_API {
                     'type'              => 'string',
                     'sanitize_callback' => 'sanitize_key',
                 ),
+                'source' => array(
+                    'required'          => false,
+                    'type'              => 'string',
+                    'sanitize_callback' => 'sanitize_key',
+                ),
             ),
         ) );
 
@@ -3912,6 +3917,8 @@ class Culture_REST_API {
         $list      = is_string( $list_raw ) ? $list_raw : '';
         $ref_raw   = $request->get_param( 'referral' );
         $referral  = is_string( $ref_raw ) ? sanitize_key( $ref_raw ) : '';
+        $src_raw   = $request->get_param( 'source' );
+        $source    = is_string( $src_raw ) ? sanitize_key( $src_raw ) : '';
 
         if ( ! is_email( $email ) ) {
             return new WP_Error( 'invalid_email', __( 'Enter a valid email address.', 'culture-community' ), array( 'status' => 400 ) );
@@ -3933,7 +3940,14 @@ class Culture_REST_API {
 
         if ( '' !== $list && class_exists( 'Culture_Subscribers_DB' ) ) {
             try {
-                Culture_Subscribers_DB::subscribe( $email, array( $list ), $user->display_name );
+                $list_slugs = array( $list );
+                // Append a source tag (e.g. 'lifestyle') so subscribers can be
+                // filtered by acquisition surface without a separate list.
+                $allowed_sources = array( 'lifestyle', 'origins', 'literary', 'commons', 'stoop' );
+                if ( $source && in_array( $source, $allowed_sources, true ) ) {
+                    $list_slugs[] = $source;
+                }
+                Culture_Subscribers_DB::subscribe( $email, $list_slugs, $user->display_name );
             } catch ( \Throwable $e ) {
                 error_log( 'OTP subscribe error: ' . $e->getMessage() . ' in ' . $e->getFile() . ':' . $e->getLine() );
             }
@@ -4159,7 +4173,7 @@ class Culture_REST_API {
             $list = 'culture-drop';
         }
 
-        $allowed_segments = array( 'us', 'uk', 'ng', 'gh', 'ke', 'za', 'ca', 'au', '' );
+        $allowed_segments = array( 'us', 'uk', 'ng', 'gh', 'ke', 'za', 'ca', 'au', 'lifestyle', 'origins', 'literary', 'commons', 'stoop', '' );
         if ( ! in_array( $segment, $allowed_segments, true ) ) {
             $segment = '';
         }
