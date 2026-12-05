@@ -677,13 +677,13 @@ export default function OriginsLandingClient({ tours: toursProp, stays: staysPro
 
             <div className="ori-hero-ctas">
               <button className="ori-btn ori-btn-primary" onClick={() => openJoin("daydreamer")}>
-                Claim Free Explorer Pass
+                Join Now Free
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M5 12h14M12 5l7 7-7 7" />
                 </svg>
               </button>
               <a href="#pricing" className="ori-btn ori-btn-outline">
-                Compare Plans (From ₦900)
+                Compare Plans
               </a>
             </div>
 
@@ -1245,7 +1245,7 @@ export default function OriginsLandingClient({ tours: toursProp, stays: staysPro
                     </div>
                     {joinError && <p className="ori-error">{joinError}</p>}
                     <button type="submit" className="ori-btn ori-btn-primary" style={{ width: "100%", justifyContent: "center", padding: "0.875rem" }} disabled={joinLoading}>
-                      {joinLoading ? "Setting up your account…" : joinTier === "daydreamer" ? "Claim Free Explorer Pass →" : `Join as ${tierLabel[joinTier]}`}
+                      {joinLoading ? "Setting up your account…" : joinTier === "daydreamer" ? "Join Now Free →" : `Join as ${tierLabel[joinTier]}`}
                     </button>
                     <p style={{ fontSize: "0.75rem", color: "var(--ori-stone-400)", textAlign: "center", margin: 0 }}>
                       By joining you agree to the{" "}
