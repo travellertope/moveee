@@ -578,6 +578,13 @@ export default function CommunityDetailModal({ item, onClose, onMentionClick, on
     .split(" ").slice(0, 2).map((w: string) => w[0]).join("").toUpperCase() || "?";
 
   return (
+    <>
+    <style>{`
+      .cdm-logo--dark { display: none }
+      @media (prefers-color-scheme: dark) { .cdm-logo--light { display: none } .cdm-logo--dark { display: block } }
+      :root[data-theme="dark"] .cdm-logo--light { display: none }
+      :root[data-theme="dark"] .cdm-logo--dark { display: block }
+    `}</style>
     <div
       onClick={close}
       style={{
@@ -609,15 +616,11 @@ export default function CommunityDetailModal({ item, onClose, onMentionClick, on
           flexShrink: 0,
           background: "var(--paper-header)", zIndex: 1,
         }}>
-          <div style={{ display: "flex", flexDirection: "column", lineHeight: 1 }}>
-            <span style={{
-              fontSize: "7px", fontWeight: 500, color: "var(--mute)",
-              letterSpacing: "0.02em", textTransform: "lowercase", marginBottom: "1px",
-            }}>the</span>
-            <span style={{
-              fontFamily: "'DM Sans', var(--font-sans), sans-serif", fontWeight: 800,
-              fontSize: "14px", color: "var(--ink)", letterSpacing: "-0.4px",
-            }}>moveee<span style={{ color: "var(--ochre)" }}>.</span></span>
+          <div style={{ display: "flex", alignItems: "center" }}>
+            {/* Light-mode logo — hidden in dark via CSS */}
+            <img src="/logo-black.png" alt="Moveee" className="cdm-logo cdm-logo--light" style={{ height: "22px", width: "auto", display: "block" }} />
+            {/* Dark-mode logo */}
+            <img src="/logo-white.png" alt="" aria-hidden="true" className="cdm-logo cdm-logo--dark" style={{ height: "22px", width: "auto", display: "none" }} />
           </div>
           <div style={{ display: "flex", gap: "0.5rem", alignItems: "center" }}>
             {isOwn && (
@@ -1241,5 +1244,6 @@ export default function CommunityDetailModal({ item, onClose, onMentionClick, on
         </div>
       </div>
     </div>
+    </>
   );
 }
