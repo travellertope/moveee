@@ -29,6 +29,14 @@ const TYPE_LABEL: Record<string, string> = {
   place: "Place",
 };
 
+// Art tile aspect-ratio modifier per entry type
+const TYPE_SHAPE: Record<string, "portrait" | "square" | "landscape"> = {
+  film:  "portrait",   // 2:3
+  album: "square",     // 1:1
+  book:  "portrait",   // 2:3
+  place: "landscape",  // 16:10
+};
+
 interface AddedItem {
   id: number;
   title: string;
@@ -192,14 +200,15 @@ export default function HomepageDiscoveryV3({ trendingCategories, recentlyReview
             </div>
 
             {showAdded && (
-              <div className="hpv3-added-grid">
+              <div className={addedFilter === "all" ? "hpv3-added-masonry" : "hpv3-added-grid"}>
                 {filteredAdded.slice(0, 8).map((item) => {
                   const gradient = TYPE_GRADIENT[item.entryType] ?? TYPE_GRADIENT.film;
+                  const shape = TYPE_SHAPE[item.entryType] ?? "square";
                   return (
                     <div key={item.id} className="hpv3-added-card">
                       {/* Art tile */}
                       <Link href={`/directory/${item.slug}`} style={{ display: "block", textDecoration: "none" }}>
-                        <div className="hpv3-added-art" style={{ background: gradient }}>
+                        <div className={`hpv3-added-art hpv3-added-art--${shape}`} style={{ background: gradient }}>
                           {item.thumbnail && (
                             <>
                               <img src={item.thumbnail} alt={item.title} loading="lazy" />
@@ -244,6 +253,49 @@ export default function HomepageDiscoveryV3({ trendingCategories, recentlyReview
                 })}
               </div>
             )}
+          </div>
+        </section>
+      )}
+
+      {/* ── PLACES ── */}
+      {recentlyReviewed.place.length > 0 && (
+        <section className="hpv3-section hpv3-places-section">
+          <div className="wrap">
+            <div className="hpv3-sec-top">
+              <span className="hpv3-sec-title">Places</span>
+              <Link href="/directory?type=place" className="hpv3-sec-link">All places →</Link>
+            </div>
+            <div className="hpv3-places-grid">
+              {recentlyReviewed.place.slice(0, 4).map((place) => (
+                <Link
+                  key={place.id}
+                  href={place.href ?? `/directory/${place.slug}`}
+                  className="hpv3-place-card"
+                >
+                  {place.thumbnail && (
+                    <img src={place.thumbnail} alt={place.title} loading="lazy" className="hpv3-place-card-img" />
+                  )}
+                  <div className="hpv3-place-card-overlay" />
+                  <div className="hpv3-place-card-top">
+                    {place.creator && (
+                      <span className="hpv3-place-card-city">
+                        <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 13-8 13s-8-7-8-13a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                        {decodeHtml(place.creator)}
+                      </span>
+                    )}
+                    {place.averageRating != null && (
+                      <span className="hpv3-place-card-rating">★ {place.averageRating.toFixed(1)}</span>
+                    )}
+                  </div>
+                  <div className="hpv3-place-card-bottom">
+                    <div className="hpv3-place-card-name">{decodeHtml(place.title)}</div>
+                    {place.recentReview?.excerpt && (
+                      <div className="hpv3-place-card-excerpt">{decodeHtml(place.recentReview.excerpt)}</div>
+                    )}
+                  </div>
+                </Link>
+              ))}
+            </div>
           </div>
         </section>
       )}

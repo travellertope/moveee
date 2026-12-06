@@ -903,6 +903,23 @@ class Culture_Directory {
         $args['update_post_term_cache'] = true;
         $args['update_post_meta_cache'] = true;
 
+        // Prepend featured-first ordering: entries tagged with the
+        // 'featured' term in culture_dir_genre float to the top regardless
+        // of the active sort mode. No postmeta needed — term_relationships
+        // has a covering index on (object_id, term_taxonomy_id).
+        $featured_orderby_filter = function( $orderby ) use ( $wpdb ) {
+            $subq = "(SELECT 1 FROM {$wpdb->term_relationships} tr
+                      INNER JOIN {$wpdb->term_taxonomy} tt
+                          ON tt.term_taxonomy_id = tr.term_taxonomy_id
+                          AND tt.taxonomy = 'culture_dir_genre'
+                      INNER JOIN {$wpdb->terms} t ON t.term_id = tt.term_id
+                          AND t.slug = 'featured'
+                      WHERE tr.object_id = {$wpdb->posts}.ID
+                      LIMIT 1)";
+            return "COALESCE({$subq}, 0) DESC, " . $orderby;
+        };
+        add_filter( 'posts_orderby', $featured_orderby_filter );
+
         $query = new WP_Query( $args );
         if ( $title_filter ) {
             remove_filter( 'posts_where', $title_filter );
@@ -910,6 +927,7 @@ class Culture_Directory {
         if ( $random_filter ) {
             remove_filter( 'posts_orderby', $random_filter );
         }
+        remove_filter( 'posts_orderby', $featured_orderby_filter );
 
         $post_ids = wp_list_pluck( $query->posts, 'ID' );
 

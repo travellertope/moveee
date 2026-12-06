@@ -470,19 +470,30 @@
 .hpv3-added-select--active + .hpv3-added-select-caret { color: rgba(243,236,224,.7); }
 
 /* ── RECENTLY ADDED GRID ── */
-.hpv3-added-grid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 10px;
+/* Masonry layout — all types mixed, each card at its native ratio */
+.hpv3-added-masonry {
+  columns: 2;
+  column-gap: 10px;
 }
-@media (max-width: 600px)  { .hpv3-added-grid { grid-template-columns: repeat(2, 1fr); } }
-/* Orphan last card: span both columns so it doesn't float at half-width */
-@media (max-width: 600px) {
-  .hpv3-added-grid > .hpv3-added-card:last-child:nth-child(odd) { grid-column: span 2; }
+@media (min-width: 600px) { .hpv3-added-masonry { columns: 3; } }
+@media (min-width: 1024px) { .hpv3-added-masonry { columns: 4; } }
+
+.hpv3-added-masonry > .hpv3-added-card {
+  break-inside: avoid;
+  margin-bottom: 10px;
 }
 
+/* Uniform grid — single type filtered, all cards same ratio */
+.hpv3-added-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+@media (min-width: 600px) { .hpv3-added-grid { grid-template-columns: repeat(3, 1fr); } }
+@media (min-width: 1024px) { .hpv3-added-grid { grid-template-columns: repeat(4, 1fr); } }
+
 .hpv3-added-card {
-  min-width: 0; /* prevents long titles from blowing out the grid column */
+  min-width: 0;
   background: var(--paper);
   border: 1px solid rgba(0,0,0,.07);
   border-radius: var(--radius-xl);
@@ -498,7 +509,6 @@
 
 .hpv3-added-art {
   position: relative;
-  aspect-ratio: 4/4.4;
   border-radius: var(--radius-lg);
   overflow: hidden;
   flex-shrink: 0;
@@ -508,6 +518,10 @@
   padding: 7px 9px;
   color: #fff;
 }
+/* Native aspect ratios per content type */
+.hpv3-added-art--portrait  { aspect-ratio: 2 / 3; }
+.hpv3-added-art--square    { aspect-ratio: 1 / 1; }
+.hpv3-added-art--landscape { aspect-ratio: 16 / 10; }
 .hpv3-added-art img {
   position: absolute;
   inset: 0;
@@ -849,3 +863,89 @@
   transition: color .12s;
 }
 .hpv3-take-read-link:hover { color: var(--ink); }
+
+/* ── PLACES ── */
+.hpv3-places-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+}
+@media (max-width: 900px) { .hpv3-places-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 480px) { .hpv3-places-grid { grid-template-columns: 1fr; } }
+
+.hpv3-place-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: 144px;
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+  background: linear-gradient(135deg, #0e7490 0%, #0f766e 50%, #0c0a09 100%);
+  padding: 14px;
+  text-decoration: none;
+  color: #fff;
+  transition: transform .18s, box-shadow .18s;
+}
+.hpv3-place-card:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,.2); }
+
+.hpv3-place-card-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.hpv3-place-card-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(0,0,0,.72) 0%, rgba(0,0,0,.28) 55%, rgba(0,0,0,.12) 100%);
+}
+
+.hpv3-place-card-top {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.hpv3-place-card-city {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 11px;
+  font-weight: 600;
+  color: rgba(255,255,255,.85);
+}
+
+.hpv3-place-card-rating {
+  font-size: 11px;
+  font-weight: 700;
+  color: #fcd34d;
+}
+
+.hpv3-place-card-bottom {
+  position: relative;
+  z-index: 1;
+}
+
+.hpv3-place-card-name {
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1.2;
+  color: #fff;
+  letter-spacing: -.01em;
+}
+
+.hpv3-place-card-excerpt {
+  font-size: 11px;
+  color: rgba(255,255,255,.75);
+  margin-top: 2px;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+}

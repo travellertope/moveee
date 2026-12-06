@@ -8201,6 +8201,42 @@ class Culture_REST_API {
             }
         }
 
+        // 7. Float featured entries to the top of each type's array.
+        //    "Featured" = tagged with the 'featured' slug in culture_dir_genre.
+        $all_entry_ids = array();
+        foreach ( $result as $type_arr ) {
+            foreach ( $type_arr as $entry ) {
+                if ( isset( $entry['id'] ) && (int) $entry['id'] > 0 ) {
+                    $all_entry_ids[] = (int) $entry['id'];
+                }
+            }
+        }
+        $featured_set = array();
+        if ( ! empty( $all_entry_ids ) ) {
+            $ids_in = implode( ',', array_unique( array_map( 'intval', $all_entry_ids ) ) );
+            // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
+            $feat_rows = $wpdb->get_col(
+                "SELECT tr.object_id
+                 FROM {$wpdb->term_relationships} tr
+                 INNER JOIN {$wpdb->term_taxonomy} tt
+                     ON tt.term_taxonomy_id = tr.term_taxonomy_id
+                     AND tt.taxonomy = 'culture_dir_genre'
+                 INNER JOIN {$wpdb->terms} t ON t.term_id = tt.term_id
+                     AND t.slug = 'featured'
+                 WHERE tr.object_id IN ({$ids_in})"
+            );
+            $featured_set = array_flip( array_map( 'intval', $feat_rows ) );
+        }
+        if ( ! empty( $featured_set ) ) {
+            foreach ( $result as $type => $type_arr ) {
+                usort( $result[ $type ], function( $a, $b ) use ( $featured_set ) {
+                    $af = isset( $featured_set[ (int) $a['id'] ] ) ? 1 : 0;
+                    $bf = isset( $featured_set[ (int) $b['id'] ] ) ? 1 : 0;
+                    return $bf - $af;
+                } );
+            }
+        }
+
         return rest_ensure_response( $result );
     }
 
