@@ -476,6 +476,10 @@
   gap: 10px;
 }
 @media (max-width: 600px)  { .hpv3-added-grid { grid-template-columns: repeat(2, 1fr); } }
+/* Orphan last card: span both columns so it doesn't float at half-width */
+@media (max-width: 600px) {
+  .hpv3-added-grid > .hpv3-added-card:last-child:nth-child(odd) { grid-column: span 2; }
+}
 
 .hpv3-added-card {
   background: var(--paper);

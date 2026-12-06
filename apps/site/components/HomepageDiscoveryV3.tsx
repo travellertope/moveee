@@ -123,7 +123,8 @@ export default function HomepageDiscoveryV3({ trendingCategories, recentlyReview
     creator: e.creator ? decodeHtml(e.creator) : null,
     rating: e.averageRating,
   }));
-  const allAdded = [...buildAddedItems(trendingCategories), ...placeItems];
+  const allAdded = [...buildAddedItems(trendingCategories), ...placeItems]
+    .filter((i) => Boolean(i.thumbnail));
   const rawTakes = buildTakeItems(recentlyReviewed);
 
   // Deduplicate by reviewer so the same person doesn't appear on consecutive cards
