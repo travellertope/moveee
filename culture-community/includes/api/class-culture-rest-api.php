@@ -8201,6 +8201,37 @@ class Culture_REST_API {
             }
         }
 
+        // 7. Float featured entries to the top of each type's array.
+        $all_entry_ids = array();
+        foreach ( $result as $type_arr ) {
+            foreach ( $type_arr as $entry ) {
+                if ( isset( $entry['id'] ) && (int) $entry['id'] > 0 ) {
+                    $all_entry_ids[] = (int) $entry['id'];
+                }
+            }
+        }
+        $featured_set = array();
+        if ( ! empty( $all_entry_ids ) ) {
+            $ids_in = implode( ',', array_unique( array_map( 'intval', $all_entry_ids ) ) );
+            // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
+            $feat_rows = $wpdb->get_col(
+                "SELECT post_id FROM {$wpdb->postmeta}
+                 WHERE post_id IN ({$ids_in})
+                   AND meta_key = '_culture_featured'
+                   AND meta_value = '1'"
+            );
+            $featured_set = array_flip( array_map( 'intval', $feat_rows ) );
+        }
+        if ( ! empty( $featured_set ) ) {
+            foreach ( $result as $type => $type_arr ) {
+                usort( $result[ $type ], function( $a, $b ) use ( $featured_set ) {
+                    $af = isset( $featured_set[ (int) $a['id'] ] ) ? 1 : 0;
+                    $bf = isset( $featured_set[ (int) $b['id'] ] ) ? 1 : 0;
+                    return $bf - $af;
+                } );
+            }
+        }
+
         return rest_ensure_response( $result );
     }
 

@@ -903,6 +903,18 @@ class Culture_Directory {
         $args['update_post_term_cache'] = true;
         $args['update_post_meta_cache'] = true;
 
+        // Prepend featured-first ordering: entries with _culture_featured = '1'
+        // float to the top regardless of the active sort mode.
+        $featured_orderby_filter = function( $orderby ) use ( $wpdb ) {
+            $subq = "(SELECT 1 FROM {$wpdb->postmeta} pm
+                      WHERE pm.post_id = {$wpdb->posts}.ID
+                        AND pm.meta_key = '_culture_featured'
+                        AND pm.meta_value = '1'
+                      LIMIT 1)";
+            return "COALESCE({$subq}, 0) DESC, " . $orderby;
+        };
+        add_filter( 'posts_orderby', $featured_orderby_filter );
+
         $query = new WP_Query( $args );
         if ( $title_filter ) {
             remove_filter( 'posts_where', $title_filter );
@@ -910,6 +922,7 @@ class Culture_Directory {
         if ( $random_filter ) {
             remove_filter( 'posts_orderby', $random_filter );
         }
+        remove_filter( 'posts_orderby', $featured_orderby_filter );
 
         $post_ids = wp_list_pluck( $query->posts, 'ID' );
 
