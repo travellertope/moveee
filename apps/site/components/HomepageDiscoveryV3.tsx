@@ -123,8 +123,18 @@ export default function HomepageDiscoveryV3({ trendingCategories, recentlyReview
     creator: e.creator ? decodeHtml(e.creator) : null,
     rating: e.averageRating,
   }));
-  const allAdded = [...buildAddedItems(trendingCategories), ...placeItems];
-  const allTakes = buildTakeItems(recentlyReviewed);
+  const allAdded = [...buildAddedItems(trendingCategories), ...placeItems]
+    .filter((i) => Boolean(i.thumbnail));
+  const rawTakes = buildTakeItems(recentlyReviewed);
+
+  // Deduplicate by reviewer so the same person doesn't appear on consecutive cards
+  const seenReviewers = new Set<string>();
+  const allTakes = rawTakes.filter((t) => {
+    if (!t.reviewerUsername) return true;
+    if (seenReviewers.has(t.reviewerUsername)) return false;
+    seenReviewers.add(t.reviewerUsername);
+    return true;
+  });
 
   const [addedFilter, setAddedFilter] = useState<string>("all");
   const [takesFilter, setTakesFilter] = useState<string>("all");

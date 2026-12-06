@@ -66,8 +66,8 @@
 .lit-logo-img--compact { height: 38px; }
 .lit-logo-img--inverted { filter: brightness(0) invert(1); }
 @media (max-width: 640px) {
-  .lit-logo-img { height: 38px; }
-  .lit-logo-img--compact { height: 29px; }
+  .lit-logo-img { height: auto; max-height: 38px; width: auto; max-width: 44vw; }
+  .lit-logo-img--compact { height: auto; max-height: 29px; max-width: 36vw; }
 }
 
 /* Generic genre/section metadata tag — real taxonomy (genre, "Series",

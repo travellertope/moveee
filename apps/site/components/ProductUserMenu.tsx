@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef, useEffect, useCallback } from "react";
+import { useState, useRef, useEffect, useLayoutEffect, useCallback } from "react";
 import { useSession, signOut } from "next-auth/react";
 
 const CONNECT_URL = "https://themoveee.com";
@@ -25,6 +25,7 @@ export default function ProductUserMenu({
   const { data: session, status } = useSession();
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
+  const dropdownRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!open) return;
@@ -33,6 +34,19 @@ export default function ProductUserMenu({
     };
     document.addEventListener("mousedown", handler);
     return () => document.removeEventListener("mousedown", handler);
+  }, [open]);
+
+  // Reposition dropdown if it overflows the left edge of the viewport
+  useLayoutEffect(() => {
+    if (!open || !dropdownRef.current) return;
+    const el = dropdownRef.current;
+    el.style.left = "";
+    el.style.right = "";
+    const rect = el.getBoundingClientRect();
+    if (rect.left < 8) {
+      el.style.left = "0";
+      el.style.right = "auto";
+    }
   }, [open]);
 
   const handleSignOut = useCallback(async () => {
@@ -79,7 +93,7 @@ export default function ProductUserMenu({
       </button>
 
       {open && (
-        <div className="pum-dropdown" role="dialog" aria-label="Account menu">
+        <div ref={dropdownRef} className="pum-dropdown" role="dialog" aria-label="Account menu">
           <div className="pum-id">
             {user.avatarUrl ? (
               <img src={user.avatarUrl} alt="" className="pum-id-avatar" />

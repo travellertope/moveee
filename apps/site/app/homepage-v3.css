@@ -472,13 +472,17 @@
 /* ── RECENTLY ADDED GRID ── */
 .hpv3-added-grid {
   display: grid;
-  grid-template-columns: repeat(8, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   gap: 10px;
 }
-@media (max-width: 1100px) { .hpv3-added-grid { grid-template-columns: repeat(4, 1fr); } }
 @media (max-width: 600px)  { .hpv3-added-grid { grid-template-columns: repeat(2, 1fr); } }
+/* Orphan last card: span both columns so it doesn't float at half-width */
+@media (max-width: 600px) {
+  .hpv3-added-grid > .hpv3-added-card:last-child:nth-child(odd) { grid-column: span 2; }
+}
 
 .hpv3-added-card {
+  min-width: 0; /* prevents long titles from blowing out the grid column */
   background: var(--paper);
   border: 1px solid rgba(0,0,0,.07);
   border-radius: var(--radius-xl);
@@ -738,6 +742,7 @@
 }
 @media (max-width: 1024px) { .hpv3-takes-grid { grid-template-columns: repeat(2, 1fr); } }
 @media (max-width: 540px)  { .hpv3-takes-grid { grid-template-columns: 1fr; } }
+@media (max-width: 540px)  { .hpv3-take-art { height: 140px; } }
 
 .hpv3-take-card {
   background: var(--paper);
