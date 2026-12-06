@@ -29,6 +29,14 @@ const TYPE_LABEL: Record<string, string> = {
   place: "Place",
 };
 
+// Art tile aspect-ratio modifier per entry type
+const TYPE_SHAPE: Record<string, "portrait" | "square" | "landscape"> = {
+  film:  "portrait",   // 2:3
+  album: "square",     // 1:1
+  book:  "portrait",   // 2:3
+  place: "landscape",  // 16:10
+};
+
 interface AddedItem {
   id: number;
   title: string;
@@ -192,14 +200,15 @@ export default function HomepageDiscoveryV3({ trendingCategories, recentlyReview
             </div>
 
             {showAdded && (
-              <div className="hpv3-added-grid">
+              <div className={addedFilter === "all" ? "hpv3-added-masonry" : "hpv3-added-grid"}>
                 {filteredAdded.slice(0, 8).map((item) => {
                   const gradient = TYPE_GRADIENT[item.entryType] ?? TYPE_GRADIENT.film;
+                  const shape = TYPE_SHAPE[item.entryType] ?? "square";
                   return (
                     <div key={item.id} className="hpv3-added-card">
                       {/* Art tile */}
                       <Link href={`/directory/${item.slug}`} style={{ display: "block", textDecoration: "none" }}>
-                        <div className="hpv3-added-art" style={{ background: gradient }}>
+                        <div className={`hpv3-added-art hpv3-added-art--${shape}`} style={{ background: gradient }}>
                           {item.thumbnail && (
                             <>
                               <img src={item.thumbnail} alt={item.title} loading="lazy" />

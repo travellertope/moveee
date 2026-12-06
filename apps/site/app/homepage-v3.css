@@ -470,20 +470,30 @@
 .hpv3-added-select--active + .hpv3-added-select-caret { color: rgba(243,236,224,.7); }
 
 /* ── RECENTLY ADDED GRID ── */
-.hpv3-added-grid {
-  display: grid;
-  grid-template-columns: repeat(8, 1fr);
-  gap: 10px;
+/* Masonry layout — all types mixed, each card at its native ratio */
+.hpv3-added-masonry {
+  columns: 2;
+  column-gap: 10px;
 }
-/* Mobile: 2-column wrap */
-@media (max-width: 600px) {
-  .hpv3-added-grid { grid-template-columns: repeat(2, 1fr); }
-  /* Orphan last card spans both columns */
-  .hpv3-added-grid > .hpv3-added-card:last-child:nth-child(odd) { grid-column: span 2; }
+@media (min-width: 600px) { .hpv3-added-masonry { columns: 3; } }
+@media (min-width: 1024px) { .hpv3-added-masonry { columns: 4; } }
+
+.hpv3-added-masonry > .hpv3-added-card {
+  break-inside: avoid;
+  margin-bottom: 10px;
 }
 
+/* Uniform grid — single type filtered, all cards same ratio */
+.hpv3-added-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+@media (min-width: 600px) { .hpv3-added-grid { grid-template-columns: repeat(3, 1fr); } }
+@media (min-width: 1024px) { .hpv3-added-grid { grid-template-columns: repeat(4, 1fr); } }
+
 .hpv3-added-card {
-  min-width: 0; /* prevents long titles from blowing out the grid column */
+  min-width: 0;
   background: var(--paper);
   border: 1px solid rgba(0,0,0,.07);
   border-radius: var(--radius-xl);
@@ -499,7 +509,6 @@
 
 .hpv3-added-art {
   position: relative;
-  aspect-ratio: 4/4.4;
   border-radius: var(--radius-lg);
   overflow: hidden;
   flex-shrink: 0;
@@ -509,6 +518,10 @@
   padding: 7px 9px;
   color: #fff;
 }
+/* Native aspect ratios per content type */
+.hpv3-added-art--portrait  { aspect-ratio: 2 / 3; }
+.hpv3-added-art--square    { aspect-ratio: 1 / 1; }
+.hpv3-added-art--landscape { aspect-ratio: 16 / 10; }
 .hpv3-added-art img {
   position: absolute;
   inset: 0;
