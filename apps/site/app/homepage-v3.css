@@ -472,12 +472,13 @@
 /* ── RECENTLY ADDED GRID ── */
 .hpv3-added-grid {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(8, 1fr);
   gap: 10px;
 }
-@media (max-width: 600px)  { .hpv3-added-grid { grid-template-columns: repeat(2, 1fr); } }
-/* Orphan last card: span both columns so it doesn't float at half-width */
+/* Mobile: 2-column wrap */
 @media (max-width: 600px) {
+  .hpv3-added-grid { grid-template-columns: repeat(2, 1fr); }
+  /* Orphan last card spans both columns */
   .hpv3-added-grid > .hpv3-added-card:last-child:nth-child(odd) { grid-column: span 2; }
 }
 
