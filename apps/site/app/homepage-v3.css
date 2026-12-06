@@ -482,6 +482,7 @@
 }
 
 .hpv3-added-card {
+  min-width: 0; /* prevents long titles from blowing out the grid column */
   background: var(--paper);
   border: 1px solid rgba(0,0,0,.07);
   border-radius: var(--radius-xl);
