@@ -420,13 +420,14 @@ export default function PulseFeed({ initialItems }: PulseFeedProps) {
               role="status"
               aria-live="polite"
               style={{
-                position: "sticky", top: 8, zIndex: 100, margin: "8px 0",
-                display: "flex", alignItems: "center", justifyContent: "space-between",
-                gap: 8, padding: "10px 14px",
+                position: "fixed", bottom: 24, right: 24, zIndex: 1000,
+                display: "flex", alignItems: "center", gap: 10,
+                padding: "11px 16px",
                 background: "var(--ink)", color: "var(--paper)",
-                borderRadius: "var(--radius-lg)",
+                borderRadius: "var(--radius-2xl)",
                 fontSize: "0.82rem", fontWeight: 600, letterSpacing: "0.01em",
-                boxShadow: "0 2px 12px rgba(0,0,0,.18)",
+                boxShadow: "0 4px 20px rgba(0,0,0,.28)",
+                animation: "hpv3-toast-in .22s ease",
               }}
             >
               <span>Your post is live! Refreshing feed…</span>
@@ -434,7 +435,7 @@ export default function PulseFeed({ initialItems }: PulseFeedProps) {
                 type="button"
                 onClick={() => setNewPostBanner(false)}
                 aria-label="Dismiss"
-                style={{ background: "none", border: "none", color: "var(--paper)", opacity: 0.7, cursor: "pointer", fontSize: "1rem", lineHeight: 1, padding: 0 }}
+                style={{ background: "none", border: "none", color: "var(--paper)", opacity: 0.6, cursor: "pointer", fontSize: "1rem", lineHeight: 1, padding: 0, marginLeft: 2 }}
               >✕</button>
             </div>
           )}
