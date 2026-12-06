@@ -40,13 +40,6 @@ class Culture_Directory_Tools {
 		add_action( 'wp_ajax_culture_dir_wiki_refetch_single', array( __CLASS__, 'ajax_wiki_refetch_single' ) );
 		add_action( 'add_meta_boxes',        array( __CLASS__, 'register_wiki_metabox' ) );
 		add_action( 'admin_enqueue_scripts', array( __CLASS__, 'enqueue_assets' ) );
-		// Featured-on-homepage
-		add_action( 'add_meta_boxes',                              array( __CLASS__, 'register_featured_metabox' ) );
-		add_action( 'save_post_culture_directory',                 array( __CLASS__, 'save_featured_meta' ), 10, 1 );
-		add_filter( 'manage_culture_directory_posts_columns',      array( __CLASS__, 'add_featured_column' ) );
-		add_action( 'manage_culture_directory_posts_custom_column',array( __CLASS__, 'render_featured_column' ), 10, 2 );
-		add_filter( 'manage_edit-culture_directory_sortable_columns', array( __CLASS__, 'featured_column_sortable' ) );
-		add_action( 'wp_ajax_culture_dir_toggle_featured',         array( __CLASS__, 'ajax_toggle_featured' ) );
 	}
 
 	public static function register_menu() {
@@ -65,115 +58,6 @@ class Culture_Directory_Tools {
 			return;
 		}
 		wp_add_inline_style( 'wp-admin', self::inline_css() );
-	}
-
-	// ── Featured on Homepage ─────────────────────────────────────────────────
-
-	public static function register_featured_metabox() {
-		add_meta_box(
-			'culture_dir_featured',
-			'Homepage Featured',
-			array( __CLASS__, 'render_featured_metabox' ),
-			'culture_directory',
-			'side',
-			'high'
-		);
-	}
-
-	public static function render_featured_metabox( WP_Post $post ) {
-		$is_featured = (bool) get_post_meta( $post->ID, '_culture_featured', true );
-		wp_nonce_field( 'culture_dir_featured_save', '_culture_featured_nonce' );
-		?>
-		<label style="display:flex;align-items:center;gap:8px;font-weight:600;cursor:pointer;">
-			<input type="checkbox" name="culture_dir_featured" value="1" <?php checked( $is_featured ); ?> />
-			Feature in homepage rails
-		</label>
-		<p class="description" style="margin-top:6px;">Featured entries appear first in Recent, Places, and Reviews sections on the homepage.</p>
-		<?php
-	}
-
-	public static function save_featured_meta( int $post_id ) {
-		if ( ! isset( $_POST['_culture_featured_nonce'] ) ) return;
-		if ( ! wp_verify_nonce( sanitize_key( $_POST['_culture_featured_nonce'] ), 'culture_dir_featured_save' ) ) return;
-		if ( ! current_user_can( 'edit_post', $post_id ) ) return;
-		if ( defined( 'DOING_AUTOSAVE' ) && DOING_AUTOSAVE ) return;
-		if ( isset( $_POST['culture_dir_featured'] ) && '1' === $_POST['culture_dir_featured'] ) {
-			update_post_meta( $post_id, '_culture_featured', '1' );
-		} else {
-			delete_post_meta( $post_id, '_culture_featured' );
-		}
-	}
-
-	public static function add_featured_column( array $columns ): array {
-		$new = array();
-		foreach ( $columns as $key => $label ) {
-			$new[ $key ] = $label;
-			if ( 'title' === $key ) {
-				$new['culture_featured'] = '⭐ Featured';
-			}
-		}
-		return $new;
-	}
-
-	public static function render_featured_column( string $column, int $post_id ) {
-		if ( 'culture_featured' !== $column ) return;
-		$featured = (bool) get_post_meta( $post_id, '_culture_featured', true );
-		$nonce    = wp_create_nonce( 'culture_dir_toggle_featured_' . $post_id );
-		$label    = $featured ? '⭐ Yes' : '<span style="color:#aaa">No</span>';
-		printf(
-			'<a href="#" class="culture-toggle-featured" data-id="%d" data-nonce="%s" style="text-decoration:none;" title="Click to toggle">%s</a>',
-			$post_id, esc_attr( $nonce ), $label
-		);
-		// Inline JS registered once per page via output buffering check.
-		static $js_printed = false;
-		if ( ! $js_printed ) {
-			$js_printed = true;
-			?>
-			<script>
-			document.addEventListener('click', function(e){
-				var a = e.target.closest('.culture-toggle-featured');
-				if(!a) return;
-				e.preventDefault();
-				var id = a.dataset.id, nonce = a.dataset.nonce;
-				fetch(ajaxurl, {method:'POST', headers:{'Content-Type':'application/x-www-form-urlencoded'},
-					body:'action=culture_dir_toggle_featured&post_id='+id+'&_wpnonce='+nonce})
-					.then(r=>r.json()).then(d=>{
-						if(d.success) a.outerHTML = d.data.html;
-					});
-			});
-			</script>
-			<?php
-		}
-	}
-
-	public static function featured_column_sortable( array $columns ): array {
-		$columns['culture_featured'] = 'culture_featured';
-		return $columns;
-	}
-
-	public static function ajax_toggle_featured() {
-		$post_id = (int) ( $_POST['post_id'] ?? 0 );
-		if ( ! wp_verify_nonce( sanitize_key( $_POST['_wpnonce'] ?? '' ), 'culture_dir_toggle_featured_' . $post_id ) ) {
-			wp_send_json_error();
-		}
-		if ( ! current_user_can( 'edit_post', $post_id ) ) {
-			wp_send_json_error();
-		}
-		$is_featured = (bool) get_post_meta( $post_id, '_culture_featured', true );
-		if ( $is_featured ) {
-			delete_post_meta( $post_id, '_culture_featured' );
-			$new_featured = false;
-		} else {
-			update_post_meta( $post_id, '_culture_featured', '1' );
-			$new_featured = true;
-		}
-		$nonce = wp_create_nonce( 'culture_dir_toggle_featured_' . $post_id );
-		$html  = sprintf(
-			'<a href="#" class="culture-toggle-featured" data-id="%d" data-nonce="%s" style="text-decoration:none;" title="Click to toggle">%s</a>',
-			$post_id, esc_attr( $nonce ),
-			$new_featured ? '⭐ Yes' : '<span style="color:#aaa">No</span>'
-		);
-		wp_send_json_success( array( 'html' => $html, 'featured' => $new_featured ) );
 	}
 
 	// ── Per-entry Wikipedia metabox ───────────────────────────────────────────
