@@ -28,7 +28,7 @@ export default function CommonsPieceCard({ piece }: { piece: any }) {
   return (
     <Link href={commonsPieceHref(piece)} className={`comm-card${imageUrl ? " comm-card--image" : ""}`}>
       {imageUrl && (
-        <img className="comm-card-img" src={imageUrl} alt={piece.featuredImage?.node?.altText || ""} />
+        <img className="comm-card-img" src={imageUrl} alt={piece.featuredImage?.node?.altText || ""} loading="lazy" decoding="async" />
       )}
       <span className="comm-card-kicker">{section?.label || "The Moveee Commons"}</span>
       <h3 className="comm-card-title" dangerouslySetInnerHTML={{ __html: piece.title || "" }} />

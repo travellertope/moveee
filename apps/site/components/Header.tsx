@@ -483,7 +483,7 @@ const Header = () => {
               ) : featuredProduct ? (
                 <Link href={`/lifestyle/${featuredProduct.slug}`} className="menu-feature-card" onClick={() => setMenuOpen(false)}>
                   <div className="menu-feature-photo">
-                    {featuredProduct.image && <img src={featuredProduct.image} alt={featuredProduct.name} />}
+                    {featuredProduct.image && <img src={featuredProduct.image} alt={featuredProduct.name} loading="lazy" decoding="async" />}
                   </div>
                   <div className="menu-feature-info">
                     <p className="menu-feature-title">{featuredProduct.name}</p>

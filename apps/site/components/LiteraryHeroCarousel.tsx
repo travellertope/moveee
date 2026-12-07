@@ -29,7 +29,7 @@ export default function LiteraryHeroCarousel({ slides }: { slides: LiteraryHeroS
       <div className="lit-hero-row">
         <div className="lit-hero-frame">
           {slide.imageUrl ? (
-            <img className="lit-hero-img" src={slide.imageUrl} alt="" />
+            <img className="lit-hero-img" src={slide.imageUrl} alt="" loading="eager" fetchPriority="high" decoding="async" />
           ) : (
             <div className="lit-hero-img lit-hero-img--placeholder" aria-hidden="true" />
           )}

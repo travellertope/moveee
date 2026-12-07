@@ -30,7 +30,7 @@ export default function FullBleedHero({ story, kicker }: { story: any; kicker?: 
           (rendered after this link, not inside it) never does. */}
       <Link href={`/magazine/${story.slug}`} className="hero-full-linklayer" aria-label="Read the featured story">
         <div className="hero-full-photo">
-          {image && <img src={image} alt={alt} />}
+          {image && <img src={image} alt={alt} loading="eager" fetchPriority="high" decoding="async" />}
         </div>
         <div className="hero-full-body">
           <p className="hero-full-kicker">{category}</p>

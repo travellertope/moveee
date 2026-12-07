@@ -63,7 +63,7 @@ export default function JoinSection({
             <div>
               <span className="join-feature-badge">Latest Edition: {copy.kicker}</span>
               <a href={href} className="wcard join-feature">
-                <div className="wcard-photo">{image && <img src={image} alt={alt} />}</div>
+                <div className="wcard-photo">{image && <img src={image} alt={alt} loading="lazy" decoding="async" />}</div>
                 {/* Title only — matches every other card on this page
                     (MasonryRandomSection/HeroCarousel), not a merged
                     "title — excerpt" caption. */}

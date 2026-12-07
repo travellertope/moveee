@@ -50,7 +50,7 @@ export default function MasonryRandomSection({
             const excerpt = plainExcerpt(story.excerpt);
             return (
               <Link key={story.slug || story.id} href={`/magazine/${story.slug}`} className="arc-card">
-                <div className="arc-card-img">{image && <img src={image} alt={alt} />}</div>
+                <div className="arc-card-img">{image && <img src={image} alt={alt} loading="lazy" decoding="async" />}</div>
                 <h3>{title}</h3>
                 {excerpt && <p>{excerpt}</p>}
                 <span className="arc-cta">Read →</span>

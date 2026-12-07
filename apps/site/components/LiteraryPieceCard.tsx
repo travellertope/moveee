@@ -15,7 +15,7 @@ export default function LiteraryPieceCard({ piece }: { piece: any }) {
   return (
     <Link href={`/literary/${piece.slug}`} className="piece">
       {imageUrl ? (
-        <img className="piece-img" src={imageUrl} alt={piece.featuredImage?.node?.altText || ""} />
+        <img className="piece-img" src={imageUrl} alt={piece.featuredImage?.node?.altText || ""} loading="lazy" decoding="async" />
       ) : (
         <div className="piece-img piece-img--placeholder" aria-hidden="true" />
       )}
