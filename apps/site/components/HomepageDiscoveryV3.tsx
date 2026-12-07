@@ -64,6 +64,7 @@ interface TakeItem {
 interface Props {
   trendingCategories: TrendingCategory[];
   recentlyReviewed: RecentlyReviewedByType;
+  hideRecent?: boolean;
 }
 
 function buildAddedItems(cats: TrendingCategory[]): AddedItem[] {
@@ -119,7 +120,122 @@ function starString(rating: number | null): string {
   return `★ ${rating.toFixed(1)}`;
 }
 
-export default function HomepageDiscoveryV3({ trendingCategories, recentlyReviewed }: Props) {
+export function HomepageRecentSection({ trendingCategories, recentlyReviewed }: Omit<Props, "hideRecent">) {
+  const { status } = useSession();
+  const placeItems: AddedItem[] = recentlyReviewed.place.map((e) => ({
+    id: e.id,
+    title: decodeHtml(e.title),
+    slug: e.slug,
+    entryType: "place",
+    categoryKey: "place",
+    thumbnail: e.thumbnail,
+    creator: e.creator ? decodeHtml(e.creator) : null,
+    rating: e.averageRating,
+  }));
+  const allAdded = [...buildAddedItems(trendingCategories), ...placeItems]
+    .filter((i) => Boolean(i.thumbnail));
+  const [addedFilter, setAddedFilter] = useState<string>("all");
+  const filteredAdded = addedFilter === "all"
+    ? allAdded
+    : allAdded.filter((i) => i.categoryKey === addedFilter);
+  const showAdded = filteredAdded.length > 0;
+
+  if (!allAdded.length) return null;
+
+  return (
+    <section id="discover" className="hpv3-section">
+      <div className="wrap">
+        <div className="hpv3-sec-top">
+          <div className="hpv3-sec-left">
+            <span className="hpv3-sec-title">Recent</span>
+            <div className="hpv3-pill-row hpv3-added-pills-desktop">
+              {ADDED_FILTERS.map((f) => (
+                <button
+                  key={f}
+                  className={`hpv3-pill${addedFilter === f ? " hpv3-pill--active" : ""}`}
+                  onClick={() => setAddedFilter(f)}
+                >
+                  {ADDED_FILTER_LABELS[f]}
+                </button>
+              ))}
+            </div>
+            <div className="hpv3-added-filter-mobile">
+              <select
+                value={addedFilter}
+                onChange={(e) => setAddedFilter(e.target.value)}
+                className={`hpv3-added-select${addedFilter !== "all" ? " hpv3-added-select--active" : ""}`}
+                aria-label="Filter by type"
+              >
+                {ADDED_FILTERS.map((f) => (
+                  <option key={f} value={f}>{ADDED_FILTER_LABELS[f]}</option>
+                ))}
+              </select>
+              <svg className="hpv3-added-select-caret" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M6 9l6 6 6-6"/>
+              </svg>
+            </div>
+          </div>
+          <Link href="/directory" className="hpv3-sec-link">Explore all →</Link>
+        </div>
+
+        {showAdded && (
+          <div className={addedFilter === "all" ? "hpv3-added-masonry" : "hpv3-added-grid"}>
+            {filteredAdded.slice(0, 18).map((item) => {
+              const gradient = TYPE_GRADIENT[item.entryType] ?? TYPE_GRADIENT.film;
+              const shape = TYPE_SHAPE[item.entryType] ?? "square";
+              return (
+                <div key={item.id} className="hpv3-added-card">
+                  <Link href={`/directory/${item.slug}`} style={{ display: "block", textDecoration: "none" }}>
+                    <div className={`hpv3-added-art hpv3-added-art--${shape}`} style={{ background: gradient }}>
+                      {item.thumbnail && (
+                        <>
+                          <img src={item.thumbnail} alt={item.title} loading="lazy" />
+                          <div className="hpv3-added-art-overlay" />
+                        </>
+                      )}
+                      <div className="hpv3-added-art-top">
+                        <span className="hpv3-added-art-rating">{starString(item.rating)}</span>
+                      </div>
+                      {!item.thumbnail && (
+                        <div className="hpv3-added-art-bottom">
+                          <div className="hpv3-added-art-label">{item.title}</div>
+                        </div>
+                      )}
+                    </div>
+                  </Link>
+                  <div className="hpv3-added-info">
+                    <Link href={`/directory/${item.slug}`} className="hpv3-added-name">{item.title}</Link>
+                    <div className="hpv3-added-sub-row">
+                      <span className="hpv3-added-sub">
+                        {TYPE_LABEL[item.entryType] ?? item.entryType}
+                        {item.creator ? ` · ${item.creator}` : ""}
+                      </span>
+                      <button
+                        className="hpv3-added-review-icon"
+                        onClick={() => status === "authenticated"
+                          ? openComposer("review")
+                          : window.dispatchEvent(new Event("open-auth-modal"))
+                        }
+                        aria-label="Write a review"
+                        title="Write a review"
+                      >
+                        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                          <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+                        </svg>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}
+
+export default function HomepageDiscoveryV3({ trendingCategories, recentlyReviewed, hideRecent = false }: Props) {
   const { status } = useSession();
   const placeItems: AddedItem[] = recentlyReviewed.place.map((e) => ({
     id: e.id,
@@ -161,7 +277,7 @@ export default function HomepageDiscoveryV3({ trendingCategories, recentlyReview
   return (
     <>
       {/* ── RECENTLY ADDED ── */}
-      {allAdded.length > 0 && (
+      {!hideRecent && allAdded.length > 0 && (
         <section id="discover" className="hpv3-section">
           <div className="wrap">
             <div className="hpv3-sec-top">
