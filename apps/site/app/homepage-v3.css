@@ -751,13 +751,13 @@
 /* ── COMMUNITY TAKES ── */
 .hpv3-takes-grid {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 12px;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
 }
 @media (max-width: 1024px) { .hpv3-takes-grid { grid-template-columns: repeat(2, 1fr); } }
 @media (max-width: 540px)  { .hpv3-takes-grid { grid-template-columns: 1fr; } }
-@media (max-width: 540px)  { .hpv3-take-art { height: 140px; } }
 
+/* Horizontal card: left thumbnail + right content */
 .hpv3-take-card {
   background: var(--paper);
   border: 1px solid rgba(0,0,0,.07);
@@ -765,26 +765,76 @@
   overflow: hidden;
   box-shadow: 0 1px 3px rgba(0,0,0,.04);
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
+  align-items: stretch;
   transition: box-shadow .18s, transform .18s;
 }
 .hpv3-take-card:hover { box-shadow: 0 4px 16px rgba(0,0,0,.08); transform: translateY(-1px); }
 
-.hpv3-take-art {
-  height: 90px;
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  padding: 12px 14px;
-  color: #fff;
+/* Left: dimension-aware art thumbnail */
+.hpv3-take-left-art {
   position: relative;
   flex-shrink: 0;
+  overflow: hidden;
+  display: block;
+  text-decoration: none;
 }
-.hpv3-take-art-title {
+.hpv3-take-left-art img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* portrait 2:3 — film, book */
+.hpv3-take-left-art--portrait { width: 80px; }
+/* square 1:1 — music/album */
+.hpv3-take-left-art--square { width: 96px; }
+/* landscape 16:10 — place */
+.hpv3-take-left-art--landscape { width: 116px; }
+
+/* Type badge overlay (top-left corner of thumbnail) */
+.hpv3-take-type-badge {
+  position: absolute;
+  top: 7px;
+  left: 7px;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,.9);
+  background: rgba(0,0,0,.38);
+  border-radius: var(--radius-sm);
+  padding: 2px 5px;
+  line-height: 1.4;
+  z-index: 1;
+}
+
+/* Right: text content */
+.hpv3-take-right {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 10px 12px 10px;
+}
+.hpv3-take-right-top { flex: 1; }
+
+/* Title + stars on the same row */
+.hpv3-take-title-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 5px;
+  margin-bottom: 2px;
+}
+.hpv3-take-title {
   font-family: "Plus Jakarta Sans", "DM Sans", sans-serif;
   font-weight: 800;
   font-size: 13px;
   line-height: 1.3;
+  color: var(--ink);
+  text-decoration: none;
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
@@ -792,23 +842,22 @@
   flex: 1;
   min-width: 0;
 }
-.hpv3-take-art-stars {
-  color: #fcd34d;
+.hpv3-take-title:hover { color: var(--ochre); }
+.hpv3-take-stars {
+  color: #f59e0b;
   font-size: 11px;
   font-weight: 700;
   flex-shrink: 0;
-  margin-left: 8px;
-  line-height: 1;
-  align-self: flex-end;
+  white-space: nowrap;
 }
 
-.hpv3-take-body { flex: 1; padding: 10px 14px 0; }
+/* Type · creator  |  @username row */
 .hpv3-take-meta-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 7px;
   gap: 6px;
+  margin-bottom: 6px;
 }
 .hpv3-take-meta {
   font-size: 11px;
@@ -825,36 +874,30 @@
   color: var(--ochre);
   flex-shrink: 0;
   white-space: nowrap;
+  text-decoration: none;
+  transition: color .12s;
 }
+.hpv3-take-user:hover { color: var(--ochre-deep); }
+
 .hpv3-take-quote {
-  font-size: 12px;
+  font-size: 11.5px;
   color: var(--ink-soft);
-  line-height: 1.6;
+  line-height: 1.55;
   display: -webkit-box;
   -webkit-line-clamp: 3;
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
 
+/* Bottom action row */
 .hpv3-take-actions {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  padding: 8px 14px 12px;
-  margin-top: auto;
+  justify-content: flex-end;
+  padding-top: 8px;
+  margin-top: 8px;
+  border-top: 1px solid rgba(0,0,0,.055);
 }
-.hpv3-take-profile-link {
-  font-size: 11px;
-  font-weight: 700;
-  color: var(--ochre);
-  text-decoration: none;
-  display: flex;
-  align-items: center;
-  gap: 3px;
-  transition: color .12s;
-  padding: 0;
-}
-.hpv3-take-profile-link:hover { color: var(--ochre-deep); }
 .hpv3-take-read-link {
   font-size: 11px;
   font-weight: 700;
