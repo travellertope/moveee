@@ -289,7 +289,7 @@ const Header = () => {
           <div className="toolbar-pill">
             <Link href="/" className="toolbar-logo">
               <img
-                src={onDark ? "/logo-white.png" : "/logo-black.png"}
+                src={onDark ? "/logo-light.png" : "/logo-dark.png"}
                 alt="Moveee"
                 className="toolbar-logo-img"
               />
@@ -405,8 +405,8 @@ const Header = () => {
             <CloseIcon />
           </button>
           <Link href="/" className="toolbar-logo" onClick={() => setMenuOpen(false)}>
-            <img src="/logo-black.png" alt="Moveee" className="toolbar-logo-img toolbar-logo-img--light" />
-            <img src="/logo-white.png" alt="" aria-hidden="true" className="toolbar-logo-img toolbar-logo-img--dark" />
+            <img src="/logo-dark.png" alt="Moveee" className="toolbar-logo-img toolbar-logo-img--light" />
+            <img src="/logo-light.png" alt="" aria-hidden="true" className="toolbar-logo-img toolbar-logo-img--dark" />
           </Link>
           <span />
         </div>

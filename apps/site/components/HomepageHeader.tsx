@@ -45,8 +45,8 @@ export default function HomepageHeader() {
           {/* Brand */}
           <div className="hpv3-topbar-left">
             <Link href="/" className="hpv3-topbar-brand" aria-label="Moveee home">
-              <img src="/logo-black.png" alt="Moveee" className="hpv3-topbar-logo hpv3-topbar-logo--light" />
-              <img src="/logo-white.png" alt="" aria-hidden="true" className="hpv3-topbar-logo hpv3-topbar-logo--dark" />
+              <img src="/logo-dark.png" alt="Moveee" className="hpv3-topbar-logo hpv3-topbar-logo--light" />
+              <img src="/logo-light.png" alt="" aria-hidden="true" className="hpv3-topbar-logo hpv3-topbar-logo--dark" />
             </Link>
             <nav className="hpv3-topbar-nav" aria-label="Homepage navigation">
               <Link href="/directory" className="hpv3-topbar-navlink">Discover</Link>
@@ -124,8 +124,8 @@ export default function HomepageHeader() {
             <CloseIcon />
           </button>
           <Link href="/" className="toolbar-logo" onClick={() => setMenuOpen(false)}>
-            <img src="/logo-black.png" alt="Moveee" className="toolbar-logo-img toolbar-logo-img--light" />
-            <img src="/logo-white.png" alt="" aria-hidden="true" className="toolbar-logo-img toolbar-logo-img--dark" />
+            <img src="/logo-dark.png" alt="Moveee" className="toolbar-logo-img toolbar-logo-img--light" />
+            <img src="/logo-light.png" alt="" aria-hidden="true" className="toolbar-logo-img toolbar-logo-img--dark" />
           </Link>
           <span />
         </div>
