@@ -179,7 +179,9 @@ async function PiecePage({ slug }: { slug: string }) {
   const hasLiteraryFullAccess =
     isPatron || isLit || litToken?.access === "pro" || litToken?.access === "lit";
 
-  const bodyHtml = sanitizeHtml(post.content || "");
+  const bodyHtml = sanitizeHtml(post.content || "")
+    .replace(/<img(?![^>]*\bloading=)/gi, '<img loading="lazy"')
+    .replace(/<img(?![^>]*\bdecoding=)/gi, '<img decoding="async"');
   let visibleBodyHtml = bodyHtml;
   let trailingBodyHtml = "";
   let gateBlock: React.ReactNode = null;

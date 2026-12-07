@@ -146,7 +146,9 @@ async function PiecePage({ slug }: { slug: string }) {
   const bylineAvatarUrl = guestByline?.avatarUrl || post.author?.node?.avatar?.url;
 
   const section = commonsSectionOfPost(post);
-  const bodyHtml = sanitizeHtml(post.content || "");
+  const bodyHtml = sanitizeHtml(post.content || "")
+    .replace(/<img(?![^>]*\bloading=)/gi, '<img loading="lazy"')
+    .replace(/<img(?![^>]*\bdecoding=)/gi, '<img decoding="async"');
 
   let morePool: any[] = [];
   if (section) {

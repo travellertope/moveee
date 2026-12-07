@@ -302,7 +302,10 @@ export default async function StoryPage({ params }: { params: Promise<{ slug: st
   const cleanContent = (html: string) => {
     if (!html) return html;
     const appRoutes = ["quote", "directory", "events", "origins", "connect", "register", "login", "member", "shop", "newsletter", "contact", "privacy", "terms"];
-    return unwrapBlockParagraphs(html).replace(
+    return unwrapBlockParagraphs(html)
+      .replace(/<img(?![^>]*\bloading=)/gi, '<img loading="lazy"')
+      .replace(/<img(?![^>]*\bdecoding=)/gi, '<img decoding="async"')
+      .replace(
       /href="https?:\/\/(?:18\.175\.121\.188|cms\.themoveee\.com)\/([^"]*)"/gi,
       (match, path) => {
         if (path.startsWith("wp-content/")) return match;
