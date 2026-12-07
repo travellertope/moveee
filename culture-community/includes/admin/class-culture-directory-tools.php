@@ -274,13 +274,14 @@ class Culture_Directory_Tools {
 		$publish_on_success = ! empty( $_POST['publish_on_success'] );
 		$offset            = $batch_num * $batch_size;
 
-		// Count: pending/draft entries that have no body content (import created shells with no Wikipedia data).
+		// Count: pending/draft entries that are shells — no real description yet.
+		// Import often stores the title as post_content, so we match anything < 200 chars.
 		$total = (int) $wpdb->get_var(
 			"SELECT COUNT(p.ID)
 			 FROM {$wpdb->posts} p
 			 WHERE p.post_type = 'culture_directory'
 			   AND p.post_status IN ('pending','draft')
-			   AND (p.post_content = '' OR p.post_content IS NULL)"
+			   AND LENGTH(TRIM(p.post_content)) < 200"
 		);
 
 		$ids = $wpdb->get_col( $wpdb->prepare(
@@ -288,7 +289,7 @@ class Culture_Directory_Tools {
 			 FROM {$wpdb->posts} p
 			 WHERE p.post_type = 'culture_directory'
 			   AND p.post_status IN ('pending','draft')
-			   AND (p.post_content = '' OR p.post_content IS NULL)
+			   AND LENGTH(TRIM(p.post_content)) < 200
 			 ORDER BY p.ID ASC
 			 LIMIT %d OFFSET %d",
 			$batch_size,
@@ -369,7 +370,7 @@ class Culture_Directory_Tools {
 			 FROM {$wpdb->posts} p
 			 WHERE p.post_type = 'culture_directory'
 			   AND p.post_status IN ('pending','draft')
-			   AND (p.post_content = '' OR p.post_content IS NULL)"
+			   AND LENGTH(TRIM(p.post_content)) < 200"
 		);
 
 		wp_send_json_success( array(
@@ -2715,7 +2716,7 @@ class Culture_Directory_Tools {
 			 FROM {$wpdb->posts} p
 			 WHERE p.post_type = 'culture_directory'
 			   AND p.post_status IN ('pending','draft')
-			   AND (p.post_content = '' OR p.post_content IS NULL)"
+			   AND LENGTH(TRIM(p.post_content)) < 200"
 		);
 
 		$review_types = array(
