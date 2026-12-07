@@ -8237,6 +8237,57 @@ class Culture_REST_API {
             }
         }
 
+        // 8. Inject hero-pinned entries at position 0 per type (explicit editor choice).
+        //    These entries win slot 0 regardless of review status or featured genre tag.
+        $dir_type_to_result_type = array(
+            'film'  => 'film',
+            'album' => 'music',
+            'book'  => 'book',
+            'place' => 'place',
+        );
+        // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
+        $pin_rows = $wpdb->get_results(
+            "SELECT p.ID, p.post_title, p.post_name, t.slug AS dir_type_slug
+             FROM {$wpdb->posts} p
+             INNER JOIN {$wpdb->postmeta} pm
+                 ON pm.post_id = p.ID AND pm.meta_key = '_dir_hero_pin' AND pm.meta_value = '1'
+             LEFT JOIN {$wpdb->term_relationships} tr ON tr.object_id = p.ID
+             LEFT JOIN {$wpdb->term_taxonomy} tt
+                 ON tt.term_taxonomy_id = tr.term_taxonomy_id AND tt.taxonomy = 'culture_dir_type'
+             LEFT JOIN {$wpdb->terms} t ON t.term_id = tt.term_id
+             WHERE p.post_type = 'culture_directory' AND p.post_status = 'publish'
+             ORDER BY p.post_modified DESC",
+            ARRAY_A
+        );
+        $hero_pins = array( 'film' => null, 'music' => null, 'book' => null, 'place' => null );
+        foreach ( $pin_rows as $pr ) {
+            $result_type = $dir_type_to_result_type[ $pr['dir_type_slug'] ?? '' ] ?? null;
+            if ( ! $result_type || $hero_pins[ $result_type ] !== null ) continue;
+            $dir_id     = (int) $pr['ID'];
+            $type_slug  = $pr['dir_type_slug'] ?? '';
+            $avg_rating = (float) ( get_post_meta( $dir_id, '_average_rating', true ) ?: 0 );
+            $rev_count  = (int)   ( get_post_meta( $dir_id, '_community_review_count', true ) ?: 0 );
+            $hero_pins[ $result_type ] = array(
+                'id'            => $dir_id,
+                'title'         => $pr['post_title'],
+                'slug'          => $pr['post_name'],
+                'href'          => '/directory/' . $pr['post_name'],
+                'thumbnail'     => Culture_Directory::get_cover_with_review_fallback( $dir_id, 'medium' ),
+                'creator'       => Culture_Directory::get_creator_for_type( $dir_id, $type_slug ),
+                'averageRating' => $avg_rating > 0 ? $avg_rating : null,
+                'reviewCount'   => $rev_count,
+                'recentReview'  => null,
+            );
+        }
+        foreach ( $hero_pins as $type => $pinned ) {
+            if ( $pinned === null ) continue;
+            // Remove this entry if it already appears (via reviews), then prepend.
+            $result[ $type ] = array_values( array_filter( $result[ $type ], function( $e ) use ( $pinned ) {
+                return (int) $e['id'] !== (int) $pinned['id'];
+            } ) );
+            array_unshift( $result[ $type ], $pinned );
+        }
+
         return rest_ensure_response( $result );
     }
 

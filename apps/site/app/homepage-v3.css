@@ -476,7 +476,7 @@
   column-gap: 10px;
 }
 @media (min-width: 600px) { .hpv3-added-masonry { columns: 3; } }
-@media (min-width: 1024px) { .hpv3-added-masonry { columns: 4; } }
+@media (min-width: 1024px) { .hpv3-added-masonry { columns: 6; } }
 
 .hpv3-added-masonry > .hpv3-added-card {
   break-inside: avoid;
@@ -490,7 +490,7 @@
   gap: 10px;
 }
 @media (min-width: 600px) { .hpv3-added-grid { grid-template-columns: repeat(3, 1fr); } }
-@media (min-width: 1024px) { .hpv3-added-grid { grid-template-columns: repeat(4, 1fr); } }
+@media (min-width: 1024px) { .hpv3-added-grid { grid-template-columns: repeat(6, 1fr); } }
 
 .hpv3-added-card {
   min-width: 0;
