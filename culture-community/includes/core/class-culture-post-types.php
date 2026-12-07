@@ -2688,10 +2688,18 @@ class Culture_Post_Types {
         $submitted_by  = get_post_meta( $post->ID, '_culture_dir_submitted_by', true );
         $submitter     = $submitted_by ? get_userdata( (int) $submitted_by ) : null;
         $city          = get_post_meta( $post->ID, '_entry_city', true );
+        $hero_pin      = get_post_meta( $post->ID, '_dir_hero_pin', true );
         ?>
         <table class="form-table">
             <tr><th><label for="culture_dir_city">City / Location</label></th><td><input type="text" id="culture_dir_city" name="culture_dir_city" value="<?php echo esc_attr( $city ); ?>" class="regular-text" placeholder="e.g. London, Lagos, New York" /></td></tr>
             <tr><th><label for="culture_dir_ai_generated">AI Generated</label></th><td><input type="checkbox" id="culture_dir_ai_generated" name="culture_dir_ai_generated" value="1" <?php checked( $ai_generated, '1' ); ?> /></td></tr>
+            <tr>
+                <th><label for="culture_dir_hero_pin">Pin to homepage hero</label></th>
+                <td>
+                    <input type="checkbox" id="culture_dir_hero_pin" name="culture_dir_hero_pin" value="1" <?php checked( $hero_pin, '1' ); ?> />
+                    <p class="description">Pins this entry to the type slot in the homepage hero mosaic (one per type).</p>
+                </td>
+            </tr>
             <?php if ( $submitter ) : ?><tr><th>Submitted By</th><td><a href="<?php echo esc_url( get_edit_user_link( $submitter->ID ) ); ?>"><?php echo esc_html( $submitter->display_name ); ?></a></td></tr><?php endif; ?>
         </table>
         <?php
@@ -2774,6 +2782,7 @@ class Culture_Post_Types {
 
         if ( isset( $_POST['culture_directory_meta_nonce'] ) && wp_verify_nonce( $_POST['culture_directory_meta_nonce'], 'culture_directory_meta' ) ) {
             update_post_meta( $post_id, '_culture_dir_ai_generated', isset( $_POST['culture_dir_ai_generated'] ) ? '1' : '0' );
+            update_post_meta( $post_id, '_dir_hero_pin', isset( $_POST['culture_dir_hero_pin'] ) ? '1' : '0' );
             if ( isset( $_POST['culture_dir_city'] ) ) {
                 update_post_meta( $post_id, '_entry_city', sanitize_text_field( $_POST['culture_dir_city'] ) );
             }
