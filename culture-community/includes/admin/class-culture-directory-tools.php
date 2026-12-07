@@ -274,15 +274,16 @@ class Culture_Directory_Tools {
 		$publish_on_success = ! empty( $_POST['publish_on_success'] );
 		$offset            = $batch_num * $batch_size;
 
-		// Count: pending entries with no _wiki_title yet (includes '_not_found' from prior seed pass).
+		// Count: un-fetched entries in pending or draft status.
+		// Covers: no meta row (NULL from LEFT JOIN), empty string, or '_not_found' from prior seed pass.
 		$total = (int) $wpdb->get_var(
 			"SELECT COUNT(DISTINCT p.ID)
 			 FROM {$wpdb->posts} p
 			 LEFT JOIN {$wpdb->postmeta} pm
 			     ON pm.post_id = p.ID AND pm.meta_key = '_wiki_title'
 			 WHERE p.post_type = 'culture_directory'
-			   AND p.post_status = 'pending'
-			   AND (pm.meta_value IS NULL OR pm.meta_value = '_not_found')"
+			   AND p.post_status IN ('pending','draft')
+			   AND (pm.meta_value IS NULL OR pm.meta_value = '' OR pm.meta_value = '_not_found')"
 		);
 
 		$ids = $wpdb->get_col( $wpdb->prepare(
@@ -291,8 +292,8 @@ class Culture_Directory_Tools {
 			 LEFT JOIN {$wpdb->postmeta} pm
 			     ON pm.post_id = p.ID AND pm.meta_key = '_wiki_title'
 			 WHERE p.post_type = 'culture_directory'
-			   AND p.post_status = 'pending'
-			   AND (pm.meta_value IS NULL OR pm.meta_value = '_not_found')
+			   AND p.post_status IN ('pending','draft')
+			   AND (pm.meta_value IS NULL OR pm.meta_value = '' OR pm.meta_value = '_not_found')
 			 ORDER BY p.ID ASC
 			 LIMIT %d OFFSET %d",
 			$batch_size,
@@ -367,15 +368,15 @@ class Culture_Directory_Tools {
 			$results[] = array( 'title' => $post->post_title, 'found' => true, 'changes' => $changes );
 		}
 
-		// Recalculate remaining after this batch (includes '_not_found' from prior seed pass).
+		// Recalculate remaining after this batch.
 		$remaining = (int) $wpdb->get_var(
 			"SELECT COUNT(DISTINCT p.ID)
 			 FROM {$wpdb->posts} p
 			 LEFT JOIN {$wpdb->postmeta} pm
 			     ON pm.post_id = p.ID AND pm.meta_key = '_wiki_title'
 			 WHERE p.post_type = 'culture_directory'
-			   AND p.post_status = 'pending'
-			   AND (pm.meta_value IS NULL OR pm.meta_value = '_not_found')"
+			   AND p.post_status IN ('pending','draft')
+			   AND (pm.meta_value IS NULL OR pm.meta_value = '' OR pm.meta_value = '_not_found')"
 		);
 
 		wp_send_json_success( array(
@@ -2722,8 +2723,8 @@ class Culture_Directory_Tools {
 			 LEFT JOIN {$wpdb->postmeta} pm
 			     ON pm.post_id = p.ID AND pm.meta_key = '_wiki_title'
 			 WHERE p.post_type = 'culture_directory'
-			   AND p.post_status = 'pending'
-			   AND (pm.meta_value IS NULL OR pm.meta_value = '_not_found')"
+			   AND p.post_status IN ('pending','draft')
+			   AND (pm.meta_value IS NULL OR pm.meta_value = '' OR pm.meta_value = '_not_found')"
 		);
 
 		$review_types = array(
