@@ -164,7 +164,8 @@ export default function SearchOverlay({ isOpen, onClose }: Props) {
           <X size={16} strokeWidth={1.5} />
         </button>
         <Link href="/" className="toolbar-logo" onClick={onClose}>
-          <img src="/logo-black.png" alt="Moveee" className="toolbar-logo-img" />
+          <img src="/logo-dark.png" alt="Moveee" className="toolbar-logo-img toolbar-logo-img--light" />
+          <img src="/logo-light.png" alt="" aria-hidden="true" className="toolbar-logo-img toolbar-logo-img--dark" />
         </Link>
         <span className="toolbar-icon" aria-hidden="true">
           <Search size={16} strokeWidth={1.5} />

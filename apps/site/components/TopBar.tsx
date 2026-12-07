@@ -66,13 +66,9 @@ export default function TopBar() {
           {/* Brand */}
           <Link href="/" className="tb-brand">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="https://mltvzlykp9yb.i.optimole.com/cb:k_0z.862/w:920/h:144/q:mauto/f:best/https://cms.themoveee.com/wp-content/uploads/2024/04/logo-1-e1713978527703.png"
-              alt="Moveee"
-              height={22}
-              width={140}
-              className="tb-brand-img"
-            />
+            <img src="/logo-dark.png" alt="Moveee" height={22} width={140} className="tb-brand-img tb-brand-img--light" />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/logo-light.png" alt="" aria-hidden="true" height={22} width={140} className="tb-brand-img tb-brand-img--dark" />
           </Link>
 
           {/* Search pill — desktop only */}

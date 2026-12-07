@@ -40,15 +40,12 @@
   height: 22px;
   width: auto;
 }
-
-/* Invert the black wordmark on dark backgrounds */
-[data-theme="dark"] .tb-brand-img {
-  filter: brightness(0) invert(1);
-}
+.tb-brand-img--dark { display: none; }
+[data-theme="dark"] .tb-brand-img--light { display: none; }
+[data-theme="dark"] .tb-brand-img--dark  { display: block; }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .tb-brand-img {
-    filter: brightness(0) invert(1);
-  }
+  :root:not([data-theme="light"]) .tb-brand-img--light { display: none; }
+  :root:not([data-theme="light"]) .tb-brand-img--dark  { display: block; }
 }
 
 /* ── Search pill (desktop) ── */

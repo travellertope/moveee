@@ -7,6 +7,18 @@
   --ar-ghost-light: #EEE8DF;
   --ar-shadow: 0px 1px 3px rgba(20,17,13,0.08), 0px 1px 2px rgba(20,17,13,0.04);
 }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --ar-ochre:       #954f49;
+    --ar-ghost:       rgba(243,236,224,0.38);
+    --ar-ghost-light: rgba(243,236,224,0.12);
+  }
+}
+:root[data-theme="dark"] {
+  --ar-ochre:       #954f49;
+  --ar-ghost:       rgba(243,236,224,0.38);
+  --ar-ghost-light: rgba(243,236,224,0.12);
+}
 
 /* ── BREADCRUMB ── */
 .ar-breadcrumb {
@@ -219,7 +231,7 @@
 
 /* Standard (non-hero) variant — light mode */
 .ar-actions--standard .ar-action-btn {
-  background: #f5f3f0;
+  background: var(--paper-deep);
   border-color: var(--ar-ghost-light);
   color: var(--ink);
   backdrop-filter: none;
@@ -230,7 +242,7 @@
 
 /* ── STANDARD HERO (no full-bleed image) ── */
 .ar-standard-hero {
-  background: #ffffff;
+  background: var(--paper);
   padding: 48px 64px 40px;
   /* Now the page's first element on the no-featured-image branch since
      the breadcrumb nav (which used to carry this) was removed — see the
@@ -419,7 +431,7 @@
   gap: 11px;
   padding: 12px 22px 12px 24px;
   border-radius: 9999px;
-  background: #ffffff;
+  background: var(--paper);
   border: 1px solid var(--ar-ghost-light);
   box-shadow: 0 6px 20px -4px rgba(20,17,13,0.22);
   font-family: 'DM Sans', sans-serif;
@@ -429,7 +441,7 @@
   cursor: pointer;
   transition: background .18s, color .18s, transform .18s;
 }
-.ar-share-fab:hover { background: var(--ink); color: #ffffff; transform: translateY(-2px); }
+.ar-share-fab:hover { background: var(--ink); color: var(--paper); transform: translateY(-2px); }
 @media (max-width: 760px) {
   .ar-share-fab {
     left: 16px; bottom: 16px;
@@ -454,7 +466,7 @@
   align-items: center;
   justify-content: center;
   border-radius: var(--radius-full, 9999px);
-  background: #ffffff;
+  background: var(--paper);
   border: 1px solid var(--ar-ghost-light);
   color: var(--ink);
   cursor: pointer;
@@ -483,7 +495,7 @@
   width: 320px;
   max-height: min(60vh, 520px);
   overflow-y: auto;
-  background: #ffffff;
+  background: var(--paper);
   border: 1px solid var(--ar-ghost-light);
   border-radius: var(--radius-xl);
   box-shadow: 0 12px 40px -8px rgba(20,17,13,0.28);
@@ -501,7 +513,7 @@
   justify-content: space-between;
   gap: 12px;
   padding: 14px 16px;
-  background: #ffffff;
+  background: var(--paper);
   border-bottom: 1px solid var(--ar-ghost-light);
 }
 .ar-toc-panel-label {
@@ -610,12 +622,10 @@
   margin: 1.6em 0 0.4em;
 }
 .ar-wrap .prose-content h4 {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 14px;
-  line-height: 1.55;
+  font-family: 'Fraunces', serif;
+  font-size: 18px;
+  line-height: 1.35;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.09em;
   color: var(--ar-ochre);
   margin: 1.4em 0 0.5em;
 }
@@ -788,7 +798,7 @@
   overflow-x: auto;
   border: 1px solid var(--ar-ghost-light);
   border-radius: 8px;
-  background: #ffffff;
+  background: var(--paper);
 }
 .ar-wrap .prose-content table {
   border-collapse: collapse;
@@ -835,7 +845,7 @@
   position: sticky;
   left: 0;
   z-index: 2;
-  background: #ffffff;
+  background: var(--paper);
   border-right: 1px solid var(--ar-ghost-light);
   font-weight: 500;
   color: var(--ink);
@@ -854,7 +864,7 @@
   border: 1px solid var(--ar-ghost-light);
   border-radius: var(--radius-xl);
   padding: 26px 28px;
-  background: #ffffff;
+  background: var(--paper);
 }
 .ar-band-label {
   font-family: 'JetBrains Mono', monospace;
@@ -900,7 +910,7 @@
   border: 1px solid var(--ar-ghost-light);
   border-radius: var(--radius-xl);
   padding: 22px;
-  background: #ffffff;
+  background: var(--paper);
   text-decoration: none;
   margin: 40px 0;
 }
@@ -958,7 +968,7 @@
 
 /* ── SERIES CONTEXT ── */
 .ar-series {
-  background: #f2f2f2;
+  background: var(--paper-deep);
   border-radius: 12px;
   padding: 32px 40px;
   max-width: 700px;
@@ -1004,7 +1014,7 @@
   align-items: flex-start;
   gap: 32px;
   padding: 28px 32px;
-  background: #ffffff;
+  background: var(--paper);
   border: 1px solid var(--ar-ghost-light);
   border-radius: var(--radius-xl);
   box-shadow: var(--shadow-card, 0 4px 20px -2px rgba(20,17,13,0.05));
@@ -1091,7 +1101,7 @@
   display: flex;
   flex-direction: column;
   text-decoration: none;
-  background: #ffffff;
+  background: var(--paper);
   border: 1px solid var(--ar-ghost-light);
   border-radius: var(--radius-xl);
   box-shadow: var(--shadow-card, 0 4px 20px -2px rgba(20,17,13,0.05));
@@ -1132,7 +1142,7 @@
 
 /* ── CONTENT GATE ── */
 .ar-gate {
-  background: #ffffff;
+  background: var(--paper);
   border-radius: 12px;
   padding: 40px 36px;
   box-shadow: 0px 4px 24px rgba(20,17,13,0.1), 0px 1px 4px rgba(20,17,13,0.06);
@@ -1237,7 +1247,7 @@
   text-align: center;
   transition: border-color 0.15s, background 0.15s;
 }
-.ar-gate-btn-secondary:hover { border-color: var(--ar-ghost); background: #fafafa; }
+.ar-gate-btn-secondary:hover { border-color: var(--ar-ghost); background: var(--paper-deep); }
 .ar-gate-footnote {
   font-size: 11px;
   color: var(--mute);
@@ -1262,7 +1272,7 @@
   padding: 13px 16px;
   border-radius: 8px;
   border: 1px solid var(--ar-ghost-light);
-  background: #fff;
+  background: var(--paper);
   font-family: inherit;
   font-size: 14px;
   color: var(--ink);
