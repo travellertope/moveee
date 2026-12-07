@@ -467,9 +467,49 @@ export default function HomepageDiscoveryV3({ trendingCategories, recentlyReview
                     ? Array(Math.round(take.rating)).fill("★").join("").slice(0, 5)
                     : "★★★★★";
 
+                  /* Place entries keep the original vertical (banner-top) card */
+                  if (shape === "landscape") {
+                    return (
+                      <article key={take.id} className="hpv3-take-card hpv3-take-card--vertical">
+                        <Link href={entryHref} className="hpv3-take-art" style={{ background: gradient }}>
+                          {take.thumbnail && (
+                            <>
+                              <img
+                                src={take.thumbnail}
+                                alt={take.title}
+                                loading="lazy"
+                                style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" }}
+                              />
+                              <div style={{ position: "absolute", inset: 0, background: "linear-gradient(to top, rgba(0,0,0,.7) 0%, rgba(0,0,0,.15) 60%, transparent 100%)" }} />
+                            </>
+                          )}
+                          <span className="hpv3-take-type-badge" style={{ position: "relative" }}>{typeLabel}</span>
+                          <span className="hpv3-take-art-title" style={{ position: "relative" }}>{take.title}</span>
+                          <span className="hpv3-take-art-stars" style={{ position: "relative" }}>{ratingDisplay}</span>
+                        </Link>
+                        <div className="hpv3-take-body">
+                          <div className="hpv3-take-meta-row">
+                            <span className="hpv3-take-meta">
+                              {typeLabel}{take.creator ? ` · ${take.creator}` : ""}
+                            </span>
+                            {take.reviewerUsername && (
+                              <Link href={`/connect/${take.reviewerUsername}`} className="hpv3-take-user">
+                                @{take.reviewerUsername}
+                              </Link>
+                            )}
+                          </div>
+                          {take.excerpt && <p className="hpv3-take-quote">"{take.excerpt}"</p>}
+                        </div>
+                        <div className="hpv3-take-actions">
+                          <Link href={entryHref} className="hpv3-take-read-link">More →</Link>
+                        </div>
+                      </article>
+                    );
+                  }
+
+                  /* Film / Music / Book — horizontal left-thumbnail card */
                   return (
                     <article key={take.id} className="hpv3-take-card">
-                      {/* Left: dimension-aware thumbnail */}
                       <Link
                         href={entryHref}
                         className={`hpv3-take-left-art hpv3-take-left-art--${shape}`}
@@ -480,8 +520,6 @@ export default function HomepageDiscoveryV3({ trendingCategories, recentlyReview
                         )}
                         <span className="hpv3-take-type-badge">{typeLabel}</span>
                       </Link>
-
-                      {/* Right: content */}
                       <div className="hpv3-take-right">
                         <div className="hpv3-take-right-top">
                           <div className="hpv3-take-title-row">
@@ -490,8 +528,7 @@ export default function HomepageDiscoveryV3({ trendingCategories, recentlyReview
                           </div>
                           <div className="hpv3-take-meta-row">
                             <span className="hpv3-take-meta">
-                              {typeLabel}
-                              {take.creator ? ` · ${take.creator}` : ""}
+                              {typeLabel}{take.creator ? ` · ${take.creator}` : ""}
                             </span>
                             {take.reviewerUsername && (
                               <Link href={`/connect/${take.reviewerUsername}`} className="hpv3-take-user">
@@ -499,9 +536,7 @@ export default function HomepageDiscoveryV3({ trendingCategories, recentlyReview
                               </Link>
                             )}
                           </div>
-                          {take.excerpt && (
-                            <p className="hpv3-take-quote">"{take.excerpt}"</p>
-                          )}
+                          {take.excerpt && <p className="hpv3-take-quote">"{take.excerpt}"</p>}
                         </div>
                         <div className="hpv3-take-actions">
                           <Link href={entryHref} className="hpv3-take-read-link">More →</Link>
