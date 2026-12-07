@@ -9,7 +9,7 @@ import type { RecentlyReviewedByType } from "@/lib/fetchRecentlyReviewed";
 import HomepageHeader from "@/components/HomepageHeader";
 import HomepageHeroCompact, { type MosaicEntry } from "@/components/HomepageHeroCompact";
 import HomepageMagazineBento from "@/components/HomepageMagazineBento";
-import HomepageDiscoveryV3 from "@/components/HomepageDiscoveryV3";
+import HomepageDiscoveryV3, { HomepageRecentSection } from "@/components/HomepageDiscoveryV3";
 
 interface HomeSections {
   coverStory: any;
@@ -135,12 +135,18 @@ export default async function HomepageView({ edition }: { edition: EditionSlug }
       <HomepageHeader />
       <HomepageHeroCompact mosaicItems={mosaicItems} />
 
+      <HomepageDiscoveryV3
+        trendingCategories={trendingCategories}
+        recentlyReviewed={recentlyReviewed}
+        hideRecent
+      />
+
       <HomepageMagazineBento
         coverStory={coverStory}
         editorialStories={editorialStories}
       />
 
-      <HomepageDiscoveryV3
+      <HomepageRecentSection
         trendingCategories={trendingCategories}
         recentlyReviewed={recentlyReviewed}
       />
