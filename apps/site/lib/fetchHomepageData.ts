@@ -13,149 +13,127 @@ import { EDITIONS, type RegionalSlug } from "@/lib/editions";
 
 /**
  * Fetch all data needed for a homepage edition (editorial only).
- * Events, directory, quotes, and pulse stories have moved to themoveee.com.
+ * All independent CMS calls fire in parallel via Promise.all — previously they
+ * were sequential, adding up to 10-15s of stacked latency on cold cache.
  */
 export async function fetchHomepageData(edition?: RegionalSlug) {
-  let stories: any[] = [];
-  let coverStory: any = null;
-  let products: any[] = [];
-  let latestIssue: IssueTerm | null = null;
-  let latestIssueStories: any[] = [];
-  let interviewStories: any[] = [];
-  let seriesTheRadar: any[] = [];
-  let seriesPortraits: any[] = [];
-  let seriesTheLane: any[] = [];
-  let seriesThinkCreative: any[] = [];
-  let kafartStories: any[] = [];
-
   const OPT = { revalidate: 600 };
+  const editionTag = edition ? EDITIONS[edition]?.tag : undefined;
+  const countrySlugs = edition ? (EDITIONS[edition]?.countrySlugs ?? []) as unknown as string[] : [];
 
-  // ── 0. Featured hero pool (tag: "featured") ──────────────────────────────
-  // The homepage hero (FullBleedHero) must only ever show a post an editor
-  // has explicitly tagged "Featured" in WP Admin — not just whatever
-  // happened to sort first in the latest-posts pool. Fetched once, up front,
-  // separately from the general stories fetch below so the two pools stay
-  // decoupled (this one only ever feeds coverStory; it never contributes to
-  // the `stories` row).
-  let featuredPool: any[] = [];
-  try {
-    const featuredData = await getWPData(GET_STORIES, { first: 9, tag: "featured" }, OPT);
-    // Commons-qualifying posts (category "commons" or a Basit Jamiu byline)
-    // never surface anywhere under /magazine or the homepage — same
-    // isCommonsPost exclusion applied in getMagazineSections() and
-    // MagazineArchiveWrapper.tsx. Filtered here so a Commons piece can never
-    // become the homepage hero just because it's tagged "Featured".
-    featuredPool = (featuredData?.posts?.nodes || []).filter((p: any) =>
-      !isCommonsPost(p) &&
-      !(p.tags?.nodes ?? []).some((t: any) => t.slug === "kafart2026")
-    );
-  } catch (err) { console.error("Featured pool fetch error:", err); }
+  // ── Fire all independent fetches in one round trip ───────────────────────
+  const [
+    featuredData,
+    editionPostsRaw,
+    latestData,
+    globalProductsData,
+    taggedProductsData,
+    latestIssue,
+    interviewData,
+    kafartData,
+    seriesData,
+  ] = await Promise.all([
+    // 0. Featured hero pool (tag: "featured")
+    getWPData(GET_STORIES, { first: 9, tag: "featured" }, OPT).catch(() => null),
+    // 1a. Edition-scoped stories (empty array when no edition)
+    edition
+      ? getStoriesByCountrySlugs(countrySlugs, 14, OPT).catch(() => [])
+      : Promise.resolve([]),
+    // 1b. Latest/global stories (first: 20 for edition blending, 14 for global)
+    getWPData(GET_STORIES, { first: edition ? 20 : 14 }, OPT).catch(() => null),
+    // 2a. Global products
+    getWPData(GET_PRODUCTS, { first: 10 }, OPT).catch(() => null),
+    // 2b. Edition-tagged products (null when no edition tag)
+    editionTag
+      ? getWPData(GET_PRODUCTS, { first: 10, tag: editionTag }, OPT).catch(() => null)
+      : Promise.resolve(null),
+    // 3. Latest issue (issue stories fetched below, needs this ID)
+    getLatestIssue().catch(() => null),
+    // 4. Interviews
+    getWPData(GET_STORIES, { first: 10, categoryName: "Interviews" }, OPT).catch(() => null),
+    // 5. KAFART2026 partner stories
+    getWPData(GET_STORIES, { first: 30, tag: "kafart2026" }, OPT).catch(() => null),
+    // 6. Series (single batched query)
+    getWPData(GET_SERIES_STORIES_BATCH, {}, OPT).catch(() => null),
+  ]);
 
-  // ── 1. Stories ────────────────────────────────────────────────────────────
-  // Edition-scoped by the `country` taxonomy (not Tags) — see
-  // getStoriesByCountrySlugs()/EDITIONS[...].countrySlugs in packages/utils/
-  // editions.ts for why this is REST-backed rather than GraphQL.
-  try {
-    if (edition) {
-      const countrySlugs = EDITIONS[edition]?.countrySlugs ?? [];
-      const [editionPostsRaw, latestData] = await Promise.all([
-        getStoriesByCountrySlugs(countrySlugs as unknown as string[], 14, OPT),
-        getWPData(GET_STORIES, { first: 20 }, OPT),
-      ]);
-      const editionPosts = editionPostsRaw.filter((p: any) => !isCommonsPost(p));
-      const latestPosts: any[] = (latestData?.posts?.nodes || []).filter((p: any) => !isCommonsPost(p));
-
-      // A post only counts as "universal" filler if it isn't tagged to ANY
-      // edition's countries — a Nigeria-tagged post should never appear as
-      // generic filler on the UK homepage. countries.nodes is already
-      // fetched on every story via STORY_FIELDS_FRAGMENT, so determining
-      // this needs no extra request (replaces the old cross-tag-exclusion
-      // fetches against the other two editions).
-      const allEditionCountrySlugs = new Set(
-        Object.values(EDITIONS).flatMap((e) => e.countrySlugs as unknown as string[])
-      );
-      const editionIds = new Set(editionPosts.map((p: any) => p.id));
-      const universalPosts = latestPosts.filter((p: any) => {
-        if (editionIds.has(p.id)) return false;
-        const postCountrySlugs: string[] = (p.countries?.nodes ?? []).map((c: any) => c.slug);
-        return !postCountrySlugs.some((s) => allEditionCountrySlugs.has(s));
-      });
-
-      const pool = [...editionPosts, ...universalPosts];
-
-      // Hero always uses the newest "featured"-tagged post regardless of edition —
-      // country-based hero filtering was causing older posts to be preferred over
-      // newer featured posts tagged with different country slugs.
-      coverStory = featuredPool[0] || pool[0] || null;
-      stories = pool.filter((s: any) => s.slug !== coverStory?.slug).slice(0, 13);
-    } else {
-      const data = await getWPData(GET_STORIES, { first: 14 }, OPT);
-      const pool: any[] = (data?.posts?.nodes || []).filter((p: any) => !isCommonsPost(p));
-      coverStory = featuredPool[0] || pool[0] || null;
-      stories = pool.filter((s: any) => s.slug !== coverStory?.slug).slice(0, 13);
-    }
-  } catch (err) { console.error("Stories fetch error:", err); }
-
-  // ── 2. Products ───────────────────────────────────────────────────────────
-  // Still Tags-based (unrelated to the country-taxonomy migration above —
-  // shop products aren't magazine content and weren't in scope).
-  try {
-    const editionTag = edition ? EDITIONS[edition]?.tag : undefined;
-    const globalData = await getWPData(GET_PRODUCTS, { first: 10 }, OPT);
-    const globalProducts: any[] = globalData?.products?.nodes || [];
-    if (editionTag) {
-      const taggedData = await getWPData(GET_PRODUCTS, { first: 10, tag: editionTag }, OPT);
-      const taggedProducts: any[] = taggedData?.products?.nodes || [];
-      const existingIds = new Set(taggedProducts.map((p: any) => p.id));
-      products = [...taggedProducts, ...globalProducts.filter((p: any) => !existingIds.has(p.id))].slice(0, 10);
-    } else {
-      products = globalProducts.slice(0, 10);
-    }
-  } catch (err) { console.error("Products fetch error:", err); }
-
-  // ── 4. Latest issue ───────────────────────────────────────────────────────
-  try {
-    latestIssue = await getLatestIssue().catch(() => null);
-    if (latestIssue) {
-      latestIssueStories = await getPostsByIssue(latestIssue.id);
-    }
-  } catch (err) { console.error("Latest issue fetch error:", err); }
-
-  // ── 5. Interviews ─────────────────────────────────────────────────────────
-  try {
-    const data = await getWPData(GET_STORIES, { first: 10, categoryName: "Interviews" }, OPT);
-    interviewStories = (data?.posts?.nodes || []).filter((p: any) => !isCommonsPost(p));
-  } catch (err) { console.error("Interviews fetch error:", err); }
-
-  // ── 5b. KAFART2026 partner stories ────────────────────────────────────────
-  try {
-    const kafartData = await getWPData(GET_STORIES, { first: 30, tag: "kafart2026" }, OPT);
-    kafartStories = (kafartData?.posts?.nodes || []).filter((p: any) => !isCommonsPost(p));
-  } catch (err) { console.error("KAFART2026 fetch error:", err); }
-
-  // ── 6. Series (single batched query) ─────────────────────────────────────
-  try {
-    const seriesData = await getWPData(GET_SERIES_STORIES_BATCH, {}, OPT);
-    seriesTheRadar      = seriesData?.theRadar?.posts?.nodes      || [];
-    seriesPortraits     = seriesData?.portraits?.posts?.nodes     || [];
-    seriesTheLane       = seriesData?.theLane?.posts?.nodes       || [];
-    seriesThinkCreative = seriesData?.thinkCreative?.posts?.nodes || [];
-  } catch (err) { console.error("Series fetch error:", err); }
-
-  // ── Deduplicate by slug ───────────────────────────────────────────────────
-  // Seed with kafart slugs so those posts are excluded from every other pool
-  // (featuredPool / coverStory, stories, interviewStories, series sections).
-  const usedSlugs = new Set<string>(kafartStories.map(s => s.slug).filter(Boolean));
-
-  featuredPool = featuredPool.filter(s => s.slug && !usedSlugs.has(s.slug));
-  if (featuredPool.length > 0 || !coverStory || usedSlugs.has(coverStory?.slug ?? "")) {
-    // Re-pick coverStory from the filtered featuredPool if the current one was a kafart post
-    if (coverStory?.slug && usedSlugs.has(coverStory.slug)) {
-      coverStory = featuredPool[0] || stories.find(s => !usedSlugs.has(s.slug)) || null;
-    }
+  // ── Latest issue stories: depends on latestIssue.id from above ───────────
+  let latestIssueStories: any[] = [];
+  if (latestIssue) {
+    latestIssueStories = await getPostsByIssue((latestIssue as IssueTerm).id).catch(() => []);
   }
 
-  latestIssueStories = latestIssueStories.filter(s => {
+  // ── Process: featured pool ────────────────────────────────────────────────
+  let featuredPool: any[] = (featuredData?.posts?.nodes || []).filter(
+    (p: any) =>
+      !isCommonsPost(p) &&
+      !(p.tags?.nodes ?? []).some((t: any) => t.slug === "kafart2026")
+  );
+
+  // ── Process: stories + cover ──────────────────────────────────────────────
+  let stories: any[] = [];
+  let coverStory: any = null;
+
+  if (edition) {
+    const editionPosts = (editionPostsRaw as any[]).filter((p: any) => !isCommonsPost(p));
+    const latestPosts: any[] = (latestData?.posts?.nodes || []).filter((p: any) => !isCommonsPost(p));
+
+    const allEditionCountrySlugs = new Set(
+      Object.values(EDITIONS).flatMap((e) => e.countrySlugs as unknown as string[])
+    );
+    const editionIds = new Set(editionPosts.map((p: any) => p.id));
+    const universalPosts = latestPosts.filter((p: any) => {
+      if (editionIds.has(p.id)) return false;
+      const postCountrySlugs: string[] = (p.countries?.nodes ?? []).map((c: any) => c.slug);
+      return !postCountrySlugs.some((s) => allEditionCountrySlugs.has(s));
+    });
+
+    const pool = [...editionPosts, ...universalPosts];
+    coverStory = featuredPool[0] || pool[0] || null;
+    stories = pool.filter((s: any) => s.slug !== coverStory?.slug).slice(0, 13);
+  } else {
+    const pool: any[] = (latestData?.posts?.nodes || []).filter((p: any) => !isCommonsPost(p));
+    coverStory = featuredPool[0] || pool[0] || null;
+    stories = pool.filter((s: any) => s.slug !== coverStory?.slug).slice(0, 13);
+  }
+
+  // ── Process: products ─────────────────────────────────────────────────────
+  const globalProducts: any[] = globalProductsData?.products?.nodes || [];
+  let products: any[];
+  if (editionTag && taggedProductsData) {
+    const taggedProducts: any[] = taggedProductsData?.products?.nodes || [];
+    const existingIds = new Set(taggedProducts.map((p: any) => p.id));
+    products = [
+      ...taggedProducts,
+      ...globalProducts.filter((p: any) => !existingIds.has(p.id)),
+    ].slice(0, 10);
+  } else {
+    products = globalProducts.slice(0, 10);
+  }
+
+  // ── Process: interviews, kafart, series ───────────────────────────────────
+  let interviewStories: any[] = (interviewData?.posts?.nodes || []).filter(
+    (p: any) => !isCommonsPost(p)
+  );
+  let kafartStories: any[] = (kafartData?.posts?.nodes || []).filter(
+    (p: any) => !isCommonsPost(p)
+  );
+  let seriesTheRadar      = seriesData?.theRadar?.posts?.nodes      || [];
+  let seriesPortraits     = seriesData?.portraits?.posts?.nodes     || [];
+  let seriesTheLane       = seriesData?.theLane?.posts?.nodes       || [];
+  let seriesThinkCreative = seriesData?.thinkCreative?.posts?.nodes || [];
+
+  // ── Deduplicate by slug ───────────────────────────────────────────────────
+  const usedSlugs = new Set<string>(
+    kafartStories.map((s: any) => s.slug).filter(Boolean)
+  );
+
+  featuredPool = featuredPool.filter((s: any) => s.slug && !usedSlugs.has(s.slug));
+  if (coverStory?.slug && usedSlugs.has(coverStory.slug)) {
+    coverStory = featuredPool[0] || stories.find((s: any) => !usedSlugs.has(s.slug)) || null;
+  }
+
+  latestIssueStories = latestIssueStories.filter((s: any) => {
     if (!s.slug || usedSlugs.has(s.slug)) return false;
     usedSlugs.add(s.slug);
     return true;
@@ -163,19 +141,20 @@ export async function fetchHomepageData(edition?: RegionalSlug) {
 
   if (coverStory?.slug) usedSlugs.add(coverStory.slug);
 
-  stories = stories.filter(s => {
+  stories = stories.filter((s: any) => {
     if (!s.slug || usedSlugs.has(s.slug)) return false;
     usedSlugs.add(s.slug);
     return true;
   });
 
-  interviewStories = interviewStories.filter(s => {
+  interviewStories = interviewStories.filter((s: any) => {
     if (!s.slug || usedSlugs.has(s.slug)) return false;
     usedSlugs.add(s.slug);
     return true;
   });
 
-  const filterSeries = (posts: any[]) => posts.filter(s => s.slug && !usedSlugs.has(s.slug)).slice(0, 4);
+  const filterSeries = (posts: any[]) =>
+    posts.filter((s: any) => s.slug && !usedSlugs.has(s.slug)).slice(0, 4);
   seriesTheRadar      = filterSeries(seriesTheRadar);
   seriesPortraits     = filterSeries(seriesPortraits);
   seriesTheLane       = filterSeries(seriesTheLane);
