@@ -38,6 +38,8 @@ class Culture_Directory_Tools {
 		add_action( 'culture_dir_bg_tick',               array( __CLASS__, 'handle_bg_tick' ) );
 		// Per-entry refetch metabox
 		add_action( 'wp_ajax_culture_dir_wiki_refetch_single', array( __CLASS__, 'ajax_wiki_refetch_single' ) );
+		// Bulk refetch all pending-status entries
+		add_action( 'wp_ajax_culture_dir_wiki_refetch_pending', array( __CLASS__, 'ajax_wiki_refetch_pending' ) );
 		add_action( 'add_meta_boxes',        array( __CLASS__, 'register_wiki_metabox' ) );
 		add_action( 'admin_enqueue_scripts', array( __CLASS__, 'enqueue_assets' ) );
 	}
@@ -246,6 +248,141 @@ class Culture_Directory_Tools {
 			'wiki_title'    => $real_title,
 			'changes'       => $changes,
 			'infobox_saved' => $infobox_labels,
+		) );
+	}
+
+	// ── AJAX: Bulk refetch pending entries ───────────────────────────────────
+
+	/**
+	 * Process one batch of pending-status directory entries that have no Wikipedia
+	 * data yet. Called repeatedly by JS until done:true.
+	 *
+	 * POST params: nonce, batch (int, 0-based), publish_on_success (bool)
+	 * Returns: { processed, updated, batch, total, done, results[] }
+	 */
+	public static function ajax_wiki_refetch_pending() {
+		check_ajax_referer( 'culture_dir_tools', 'nonce' );
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_send_json_error( array( 'message' => 'Forbidden.' ) );
+		}
+
+		@set_time_limit( 120 );
+		global $wpdb;
+
+		$batch_num         = max( 0, (int) ( $_POST['batch'] ?? 0 ) );
+		$batch_size        = 5;
+		$publish_on_success = ! empty( $_POST['publish_on_success'] );
+		$offset            = $batch_num * $batch_size;
+
+		// Count: pending entries with no _wiki_title yet.
+		$total = (int) $wpdb->get_var(
+			"SELECT COUNT(DISTINCT p.ID)
+			 FROM {$wpdb->posts} p
+			 LEFT JOIN {$wpdb->postmeta} pm
+			     ON pm.post_id = p.ID AND pm.meta_key = '_wiki_title'
+			 WHERE p.post_type = 'culture_directory'
+			   AND p.post_status = 'pending'
+			   AND pm.meta_value IS NULL"
+		);
+
+		$ids = $wpdb->get_col( $wpdb->prepare(
+			"SELECT DISTINCT p.ID
+			 FROM {$wpdb->posts} p
+			 LEFT JOIN {$wpdb->postmeta} pm
+			     ON pm.post_id = p.ID AND pm.meta_key = '_wiki_title'
+			 WHERE p.post_type = 'culture_directory'
+			   AND p.post_status = 'pending'
+			   AND pm.meta_value IS NULL
+			 ORDER BY p.ID ASC
+			 LIMIT %d OFFSET %d",
+			$batch_size,
+			$offset
+		) );
+
+		if ( empty( $ids ) ) {
+			wp_send_json_success( array(
+				'processed' => 0, 'updated' => 0,
+				'batch' => $batch_num, 'total' => $total,
+				'done' => true, 'results' => array(),
+			) );
+		}
+
+		$processed = 0;
+		$updated   = 0;
+		$results   = array();
+
+		foreach ( $ids as $post_id ) {
+			$post_id = (int) $post_id;
+			$post    = get_post( $post_id );
+			if ( ! $post ) continue;
+
+			$processed++;
+
+			$terms      = wp_get_object_terms( $post_id, 'culture_dir_type', array( 'fields' => 'slugs' ) );
+			$entry_type = ( ! is_wp_error( $terms ) && ! empty( $terms ) ) ? $terms[0] : '';
+
+			$year = (string) ( get_post_meta( $post_id, 'dir_infobox_year', true ) ?: '' );
+			if ( ! $year ) $year = (string) ( get_post_meta( $post_id, 'dir_infobox_year_published', true ) ?: '' );
+			$year = preg_replace( '/\D/', '', $year );
+			$year = ( strlen( $year ) === 4 ) ? $year : '';
+
+			$wiki_title = self::wiki_opensearch( $post->post_title, $entry_type, $year );
+
+			if ( ! $wiki_title ) {
+				update_post_meta( $post_id, '_wiki_title', '_not_found' );
+				$results[] = array( 'title' => $post->post_title, 'found' => false, 'changes' => array() );
+				continue;
+			}
+
+			$pages = self::wiki_fetch_pages_batch( array( $wiki_title ) );
+			$page  = $pages[ $wiki_title ] ?? null;
+			if ( ! $page ) {
+				foreach ( $pages as $pt => $pd ) {
+					if ( strcasecmp( $pt, $wiki_title ) === 0 ) { $page = $pd; break; }
+				}
+			}
+
+			if ( ! $page ) {
+				update_post_meta( $post_id, '_wiki_title', '_not_found' );
+				$results[] = array( 'title' => $post->post_title, 'found' => false, 'changes' => array() );
+				continue;
+			}
+
+			$real_title = $page['title'] ?? $wiki_title;
+			$changes    = self::apply_wiki_data_to_post( $post_id, $post, $page, true, $entry_type );
+
+			update_post_meta( $post_id, '_wiki_title', $real_title );
+			update_post_meta( $post_id, '_wiki_url',
+				'https://en.wikipedia.org/wiki/' . rawurlencode( str_replace( ' ', '_', $real_title ) )
+			);
+
+			if ( $publish_on_success ) {
+				wp_update_post( array( 'ID' => $post_id, 'post_status' => 'publish' ) );
+			}
+
+			$updated++;
+			$results[] = array( 'title' => $post->post_title, 'found' => true, 'changes' => $changes );
+		}
+
+		// Recalculate remaining after this batch.
+		$remaining = (int) $wpdb->get_var(
+			"SELECT COUNT(DISTINCT p.ID)
+			 FROM {$wpdb->posts} p
+			 LEFT JOIN {$wpdb->postmeta} pm
+			     ON pm.post_id = p.ID AND pm.meta_key = '_wiki_title'
+			 WHERE p.post_type = 'culture_directory'
+			   AND p.post_status = 'pending'
+			   AND pm.meta_value IS NULL"
+		);
+
+		wp_send_json_success( array(
+			'processed' => $processed,
+			'updated'   => $updated,
+			'batch'     => $batch_num,
+			'total'     => $total,
+			'done'      => $remaining === 0,
+			'remaining' => $remaining,
+			'results'   => $results,
 		) );
 	}
 
@@ -2576,6 +2713,16 @@ class Culture_Directory_Tools {
 			   AND pm.meta_value = '_not_found'"
 		);
 
+		$pending_refetch_count = (int) $wpdb->get_var(
+			"SELECT COUNT(DISTINCT p.ID)
+			 FROM {$wpdb->posts} p
+			 LEFT JOIN {$wpdb->postmeta} pm
+			     ON pm.post_id = p.ID AND pm.meta_key = '_wiki_title'
+			 WHERE p.post_type = 'culture_directory'
+			   AND p.post_status = 'pending'
+			   AND pm.meta_value IS NULL"
+		);
+
 		$review_types = array(
 			'film-review'  => '_film_overall_rating',
 			'music-review' => '_music_overall_rating',
@@ -2599,6 +2746,7 @@ class Culture_Directory_Tools {
 
 			<nav class="nav-tab-wrapper" id="cdt-tab-nav">
 				<a href="#tab-backfill" class="nav-tab"><?php esc_html_e( 'Wikipedia Backfill', 'culture-community' ); ?></a>
+				<a href="#tab-pending"  class="nav-tab"><?php printf( esc_html__( 'Refetch Pending (%d)', 'culture-community' ), $pending_refetch_count ); ?></a>
 				<a href="#tab-infobox"  class="nav-tab"><?php esc_html_e( 'Infobox Backfill', 'culture-community' ); ?></a>
 				<a href="#tab-titles"   class="nav-tab"><?php esc_html_e( 'Title Cleanup', 'culture-community' ); ?></a>
 				<a href="#tab-reviews"  class="nav-tab"><?php esc_html_e( 'Review Types', 'culture-community' ); ?></a>
@@ -2689,6 +2837,52 @@ class Culture_Directory_Tools {
 					<div id="cdwb-audit-log" style="display:none;margin-top:12px;max-height:240px;overflow-y:auto;border:1px solid #c3c4c7;border-radius:3px;padding:8px 12px;background:#fafafa;font-size:12px;font-family:monospace;"></div>
 				</div>
 			</div><!-- #tab-backfill -->
+
+			<?php /* ── TAB: REFETCH PENDING ── */ ?>
+			<div id="tab-pending" class="cdt-tab-pane">
+				<div class="cdt-panel">
+					<h2><?php esc_html_e( 'Refetch Pending Entries', 'culture-community' ); ?></h2>
+					<p class="description">
+						<?php printf(
+							esc_html__( 'Fetches Wikipedia/Wikidata data for all %d pending-status directory entries that have no data yet — the ones imported as empty shells. Each entry is searched on Wikipedia by title, its description, cover image, and infobox fields (director, year, cast, genre, etc.) are populated, and it stays in Pending status so you can review before publishing. Check "Publish on success" to auto-publish entries that get a Wikipedia match.', 'culture-community' ),
+							$pending_refetch_count
+						); ?>
+					</p>
+
+					<div class="cdt-progress-block" id="cdrp-progress-block" <?php echo $pending_refetch_count < 1 ? 'style="display:none"' : ''; ?>>
+						<div class="cdt-progress-label">
+							<strong id="cdrp-done-count">0</strong>
+							<?php esc_html_e( ' of ', 'culture-community' ); ?>
+							<strong id="cdrp-total-count"><?php echo esc_html( $pending_refetch_count ); ?></strong>
+							<?php esc_html_e( ' pending entries processed', 'culture-community' ); ?>
+							<span class="cdt-pct" id="cdrp-pct">0%</span>
+						</div>
+						<div class="cdt-progress-bar">
+							<div class="cdt-progress-fill" id="cdrp-fill" style="width:0%"></div>
+						</div>
+						<p class="description" style="margin-top:6px;" id="cdrp-remaining-label">
+							<?php echo esc_html( $pending_refetch_count ); ?><?php esc_html_e( ' entries still need fetching', 'culture-community' ); ?>
+						</p>
+					</div>
+					<?php if ( $pending_refetch_count < 1 ) : ?>
+						<p style="color:#00a32a;font-weight:600;">&#10003; <?php esc_html_e( 'No pending entries without data found.', 'culture-community' ); ?></p>
+					<?php endif; ?>
+
+					<label style="display:block;margin-bottom:12px;">
+						<input type="checkbox" id="cdrp-publish">
+						<?php esc_html_e( 'Publish on success (auto-publish entries that get a Wikipedia match)', 'culture-community' ); ?>
+					</label>
+
+					<button id="cdrp-start-btn" class="button button-primary" <?php echo $pending_refetch_count < 1 ? 'disabled' : ''; ?>>
+						<?php printf( esc_html__( 'Start refetch (%d entries) →', 'culture-community' ), $pending_refetch_count ); ?>
+					</button>
+					<button id="cdrp-stop-btn" class="button" style="display:none;margin-left:8px;">
+						<?php esc_html_e( 'Stop', 'culture-community' ); ?>
+					</button>
+					<span class="spinner" id="cdrp-spinner" style="float:none;vertical-align:middle;margin-left:4px;"></span>
+					<div id="cdrp-log" style="display:none;margin-top:12px;max-height:300px;overflow-y:auto;border:1px solid #c3c4c7;border-radius:3px;padding:8px 12px;background:#fafafa;font-size:12px;font-family:monospace;"></div>
+				</div>
+			</div><!-- #tab-pending -->
 
 			<?php /* ── TAB: INFOBOX BACKFILL ── */ ?>
 			<div id="tab-infobox" class="cdt-tab-pane">
@@ -3127,6 +3321,95 @@ class Culture_Directory_Tools {
 					$log.append('<div style="color:red;">Request failed.</div>');
 				});
 			});
+
+			/* ── Refetch Pending ── */
+			(function() {
+				var running = false;
+				var currentBatch = 0;
+				var totalProcessed = 0;
+				var totalUpdated = 0;
+				var grandTotal = parseInt($('#cdrp-total-count').text(), 10) || 0;
+
+				function log(text, isError) {
+					var $log = $('#cdrp-log').show();
+					var color = isError ? '#d63638' : '#3c434a';
+					$log.append('<div style="color:' + color + ';">' + $('<span>').text(text).html() + '</div>');
+					$log.scrollTop($log[0].scrollHeight);
+				}
+
+				function updateProgress(processed, remaining) {
+					var done = grandTotal - remaining;
+					$('#cdrp-done-count').text(done);
+					$('#cdrp-remaining-label').text(remaining + ' entries still need fetching');
+					if (grandTotal > 0) {
+						var pct = Math.round(done / grandTotal * 100);
+						$('#cdrp-pct').text(pct + '%');
+						$('#cdrp-fill').css('width', pct + '%');
+					}
+				}
+
+				function tick() {
+					if (!running) return;
+
+					$.post(ajaxUrl, {
+						action:            'culture_dir_wiki_refetch_pending',
+						nonce:             nonce,
+						batch:             currentBatch,
+						publish_on_success: $('#cdrp-publish').is(':checked') ? '1' : '',
+					})
+					.done(function(res) {
+						if (!running) return;
+						if (!res.success) {
+							log('Error: ' + (res.data && res.data.message ? res.data.message : 'unknown'), true);
+							stop(); return;
+						}
+						var d = res.data;
+						totalProcessed += d.processed;
+						totalUpdated   += d.updated;
+						currentBatch++;
+
+						(d.results || []).forEach(function(r) {
+							var suffix = r.found
+								? (r.changes && r.changes.length ? ' → ' + r.changes.join(', ') : ' → no new content')
+								: ' → not found on Wikipedia';
+							log((r.found ? '✓' : '–') + ' ' + r.title + suffix);
+						});
+
+						updateProgress(totalProcessed, d.remaining);
+						log('Batch ' + currentBatch + ': ' + d.processed + ' processed, ' + d.updated + ' matched. ' + d.remaining + ' remaining.');
+
+						if (d.done) {
+							log('Done — ' + totalProcessed + ' processed, ' + totalUpdated + ' matched and enriched.', false);
+							stop();
+							setTimeout(function() { location.reload(); }, 2500);
+							return;
+						}
+						setTimeout(tick, 400);
+					})
+					.fail(function() { log('Request failed — stopping.', true); stop(); });
+				}
+
+				function stop() {
+					running = false;
+					$('#cdrp-start-btn').prop('disabled', false);
+					$('#cdrp-stop-btn').hide();
+					$('#cdrp-spinner').hide();
+				}
+
+				$('#cdrp-start-btn').on('click', function() {
+					running = true;
+					currentBatch = 0;
+					totalProcessed = 0;
+					totalUpdated = 0;
+					$(this).prop('disabled', true);
+					$('#cdrp-stop-btn').show();
+					$('#cdrp-spinner').show();
+					$('#cdrp-log').empty().hide();
+					tick();
+				});
+
+				$('#cdrp-stop-btn').on('click', function() { stop(); });
+			}());
 
 			/* ── Infobox Backfill ── */
 			(function() {
