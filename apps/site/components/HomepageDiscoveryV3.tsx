@@ -457,58 +457,90 @@ export default function HomepageDiscoveryV3({ trendingCategories, recentlyReview
 
             {showTakes && (
               <div className="hpv3-takes-grid">
-                {filteredTakes.slice(0, 8).map((take) => {
-                  const gradient = TYPE_GRADIENT[KEY_TO_TYPE[take.typeKey] ?? take.typeKey] ?? TYPE_GRADIENT.film;
+                {filteredTakes.slice(0, 9).map((take) => {
+                  const entryType = KEY_TO_TYPE[take.typeKey] ?? take.typeKey;
+                  const gradient = TYPE_GRADIENT[entryType] ?? TYPE_GRADIENT.film;
+                  const shape = TYPE_SHAPE[entryType] ?? "square";
+                  const typeLabel = TYPE_LABEL[entryType] ?? take.typeKey;
                   const entryHref = take.href ?? `/directory/${take.slug}`;
                   const ratingDisplay = take.rating != null
                     ? Array(Math.round(take.rating)).fill("★").join("").slice(0, 5)
                     : "★★★★★";
 
+                  /* Place entries keep the original vertical (banner-top) card */
+                  if (shape === "landscape") {
+                    return (
+                      <article key={take.id} className="hpv3-take-card hpv3-take-card--vertical">
+                        <Link href={entryHref} className="hpv3-take-art" style={{ background: gradient }}>
+                          {take.thumbnail && (
+                            <>
+                              <img
+                                src={take.thumbnail}
+                                alt={take.title}
+                                loading="lazy"
+                                style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" }}
+                              />
+                              <div style={{ position: "absolute", inset: 0, background: "linear-gradient(to top, rgba(0,0,0,.7) 0%, rgba(0,0,0,.15) 60%, transparent 100%)" }} />
+                            </>
+                          )}
+                          <span className="hpv3-take-type-badge" style={{ position: "relative" }}>{typeLabel}</span>
+                          <span className="hpv3-take-art-title" style={{ position: "relative" }}>{take.title}</span>
+                          <span className="hpv3-take-art-stars" style={{ position: "relative" }}>{ratingDisplay}</span>
+                        </Link>
+                        <div className="hpv3-take-body">
+                          <div className="hpv3-take-meta-row">
+                            <span className="hpv3-take-meta">
+                              {typeLabel}{take.creator ? ` · ${take.creator}` : ""}
+                            </span>
+                            {take.reviewerUsername && (
+                              <Link href={`/connect/${take.reviewerUsername}`} className="hpv3-take-user">
+                                @{take.reviewerUsername}
+                              </Link>
+                            )}
+                          </div>
+                          {take.excerpt && <p className="hpv3-take-quote">"{take.excerpt}"</p>}
+                        </div>
+                        <div className="hpv3-take-actions">
+                          <Link href={entryHref} className="hpv3-take-read-link">More →</Link>
+                        </div>
+                      </article>
+                    );
+                  }
+
+                  /* Film / Music / Book — horizontal left-thumbnail card */
                   return (
                     <article key={take.id} className="hpv3-take-card">
-                      {/* Art header */}
-                      <div className="hpv3-take-art" style={{ background: gradient }}>
+                      <Link
+                        href={entryHref}
+                        className={`hpv3-take-left-art hpv3-take-left-art--${shape}`}
+                        style={{ background: gradient }}
+                      >
                         {take.thumbnail && (
-                          <>
-                            <img
-                              src={take.thumbnail}
-                              alt={take.title}
-                              loading="lazy"
-                              style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" }}
-                            />
-                            <div style={{ position: "absolute", inset: 0, background: "linear-gradient(to top, rgba(0,0,0,.7) 0%, rgba(0,0,0,.2) 60%, transparent 100%)" }} />
-                          </>
+                          <img src={take.thumbnail} alt={take.title} loading="lazy" />
                         )}
-                        <span className="hpv3-take-art-title" style={{ position: "relative" }}>{take.title}</span>
-                        <span className="hpv3-take-art-stars" style={{ position: "relative" }}>{ratingDisplay}</span>
-                      </div>
-
-                      {/* Body */}
-                      <div className="hpv3-take-body">
-                        <div className="hpv3-take-meta-row">
-                          <span className="hpv3-take-meta">
-                            {TYPE_LABEL[KEY_TO_TYPE[take.typeKey] ?? take.typeKey] ?? take.typeKey}
-                            {take.creator ? ` · ${take.creator}` : ""}
-                          </span>
-                          {take.reviewerUsername && (
-                            <span className="hpv3-take-user">@{take.reviewerUsername}</span>
-                          )}
+                        <span className="hpv3-take-type-badge">{typeLabel}</span>
+                      </Link>
+                      <div className="hpv3-take-right">
+                        <div className="hpv3-take-right-top">
+                          <div className="hpv3-take-title-row">
+                            <Link href={entryHref} className="hpv3-take-title">{take.title}</Link>
+                            <span className="hpv3-take-stars">{ratingDisplay}</span>
+                          </div>
+                          <div className="hpv3-take-meta-row">
+                            <span className="hpv3-take-meta">
+                              {typeLabel}{take.creator ? ` · ${take.creator}` : ""}
+                            </span>
+                            {take.reviewerUsername && (
+                              <Link href={`/connect/${take.reviewerUsername}`} className="hpv3-take-user">
+                                @{take.reviewerUsername}
+                              </Link>
+                            )}
+                          </div>
+                          {take.excerpt && <p className="hpv3-take-quote">"{take.excerpt}"</p>}
                         </div>
-                        {take.excerpt && (
-                          <p className="hpv3-take-quote">"{take.excerpt}"</p>
-                        )}
-                      </div>
-
-                      {/* Actions */}
-                      <div className="hpv3-take-actions">
-                        {take.reviewerUsername ? (
-                          <Link href={`/connect/${take.reviewerUsername}`} className="hpv3-take-profile-link">
-                            @{take.reviewerUsername}
-                          </Link>
-                        ) : null}
-                        <Link href={entryHref} className="hpv3-take-read-link">
-                          More →
-                        </Link>
+                        <div className="hpv3-take-actions">
+                          <Link href={entryHref} className="hpv3-take-read-link">More →</Link>
+                        </div>
                       </div>
                     </article>
                   );
