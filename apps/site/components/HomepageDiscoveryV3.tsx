@@ -201,7 +201,7 @@ export default function HomepageDiscoveryV3({ trendingCategories, recentlyReview
 
             {showAdded && (
               <div className={addedFilter === "all" ? "hpv3-added-masonry" : "hpv3-added-grid"}>
-                {filteredAdded.slice(0, 8).map((item) => {
+                {filteredAdded.slice(0, 18).map((item) => {
                   const gradient = TYPE_GRADIENT[item.entryType] ?? TYPE_GRADIENT.film;
                   const shape = TYPE_SHAPE[item.entryType] ?? "square";
                   return (
