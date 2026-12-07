@@ -1,5 +1,5 @@
 import React from "react";
-import { getWPData, GET_STORY_BY_SLUG, GET_STORY_GUEST_BYLINE, GET_STORIES, getIssuesForPost, isLiteraryPost, isCommonsPost, getPreviewItem } from "@/lib/wp";
+import { getWPData, GET_STORY_BY_SLUG, GET_STORY_GUEST_BYLINE, GET_STORIES, getIssuesForPost, isLiteraryPost, isCommonsPost, getPreviewItem, getNewslettersWithFallback } from "@/lib/wp";
 import { draftMode, cookies, headers } from "next/headers";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
@@ -178,15 +178,18 @@ export default async function StoryPage({ params }: { params: Promise<{ slug: st
   const primaryCategory = post.categories?.nodes?.[0]?.name || "";
   let relatedStories: any[] = [];
   let postIssue: any = null;
+  let latestCultureDrop: any = null;
   try {
-    const [relData, issueTerms] = await Promise.all([
+    const [relData, issueTerms, newsletters] = await Promise.all([
       getWPData(GET_STORIES, { first: 4, categoryName: primaryCategory || undefined }),
       getIssuesForPost(parseInt(post.databaseId)),
+      getNewslettersWithFallback(3).catch(() => []),
     ]);
     relatedStories = (relData?.posts?.nodes || [])
       .filter((s: any) => s.slug !== resolvedParams.slug && !isCommonsPost(s))
       .slice(0, 3);
     postIssue = issueTerms?.[0] ?? null;
+    latestCultureDrop = (newsletters as any[]).find((n: any) => n.nlList === "culture-drop") || (newsletters as any[])[0] || null;
   } catch {}
 
   const publishedDate = new Date(post.date).toLocaleDateString("en-GB", {
@@ -299,7 +302,10 @@ export default async function StoryPage({ params }: { params: Promise<{ slug: st
   const cleanContent = (html: string) => {
     if (!html) return html;
     const appRoutes = ["quote", "directory", "events", "origins", "connect", "register", "login", "member", "shop", "newsletter", "contact", "privacy", "terms"];
-    return unwrapBlockParagraphs(html).replace(
+    return unwrapBlockParagraphs(html)
+      .replace(/<img(?![^>]*\bloading=)/gi, '<img loading="lazy"')
+      .replace(/<img(?![^>]*\bdecoding=)/gi, '<img decoding="async"')
+      .replace(
       /href="https?:\/\/(?:18\.175\.121\.188|cms\.themoveee\.com)\/([^"]*)"/gi,
       (match, path) => {
         if (path.startsWith("wp-content/")) return match;
@@ -518,15 +524,9 @@ export default async function StoryPage({ params }: { params: Promise<{ slug: st
                 </div>
               )}
 
-              {/* Culture Drop — the homepage JoinSection component itself,
-                  not a lookalike, per explicit request. featureStory reuses
-                  the first already-fetched related story (real slug/title/
-                  excerpt/featuredImage — same shape JoinSection expects on
-                  the homepage) rather than firing a second newsletter-issue
-                  fetch just for this card. */}
               <HideIfSubscribed>
                 <div className="t-wide">
-                  <JoinSection edition="global" featureStory={relatedStories[0] ?? null} />
+                  <JoinSection edition="global" featureStory={latestCultureDrop} />
                 </div>
               </HideIfSubscribed>
 

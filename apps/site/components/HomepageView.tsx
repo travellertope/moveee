@@ -135,14 +135,14 @@ export default async function HomepageView({ edition }: { edition: EditionSlug }
       <HomepageHeader />
       <HomepageHeroCompact mosaicItems={mosaicItems} />
 
-      <HomepageDiscoveryV3
-        trendingCategories={trendingCategories}
-        recentlyReviewed={recentlyReviewed}
-      />
-
       <HomepageMagazineBento
         coverStory={coverStory}
         editorialStories={editorialStories}
+      />
+
+      <HomepageDiscoveryV3
+        trendingCategories={trendingCategories}
+        recentlyReviewed={recentlyReviewed}
       />
     </div>
   );

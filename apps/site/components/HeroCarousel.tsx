@@ -108,7 +108,7 @@ export default function HeroCarousel({ stories }: { stories: CarouselStory[] }) 
           const title = decodeHtml(s.title || "");
           return (
             <Link key={`${s.slug}-${i}`} href={`/magazine/${s.slug}`} className="hero-rail-card">
-              <div className="arc-card-img">{s.image && <img src={s.image} alt={s.alt} />}</div>
+              <div className="arc-card-img">{s.image && <img src={s.image} alt={s.alt} loading="lazy" decoding="async" />}</div>
               <span className="hero-rail-kicker">{s.categoryName}</span>
               <h3>{title}</h3>
             </Link>

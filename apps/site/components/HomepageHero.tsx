@@ -56,7 +56,7 @@ export default function HomepageHero({ slides }: Props) {
         {slides.map((slide, i) => (
           <div key={i} className={`hphero-slide${i === 0 ? " active" : ""}`}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={slide.image} alt={slide.alt} />
+            <img src={slide.image} alt={slide.alt} loading="eager" fetchPriority="high" decoding="async" />
           </div>
         ))}
       </div>

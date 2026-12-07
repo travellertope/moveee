@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useSession, signOut } from "next-auth/react";
 import SearchOverlay from "./SearchOverlay";
+import SiteThemeToggle from "./SiteThemeToggle";
 import { useCart } from "@/context/CartContext";
 
 const CONNECT_URL = "https://themoveee.com";
@@ -303,6 +304,8 @@ const Header = () => {
             </nav>
 
             <div className="toolbar-icons">
+              <SiteThemeToggle />
+
               <button className="toolbar-icon" aria-label="Search" onClick={() => setSearchOpen(true)}>
                 <SearchIcon />
               </button>
@@ -480,7 +483,7 @@ const Header = () => {
               ) : featuredProduct ? (
                 <Link href={`/lifestyle/${featuredProduct.slug}`} className="menu-feature-card" onClick={() => setMenuOpen(false)}>
                   <div className="menu-feature-photo">
-                    {featuredProduct.image && <img src={featuredProduct.image} alt={featuredProduct.name} />}
+                    {featuredProduct.image && <img src={featuredProduct.image} alt={featuredProduct.name} loading="lazy" decoding="async" />}
                   </div>
                   <div className="menu-feature-info">
                     <p className="menu-feature-title">{featuredProduct.name}</p>

@@ -121,7 +121,9 @@ function sanitiseContent(html: string): string {
     .replace(
       /https?:\/\/[^"']+\/culture-newsletter\//g,
       `${FRONTEND_URL}/newsletter/`
-    );
+    )
+    .replace(/<img(?![^>]*\bloading=)/gi, '<img loading="lazy"')
+    .replace(/<img(?![^>]*\bdecoding=)/gi, '<img decoding="async"');
 }
 
 export default async function GmlIssuePage({
