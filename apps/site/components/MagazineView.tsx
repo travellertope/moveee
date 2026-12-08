@@ -5,7 +5,6 @@ import { getMagazineSections, getNewslettersWithFallback } from "@/lib/wp";
 import FullBleedHero from "@/components/FullBleedHero";
 import HeroCarousel from "@/components/HeroCarousel";
 import MasonryRandomSection from "@/components/MasonryRandomSection";
-import CultureNewsSection from "@/components/CultureNewsSection";
 import JoinSection from "@/components/JoinSection";
 
 export default async function MagazineView({ edition }: { edition: EditionSlug }) {
@@ -13,7 +12,6 @@ export default async function MagazineView({ edition }: { edition: EditionSlug }
   let carouselStories: any[] = [];
   let featuredPool: any[] = [];
   let portraitStories: any[] = [];
-  let editorialStories: any[] = [];
   let digestStories: any[] = [];
   let opinionStories: any[] = [];
   let featureStory: any = null;
@@ -26,7 +24,7 @@ export default async function MagazineView({ edition }: { edition: EditionSlug }
     ]);
 
     const { coverStory: cs, featuredPool: heroPlusFeatured, kafartStories: rawKafart } = homepageData;
-    const { topPool, editorialStories: editorial, opinionStories: opinions, portraitStories: portraits, digestStories: digests } = sections;
+    const { topPool, opinionStories: opinions, portraitStories: portraits, digestStories: digests } = sections;
 
     coverStory = cs;
 
@@ -48,7 +46,6 @@ export default async function MagazineView({ edition }: { edition: EditionSlug }
 
     featuredPool = dedup(topPool || []);
     portraitStories = dedup(portraits);
-    editorialStories = dedup(editorial);
     digestStories = dedup(digests);
     opinionStories = dedup(opinions);
     featureStory = newsletters.find((n: any) => n.nlList === "culture-drop") || newsletters[0] || null;
@@ -65,8 +62,6 @@ export default async function MagazineView({ edition }: { edition: EditionSlug }
           <HeroCarousel stories={carouselStories} />
         </div>
       </section>
-
-      <CultureNewsSection stories={editorialStories} />
 
       <MasonryRandomSection
         eyebrowTitle={<>The <em>Front</em> Page</>}
