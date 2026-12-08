@@ -215,7 +215,7 @@ function DetailModal({
           <div className="hv-detail-takes-header">
             <h4 className="hv-detail-takes-label">Recent Community Takes</h4>
             <button className="hv-detail-add-take" onClick={() => onAddTake(item)}>
-              + Add your take
+              Add yours
             </button>
           </div>
 
