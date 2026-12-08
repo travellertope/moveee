@@ -83,9 +83,13 @@
 }
 .hv-wordmark img,
 .hv-logo {
-  height: 40px;
+  height: 64px;   /* h-16 — matches mockup mobile */
   width: auto;
   object-fit: contain;
+}
+@media (min-width: 480px) {
+  .hv-wordmark img,
+  .hv-logo { height: 80px; } /* h-20 — matches mockup desktop */
 }
 
 /* Logo theme switching */

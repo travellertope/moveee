@@ -393,8 +393,8 @@ export function HomeView({ reviews }: Props) {
 
         {/* Logo wordmark — dark img shown in light mode, light img in dark mode */}
         <div className="hv-wordmark" aria-label="Moveee">
-          <Image src="/logo-dark.png"  alt="Moveee" width={160} height={44} priority unoptimized className="hv-logo hv-logo--on-light" />
-          <Image src="/logo-light.png" alt=""        width={160} height={44} priority unoptimized className="hv-logo hv-logo--on-dark" />
+          <Image src="/logo-dark.png"  alt="Moveee" width={320} height={80} priority unoptimized className="hv-logo hv-logo--on-light" />
+          <Image src="/logo-light.png" alt=""        width={320} height={80} priority unoptimized className="hv-logo hv-logo--on-dark" />
         </div>
 
         {/* Tagline */}
