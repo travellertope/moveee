@@ -130,6 +130,16 @@
   border-color: var(--ink);
 }
 
+.hv-chip-label {
+  display: none;
+}
+
+@media (min-width: 480px) {
+  .hv-chip-label {
+    display: inline;
+  }
+}
+
 /* ── I'm Feeling Cultured chip ── */
 
 .hv-chip--cultured {

@@ -281,12 +281,12 @@ export function HomeView({ reviews }: Props) {
               className={`hv-chip${active === label ? " hv-chip--active" : ""}`}
             >
               <Icon size={13} />
-              {label}
+              <span className="hv-chip-label">{label}</span>
             </button>
           ))}
           <button className="hv-chip hv-chip--cultured" onClick={handleFeelingCultured}>
             <Sparkles size={13} />
-            I&apos;m Feeling Cultured
+            <span className="hv-chip-label">I&apos;m Feeling Cultured</span>
           </button>
         </div>
       </div>
