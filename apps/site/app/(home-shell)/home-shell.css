@@ -1,0 +1,5 @@
+/* ── Home shell page wrapper ────────────────────────────────────────────── */
+
+.hs-main {
+  min-height: calc(100vh - 56px); /* below sticky header */
+}

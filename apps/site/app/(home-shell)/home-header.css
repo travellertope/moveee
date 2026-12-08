@@ -1,0 +1,224 @@
+/* ── Home shell header ──────────────────────────────────────────────────── */
+
+.hh-bar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.875rem 1.25rem;
+  background: rgba(243, 236, 224, 0.85); /* --paper with alpha */
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--rule);
+}
+
+[data-theme="dark"] .hh-bar {
+  background: rgba(20, 17, 13, 0.85); /* --ink with alpha */
+}
+
+/* Nav links */
+.hh-nav {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+}
+
+.hh-nav-link {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--mute);
+  text-decoration: none;
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  transition: color 0.15s;
+  white-space: nowrap;
+}
+
+.hh-nav-link:hover,
+.hh-nav-link--active {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.hh-nav-dot {
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--gold);
+  margin-left: 3px;
+  vertical-align: middle;
+  position: relative;
+  top: -1px;
+}
+
+/* Right controls */
+.hh-right {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* Theme toggle */
+.hh-theme-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: var(--radius-full);
+  border: none;
+  background: transparent;
+  color: var(--mute);
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+
+.hh-theme-btn:hover {
+  background: var(--paper-deep);
+  color: var(--ink);
+}
+
+[data-theme="dark"] .hh-theme-btn:hover {
+  background: rgba(255,255,255,0.08);
+}
+
+/* Avatar button */
+.hh-avatar-wrap {
+  position: relative;
+}
+
+.hh-avatar-btn {
+  width: 2rem;
+  height: 2rem;
+  border-radius: var(--radius-full);
+  border: 2px solid transparent;
+  background: linear-gradient(135deg, var(--gold), var(--ochre)) border-box;
+  padding: 0;
+  cursor: pointer;
+  transition: transform 0.15s;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.hh-avatar-btn:hover { transform: scale(1.06); }
+
+.hh-avatar-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: var(--radius-full);
+  display: block;
+}
+
+.hh-avatar-initial {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--paper);
+  line-height: 1;
+}
+
+/* Dropdown */
+.hh-dropdown {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 8px);
+  width: 13rem;
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-xl);
+  box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+  overflow: hidden;
+  z-index: 50;
+  animation: hh-menu-in 0.12s ease;
+}
+
+[data-theme="dark"] .hh-dropdown {
+  background: #1c1917;
+  border-color: #292524;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+}
+
+@keyframes hh-menu-in {
+  from { opacity: 0; transform: scale(0.95) translateY(-4px); }
+  to   { opacity: 1; transform: scale(1)    translateY(0);    }
+}
+
+.hh-dropdown-header {
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--rule);
+}
+
+[data-theme="dark"] .hh-dropdown-header {
+  border-bottom-color: #292524;
+}
+
+.hh-dropdown-name {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hh-dropdown-tier {
+  font-size: 0.6875rem;
+  color: var(--mute);
+  margin-top: 1px;
+}
+
+.hh-dropdown-item {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  width: 100%;
+  padding: 0.625rem 1rem;
+  font-size: 0.8125rem;
+  color: var(--ink-soft);
+  text-decoration: none;
+  background: none;
+  border: none;
+  cursor: pointer;
+  text-align: left;
+  transition: background 0.12s;
+}
+
+.hh-dropdown-item:hover {
+  background: var(--paper-deep);
+  color: var(--ink);
+}
+
+[data-theme="dark"] .hh-dropdown-item:hover {
+  background: rgba(255,255,255,0.06);
+}
+
+.hh-dropdown-item svg {
+  flex-shrink: 0;
+  color: var(--mute);
+}
+
+.hh-dropdown-divider {
+  height: 1px;
+  background: var(--rule);
+  margin: 0.25rem 0;
+}
+
+[data-theme="dark"] .hh-dropdown-divider {
+  background: #292524;
+}
+
+.hh-dropdown-item--danger {
+  color: #c0392b;
+}
+
+.hh-dropdown-item--danger:hover {
+  background: rgba(192,57,43,0.08);
+  color: #c0392b;
+}
