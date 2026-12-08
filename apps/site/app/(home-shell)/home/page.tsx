@@ -10,30 +10,21 @@ export const metadata: Metadata = {
   description: "Discover trending culture — film, music, books, and places.",
 };
 
-const WP_REST = process.env.NEXT_PUBLIC_WP_URL ?? "https://cms.themoveee.com";
+const WP_BASE = `${process.env.NEXT_PUBLIC_WP_URL ?? "https://cms.themoveee.com"}/wp-json/wp/v2`;
 
-const META_FIELDS = [
-  "_template_type",
-  "_film_title", "_film_cover_url", "_film_overall_rating", "_film_director",
-  "_book_title", "_book_cover_url", "_book_overall_rating", "_book_author",
-  "_music_title", "_music_cover_url", "_music_overall_rating", "_music_artist",
-  "_location_name",
-  "_linked_directory_id", "_linked_directory_slug",
-  "community_author_name", "community_author_username", "community_author_avatar",
-  "community_image_url",
-  "reaction_love", "reaction_fire", "reaction_clap",
-].join(",");
+// Same meta_fields as unified-feed.ts so the meta shape matches what HomeView expects
+const META_FIELDS = "community_author_name,community_author_id,community_author_username,community_author_avatar,community_image_url,reaction_love,reaction_fire,reaction_clap,_template_type,_linked_directory_id,_linked_directory_slug,_star_rating,_location_name,_book_title,_book_author,_book_overall_rating,_book_cover_url,_music_title,_music_artist,_music_overall_rating,_music_cover_url,_film_title,_film_director,_film_overall_rating,_film_cover_url";
 
 export async function fetchHomeReviews(): Promise<any[]> {
   try {
     const res = await fetch(
-      `${WP_REST}/wp-json/wp/v2/community-posts?per_page=20&orderby=date&order=desc` +
-      `&_fields=id,slug,date,excerpt,meta,comment_count&meta_fields=${META_FIELDS}`,
-      { next: { revalidate: 300 } }
+      `${WP_BASE}/community-posts?per_page=30&orderby=date&order=desc` +
+      `&_fields=id,slug,date,title,content,meta,comment_count` +
+      `&meta_fields=${META_FIELDS}`,
+      { next: { revalidate: 300, tags: ["community-posts"] } }
     );
     if (!res.ok) return [];
     const posts: any[] = await res.json().catch(() => []);
-    // Only surface review-type posts
     return posts.filter((p) =>
       (p.meta?._template_type ?? "").endsWith("-review")
     );

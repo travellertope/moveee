@@ -337,13 +337,41 @@ export function HomeView({ reviews }: Props) {
     : "Latest culture reviews, right now";
 
   function handleFeelingCultured() {
+    // Prefer reviews linked to a directory entry (shows aggregated takes)
     const pool = reviews.filter((r) => r.meta?._linked_directory_id);
-    if (pool.length === 0) return;
-    // Pick a unique set of directory IDs, then choose one at random
-    const dirIds = [...new Set(pool.map((r: any) => Number(r.meta._linked_directory_id)))];
-    const dirId  = dirIds[Math.floor(Math.random() * dirIds.length)];
-    const item   = reviewsToDetail(reviews, dirId);
-    if (item) setDetailItem(item);
+    if (pool.length > 0) {
+      const dirIds = [...new Set(pool.map((r: any) => Number(r.meta._linked_directory_id)))];
+      const dirId  = dirIds[Math.floor(Math.random() * dirIds.length)];
+      const item   = reviewsToDetail(reviews, dirId);
+      if (item) { setDetailItem(item); return; }
+    }
+
+    // Fallback: pick any review that has a title
+    const eligible = reviews.filter((r) => {
+      const m = r.meta ?? {};
+      return m._film_title || m._book_title || m._music_title || m._location_name;
+    });
+    if (eligible.length === 0) return;
+    const r = eligible[Math.floor(Math.random() * eligible.length)];
+    const m = r.meta ?? {};
+    const t = m._template_type ?? "";
+    let title = "", creator = "", coverUrl: string | null = m.community_image_url ?? null, category = "", entryType = "";
+    if (t === "film-review")       { title = m._film_title ?? ""; creator = m._film_director ?? ""; coverUrl = m._film_cover_url ?? coverUrl; category = "Film";   entryType = "film"; }
+    else if (t === "book-review")  { title = m._book_title ?? ""; creator = m._book_author ?? ""; coverUrl = m._book_cover_url ?? coverUrl; category = "Books";  entryType = "book"; }
+    else if (t === "music-review") { title = m._music_title ?? ""; creator = m._music_artist ?? ""; coverUrl = m._music_cover_url ?? coverUrl; category = "Music";  entryType = "music"; }
+    else if (t === "place-review") { title = m._location_name ?? ""; creator = m.community_author_name ?? ""; category = "Places"; entryType = "place"; }
+    const rating = m._film_overall_rating ?? m._book_overall_rating ?? m._music_overall_rating;
+    setDetailItem({
+      dirId: 0,
+      dirSlug: m._linked_directory_slug ?? "",
+      title, creator, coverUrl, category, entryType,
+      takes: [{
+        author: m.community_author_name ?? "Anonymous",
+        rating: rating ? Number(rating) : null,
+        text: (r.content?.rendered ?? r.excerpt?.rendered ?? "").replace(/<[^>]+>/g, "").trim().slice(0, 300),
+        slug: r.slug,
+      }].filter((tk) => tk.text),
+    });
   }
 
   function handleAddTake(item: DetailItem) {
@@ -391,11 +419,11 @@ export function HomeView({ reviews }: Props) {
           <ArrowRight size={12} className="hv-ticker-arrow" />
         </Link>
 
-        {/* Logo wordmark */}
-        <picture className="hv-wordmark" aria-label="Moveee">
-          <source media="(prefers-color-scheme: dark)" srcSet="/logo-dark.png" />
-          <Image src="/logo-light.png" alt="Moveee" width={160} height={44} priority unoptimized />
-        </picture>
+        {/* Logo wordmark — dark img shown in light mode, light img in dark mode */}
+        <div className="hv-wordmark" aria-label="Moveee">
+          <Image src="/logo-dark.png"  alt="Moveee" width={320} height={80} priority unoptimized className="hv-logo hv-logo--on-light" />
+          <Image src="/logo-light.png" alt=""        width={320} height={80} priority unoptimized className="hv-logo hv-logo--on-dark" />
+        </div>
 
         {/* Tagline */}
         <p className="hv-tagline">Discover, review, and talk about the culture moving right now.</p>
@@ -432,10 +460,17 @@ export function HomeView({ reviews }: Props) {
         </div>
       </div>
 
-      {/* ── Trending label ── */}
-      <h2 className="hv-section-label">
-        {active === "All" ? "Latest reviews" : `Latest in ${active}`}
-      </h2>
+      {/* ── Section header ── */}
+      <div className="hv-section-head-row">
+        <h2 className="hv-section-label">
+          <span className="hv-section-dot" aria-hidden="true" />
+          {active === "All" ? "In the Cultural Zeitgeist" : `${active} Reviews`}
+        </h2>
+        <Link href="/feed" className="hv-section-feed-link">
+          <span>Open live feed</span>
+          <ArrowRight size={12} />
+        </Link>
+      </div>
 
       {/* ── Grid ── */}
       {cards.length === 0 ? (
