@@ -71,14 +71,14 @@ export default function HomeHeader() {
     <header className="hh-bar">
       {/* Nav links */}
       <nav className="hh-nav" aria-label="Main navigation">
-        {NAV.map(({ href, label, dot }) => (
+        {NAV.map((n) => (
           <Link
-            key={href}
-            href={href}
-            className={`hh-nav-link${pathname === href || (href !== "/home" && pathname.startsWith(href)) ? " hh-nav-link--active" : ""}`}
+            key={n.href}
+            href={n.href}
+            className={`hh-nav-link${pathname === n.href || (n.href !== "/home" && pathname.startsWith(n.href)) ? " hh-nav-link--active" : ""}`}
           >
-            {label}
-            {dot && <span className="hh-nav-dot" aria-hidden="true" />}
+            {n.label}
+            {"dot" in n && n.dot && <span className="hh-nav-dot" aria-hidden="true" />}
           </Link>
         ))}
       </nav>
