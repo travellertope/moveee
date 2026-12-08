@@ -219,9 +219,37 @@ export function HomeView({ reviews }: Props) {
     : "Latest culture reviews, right now";
 
   function handleFeelingCultured() {
-    if (allCards.length === 0) return;
-    const random = allCards[Math.floor(Math.random() * allCards.length)];
-    if (random) window.location.href = random.href;
+    // Pick a random review that has a linked directory entry
+    const pool = reviews.filter((r) => r.meta?._linked_directory_id && r.meta?._linked_directory_slug);
+    if (pool.length === 0) return;
+    const r   = pool[Math.floor(Math.random() * pool.length)];
+    const m   = r.meta ?? {};
+    const t   = m._template_type ?? "";
+
+    const entryType = resultTypeToEntryType(
+      t === "film-review"  ? "film"  :
+      t === "book-review"  ? "book"  :
+      t === "music-review" ? "album" :
+      t === "place-review" ? "place" : ""
+    );
+    if (!entryType) return;
+
+    const title     = m._film_title ?? m._music_title ?? m._book_title ?? m._location_name ?? "";
+    const about     = m._film_director ?? m._music_artist ?? m._book_author ?? "";
+    const thumbnail = m._film_cover_url ?? m._music_cover_url ?? m._book_cover_url ?? m.community_image_url ?? null;
+
+    setComposerInitialEntry({
+      entryType,
+      entry: {
+        id:        Number(m._linked_directory_id),
+        slug:      m._linked_directory_slug,
+        title,
+        about,
+        thumbnail,
+        type:      entryType,
+      },
+    });
+    setComposerOpen(true);
   }
 
   function handleSearchSelect(entry: any) {

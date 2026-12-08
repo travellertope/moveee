@@ -18,6 +18,7 @@ const META_FIELDS = [
   "_book_title", "_book_cover_url", "_book_overall_rating", "_book_author",
   "_music_title", "_music_cover_url", "_music_overall_rating", "_music_artist",
   "_location_name",
+  "_linked_directory_id", "_linked_directory_slug",
   "community_author_name", "community_author_username", "community_author_avatar",
   "community_image_url",
   "reaction_love", "reaction_fire", "reaction_clap",
