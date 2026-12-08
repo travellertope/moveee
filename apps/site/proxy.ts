@@ -112,6 +112,7 @@ const APP_ROUTES = new Set([
   'log',
   'post',
   'r',
+  'home',
 ])
 
 // Alias redirects — old or alternative slugs that should map

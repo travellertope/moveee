@@ -30,6 +30,8 @@ export async function POST(req: NextRequest) {
     template_type, linked_directory_id, linked_directory_slug, star_rating, location_name, location_lat, location_lng,
     poll_options, poll_expires_at, itinerary_stops, gallery_images, video_url,
     food_dish_name, food_rating_taste, food_rating_value, food_rating_vibe,
+    game_title, game_studio, game_cover_url, game_overall_rating,
+    artwork_title, artwork_artist, artwork_image_url, art_overall_rating,
     book_title, book_author, book_status, book_overall_rating,
     book_rating_writing, book_rating_story, book_rating_characters, book_rating_pacing,
     book_fav_quote, book_genres,
@@ -70,6 +72,14 @@ export async function POST(req: NextRequest) {
     food_rating_taste?: number;
     food_rating_value?: number;
     food_rating_vibe?: number;
+    game_title?: string;
+    game_studio?: string;
+    game_cover_url?: string;
+    game_overall_rating?: number;
+    artwork_title?: string;
+    artwork_artist?: string;
+    artwork_image_url?: string;
+    art_overall_rating?: number;
     book_title?: string;
     book_author?: string;
     book_status?: string;
@@ -125,7 +135,7 @@ export async function POST(req: NextRequest) {
     hub_id?: number;
   };
 
-  const ALLOWED_TEMPLATES = ["post", "hidden-gem", "food-review", "book-review", "music-review", "film-review", "project", "poll", "itinerary", "event"];
+  const ALLOWED_TEMPLATES = ["post", "hidden-gem", "food-review", "book-review", "music-review", "film-review", "game-review", "art-review", "project", "poll", "itinerary", "event"];
   const templateType = ALLOWED_TEMPLATES.includes(template_type ?? "") ? template_type! : "post";
 
   const user = session.user as any;
@@ -212,6 +222,8 @@ export async function POST(req: NextRequest) {
     "book-review": 800,
     "music-review": 800,
     "film-review": 800,
+    "game-review": 800,
+    "art-review": 800,
     "project": 500,
     poll: 280,
     itinerary: 300,
@@ -366,6 +378,18 @@ export async function POST(req: NextRequest) {
           }),
           ...(Array.isArray(film_genres) && film_genres.length > 0 && { _film_genres: JSON.stringify(film_genres) }),
           ...(film_cover_url && { _film_cover_url: film_cover_url }),
+        }),
+        ...(templateType === "game-review" && {
+          _game_title:          game_title?.trim() || "",
+          _game_studio:         game_studio?.trim() || "",
+          _game_overall_rating: Math.max(1, Math.min(5, Number(game_overall_rating) || 0)),
+          ...(game_cover_url && { _game_cover_url: game_cover_url }),
+        }),
+        ...(templateType === "art-review" && {
+          _artwork_title:    artwork_title?.trim() || "",
+          _artwork_artist:   artwork_artist?.trim() || "",
+          _art_overall_rating: Math.max(1, Math.min(5, Number(art_overall_rating) || 0)),
+          ...(artwork_image_url && { _artwork_image_url: artwork_image_url }),
         }),
         ...(templateType === "event" && {
           _event_date:                event_date || "",

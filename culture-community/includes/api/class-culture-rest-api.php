@@ -82,6 +82,14 @@ class Culture_REST_API {
                 '_culture_rsvp_capacity'       => 'int',
                 '_culture_rsvp_price'          => 'int',
                 '_culture_rsvp_price_currency' => 'string',
+                '_game_title'                  => 'string',
+                '_game_studio'                 => 'string',
+                '_game_cover_url'              => 'string',
+                '_game_overall_rating'         => 'int',
+                '_artwork_title'               => 'string',
+                '_artwork_artist'              => 'string',
+                '_artwork_image_url'           => 'string',
+                '_art_overall_rating'          => 'int',
             );
             foreach ( $safe_meta_keys as $key => $type ) {
                 if ( ! isset( $req_meta[ $key ] ) ) {
@@ -180,7 +188,7 @@ class Culture_REST_API {
 
         // ── Logbook: shelf upsert ─────────────────────────────────────────
         if ( $directory_id > 0 && class_exists( 'Culture_Reading_Tracker' ) ) {
-            $review_templates = array( 'book-review', 'film-review', 'music-review', 'food-review', 'hidden-gem' );
+            $review_templates = array( 'book-review', 'film-review', 'music-review', 'food-review', 'hidden-gem', 'game-review', 'art-review' );
             // food-review has three breakdown ratings, not one overall score —
             // we skip a rating write for it rather than averaging client-side.
             $rating_meta = array(
@@ -188,6 +196,8 @@ class Culture_REST_API {
                 'film-review'  => '_film_overall_rating',
                 'music-review' => '_music_overall_rating',
                 'hidden-gem'   => '_star_rating',
+                'game-review'  => '_game_overall_rating',
+                'art-review'   => '_art_overall_rating',
             );
 
             if ( in_array( $template, $review_templates, true ) ) {
@@ -199,6 +209,8 @@ class Culture_REST_API {
                     'film-review'  => '_film_shelf_status',
                     'food-review'  => '_food_shelf_status',
                     'hidden-gem'   => '_place_shelf_status',
+                    'game-review'  => '_game_shelf_status',
+                    'art-review'   => '_art_shelf_status',
                 );
                 $shelf_meta_key    = $shelf_meta_map[ $template ] ?? null;
                 $raw_shelf         = $shelf_meta_key ? get_post_meta( $post_id, $shelf_meta_key, true ) : null;
@@ -247,6 +259,8 @@ class Culture_REST_API {
             'film-review'  => '_film_cover_url',
             'music-review' => '_music_cover_url',
             'book-review'  => '_book_cover_url',
+            'game-review'  => '_game_cover_url',
+            'art-review'   => '_artwork_image_url',
         );
         if ( $directory_id > 0 && isset( $cover_meta_map[ $template ] ) ) {
             $cover_meta_key = $cover_meta_map[ $template ];
@@ -7133,6 +7147,16 @@ class Culture_REST_API {
             'film_fav_line'             => get_post_meta( $pid, '_film_fav_line', true ) ?: '',
             'film_genres'               => json_decode( get_post_meta( $pid, '_film_genres', true ) ?: '[]', true ),
             'film_cover_url'            => get_post_meta( $pid, '_film_cover_url', true ) ?: '',
+            // Game review fields
+            'game_title'                => get_post_meta( $pid, '_game_title', true ) ?: '',
+            'game_studio'               => get_post_meta( $pid, '_game_studio', true ) ?: '',
+            'game_overall_rating'       => (int) get_post_meta( $pid, '_game_overall_rating', true ),
+            'game_cover_url'            => get_post_meta( $pid, '_game_cover_url', true ) ?: '',
+            // Art review fields
+            'artwork_title'             => get_post_meta( $pid, '_artwork_title', true ) ?: '',
+            'artwork_artist'            => get_post_meta( $pid, '_artwork_artist', true ) ?: '',
+            'art_overall_rating'        => (int) get_post_meta( $pid, '_art_overall_rating', true ),
+            'artwork_image_url'         => get_post_meta( $pid, '_artwork_image_url', true ) ?: '',
         );
     }
 
@@ -7227,7 +7251,7 @@ class Culture_REST_API {
         $user_id  = (int) $request->get_param( 'user_id' );
         $per_type = max( 1, min( 50, (int) $request->get_param( 'per_type' ) ) );
 
-        $empty = array( 'books' => array(), 'music' => array(), 'film' => array(), 'food' => array(), 'places' => array() );
+        $empty = array( 'books' => array(), 'music' => array(), 'film' => array(), 'food' => array(), 'places' => array(), 'games' => array(), 'art' => array() );
 
         $exists = $wpdb->get_var( $wpdb->prepare(
             "SELECT ID FROM {$wpdb->users} WHERE ID = %d LIMIT 1",
@@ -7243,7 +7267,7 @@ class Culture_REST_API {
              FROM {$wpdb->posts} cp
              INNER JOIN {$wpdb->postmeta} tm
                  ON tm.post_id = cp.ID AND tm.meta_key = '_template_type'
-                 AND tm.meta_value IN ('book-review','music-review','film-review','food-review','hidden-gem')
+                 AND tm.meta_value IN ('book-review','music-review','film-review','food-review','hidden-gem','game-review','art-review')
              INNER JOIN {$wpdb->postmeta} am
                  ON am.post_id = cp.ID AND am.meta_key = 'community_author_id' AND am.meta_value = %s
              WHERE cp.post_type = 'culture_post' AND cp.post_status = 'publish'
@@ -7268,6 +7292,8 @@ class Culture_REST_API {
                  '_book_title','_book_author','_book_cover_url','_book_overall_rating','_book_status',
                  '_music_title','_music_artist','_music_cover_url','_music_overall_rating','_music_shelf_status',
                  '_film_title','_film_director','_film_cover_url','_film_overall_rating','_film_shelf_status',
+                 '_game_title','_game_studio','_game_cover_url','_game_overall_rating',
+                 '_artwork_title','_artwork_artist','_artwork_image_url','_art_overall_rating',
                  '_food_dish_name','_star_rating','_location_name','community_image_url'
              )",
             ARRAY_A
@@ -7284,9 +7310,11 @@ class Culture_REST_API {
             'film-review'  => 'film',
             'food-review'  => 'food',
             'hidden-gem'   => 'places',
+            'game-review'  => 'games',
+            'art-review'   => 'art',
         );
         $result = $empty;
-        $counts = array( 'books' => 0, 'music' => 0, 'film' => 0, 'food' => 0, 'places' => 0 );
+        $counts = array( 'books' => 0, 'music' => 0, 'film' => 0, 'food' => 0, 'places' => 0, 'games' => 0, 'art' => 0 );
 
         foreach ( $rows as $row ) {
             $pid   = (int) $row['post_id'];
@@ -7336,6 +7364,20 @@ class Culture_REST_API {
                     $item['creator']      = '';
                     $item['cover_url']    = $m['community_image_url']   ?? '';
                     $item['rating']       = (int) ( $m['_star_rating']  ?? 0 );
+                    $item['shelf_status'] = '';
+                    break;
+                case 'game-review':
+                    $item['title']        = $m['_game_title']           ?? $row['post_title'];
+                    $item['creator']      = $m['_game_studio']          ?? '';
+                    $item['cover_url']    = $m['_game_cover_url']       ?? ( $m['community_image_url'] ?? '' );
+                    $item['rating']       = (int) ( $m['_game_overall_rating'] ?? 0 );
+                    $item['shelf_status'] = '';
+                    break;
+                case 'art-review':
+                    $item['title']        = $m['_artwork_title']        ?? $row['post_title'];
+                    $item['creator']      = $m['_artwork_artist']       ?? '';
+                    $item['cover_url']    = $m['_artwork_image_url']    ?? ( $m['community_image_url'] ?? '' );
+                    $item['rating']       = (int) ( $m['_art_overall_rating'] ?? 0 );
                     $item['shelf_status'] = '';
                     break;
             }
@@ -7944,7 +7986,7 @@ class Culture_REST_API {
         global $wpdb;
 
         $per_type = max( 1, min( 10, (int) ( $request->get_param( 'per_type' ) ?: 6 ) ) );
-        $empty    = array( 'film' => array(), 'music' => array(), 'book' => array(), 'place' => array() );
+        $empty    = array( 'film' => array(), 'music' => array(), 'book' => array(), 'place' => array(), 'game' => array(), 'art' => array() );
 
         // 1. Grab the most recent published review posts that link to a directory
         //    entry.  We fetch up to per_type * 5 candidates per type (3 types)
@@ -7963,7 +8005,7 @@ class Culture_REST_API {
              FROM {$wpdb->posts} cp
              INNER JOIN {$wpdb->postmeta} tm
                  ON tm.post_id = cp.ID AND tm.meta_key = '_template_type'
-                 AND tm.meta_value IN ('film-review','music-review','book-review','hidden-gem')
+                 AND tm.meta_value IN ('film-review','music-review','book-review','hidden-gem','game-review','art-review')
              LEFT JOIN {$wpdb->postmeta} dm
                  ON dm.post_id = cp.ID AND dm.meta_key = '_linked_directory_id'
              LEFT JOIN {$wpdb->postmeta} am
@@ -7984,6 +8026,8 @@ class Culture_REST_API {
             'music-review' => 'music',
             'book-review'  => 'book',
             'hidden-gem'   => 'place',
+            'game-review'  => 'game',
+            'art-review'   => 'art',
         );
         $seen     = array(); // "type:dir_id" => true
         $kept     = array(); // type => [row, ...]
@@ -8048,6 +8092,8 @@ class Culture_REST_API {
                      '_film_title','_film_cover_url','_film_director',
                      '_music_title','_music_cover_url','_music_artist',
                      '_book_title','_book_cover_url','_book_author',
+                     '_game_title','_game_cover_url','_game_studio',
+                     '_artwork_title','_artwork_image_url','_artwork_artist',
                      '_location_name','community_image_url'
                  )",
                 ARRAY_A
@@ -8122,11 +8168,13 @@ class Culture_REST_API {
             'music-review' => '_music_overall_rating',
             'book-review'  => '_book_overall_rating',
             'hidden-gem'   => '_star_rating',
+            'game-review'  => '_game_overall_rating',
+            'art-review'   => '_art_overall_rating',
         );
-        $title_meta_key   = array( 'film' => '_film_title',      'music' => '_music_title',    'book' => '_book_title',    'place' => '_location_name'      );
-        $cover_meta_key   = array( 'film' => '_film_cover_url',  'music' => '_music_cover_url', 'book' => '_book_cover_url', 'place' => 'community_image_url' );
-        $creator_meta_key = array( 'film' => '_film_director',   'music' => '_music_artist',   'book' => '_book_author',   'place' => ''                    );
-        $result = array( 'film' => array(), 'music' => array(), 'book' => array(), 'place' => array() );
+        $title_meta_key   = array( 'film' => '_film_title',      'music' => '_music_title',    'book' => '_book_title',    'place' => '_location_name',      'game' => '_game_title',      'art' => '_artwork_title'      );
+        $cover_meta_key   = array( 'film' => '_film_cover_url',  'music' => '_music_cover_url', 'book' => '_book_cover_url', 'place' => 'community_image_url', 'game' => '_game_cover_url',  'art' => '_artwork_image_url'  );
+        $creator_meta_key = array( 'film' => '_film_director',   'music' => '_music_artist',   'book' => '_book_author',   'place' => '',                    'game' => '_game_studio',     'art' => '_artwork_artist'     );
+        $result = array( 'film' => array(), 'music' => array(), 'book' => array(), 'place' => array(), 'game' => array(), 'art' => array() );
 
         foreach ( $kept as $type => $type_rows ) {
             foreach ( $type_rows as $row ) {
