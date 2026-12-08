@@ -3,6 +3,11 @@
 import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import dynamic from "next/dynamic";
+import DirectorySearch from "@/components/composer/DirectorySearch";
+import type { InitialEntry, ComposerEntryType } from "@/components/pulse/ComposerModal";
+
+const ComposerModal = dynamic(() => import("@/components/pulse/ComposerModal"), { ssr: false });
 
 // ── Category chip config ──────────────────────────────────────────────────────
 
@@ -15,6 +20,38 @@ const CHIPS: { label: Category; reviewType: string | null }[] = [
   { label: "Books",  reviewType: "book-review" },
   { label: "Places", reviewType: "place-review" },
 ];
+
+const CHIP_TYPE_FILTER: Partial<Record<Category, string>> = {
+  Film:   "film",
+  Music:  "album",
+  Books:  "book",
+  Places: "place",
+};
+
+const CHIP_EXTERNAL_SOURCE: Partial<Record<Category, "tmdb" | "spotify" | "google_books" | "google_places">> = {
+  Film:   "tmdb",
+  Music:  "spotify",
+  Books:  "google_books",
+  Places: "google_places",
+};
+
+const CHIP_PLACEHOLDER: Partial<Record<Category, string>> = {
+  Film:   "Search for a film…",
+  Music:  "Search for a song or album…",
+  Books:  "Search for a book…",
+  Places: "Search for a place or restaurant…",
+  All:    "Search for a film, book, song or place…",
+};
+
+function resultTypeToEntryType(type: string): ComposerEntryType | null {
+  if (type === "film")  return "film";
+  if (type === "book")  return "book";
+  if (type === "album") return "music";
+  if (type === "place") return "place";
+  if (type === "game")  return "game";
+  if (type === "art")   return "art";
+  return null;
+}
 
 // ── Data normalization ────────────────────────────────────────────────────────
 
@@ -144,6 +181,9 @@ interface Props {
 
 export function HomeView({ reviews }: Props) {
   const [active, setActive] = useState<Category>("All");
+  const [composerOpen, setComposerOpen] = useState(false);
+  const [composerInitialEntry, setComposerInitialEntry] = useState<InitialEntry | null>(null);
+  const [searchEntry, setSearchEntry] = useState<any>(null);
 
   const chip = CHIPS.find((c) => c.label === active) ?? CHIPS[0];
 
@@ -151,6 +191,16 @@ export function HomeView({ reviews }: Props) {
     .filter((r) => chip.reviewType === null || r.meta?._template_type === chip.reviewType)
     .map(reviewToCard)
     .filter((c) => c.title); // drop any malformed entries with no title
+
+  function handleSearchSelect(entry: any) {
+    if (!entry) { setSearchEntry(null); return; }
+    setSearchEntry(entry);
+    const entryType = resultTypeToEntryType(entry.type);
+    if (!entryType) return;
+    setComposerInitialEntry({ entryType, entry });
+    setComposerOpen(true);
+    setSearchEntry(null); // reset search after opening
+  }
 
   return (
     <div className="hv-root">
@@ -167,6 +217,17 @@ export function HomeView({ reviews }: Props) {
             {c.label}
           </button>
         ))}
+      </div>
+
+      {/* ── Search bar ── */}
+      <div className="hv-search">
+        <DirectorySearch
+          value={searchEntry}
+          onChange={handleSearchSelect}
+          typeFilter={CHIP_TYPE_FILTER[active]}
+          externalSource={CHIP_EXTERNAL_SOURCE[active]}
+          placeholder={CHIP_PLACEHOLDER[active] ?? "Search for something to log…"}
+        />
       </div>
 
       {/* ── Trending label ── */}
@@ -191,6 +252,16 @@ export function HomeView({ reviews }: Props) {
         <Link href="/magazine/series/culture-edits" className="hv-subnav-link">Lists</Link>
         <Link href="/hub" className="hv-subnav-link">Circles</Link>
       </nav>
+
+      {/* ── Composer modal (opened when user picks a search result) ── */}
+      {composerOpen && (
+        <ComposerModal
+          open={composerOpen}
+          onClose={() => { setComposerOpen(false); setComposerInitialEntry(null); }}
+          onSuccess={() => { setComposerOpen(false); setComposerInitialEntry(null); }}
+          initialEntry={composerInitialEntry ?? undefined}
+        />
+      )}
     </div>
   );
 }

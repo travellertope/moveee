@@ -41,6 +41,12 @@
   border-color: var(--ink);
 }
 
+/* ── Search bar ── */
+
+.hv-search {
+  margin-bottom: 1.5rem;
+}
+
 /* ── Section heading ── */
 
 .hv-section-head {

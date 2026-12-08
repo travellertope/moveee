@@ -30,7 +30,7 @@ const REVIEW_TEMPLATE: Record<ReviewSubtype, string> = {
 
 
 // ── Progressive composer types ────────────────────────────────────────────
-type ComposerEntryType = "film" | "book" | "music" | "place" | "game" | "art";
+export type ComposerEntryType = "film" | "book" | "music" | "place" | "game" | "art";
 type ComposerIntent    = "discuss" | "review" | "quote";
 
 const ENTRY_TYPE_CONFIG: Record<ComposerEntryType, {
@@ -162,6 +162,11 @@ export interface InitialReview {
   entry: { id: number; title: string; slug?: string; thumbnail?: string | null; city?: string; about?: string };
 }
 
+export interface InitialEntry {
+  entryType: ComposerEntryType;
+  entry: { id: number; title: string; slug?: string; thumbnail?: string | null; city?: string; about?: string; previewUrl?: string | null };
+}
+
 function templateTypeToTab(t?: string): ComposerTab {
   if (t === "event") return "event";
   if (t === "project") return "art";
@@ -180,6 +185,9 @@ interface Props {
   hubId?: number;
   initialQuote?: InitialQuote;
   initialReview?: InitialReview;
+  /** Pre-load the progressive composer with an entity — skips steps 1 & 2,
+   * opens at intent selection (Discuss / Review / Quote it). */
+  initialEntry?: InitialEntry;
   /** When set, opens the modal in edit mode pre-filled with this post's data. */
   editItem?: FeedItem;
   /** Hide the type-switcher tab rail — use when the caller already chose the
@@ -265,7 +273,7 @@ function MultiImageUpload({ gallery, onUpload, onRemove, max = 10 }: {
   );
 }
 
-export default function ComposerModal({ open, onClose, onSuccess, initialTab = "review", hubId, initialQuote, initialReview, editItem, hideTabs }: Props) {
+export default function ComposerModal({ open, onClose, onSuccess, initialTab = "review", hubId, initialQuote, initialReview, initialEntry, editItem, hideTabs }: Props) {
   const { data: session } = useSession();
   const [activeTab, setActiveTab] = useState<ComposerTab>(initialTab);
 
@@ -483,7 +491,11 @@ export default function ComposerModal({ open, onClose, onSuccess, initialTab = "
       setRevEntry(initialReview.entry);
       setRevTitle(initialReview.entry.title);
     }
-  }, [open, initialTab, initialQuote, initialReview, editItem]);
+    if (initialEntry) {
+      setComposerEntryType(initialEntry.entryType);
+      setComposerEntry({ ...initialEntry.entry, slug: initialEntry.entry.slug ?? "", type: initialEntry.entryType });
+    }
+  }, [open, initialTab, initialQuote, initialReview, initialEntry, editItem]);
 
   // Auto-infer categories for the progressive composer
   useEffect(() => {
@@ -534,6 +546,21 @@ export default function ComposerModal({ open, onClose, onSuccess, initialTab = "
       if (avg > 0) setRevRating(avg);
     }
   }, [bookRatings, musicRatings, filmRatings, foodRatings, revSubtype]);
+
+  // Auto-compute composerRating from breakdown when in progressive review
+  useEffect(() => {
+    if (composerIntent !== "review") return;
+    if (composerEntryType === "book") {
+      const avg = averageRating(bookRatings);
+      if (avg > 0) setComposerRating(avg);
+    } else if (composerEntryType === "music") {
+      const avg = averageRating(musicRatings);
+      if (avg > 0) setComposerRating(avg);
+    } else if (composerEntryType === "film") {
+      const avg = averageRating(filmRatings);
+      if (avg > 0) setComposerRating(avg);
+    }
+  }, [bookRatings, musicRatings, filmRatings, composerEntryType, composerIntent]);
 
   const resetAll = useCallback(() => {
     setUpdContent("");
@@ -669,15 +696,53 @@ export default function ComposerModal({ open, onClose, onSuccess, initialTab = "
           template_type = "post";
           payload.text = discussContent.trim();
         } else {
-          if (composerRating === 0) throw new Error("Pick a star rating first.");
+          const isPrivateShelf =
+            (composerEntryType === "film"  && filmShelfStatus === "Want to Watch") ||
+            (composerEntryType === "book"  && (bookStatus === "Want to Read" || bookStatus === "Reading")) ||
+            (composerEntryType === "music" && musicShelfStatus === "Want to Listen");
+          if (!isPrivateShelf && composerRating === 0) throw new Error("Pick a star rating first.");
           template_type = cfg.reviewTemplate;
           payload.text = reviewContent.trim();
-          payload.star_rating = composerRating;
-          if (composerEntryType === "film")  payload.film_overall_rating  = composerRating;
-          if (composerEntryType === "book")  payload.book_overall_rating  = composerRating;
-          if (composerEntryType === "music") payload.music_overall_rating = composerRating;
-          if (composerEntryType === "game")  payload.game_overall_rating  = composerRating;
-          if (composerEntryType === "art")   payload.art_overall_rating   = composerRating;
+          if (isPrivateShelf) {
+            payload.status = "private";
+          } else {
+            payload.star_rating = composerRating;
+            if (composerEntryType === "film")  payload.film_overall_rating  = composerRating;
+            if (composerEntryType === "book")  payload.book_overall_rating  = composerRating;
+            if (composerEntryType === "music") payload.music_overall_rating = composerRating;
+            if (composerEntryType === "game")  payload.game_overall_rating  = composerRating;
+            if (composerEntryType === "art")   payload.art_overall_rating   = composerRating;
+          }
+          if (composerEntryType === "film"  && filmShelfStatus)  payload.film_shelf_status  = filmShelfStatus;
+          if (composerEntryType === "book"  && bookStatus)        payload.book_status        = bookStatus;
+          if (composerEntryType === "music" && musicShelfStatus)  payload.music_shelf_status = musicShelfStatus;
+          if (composerEntryType === "film" && filmShelfStatus !== "Want to Watch") {
+            payload.film_rating_story   = filmRatings.story;
+            payload.film_rating_acting  = filmRatings.acting;
+            payload.film_rating_visuals = filmRatings.visuals;
+            payload.film_rating_pacing  = filmRatings.pacing;
+          }
+          if (composerEntryType === "book" && bookStatus === "Finished") {
+            payload.book_rating_writing    = bookRatings.writing;
+            payload.book_rating_story      = bookRatings.story;
+            payload.book_rating_characters = bookRatings.characters;
+            payload.book_rating_pacing     = bookRatings.pacing;
+          }
+          if (composerEntryType === "book" && bookStatus === "Reading") {
+            if (bookProgressPages) payload.book_progress_pages = Number(bookProgressPages);
+            if (bookProgressTotal) payload.book_progress_total = Number(bookProgressTotal);
+            if (bookReadingPace)   payload.book_reading_pace   = bookReadingPace;
+            if (bookReadingMood)   payload.book_reading_mood   = bookReadingMood;
+          }
+          if (composerEntryType === "music" && musicShelfStatus !== "Want to Listen") {
+            payload.music_rating_production = musicRatings.production;
+            payload.music_rating_lyrics     = musicRatings.lyrics;
+            payload.music_rating_replay     = musicRatings.replay;
+            payload.music_rating_vibe       = musicRatings.vibe;
+          }
+          if (composerEntryType === "place" && gallery.length > 0) {
+            payload.gallery_images = gallery.map(g => ({ url: g.url, publicId: g.publicId }));
+          }
         }
 
         payload.template_type = template_type;
@@ -1081,22 +1146,159 @@ export default function ComposerModal({ open, onClose, onSuccess, initialTab = "
                 </div>
               )}
 
-              {/* Step 4b: Review it — requires star rating; optional written review */}
+              {/* Step 4b: Review it — per-type shelf, breakdown, and ratings */}
               {composerEntry && composerIntent === "review" && (
                 <>
-                  <div className="cm-field">
-                    <label className="cm-label">Your rating <span className="cm-label-req">*</span></label>
-                    <StarRating value={composerRating} onChange={setComposerRating} />
-                  </div>
-                  <div className="cm-field">
-                    <textarea
-                      className="cm-textarea"
-                      placeholder="Write a review… (optional)"
-                      value={reviewContent}
-                      onChange={e => setReviewContent(e.target.value)}
-                      rows={4}
-                    />
-                  </div>
+                  {composerEntryType === "film" && (
+                    <div className="cm-field">
+                      <label className="cm-label">Status</label>
+                      <div className="cm-review-pills">
+                        {["Want to Watch", "Watched"].map(s => (
+                          <button key={s} type="button"
+                            className={`cm-pill${filmShelfStatus === s ? " cm-pill--active" : ""}`}
+                            onClick={() => setFilmShelfStatus(filmShelfStatus === s ? "" : s)}
+                          >{s}</button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                  {composerEntryType === "book" && (
+                    <div className="cm-field">
+                      <label className="cm-label">Reading status</label>
+                      <div className="cm-review-pills">
+                        {["Want to Read", "Reading", "Finished"].map(s => (
+                          <button key={s} type="button"
+                            className={`cm-pill${bookStatus === s ? " cm-pill--active" : ""}`}
+                            onClick={() => setBookStatus(bookStatus === s ? "" : s)}
+                          >{s}</button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                  {composerEntryType === "music" && (
+                    <div className="cm-field">
+                      <label className="cm-label">Status</label>
+                      <div className="cm-review-pills">
+                        {["Want to Listen", "Listened"].map(s => (
+                          <button key={s} type="button"
+                            className={`cm-pill${musicShelfStatus === s ? " cm-pill--active" : ""}`}
+                            onClick={() => setMusicShelfStatus(musicShelfStatus === s ? "" : s)}
+                          >{s}</button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                  {composerEntryType === "book" && bookStatus === "Reading" && (
+                    <div className="cm-field">
+                      <label className="cm-label">Progress <span className="cm-label-opt">(optional)</span></label>
+                      <div style={{ display: "flex", gap: "8px" }}>
+                        <input className="cm-input" type="number" min="0" placeholder="Pages read"
+                          value={bookProgressPages} onChange={e => setBookProgressPages(e.target.value)} style={{ flex: 1 }} />
+                        <input className="cm-input" type="number" min="0" placeholder="Total pages"
+                          value={bookProgressTotal} onChange={e => setBookProgressTotal(e.target.value)} style={{ flex: 1 }} />
+                      </div>
+                      <div style={{ display: "flex", gap: "8px", marginTop: "8px" }}>
+                        <select className="cm-input" value={bookReadingPace} onChange={e => setBookReadingPace(e.target.value)} style={{ flex: 1 }}>
+                          <option value="">Pace…</option>
+                          {["Slow", "Steady", "Fast"].map(p => <option key={p} value={p}>{p}</option>)}
+                        </select>
+                        <select className="cm-input" value={bookReadingMood} onChange={e => setBookReadingMood(e.target.value)} style={{ flex: 1 }}>
+                          <option value="">Mood…</option>
+                          {["Loving it", "It's okay", "Struggling", "On hold"].map(m => <option key={m} value={m}>{m}</option>)}
+                        </select>
+                      </div>
+                    </div>
+                  )}
+                  {(composerEntryType === "place" ||
+                    composerEntryType === "game" ||
+                    composerEntryType === "art" ||
+                    (composerEntryType === "film"  && filmShelfStatus !== "Want to Watch") ||
+                    (composerEntryType === "book"  && bookStatus === "Finished") ||
+                    (composerEntryType === "music" && musicShelfStatus !== "Want to Listen")
+                  ) && (
+                    <div className="cm-field">
+                      {composerEntryType === "place" ? (
+                        <>
+                          <label className="cm-label">Overall rating <span className="cm-label-req">*</span></label>
+                          <StarRating value={composerRating} onChange={setComposerRating} />
+                        </>
+                      ) : (
+                        <div className="cm-ratings-header">
+                          <span className="cm-label">Rating <span className="cm-label-req">*</span></span>
+                          <div className="cm-overall-mini" aria-label={`Overall: ${composerRating} stars`}>
+                            {[1,2,3,4,5].map(n => (
+                              <button key={n} type="button"
+                                className={`cm-overall-star${n <= composerRating ? " cm-overall-star--on" : ""}`}
+                                onClick={() => setComposerRating(n)}
+                                aria-label={`Set overall to ${n}`}
+                              >{n <= composerRating ? "★" : "☆"}</button>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+                      {composerEntryType === "film" && (
+                        <MultiRating
+                          ratings={[
+                            { label: "Story",   key: "story",   value: filmRatings.story },
+                            { label: "Acting",  key: "acting",  value: filmRatings.acting },
+                            { label: "Visuals", key: "visuals", value: filmRatings.visuals },
+                            { label: "Pacing",  key: "pacing",  value: filmRatings.pacing },
+                          ]}
+                          onChange={(key, v) => setFilmRatings(r => ({ ...r, [key]: v }))}
+                        />
+                      )}
+                      {composerEntryType === "book" && (
+                        <MultiRating
+                          ratings={[
+                            { label: "Writing",    key: "writing",    value: bookRatings.writing },
+                            { label: "Story",      key: "story",      value: bookRatings.story },
+                            { label: "Characters", key: "characters", value: bookRatings.characters },
+                            { label: "Pacing",     key: "pacing",     value: bookRatings.pacing },
+                          ]}
+                          onChange={(key, v) => setBookRatings(r => ({ ...r, [key]: v }))}
+                        />
+                      )}
+                      {composerEntryType === "music" && (
+                        <MultiRating
+                          ratings={[
+                            { label: "Production", key: "production", value: musicRatings.production },
+                            { label: "Lyrics",     key: "lyrics",     value: musicRatings.lyrics },
+                            { label: "Replay",     key: "replay",     value: musicRatings.replay },
+                            { label: "Vibe",       key: "vibe",       value: musicRatings.vibe },
+                          ]}
+                          onChange={(key, v) => setMusicRatings(r => ({ ...r, [key]: v }))}
+                        />
+                      )}
+                    </div>
+                  )}
+                  {(composerEntryType === "film"  && filmShelfStatus === "Want to Watch") ||
+                   (composerEntryType === "book"  && bookStatus === "Want to Read") ||
+                   (composerEntryType === "music" && musicShelfStatus === "Want to Listen") ? (
+                    <div className="cm-field">
+                      <label className="cm-label">Notes <span className="cm-label-opt">(optional)</span></label>
+                      <textarea className="cm-textarea"
+                        placeholder="Any notes about why you're adding this…"
+                        value={reviewContent} onChange={e => setReviewContent(e.target.value)} rows={3} />
+                    </div>
+                  ) : (
+                    <div className="cm-field">
+                      <textarea className="cm-textarea"
+                        placeholder={
+                          composerEntryType === "place" ? "Review: What makes it worth visiting?" :
+                          composerEntryType === "music" ? "Review: What does this make you feel?" :
+                          composerEntryType === "book"  ? "Review: What stayed with you?" :
+                          composerEntryType === "film"  ? "Review: What made it memorable?" :
+                          "Write a review… (optional)"
+                        }
+                        value={reviewContent} onChange={e => setReviewContent(e.target.value)} rows={4} />
+                    </div>
+                  )}
+                  {composerEntryType === "place" && (
+                    <div className="cm-field">
+                      <label className="cm-label">Photos <span className="cm-label-opt">(optional, up to 10)</span></label>
+                      <MultiImageUpload gallery={gallery} onUpload={handleGalleryImageUpload} onRemove={removeGalleryImage} />
+                    </div>
+                  )}
                 </>
               )}
 
