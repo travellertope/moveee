@@ -1,9 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import dynamic from "next/dynamic";
+import { Film, Music, BookOpen, MapPin, LayoutGrid, Sparkles, ArrowRight } from "lucide-react";
 import DirectorySearch from "@/components/composer/DirectorySearch";
 import type { InitialEntry, ComposerEntryType } from "@/components/pulse/ComposerModal";
 
@@ -13,12 +14,15 @@ const ComposerModal = dynamic(() => import("@/components/pulse/ComposerModal"), 
 
 type Category = "All" | "Film" | "Music" | "Books" | "Places";
 
-const CHIPS: { label: Category; reviewType: string | null }[] = [
-  { label: "All",    reviewType: null },
-  { label: "Film",   reviewType: "film-review" },
-  { label: "Music",  reviewType: "music-review" },
-  { label: "Books",  reviewType: "book-review" },
-  { label: "Places", reviewType: "place-review" },
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type IconComponent = (props: { size?: number; className?: string }) => any;
+
+const CHIPS: { label: Category; reviewType: string | null; Icon: IconComponent }[] = [
+  { label: "All",    reviewType: null,            Icon: LayoutGrid },
+  { label: "Film",   reviewType: "film-review",   Icon: Film       },
+  { label: "Music",  reviewType: "music-review",  Icon: Music      },
+  { label: "Books",  reviewType: "book-review",   Icon: BookOpen   },
+  { label: "Places", reviewType: "place-review",  Icon: MapPin     },
 ];
 
 const CHIP_TYPE_FILTER: Partial<Record<Category, string>> = {
@@ -184,13 +188,41 @@ export function HomeView({ reviews }: Props) {
   const [composerOpen, setComposerOpen] = useState(false);
   const [composerInitialEntry, setComposerInitialEntry] = useState<InitialEntry | null>(null);
   const [searchEntry, setSearchEntry] = useState<any>(null);
+  const [tickerIdx, setTickerIdx] = useState(0);
 
   const chip = CHIPS.find((c) => c.label === active) ?? CHIPS[0];
 
-  const cards: CardItem[] = reviews
-    .filter((r) => chip.reviewType === null || r.meta?._template_type === chip.reviewType)
-    .map(reviewToCard)
-    .filter((c) => c.title); // drop any malformed entries with no title
+  const allCards: CardItem[] = reviews.map(reviewToCard).filter((c) => c.title);
+
+  const cards: CardItem[] = chip.reviewType === null
+    ? allCards
+    : reviews
+        .filter((r) => r.meta?._template_type === chip.reviewType)
+        .map(reviewToCard)
+        .filter((c) => c.title);
+
+  useEffect(() => {
+    if (reviews.length === 0) return;
+    const id = setInterval(() => setTickerIdx((i) => (i + 1) % Math.min(reviews.length, 10)), 4000);
+    return () => clearInterval(id);
+  }, [reviews.length]);
+
+  const tickerReview = reviews[tickerIdx];
+  const tickerText = tickerReview
+    ? (() => {
+        const m = tickerReview.meta ?? {};
+        const author = m.community_author_name ?? "Someone";
+        const title  = m._film_title ?? m._music_title ?? m._book_title ?? m._location_name ?? tickerReview.title ?? "something";
+        const rating = m._film_overall_rating ?? m._music_overall_rating ?? m._book_overall_rating;
+        return rating ? `${author} just rated ${title} ${"★".repeat(Number(rating))}` : `${author} reviewed ${title}`;
+      })()
+    : "Latest culture reviews, right now";
+
+  function handleFeelingCultured() {
+    if (allCards.length === 0) return;
+    const random = allCards[Math.floor(Math.random() * allCards.length)];
+    if (random) window.location.href = random.href;
+  }
 
   function handleSearchSelect(entry: any) {
     if (!entry) { setSearchEntry(null); return; }
@@ -204,30 +236,59 @@ export function HomeView({ reviews }: Props) {
 
   return (
     <div className="hv-root">
-      {/* ── Category chips ── */}
-      <div className="hv-chips" role="tablist" aria-label="Browse by category">
-        {CHIPS.map((c) => (
-          <button
-            key={c.label}
-            role="tab"
-            aria-selected={active === c.label}
-            onClick={() => setActive(c.label)}
-            className={`hv-chip${active === c.label ? " hv-chip--active" : ""}`}
-          >
-            {c.label}
-          </button>
-        ))}
-      </div>
 
-      {/* ── Search bar ── */}
-      <div className="hv-search">
-        <DirectorySearch
-          value={searchEntry}
-          onChange={handleSearchSelect}
-          typeFilter={CHIP_TYPE_FILTER[active]}
-          externalSource={CHIP_EXTERNAL_SOURCE[active]}
-          placeholder={CHIP_PLACEHOLDER[active] ?? "Search for something to log…"}
-        />
+      {/* ── Hero section ── */}
+      <div className="hv-hero">
+
+        {/* Live ticker pill */}
+        <Link href="/feed" className="hv-ticker">
+          <span className="hv-ticker-dot" aria-hidden="true">
+            <span className="hv-ticker-ping" />
+            <span className="hv-ticker-core" />
+          </span>
+          <span className="hv-ticker-text">{tickerText}</span>
+          <ArrowRight size={12} className="hv-ticker-arrow" />
+        </Link>
+
+        {/* Logo wordmark */}
+        <picture className="hv-wordmark" aria-label="Moveee">
+          <source media="(prefers-color-scheme: dark)" srcSet="/logo-dark.png" />
+          <Image src="/logo-light.png" alt="Moveee" width={160} height={44} priority unoptimized />
+        </picture>
+
+        {/* Tagline */}
+        <p className="hv-tagline">Discover, review, and talk about the culture moving right now.</p>
+
+        {/* Search bar */}
+        <div className="hv-search">
+          <DirectorySearch
+            value={searchEntry}
+            onChange={handleSearchSelect}
+            typeFilter={CHIP_TYPE_FILTER[active]}
+            externalSource={CHIP_EXTERNAL_SOURCE[active]}
+            placeholder={CHIP_PLACEHOLDER[active] ?? "Search for something to log…"}
+          />
+        </div>
+
+        {/* Category chips + I'm Feeling Cultured */}
+        <div className="hv-chips" role="tablist" aria-label="Browse by category">
+          {CHIPS.map(({ label, Icon }) => (
+            <button
+              key={label}
+              role="tab"
+              aria-selected={active === label}
+              onClick={() => setActive(label)}
+              className={`hv-chip${active === label ? " hv-chip--active" : ""}`}
+            >
+              <Icon size={13} />
+              {label}
+            </button>
+          ))}
+          <button className="hv-chip hv-chip--cultured" onClick={handleFeelingCultured}>
+            <Sparkles size={13} />
+            I&apos;m Feeling Cultured
+          </button>
+        </div>
       </div>
 
       {/* ── Trending label ── */}
