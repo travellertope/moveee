@@ -360,7 +360,6 @@ export function HomeView({ reviews }: Props) {
         title:     item.title,
         about:     item.creator,
         thumbnail: item.coverUrl,
-        type:      entryType,
       },
     });
     setComposerOpen(true);
