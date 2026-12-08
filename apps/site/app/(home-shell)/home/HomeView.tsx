@@ -460,10 +460,14 @@ export function HomeView({ reviews }: Props) {
         </div>
       </div>
 
-      {/* ── Trending label ── */}
-      <h2 className="hv-section-label">
-        {active === "All" ? "Latest reviews" : `Latest in ${active}`}
-      </h2>
+      {/* ── Section header ── */}
+      <div className="hv-section-head-row">
+        <h2 className="hv-section-label">
+          <span className="hv-section-dot" aria-hidden="true" />
+          {active === "All" ? "In the Cultural Zeitgeist" : `${active} Reviews`}
+        </h2>
+        <Link href="/feed" className="hv-section-feed-link">Open live feed →</Link>
+      </div>
 
       {/* ── Grid ── */}
       {cards.length === 0 ? (
