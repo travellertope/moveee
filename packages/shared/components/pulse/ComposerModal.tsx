@@ -29,6 +29,32 @@ const REVIEW_TEMPLATE: Record<ReviewSubtype, string> = {
 };
 
 
+// ── Progressive composer types ────────────────────────────────────────────
+type ComposerEntryType = "film" | "book" | "music" | "place" | "game" | "art";
+type ComposerIntent    = "discuss" | "review" | "quote";
+
+const ENTRY_TYPE_CONFIG: Record<ComposerEntryType, {
+  label: string;
+  typeFilter: string;
+  externalSource?: "google_books" | "spotify" | "tmdb" | "google_places";
+  aboutFieldLabel?: string;
+  reviewTemplate: string;
+  searchPlaceholder: string;
+}> = {
+  film:  { label: "Film",  typeFilter: "film",  externalSource: "tmdb",          aboutFieldLabel: "Director",           reviewTemplate: "film-review",  searchPlaceholder: "Film title…"              },
+  book:  { label: "Book",  typeFilter: "book",  externalSource: "google_books",  aboutFieldLabel: "Author",             reviewTemplate: "book-review",  searchPlaceholder: "Book title…"              },
+  music: { label: "Music", typeFilter: "album", externalSource: "spotify",       aboutFieldLabel: "Artist",             reviewTemplate: "music-review", searchPlaceholder: "Song, single or album…"   },
+  place: { label: "Place", typeFilter: "place", externalSource: "google_places", aboutFieldLabel: undefined,            reviewTemplate: "hidden-gem",   searchPlaceholder: "Place, restaurant or venue…" },
+  game:  { label: "Game",  typeFilter: "game",  externalSource: undefined,       aboutFieldLabel: "Studio / Developer", reviewTemplate: "game-review",  searchPlaceholder: "Game title…"              },
+  art:   { label: "Art",   typeFilter: "art",   externalSource: undefined,       aboutFieldLabel: "Artist",             reviewTemplate: "art-review",   searchPlaceholder: "Artwork or exhibition…"   },
+};
+
+const COMPOSER_ENTRY_TYPES: ComposerEntryType[] = ["film", "book", "music", "place", "game", "art"];
+const ENTRY_TYPE_EMOJI: Record<ComposerEntryType, string> = {
+  film: "🎬", book: "📖", music: "🎵", place: "📍", game: "🎮", art: "🎨",
+};
+// ──────────────────────────────────────────────────────────────────────────
+
 const CATEGORIES = ["Music", "Fashion", "Art", "Film", "Food", "Sport", "Travel", "Ideas", "Literature", "Design", "Tech"];
 
 const QUOTE_TYPES = ["Public Figure", "Literature", "Film", "Speech", "Lyrics"];
@@ -337,6 +363,15 @@ export default function ComposerModal({ open, onClose, onSuccess, initialTab = "
   const [error, setError]                 = useState("");
   const [profilePrompt, setProfilePrompt] = useState(false);
 
+  // Progressive composer state
+  const [composerEntryType, setComposerEntryType] = useState<ComposerEntryType | null>(null);
+  const [composerEntry,     setComposerEntry]     = useState<any>(null);
+  const [composerIntent,    setComposerIntent]    = useState<ComposerIntent | null>(null);
+  const [discussContent,    setDiscussContent]    = useState("");
+  const [composerRating,    setComposerRating]    = useState(0);
+  const [reviewContent,     setReviewContent]     = useState("");
+  const [quoteContent,      setQuoteContent]      = useState("");
+
   // Sync tab + pre-fill state when modal opens
   useEffect(() => {
     if (!open) return;
@@ -450,9 +485,22 @@ export default function ComposerModal({ open, onClose, onSuccess, initialTab = "
     }
   }, [open, initialTab, initialQuote, initialReview, editItem]);
 
-  // Auto-infer hubs from content + #hashtags (all in background)
+  // Auto-infer categories for the progressive composer
+  useEffect(() => {
+    if (!composerEntryType) return;
+    const primaryMap: Record<ComposerEntryType, string> = {
+      film: "Film", book: "Literature", music: "Music", place: "Travel", game: "Tech", art: "Art",
+    };
+    const primary = primaryMap[composerEntryType];
+    const content = [discussContent, reviewContent, quoteContent].join(" ");
+    const inferred = inferCategories(content);
+    setCategories([primary, ...inferred.filter(c => c !== primary)].slice(0, 3));
+  }, [composerEntryType, discussContent, reviewContent, quoteContent]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Auto-infer hubs from content + #hashtags (all in background) — legacy tab UI only
   useEffect(() => {
     if (editItem) return; // edit mode: keep the existing tag, don't auto-override
+    if (!hideTabs) return; // progressive mode has its own effect above
     const combined = [updContent, revTitle, revContent, artTitle, artContent, pollQ, qText, qSource, iTitle, iOverview, evTitle, evDesc].join(" ");
     const inferred = inferCategories(combined);
     // Tab-specific primary category takes the first slot
@@ -507,6 +555,8 @@ export default function ComposerModal({ open, onClose, onSuccess, initialTab = "
     setFoodRatings({ taste: 0, value: 0, vibe: 0 });
     setGallery([]); setError("");
     setCategories([]);
+    setComposerEntryType(null); setComposerEntry(null); setComposerIntent(null);
+    setDiscussContent(""); setComposerRating(0); setReviewContent(""); setQuoteContent("");
   }, []);
 
   const MAX_GALLERY = 10;
@@ -552,7 +602,108 @@ export default function ComposerModal({ open, onClose, onSuccess, initialTab = "
     }
   }
 
+  async function handleProgressiveSubmit() {
+    if (!composerEntryType || !composerEntry || !composerIntent) return;
+    setError("");
+    if (!isProfileComplete(session)) { setProfilePrompt(true); return; }
+    setSubmitting(true);
+    try {
+      if (composerIntent === "quote") {
+        const quoteTypeMap: Partial<Record<ComposerEntryType, string>> = {
+          book: "Literature", film: "Film", music: "Lyrics",
+        };
+        const res = await fetch("/api/quotes/create", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            text: quoteContent.trim(),
+            author: composerEntry.about || composerEntry.title,
+            source: composerEntry.title,
+            linked_directory_id: composerEntry.id,
+            quote_type: quoteTypeMap[composerEntryType] || undefined,
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Failed to post quote");
+      } else {
+        const cfg = ENTRY_TYPE_CONFIG[composerEntryType];
+        const entryFields: Record<string, unknown> = {
+          linked_directory_id:   composerEntry.id,
+          linked_directory_slug: composerEntry.slug,
+        };
+        if (composerEntryType === "film") {
+          entryFields.film_title = composerEntry.title;
+          if (composerEntry.about)      entryFields.film_director    = composerEntry.about;
+          if (composerEntry.thumbnail)  entryFields.film_cover_url   = composerEntry.thumbnail;
+        } else if (composerEntryType === "book") {
+          entryFields.book_title = composerEntry.title;
+          if (composerEntry.about)      entryFields.book_author      = composerEntry.about;
+          if (composerEntry.thumbnail)  entryFields.book_cover_url   = composerEntry.thumbnail;
+        } else if (composerEntryType === "music") {
+          entryFields.music_title = composerEntry.title;
+          if (composerEntry.about)      entryFields.music_artist     = composerEntry.about;
+          if (composerEntry.thumbnail)  entryFields.music_cover_url  = composerEntry.thumbnail;
+          if (composerEntry.previewUrl) entryFields.music_preview_url = composerEntry.previewUrl;
+        } else if (composerEntryType === "place") {
+          entryFields.location_name = composerEntry.title;
+          if (composerEntry.city) entryFields.location_city = composerEntry.city;
+        } else if (composerEntryType === "game") {
+          entryFields.game_title = composerEntry.title;
+          if (composerEntry.about)      entryFields.game_studio      = composerEntry.about;
+          if (composerEntry.thumbnail)  entryFields.game_cover_url   = composerEntry.thumbnail;
+        } else if (composerEntryType === "art") {
+          entryFields.artwork_title = composerEntry.title;
+          if (composerEntry.about)      entryFields.artwork_artist   = composerEntry.about;
+          if (composerEntry.thumbnail)  entryFields.artwork_image_url = composerEntry.thumbnail;
+        }
+
+        let template_type: string;
+        const payload: Record<string, unknown> = {
+          tag: categories[0] ?? "",
+          tags: categories,
+          ...entryFields,
+        };
+
+        if (composerIntent === "discuss") {
+          if (!discussContent.trim()) throw new Error("Write something to discuss.");
+          template_type = "post";
+          payload.text = discussContent.trim();
+        } else {
+          if (composerRating === 0) throw new Error("Pick a star rating first.");
+          template_type = cfg.reviewTemplate;
+          payload.text = reviewContent.trim();
+          payload.star_rating = composerRating;
+          if (composerEntryType === "film")  payload.film_overall_rating  = composerRating;
+          if (composerEntryType === "book")  payload.book_overall_rating  = composerRating;
+          if (composerEntryType === "music") payload.music_overall_rating = composerRating;
+          if (composerEntryType === "game")  payload.game_overall_rating  = composerRating;
+          if (composerEntryType === "art")   payload.art_overall_rating   = composerRating;
+        }
+
+        payload.template_type = template_type;
+        if (hubId) payload.hub_id = hubId;
+
+        const res = await fetch("/api/community/submit", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Failed to post");
+      }
+
+      resetAll();
+      onClose();
+      onSuccess?.();
+    } catch (e: any) {
+      setError((e.message || "Something went wrong. Please try again.").replace(/<[^>]*>/g, "").trim());
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
   async function handleSubmit() {
+    if (!editItem && !hideTabs) return handleProgressiveSubmit();
     setError("");
     if (!isProfileComplete(session)) { setProfilePrompt(true); return; }
     setSubmitting(true);
@@ -839,33 +990,134 @@ export default function ComposerModal({ open, onClose, onSuccess, initialTab = "
         <div className="cm-header">
           <div className="cm-header-title">
             <span className="cm-title">{editItem ? "Edit post" : "Create Post"}</span>
-            {!editItem && <span className="cm-type-badge">{tabLabel}</span>}
+            {!editItem && hideTabs && <span className="cm-type-badge">{tabLabel}</span>}
           </div>
           <button type="button" className="cm-close" onClick={handleClose} aria-label="Close">✕</button>
         </div>
 
-        {/* Tab strip — hidden in edit mode and when caller supplies the type via launcher */}
-        {!editItem && !hideTabs && (
-          <div className="cm-tabs" role="tablist">
-            {TABS.map(tab => (
-              <button
-                key={tab.key}
-                type="button"
-                role="tab"
-                aria-selected={activeTab === tab.key}
-                className={`cm-tab${activeTab === tab.key ? " cm-tab--active" : ""}`}
-                onClick={() => { setActiveTab(tab.key); setGallery([]); }}
-              >
-                <tab.Icon size={13} strokeWidth={2} aria-hidden="true" />
-                {tab.label}
-              </button>
-            ))}
-          </div>
-        )}
-
         {/* Body */}
         <div className="cm-body">
           {error && <p className="cm-error">{renderMessageWithUpgradeLink(error)}</p>}
+
+          {/* ── PROGRESSIVE COMPOSER (new default create flow) ── */}
+          {!editItem && !hideTabs && (
+            <>
+              {/* Step 1: What is it? */}
+              <div className="cm-field">
+                <label className="cm-label">What is it?</label>
+                <div className="cm-entry-type-row">
+                  {COMPOSER_ENTRY_TYPES.map(type => (
+                    <button
+                      key={type}
+                      type="button"
+                      className={`cm-entry-type-btn${composerEntryType === type ? " cm-entry-type-btn--active" : ""}`}
+                      onClick={() => {
+                        setComposerEntryType(type);
+                        setComposerEntry(null); setComposerIntent(null);
+                        setDiscussContent(""); setComposerRating(0); setReviewContent(""); setQuoteContent("");
+                      }}
+                    >
+                      <span className="cm-entry-type-emoji" aria-hidden="true">{ENTRY_TYPE_EMOJI[type]}</span>
+                      <span className="cm-entry-type-label">{ENTRY_TYPE_CONFIG[type].label}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Step 2: Search for the specific entry */}
+              {composerEntryType && (
+                <div className="cm-field">
+                  <DirectorySearch
+                    value={composerEntry}
+                    onChange={(e) => {
+                      setComposerEntry(e);
+                      if (!e) { setComposerIntent(null); setDiscussContent(""); setComposerRating(0); setReviewContent(""); setQuoteContent(""); }
+                    }}
+                    typeFilter={ENTRY_TYPE_CONFIG[composerEntryType].typeFilter}
+                    aboutFieldLabel={ENTRY_TYPE_CONFIG[composerEntryType].aboutFieldLabel}
+                    externalSource={ENTRY_TYPE_CONFIG[composerEntryType].externalSource}
+                    placeholder={ENTRY_TYPE_CONFIG[composerEntryType].searchPlaceholder}
+                  />
+                </div>
+              )}
+
+              {/* Step 3: What do you want to do? */}
+              {composerEntry && (
+                <div className="cm-field">
+                  <label className="cm-label">What do you want to do?</label>
+                  <div className="cm-intent-row">
+                    {(["discuss", "review", "quote"] as ComposerIntent[]).map(intent => (
+                      <button
+                        key={intent}
+                        type="button"
+                        className={`cm-intent-btn${composerIntent === intent ? " cm-intent-btn--active" : ""}`}
+                        onClick={() => {
+                          if (composerIntent === intent) {
+                            setComposerIntent(null);
+                          } else {
+                            setComposerIntent(intent);
+                            setDiscussContent(""); setComposerRating(0); setReviewContent(""); setQuoteContent("");
+                          }
+                        }}
+                      >
+                        {intent === "discuss" ? "Discuss it" : intent === "review" ? "Review it" : "Quote it"}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* Step 4a: Discuss it — requires text */}
+              {composerEntry && composerIntent === "discuss" && (
+                <div className="cm-field">
+                  <textarea
+                    className="cm-textarea"
+                    placeholder="What do you think?"
+                    value={discussContent}
+                    onChange={e => setDiscussContent(e.target.value)}
+                    rows={4}
+                    autoFocus
+                  />
+                </div>
+              )}
+
+              {/* Step 4b: Review it — requires star rating; optional written review */}
+              {composerEntry && composerIntent === "review" && (
+                <>
+                  <div className="cm-field">
+                    <label className="cm-label">Your rating <span className="cm-label-req">*</span></label>
+                    <StarRating value={composerRating} onChange={setComposerRating} />
+                  </div>
+                  <div className="cm-field">
+                    <textarea
+                      className="cm-textarea"
+                      placeholder="Write a review… (optional)"
+                      value={reviewContent}
+                      onChange={e => setReviewContent(e.target.value)}
+                      rows={4}
+                    />
+                  </div>
+                </>
+              )}
+
+              {/* Step 4c: Quote it — requires quoted text */}
+              {composerEntry && composerIntent === "quote" && (
+                <div className="cm-field">
+                  <textarea
+                    className="cm-textarea cm-textarea--serif"
+                    placeholder={`"The line that stayed with you…"`}
+                    value={quoteContent}
+                    onChange={e => setQuoteContent(e.target.value)}
+                    rows={4}
+                    autoFocus
+                  />
+                </div>
+              )}
+            </>
+          )}
+
+          {/* ── LEGACY TAB CONTENT (edit mode + Quick-Compose via hideTabs) ── */}
+          {(editItem || hideTabs) && (<>
 
           {/* ── UPDATE ── */}
           {activeTab === "update" && (
@@ -1669,6 +1921,7 @@ export default function ComposerModal({ open, onClose, onSuccess, initialTab = "
               )}
             </>
           )}
+          </>)}
         </div>
 
         {/* Profile completeness prompt */}
@@ -1715,10 +1968,26 @@ export default function ComposerModal({ open, onClose, onSuccess, initialTab = "
             <button
               type="button"
               className="cm-submit"
-              disabled={submitting || galleryUploading}
+              disabled={
+                submitting || galleryUploading ||
+                (!editItem && !hideTabs && !(
+                  composerEntryType && composerEntry && composerIntent &&
+                  (composerIntent !== "discuss" || !!discussContent.trim()) &&
+                  (composerIntent !== "review"  || composerRating > 0) &&
+                  (composerIntent !== "quote"   || !!quoteContent.trim())
+                ))
+              }
               onClick={handleSubmit}
             >
-              {submitting ? (editItem ? "Saving…" : "Posting…") : (editItem ? "Save changes" : "Publish Post")}
+              {submitting
+                ? (editItem ? "Saving…" : "Posting…")
+                : editItem
+                  ? "Save changes"
+                  : (!hideTabs && composerIntent === "review")
+                    ? "Post Review"
+                    : (!hideTabs && composerIntent === "quote")
+                      ? "Post Quote"
+                      : "Post"}
             </button>
           </div>
         </div>
