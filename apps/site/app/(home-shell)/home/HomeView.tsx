@@ -391,11 +391,11 @@ export function HomeView({ reviews }: Props) {
           <ArrowRight size={12} className="hv-ticker-arrow" />
         </Link>
 
-        {/* Logo wordmark */}
-        <picture className="hv-wordmark" aria-label="Moveee">
-          <source media="(prefers-color-scheme: dark)" srcSet="/logo-dark.png" />
-          <Image src="/logo-light.png" alt="Moveee" width={160} height={44} priority unoptimized />
-        </picture>
+        {/* Logo wordmark — dark img shown in light mode, light img in dark mode */}
+        <div className="hv-wordmark" aria-label="Moveee">
+          <Image src="/logo-dark.png"  alt="Moveee" width={160} height={44} priority unoptimized className="hv-logo hv-logo--on-light" />
+          <Image src="/logo-light.png" alt=""        width={160} height={44} priority unoptimized className="hv-logo hv-logo--on-dark" />
+        </div>
 
         {/* Tagline */}
         <p className="hv-tagline">Discover, review, and talk about the culture moving right now.</p>
