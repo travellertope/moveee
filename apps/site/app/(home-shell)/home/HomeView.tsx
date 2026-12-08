@@ -250,7 +250,7 @@ export function HomeView({ reviews }: Props) {
       <nav className="hv-subnav">
         <Link href="/feed" className="hv-subnav-link">Feed</Link>
         <Link href="/magazine/series/culture-edits" className="hv-subnav-link">Lists</Link>
-        <Link href="/hub" className="hv-subnav-link">Circles</Link>
+        <Link href="/hub" className="hv-subnav-link">Hubs</Link>
       </nav>
 
       {/* ── Composer modal (opened when user picks a search result) ── */}

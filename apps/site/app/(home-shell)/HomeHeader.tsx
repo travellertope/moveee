@@ -11,7 +11,7 @@ const NAV = [
   { href: "/home",                        label: "Home"    },
   { href: "/feed",                        label: "Feed",   dot: true },
   { href: "/magazine/series/culture-edits", label: "Lists"   },
-  { href: "/hub",                         label: "Circles" },
+  { href: "/hub",                         label: "Hubs"    },
 ] as const;
 
 function SunIcon() {
