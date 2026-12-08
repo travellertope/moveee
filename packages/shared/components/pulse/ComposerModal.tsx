@@ -1069,30 +1069,32 @@ export default function ComposerModal({ open, onClose, onSuccess, initialTab = "
           {/* ── PROGRESSIVE COMPOSER (new default create flow) ── */}
           {!editItem && !hideTabs && (
             <>
-              {/* Step 1: What is it? */}
-              <div className="cm-field">
-                <label className="cm-label">What is it?</label>
-                <div className="cm-entry-type-row">
-                  {COMPOSER_ENTRY_TYPES.map(type => (
-                    <button
-                      key={type}
-                      type="button"
-                      className={`cm-entry-type-btn${composerEntryType === type ? " cm-entry-type-btn--active" : ""}`}
-                      onClick={() => {
-                        setComposerEntryType(type);
-                        setComposerEntry(null); setComposerIntent(null);
-                        setDiscussContent(""); setComposerRating(0); setReviewContent(""); setQuoteContent("");
-                      }}
-                    >
-                      <span className="cm-entry-type-emoji" aria-hidden="true">{ENTRY_TYPE_EMOJI[type]}</span>
-                      <span className="cm-entry-type-label">{ENTRY_TYPE_CONFIG[type].label}</span>
-                    </button>
-                  ))}
+              {/* Step 1: What is it? — hidden when caller already supplied initialEntry */}
+              {!initialEntry && (
+                <div className="cm-field">
+                  <label className="cm-label">What is it?</label>
+                  <div className="cm-entry-type-row">
+                    {COMPOSER_ENTRY_TYPES.map(type => (
+                      <button
+                        key={type}
+                        type="button"
+                        className={`cm-entry-type-btn${composerEntryType === type ? " cm-entry-type-btn--active" : ""}`}
+                        onClick={() => {
+                          setComposerEntryType(type);
+                          setComposerEntry(null); setComposerIntent(null);
+                          setDiscussContent(""); setComposerRating(0); setReviewContent(""); setQuoteContent("");
+                        }}
+                      >
+                        <span className="cm-entry-type-emoji" aria-hidden="true">{ENTRY_TYPE_EMOJI[type]}</span>
+                        <span className="cm-entry-type-label">{ENTRY_TYPE_CONFIG[type].label}</span>
+                      </button>
+                    ))}
+                  </div>
                 </div>
-              </div>
+              )}
 
-              {/* Step 2: Search for the specific entry */}
-              {composerEntryType && (
+              {/* Step 2: Search — hidden when caller pre-filled the entry */}
+              {composerEntryType && !initialEntry && (
                 <div className="cm-field">
                   <DirectorySearch
                     value={composerEntry}
@@ -1106,6 +1108,41 @@ export default function ComposerModal({ open, onClose, onSuccess, initialTab = "
                     placeholder={ENTRY_TYPE_CONFIG[composerEntryType].searchPlaceholder}
                   />
                 </div>
+              )}
+
+              {/* Pre-filled entry from caller: breadcrumb + locked card */}
+              {composerEntryType && initialEntry && composerEntry && (
+                <>
+                  <div className="cm-prefill-breadcrumb">
+                    <span className="cm-prefill-crumb">
+                      <span aria-hidden="true">{ENTRY_TYPE_EMOJI[composerEntryType]}</span>
+                      {ENTRY_TYPE_CONFIG[composerEntryType].label}
+                    </span>
+                    <span className="cm-prefill-sep" aria-hidden="true">›</span>
+                    <span className="cm-prefill-crumb cm-prefill-crumb--entry">{composerEntry.title}</span>
+                  </div>
+                  <div className="cm-prefill-card">
+                    {composerEntry.thumbnail && (
+                      <img src={composerEntry.thumbnail} alt="" className="cm-prefill-thumb" />
+                    )}
+                    <div className="cm-prefill-info">
+                      <span className="cm-prefill-title">{composerEntry.title}</span>
+                      {composerEntry.about && (
+                        <span className="cm-prefill-sub">
+                          {composerEntry.about}
+                          {composerEntry.city ? ` · ${composerEntry.city}` : ""}
+                        </span>
+                      )}
+                    </div>
+                    <button
+                      type="button"
+                      className="cm-prefill-change"
+                      onClick={() => { setComposerEntry(null); setComposerIntent(null); }}
+                    >
+                      Change
+                    </button>
+                  </div>
+                </>
               )}
 
               {/* Step 3: What do you want to do? */}
