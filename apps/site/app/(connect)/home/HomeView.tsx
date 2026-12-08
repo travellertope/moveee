@@ -8,16 +8,13 @@ import Image from "next/image";
 
 type Category = "All" | "Film" | "Music" | "Books" | "Places";
 
-const CHIPS: { label: Category; wpCategory: string; reviewType?: string }[] = [
-  { label: "All",    wpCategory: "",        reviewType: undefined },
-  { label: "Film",   wpCategory: "film",    reviewType: "film-review" },
-  { label: "Music",  wpCategory: "music",   reviewType: "music-review" },
-  { label: "Books",  wpCategory: "books",   reviewType: "book-review" },
-  { label: "Places", wpCategory: "places",  reviewType: "place-review" },
+const CHIPS: { label: Category; reviewType: string | null }[] = [
+  { label: "All",    reviewType: null },
+  { label: "Film",   reviewType: "film-review" },
+  { label: "Music",  reviewType: "music-review" },
+  { label: "Books",  reviewType: "book-review" },
+  { label: "Places", reviewType: "place-review" },
 ];
-
-/** Minimum editorial cards before reviews are injected as fallback. */
-const FALLBACK_THRESHOLD = 3;
 
 // ── Data normalization ────────────────────────────────────────────────────────
 
@@ -30,26 +27,8 @@ type CardItem = {
   coverUrl: string | null;
   category: string;
   rating: number | null;
-  source: "editorial" | "review";
+  reactions: number;
 };
-
-function editorialToCard(post: any): CardItem {
-  const category =
-    post.categories?.nodes?.[0]?.name ??
-    post.tags?.nodes?.[0]?.name ??
-    "Culture";
-  return {
-    key:      `ed-${post.id ?? post.slug}`,
-    slug:     post.slug,
-    href:     `/${post.slug}`,
-    title:    post.title ?? "",
-    creator:  post.author?.node?.name ?? "",
-    coverUrl: post.featuredImage?.node?.sourceUrl ?? null,
-    category,
-    rating:   null,
-    source:   "editorial",
-  };
-}
 
 function reviewToCard(post: any): CardItem {
   const m = post.meta ?? {};
@@ -85,6 +64,11 @@ function reviewToCard(post: any): CardItem {
     category = "Places";
   }
 
+  const reactions =
+    Number(m.reaction_love ?? 0) +
+    Number(m.reaction_fire ?? 0) +
+    Number(m.reaction_clap ?? 0);
+
   return {
     key:      `rv-${post.id ?? post.slug}`,
     slug:     post.slug,
@@ -94,26 +78,8 @@ function reviewToCard(post: any): CardItem {
     coverUrl,
     category,
     rating,
-    source:   "review",
+    reactions,
   };
-}
-
-function filterEditorial(posts: any[], chip: (typeof CHIPS)[number]): any[] {
-  if (chip.label === "All") return posts;
-  return posts.filter((p) =>
-    (p.categories?.nodes ?? []).some(
-      (c: any) => c.slug?.toLowerCase() === chip.wpCategory ||
-                  c.name?.toLowerCase() === chip.label.toLowerCase()
-    ) ||
-    (p.tags?.nodes ?? []).some(
-      (t: any) => t.slug?.toLowerCase() === chip.wpCategory
-    )
-  );
-}
-
-function filterReviews(reviews: any[], chip: (typeof CHIPS)[number]): any[] {
-  if (chip.label === "All") return reviews;
-  return reviews.filter((r) => r.meta?._template_type === chip.reviewType);
 }
 
 // ── Star display ──────────────────────────────────────────────────────────────
@@ -148,9 +114,6 @@ function DiscoveryCard({ item }: { item: CardItem }) {
         )}
         <div className="hv-card-overlay">
           <span className="hv-card-cat">{item.category}</span>
-          {item.source === "review" && (
-            <span className="hv-card-badge">Member review</span>
-          )}
         </div>
       </div>
       <div className="hv-card-body">
@@ -167,7 +130,8 @@ function DiscoveryCard({ item }: { item: CardItem }) {
 function EmptyState({ category }: { category: string }) {
   return (
     <div className="hv-empty">
-      <p>No {category === "All" ? "trending items" : category.toLowerCase() + " picks"} right now.</p>
+      <p>No {category === "All" ? "reviews yet" : category.toLowerCase() + " reviews yet"}.</p>
+      <Link href="/post/new" className="hv-empty-cta">Be the first to review something →</Link>
     </div>
   );
 }
@@ -175,24 +139,18 @@ function EmptyState({ category }: { category: string }) {
 // ── Main component ────────────────────────────────────────────────────────────
 
 interface Props {
-  editorial: any[];
   reviews: any[];
 }
 
-export function HomeView({ editorial, reviews }: Props) {
+export function HomeView({ reviews }: Props) {
   const [active, setActive] = useState<Category>("All");
 
   const chip = CHIPS.find((c) => c.label === active) ?? CHIPS[0];
 
-  const filteredEditorial = filterEditorial(editorial, chip);
-  const cards: CardItem[] = filteredEditorial.map(editorialToCard);
-
-  // Inject latest reviews as fallback when editorial is sparse
-  if (cards.length < FALLBACK_THRESHOLD) {
-    const filteredReviews = filterReviews(reviews, chip);
-    const needed = Math.max(0, 8 - cards.length);
-    cards.push(...filteredReviews.slice(0, needed).map(reviewToCard));
-  }
+  const cards: CardItem[] = reviews
+    .filter((r) => chip.reviewType === null || r.meta?._template_type === chip.reviewType)
+    .map(reviewToCard)
+    .filter((c) => c.title); // drop any malformed entries with no title
 
   return (
     <div className="hv-root">
@@ -212,14 +170,9 @@ export function HomeView({ editorial, reviews }: Props) {
       </div>
 
       {/* ── Trending label ── */}
-      <div className="hv-section-head">
-        <h2 className="hv-section-label">
-          {active === "All" ? "Trending now" : `Trending in ${active}`}
-        </h2>
-        {cards.some((c) => c.source === "review") && cards.filter((c) => c.source === "editorial").length < FALLBACK_THRESHOLD && (
-          <p className="hv-fallback-note">Showing latest member reviews</p>
-        )}
-      </div>
+      <h2 className="hv-section-label">
+        {active === "All" ? "Latest reviews" : `Latest in ${active}`}
+      </h2>
 
       {/* ── Grid ── */}
       {cards.length === 0 ? (
