@@ -340,3 +340,212 @@
 .hv-subnav-link:hover {
   color: var(--ink);
 }
+
+/* ── Detail modal ── */
+
+.hv-detail-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  z-index: 200;
+  padding: 0;
+  animation: hv-fade-in 0.15s ease;
+}
+
+@media (min-width: 480px) {
+  .hv-detail-backdrop {
+    align-items: center;
+    padding: 1rem;
+  }
+}
+
+@keyframes hv-fade-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+.hv-detail-panel {
+  background: var(--paper);
+  width: 100%;
+  max-width: 540px;
+  border-radius: var(--radius-2xl) var(--radius-2xl) 0 0;
+  overflow: hidden;
+  animation: hv-slide-up 0.2s ease;
+  max-height: 90dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+@media (min-width: 480px) {
+  .hv-detail-panel {
+    border-radius: var(--radius-2xl);
+    max-height: 85dvh;
+  }
+}
+
+@keyframes hv-slide-up {
+  from { transform: translateY(24px); opacity: 0; }
+  to   { transform: translateY(0);    opacity: 1; }
+}
+
+.hv-detail-hero {
+  position: relative;
+  min-height: 200px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  flex-shrink: 0;
+}
+
+.hv-detail-cover {
+  object-fit: cover;
+}
+
+.hv-detail-hero-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.4) 50%, rgba(0,0,0,0.15) 100%);
+}
+
+.hv-detail-close {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  z-index: 10;
+  width: 2rem;
+  height: 2rem;
+  border-radius: var(--radius-full);
+  background: rgba(0,0,0,0.5);
+  color: #fff;
+  font-size: 1.1rem;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  cursor: pointer;
+  backdrop-filter: blur(4px);
+  transition: background 0.15s;
+}
+.hv-detail-close:hover { background: rgba(0,0,0,0.75); }
+
+.hv-detail-hero-info {
+  position: relative;
+  z-index: 10;
+  padding: 3.5rem 1.25rem 1.25rem;
+  color: #fff;
+}
+
+.hv-detail-cat {
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+
+.hv-detail-title {
+  font-size: 1.4rem;
+  font-weight: 700;
+  margin: 0.25rem 0 0;
+  line-height: 1.25;
+}
+
+.hv-detail-creator {
+  font-size: 0.72rem;
+  color: rgba(255,255,255,0.7);
+  margin: 0.375rem 0 0;
+}
+
+.hv-detail-body {
+  padding: 1.25rem;
+  overflow-y: auto;
+  flex: 1;
+}
+
+.hv-detail-takes-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.875rem;
+}
+
+.hv-detail-takes-label {
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--mute);
+  margin: 0;
+}
+
+.hv-detail-add-take {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--gold);
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+  transition: opacity 0.15s;
+}
+.hv-detail-add-take:hover { opacity: 0.75; }
+
+.hv-detail-takes {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+}
+
+.hv-detail-take {
+  display: block;
+  padding: 0.75rem;
+  border-radius: var(--radius-lg);
+  background: var(--paper-deep);
+  border: 1px solid var(--rule);
+  text-decoration: none;
+  color: inherit;
+  transition: border-color 0.15s;
+}
+.hv-detail-take:hover { border-color: var(--mute); }
+
+.hv-detail-take-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.25rem;
+}
+
+.hv-detail-take-author {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.hv-detail-take-rating {
+  font-size: 0.65rem;
+  color: var(--gold);
+}
+
+.hv-detail-take-text {
+  font-size: 0.72rem;
+  color: var(--ink-soft);
+  margin: 0;
+  line-height: 1.5;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.hv-detail-empty {
+  font-size: 0.8rem;
+  color: var(--mute);
+  text-align: center;
+  padding: 1.5rem 0;
+  margin: 0;
+}

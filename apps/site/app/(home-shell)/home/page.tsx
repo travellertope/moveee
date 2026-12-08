@@ -28,7 +28,7 @@ export async function fetchHomeReviews(): Promise<any[]> {
   try {
     const res = await fetch(
       `${WP_REST}/wp-json/wp/v2/community-posts?per_page=20&orderby=date&order=desc` +
-      `&_fields=id,slug,date,meta,comment_count&meta_fields=${META_FIELDS}`,
+      `&_fields=id,slug,date,excerpt,meta,comment_count&meta_fields=${META_FIELDS}`,
       { next: { revalidate: 300 } }
     );
     if (!res.ok) return [];

@@ -123,6 +123,123 @@ function reviewToCard(post: any): CardItem {
   };
 }
 
+// ── Detail modal item shape ───────────────────────────────────────────────────
+
+type DetailItem = {
+  dirId: number;
+  dirSlug: string;
+  title: string;
+  creator: string;
+  coverUrl: string | null;
+  category: string;
+  entryType: string;
+  takes: { author: string; rating: number | null; text: string; slug: string }[];
+};
+
+function reviewsToDetail(reviews: any[], dirId: number): DetailItem | null {
+  const group = reviews.filter((r) => Number(r.meta?._linked_directory_id) === dirId);
+  if (!group.length) return null;
+  const first = group[0];
+  const m = first.meta ?? {};
+  const t = m._template_type ?? "";
+
+  let title = "", creator = "", coverUrl: string | null = m.community_image_url ?? null, category = "", entryType = "";
+  if (t === "film-review")  { title = m._film_title ?? ""; creator = m._film_director ?? ""; coverUrl = m._film_cover_url ?? coverUrl; category = "Film";   entryType = "film"; }
+  else if (t === "book-review")  { title = m._book_title ?? ""; creator = m._book_author ?? ""; coverUrl = m._book_cover_url ?? coverUrl; category = "Books";  entryType = "book"; }
+  else if (t === "music-review") { title = m._music_title ?? ""; creator = m._music_artist ?? ""; coverUrl = m._music_cover_url ?? coverUrl; category = "Music";  entryType = "music"; }
+  else if (t === "place-review") { title = m._location_name ?? ""; creator = m.community_author_name ?? ""; category = "Places"; entryType = "place"; }
+
+  const takes = group.map((r: any) => {
+    const rm = r.meta ?? {};
+    return {
+      author: rm.community_author_name ?? "Anonymous",
+      rating: (rm._film_overall_rating ?? rm._book_overall_rating ?? rm._music_overall_rating)
+        ? Number(rm._film_overall_rating ?? rm._book_overall_rating ?? rm._music_overall_rating)
+        : null,
+      text: r.excerpt?.rendered?.replace(/<[^>]+>/g, "").trim() ?? "",
+      slug: r.slug,
+    };
+  }).filter((tk: { text: string }) => tk.text);
+
+  return {
+    dirId,
+    dirSlug: m._linked_directory_slug ?? "",
+    title, creator, coverUrl, category, entryType, takes,
+  };
+}
+
+// ── Detail modal ──────────────────────────────────────────────────────────────
+
+function DetailModal({
+  item, onClose, onAddTake,
+}: {
+  item: DetailItem;
+  onClose: () => void;
+  onAddTake: (item: DetailItem) => void;
+}) {
+  // Close on backdrop click
+  function handleBackdrop(e: React.MouseEvent<HTMLDivElement>) {
+    if (e.target === e.currentTarget) onClose();
+  }
+  // Close on Escape
+  useEffect(() => {
+    function onKey(e: KeyboardEvent) { if (e.key === "Escape") onClose(); }
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [onClose]);
+
+  return (
+    <div className="hv-detail-backdrop" onClick={handleBackdrop} role="dialog" aria-modal="true">
+      <div className="hv-detail-panel">
+        {/* Hero image */}
+        <div className="hv-detail-hero">
+          {item.coverUrl && (
+            <Image src={item.coverUrl} alt={item.title} fill sizes="600px" className="hv-detail-cover" unoptimized />
+          )}
+          <div className="hv-detail-hero-overlay" />
+          <button className="hv-detail-close" onClick={onClose} aria-label="Close">×</button>
+          <div className="hv-detail-hero-info">
+            <span className="hv-detail-cat">{item.category}</span>
+            <h3 className="hv-detail-title">{item.title}</h3>
+            {item.creator && (
+              <p className="hv-detail-creator">
+                {item.creator}
+                {item.takes.length > 0 && ` · ${item.takes.length} community take${item.takes.length !== 1 ? "s" : ""}`}
+              </p>
+            )}
+          </div>
+        </div>
+
+        {/* Body */}
+        <div className="hv-detail-body">
+          <div className="hv-detail-takes-header">
+            <h4 className="hv-detail-takes-label">Recent Community Takes</h4>
+            <button className="hv-detail-add-take" onClick={() => onAddTake(item)}>
+              + Add your take
+            </button>
+          </div>
+
+          {item.takes.length === 0 ? (
+            <p className="hv-detail-empty">No takes yet — be the first.</p>
+          ) : (
+            <div className="hv-detail-takes">
+              {item.takes.slice(0, 6).map((tk) => (
+                <Link key={tk.slug} href={`/community/${tk.slug}`} className="hv-detail-take">
+                  <div className="hv-detail-take-top">
+                    <span className="hv-detail-take-author">{tk.author}</span>
+                    {tk.rating !== null && <span className="hv-detail-take-rating">{"★".repeat(tk.rating)}</span>}
+                  </div>
+                  {tk.text && <p className="hv-detail-take-text">{tk.text}</p>}
+                </Link>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 // ── Star display ──────────────────────────────────────────────────────────────
 
 function Stars({ rating }: { rating: number }) {
@@ -189,6 +306,7 @@ export function HomeView({ reviews }: Props) {
   const [composerInitialEntry, setComposerInitialEntry] = useState<InitialEntry | null>(null);
   const [searchEntry, setSearchEntry] = useState<any>(null);
   const [tickerIdx, setTickerIdx] = useState(0);
+  const [detailItem, setDetailItem] = useState<DetailItem | null>(null);
 
   const chip = CHIPS.find((c) => c.label === active) ?? CHIPS[0];
 
@@ -219,33 +337,29 @@ export function HomeView({ reviews }: Props) {
     : "Latest culture reviews, right now";
 
   function handleFeelingCultured() {
-    // Pick a random review that has a linked directory entry
-    const pool = reviews.filter((r) => r.meta?._linked_directory_id && r.meta?._linked_directory_slug);
+    const pool = reviews.filter((r) => r.meta?._linked_directory_id);
     if (pool.length === 0) return;
-    const r   = pool[Math.floor(Math.random() * pool.length)];
-    const m   = r.meta ?? {};
-    const t   = m._template_type ?? "";
+    // Pick a unique set of directory IDs, then choose one at random
+    const dirIds = [...new Set(pool.map((r: any) => Number(r.meta._linked_directory_id)))];
+    const dirId  = dirIds[Math.floor(Math.random() * dirIds.length)];
+    const item   = reviewsToDetail(reviews, dirId);
+    if (item) setDetailItem(item);
+  }
 
+  function handleAddTake(item: DetailItem) {
+    setDetailItem(null);
     const entryType = resultTypeToEntryType(
-      t === "film-review"  ? "film"  :
-      t === "book-review"  ? "book"  :
-      t === "music-review" ? "album" :
-      t === "place-review" ? "place" : ""
+      item.entryType === "music" ? "album" : item.entryType
     );
     if (!entryType) return;
-
-    const title     = m._film_title ?? m._music_title ?? m._book_title ?? m._location_name ?? "";
-    const about     = m._film_director ?? m._music_artist ?? m._book_author ?? "";
-    const thumbnail = m._film_cover_url ?? m._music_cover_url ?? m._book_cover_url ?? m.community_image_url ?? null;
-
     setComposerInitialEntry({
       entryType,
       entry: {
-        id:        Number(m._linked_directory_id),
-        slug:      m._linked_directory_slug,
-        title,
-        about,
-        thumbnail,
+        id:        item.dirId,
+        slug:      item.dirSlug,
+        title:     item.title,
+        about:     item.creator,
+        thumbnail: item.coverUrl,
         type:      entryType,
       },
     });
@@ -341,6 +455,15 @@ export function HomeView({ reviews }: Props) {
         <Link href="/magazine/series/culture-edits" className="hv-subnav-link">Lists</Link>
         <Link href="/hub" className="hv-subnav-link">Hubs</Link>
       </nav>
+
+      {/* ── Detail modal (I'm Feeling Cultured) ── */}
+      {detailItem && (
+        <DetailModal
+          item={detailItem}
+          onClose={() => setDetailItem(null)}
+          onAddTake={handleAddTake}
+        />
+      )}
 
       {/* ── Composer modal (opened when user picks a search result) ── */}
       {composerOpen && (
