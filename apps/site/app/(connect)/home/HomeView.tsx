@@ -188,8 +188,7 @@ export function HomeView({ reviews }: Props) {
       {/* ── Bottom nav links ── */}
       <nav className="hv-subnav">
         <Link href="/feed" className="hv-subnav-link">Feed</Link>
-        {/* Lists: wire to /magazine/[slug] once category slug is confirmed */}
-        <Link href="/magazine" className="hv-subnav-link">Lists</Link>
+        <Link href="/magazine/series/culture-edits" className="hv-subnav-link">Lists</Link>
         <Link href="/hub" className="hv-subnav-link">Circles</Link>
       </nav>
     </div>
