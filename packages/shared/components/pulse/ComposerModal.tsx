@@ -741,7 +741,9 @@ export default function ComposerModal({ open, onClose, onSuccess, initialTab = "
             payload.music_rating_vibe       = musicRatings.vibe;
           }
           if (composerEntryType === "place" && gallery.length > 0) {
-            payload.gallery_images = gallery.map(g => ({ url: g.url, publicId: g.publicId }));
+            payload.gallery_images = gallery
+              .filter(g => g.serverUrl)
+              .map(g => g.serverUrl as string);
           }
         }
 
