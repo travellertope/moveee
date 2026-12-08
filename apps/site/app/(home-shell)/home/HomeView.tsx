@@ -466,7 +466,10 @@ export function HomeView({ reviews }: Props) {
           <span className="hv-section-dot" aria-hidden="true" />
           {active === "All" ? "In the Cultural Zeitgeist" : `${active} Reviews`}
         </h2>
-        <Link href="/feed" className="hv-section-feed-link">Open live feed →</Link>
+        <Link href="/feed" className="hv-section-feed-link">
+          <span>Open live feed</span>
+          <ArrowRight size={12} />
+        </Link>
       </div>
 
       {/* ── Grid ── */}
