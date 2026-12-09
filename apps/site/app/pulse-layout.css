@@ -821,15 +821,19 @@
   gap: 3px;
   padding: 8px 4px 7px;
   background: var(--paper-deep, #ece6d8);
-  border: 1.5px solid transparent;
+  border: none;
   border-radius: var(--radius-lg, 6px);
   cursor: pointer;
-  transition: border-color 0.15s, background 0.15s;
+  box-shadow: 0 1px 4px rgba(20,17,13,0.13);
+  transition: background 0.15s, box-shadow 0.15s;
 }
-.cm-rev-type-btn:hover { border-color: var(--ochre, #7a241c); }
+.cm-rev-type-btn:hover:not(.cm-rev-type-btn--active) {
+  background: color-mix(in srgb, var(--ochre, #7a241c) 8%, var(--paper-deep, #ece6d8));
+  box-shadow: 0 2px 6px rgba(20,17,13,0.16);
+}
 .cm-rev-type-btn--active {
-  border-color: var(--ochre, #7a241c);
-  background: color-mix(in srgb, var(--ochre, #7a241c) 10%, var(--paper-deep, #ece6d8));
+  background: color-mix(in srgb, var(--ochre, #7a241c) 14%, var(--paper-deep, #ece6d8));
+  box-shadow: none;
 }
 .cm-rev-type-icon { font-size: 1.15rem; line-height: 1; }
 .cm-rev-type-label {
@@ -857,15 +861,19 @@
   gap: 3px;
   padding: 8px 4px 7px;
   background: var(--paper-deep, #ece6d8);
-  border: 1.5px solid transparent;
+  border: none;
   border-radius: var(--radius-lg, 6px);
   cursor: pointer;
-  transition: border-color 0.15s, background 0.15s;
+  box-shadow: 0 1px 4px rgba(20,17,13,0.13);
+  transition: background 0.15s, box-shadow 0.15s;
 }
-.cm-entry-type-btn:hover { border-color: var(--ochre, #7a241c); }
+.cm-entry-type-btn:hover:not(.cm-entry-type-btn--active) {
+  background: color-mix(in srgb, var(--ochre, #7a241c) 8%, var(--paper-deep, #ece6d8));
+  box-shadow: 0 2px 6px rgba(20,17,13,0.16);
+}
 .cm-entry-type-btn--active {
-  border-color: var(--ochre, #7a241c);
-  background: color-mix(in srgb, var(--ochre, #7a241c) 10%, var(--paper-deep, #ece6d8));
+  background: color-mix(in srgb, var(--ochre, #7a241c) 14%, var(--paper-deep, #ece6d8));
+  box-shadow: none;
 }
 .cm-entry-type-emoji { font-size: 1.1rem; line-height: 1; }
 .cm-entry-type-label {
@@ -1031,19 +1039,22 @@
   font-family: var(--font-inter, 'Inter', sans-serif);
   font-size: 0.75rem;
   font-weight: 600;
-  border: 1px solid var(--rule, rgba(20,17,13,0.1));
+  border: none;
   background: var(--paper-deep, #ece6d8);
-  color: var(--ink);
+  color: var(--ink-soft, rgba(20,17,13,0.6));
   cursor: pointer;
-  transition: all 0.12s;
+  box-shadow: 0 1px 4px rgba(20,17,13,0.13);
+  transition: background 0.12s, color 0.12s, box-shadow 0.12s;
 }
-.cm-pill--active { background: var(--ochre, #7a241c); color: #fff; border-color: var(--ochre, #7a241c); }
-/* £-symbol pills (Review's Price Range, Itinerary's Budget) — no border
-   line, matching the rest of the composer's zero-border-everywhere
-   fields. Scoped to this modifier only; other cm-pill rows (Yes/No,
-   Book Status, Poll Duration) keep their border. */
-.cm-pill--flush { border: none; }
-.cm-pill--flush.cm-pill--active { border: none; }
+.cm-pill:hover:not(.cm-pill--active) {
+  background: color-mix(in srgb, var(--ochre, #7a241c) 8%, var(--paper-deep, #ece6d8));
+  color: var(--ink);
+  box-shadow: 0 2px 6px rgba(20,17,13,0.16);
+}
+.cm-pill--active { background: var(--ochre, #7a241c); color: #fff; box-shadow: none; }
+/* Price-range / budget pills — keep flush/no-shadow variant intact */
+.cm-pill--flush { box-shadow: none; }
+.cm-pill--flush.cm-pill--active { box-shadow: none; }
 
 /* Stars */
 .cm-stars { display: flex; gap: 3px; }
