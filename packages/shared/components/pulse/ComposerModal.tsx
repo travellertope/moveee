@@ -53,6 +53,10 @@ const COMPOSER_ENTRY_TYPES: ComposerEntryType[] = ["film", "book", "music", "pla
 const ENTRY_TYPE_EMOJI: Record<ComposerEntryType, string> = {
   film: "🎬", book: "📖", music: "🎵", place: "📍", game: "🎮", art: "🎨",
 };
+const ENTRY_TYPE_ICON: Record<ComposerEntryType, LucideIcon> = {
+  film: Film, book: BookOpen, music: Music2, place: MapPin,
+  game: Film, art: Palette,
+};
 // ──────────────────────────────────────────────────────────────────────────
 
 const CATEGORIES = ["Music", "Fashion", "Art", "Film", "Food", "Sport", "Travel", "Ideas", "Literature", "Design", "Tech"];
@@ -1110,39 +1114,31 @@ export default function ComposerModal({ open, onClose, onSuccess, initialTab = "
                 </div>
               )}
 
-              {/* Pre-filled entry from caller: breadcrumb + locked card */}
+              {/* Pre-filled entry from caller: locked card with type pill */}
               {composerEntryType && initialEntry && composerEntry && (
-                <>
-                  <div className="cm-prefill-breadcrumb">
-                    <span className="cm-prefill-crumb">
-                      <span aria-hidden="true">{ENTRY_TYPE_EMOJI[composerEntryType]}</span>
-                      {ENTRY_TYPE_CONFIG[composerEntryType].label}
-                    </span>
-                    <span className="cm-prefill-sep" aria-hidden="true">›</span>
-                    <span className="cm-prefill-crumb cm-prefill-crumb--entry">{composerEntry.title}</span>
-                  </div>
-                  <div className="cm-prefill-card">
-                    {composerEntry.thumbnail && (
-                      <img src={composerEntry.thumbnail} alt="" className="cm-prefill-thumb" />
+                <div className="cm-prefill-card">
+                  {composerEntry.thumbnail && (
+                    <img src={composerEntry.thumbnail} alt="" className="cm-prefill-thumb" />
+                  )}
+                  <div className="cm-prefill-info">
+                    <span className="cm-prefill-title">{composerEntry.title}</span>
+                    {composerEntry.about && (
+                      <span className="cm-prefill-sub">
+                        {composerEntry.about}
+                        {composerEntry.city ? ` · ${composerEntry.city}` : ""}
+                      </span>
                     )}
-                    <div className="cm-prefill-info">
-                      <span className="cm-prefill-title">{composerEntry.title}</span>
-                      {composerEntry.about && (
-                        <span className="cm-prefill-sub">
-                          {composerEntry.about}
-                          {composerEntry.city ? ` · ${composerEntry.city}` : ""}
-                        </span>
-                      )}
-                    </div>
-                    <button
-                      type="button"
-                      className="cm-prefill-change"
-                      onClick={() => { setComposerEntry(null); setComposerIntent(null); }}
-                    >
-                      Change
-                    </button>
                   </div>
-                </>
+                  {(() => {
+                    const Icon = ENTRY_TYPE_ICON[composerEntryType];
+                    return (
+                      <span className="cm-prefill-type-pill">
+                        <Icon size={12} strokeWidth={2} aria-hidden="true" />
+                        {ENTRY_TYPE_CONFIG[composerEntryType].label}
+                      </span>
+                    );
+                  })()}
+                </div>
               )}
 
               {/* Step 3: What do you want to do? */}
