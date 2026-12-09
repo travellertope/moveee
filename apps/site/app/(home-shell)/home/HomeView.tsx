@@ -1,10 +1,10 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import dynamic from "next/dynamic";
-import { Film, Music, BookOpen, MapPin, LayoutGrid, Sparkles, ArrowRight, ChevronDown } from "lucide-react";
+import { Film, Music, BookOpen, MapPin, LayoutGrid, Sparkles, ArrowRight } from "lucide-react";
 import DirectorySearch from "@/components/composer/DirectorySearch";
 import type { InitialEntry, ComposerEntryType } from "@/components/pulse/ComposerModal";
 
@@ -345,8 +345,6 @@ export function HomeView({ reviews }: Props) {
   const [searchEntry, setSearchEntry] = useState<any>(null);
   const [tickerIdx, setTickerIdx] = useState(0);
   const [detailItem, setDetailItem] = useState<DetailItem | null>(null);
-  const [typeDropdownOpen, setTypeDropdownOpen] = useState(false);
-  const typeDropdownRef = useRef<HTMLDivElement>(null);
 
   const chip = CHIPS.find((c) => c.label === active) ?? CHIPS[0];
 
@@ -365,16 +363,6 @@ export function HomeView({ reviews }: Props) {
     const id = setInterval(() => setTickerIdx((i) => (i + 1) % Math.min(reviews.length, 10)), 4000);
     return () => clearInterval(id);
   }, [reviews.length]);
-
-  useEffect(() => {
-    function onDown(e: MouseEvent) {
-      if (typeDropdownRef.current && !typeDropdownRef.current.contains(e.target as Node)) {
-        setTypeDropdownOpen(false);
-      }
-    }
-    document.addEventListener("mousedown", onDown);
-    return () => document.removeEventListener("mousedown", onDown);
-  }, []);
 
   const tickerReview = reviews[tickerIdx];
   const tickerText = tickerReview
@@ -480,26 +468,8 @@ export function HomeView({ reviews }: Props) {
         <p className="hv-tagline">Discover, review, and talk about the culture moving right now.</p>
 
         {/* Search bar */}
-        <div className="hv-search" ref={typeDropdownRef}>
+        <div className="hv-search">
           <div className="hv-search-pill">
-            {/* Type selector — left side of the pill */}
-            <button
-              className="hv-search-type-btn"
-              type="button"
-              onClick={() => setTypeDropdownOpen((o) => !o)}
-              aria-expanded={typeDropdownOpen}
-              aria-haspopup="listbox"
-            >
-              <chip.Icon size={13} aria-hidden="true" />
-              <span className="hv-search-type-label">{active}</span>
-              <ChevronDown
-                size={11}
-                aria-hidden="true"
-                className={`hv-search-type-chevron${typeDropdownOpen ? " hv-search-type-chevron--open" : ""}`}
-              />
-            </button>
-            <div className="hv-search-sep" aria-hidden="true" />
-            {/* Text input — fills remaining pill space */}
             <div className="hv-search-input-wrap">
               <DirectorySearch
                 key={active}
@@ -511,24 +481,6 @@ export function HomeView({ reviews }: Props) {
               />
             </div>
           </div>
-          {/* Type dropdown */}
-          {typeDropdownOpen && (
-            <div className="hv-search-type-dd" role="listbox" aria-label="Content type">
-              {CHIPS.map(({ label, Icon }) => (
-                <button
-                  key={label}
-                  role="option"
-                  aria-selected={active === label}
-                  type="button"
-                  className={`hv-search-type-option${active === label ? " hv-search-type-option--active" : ""}`}
-                  onClick={() => { setActive(label); setTypeDropdownOpen(false); }}
-                >
-                  <Icon size={14} aria-hidden="true" />
-                  <span>{label}</span>
-                </button>
-              ))}
-            </div>
-          )}
         </div>
 
         {/* Category chips + I'm Feeling Cultured */}
