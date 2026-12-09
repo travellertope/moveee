@@ -472,12 +472,19 @@ export function HomeView({ reviews }: Props) {
           <div className="hv-search-pill">
             <div className="hv-search-input-wrap">
               <DirectorySearch
-                key={active}
                 value={searchEntry}
                 onChange={handleSearchSelect}
                 typeFilter={CHIP_TYPE_FILTER[active]}
                 externalSource={CHIP_EXTERNAL_SOURCE[active]}
                 placeholder={CHIP_PLACEHOLDER[active] ?? "Search for something to log…"}
+                categories={CHIPS.map(({ label, Icon }) => ({
+                  label,
+                  typeFilter: CHIP_TYPE_FILTER[label],
+                  externalSource: CHIP_EXTERNAL_SOURCE[label],
+                  Icon,
+                }))}
+                selectedCategory={active}
+                onCategoryChange={(cat) => setActive(cat as Category)}
               />
             </div>
           </div>
