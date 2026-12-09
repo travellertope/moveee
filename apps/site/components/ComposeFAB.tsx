@@ -23,7 +23,19 @@ export default function ComposeFAB() {
   const [prefillReview, setPrefillReview] = useState<InitialReview | undefined>(undefined);
   const [prefillHubId, setPrefillHubId] = useState<number | undefined>(undefined);
   const [hidden, setHidden] = useState(false);
+  const [currentHubId, setCurrentHubId] = useState<number | undefined>(undefined);
   const lastYRef = useRef(0);
+
+  // Resolve hub slug → hub ID whenever we're on a hub page
+  useEffect(() => {
+    const match = pathname.match(/^\/hub\/([^/]+)/);
+    if (!match) { setCurrentHubId(undefined); return; }
+    const slug = match[1];
+    fetch(`/api/hub/slug/${slug}`)
+      .then(r => r.ok ? r.json() : null)
+      .then(data => setCurrentHubId(data?.id ?? undefined))
+      .catch(() => setCurrentHubId(undefined));
+  }, [pathname]);
 
   // Listen to the global composer bus — any component site-wide can call
   // openComposer(tab, { initialQuote, initialReview }) to open this modal directly
@@ -73,7 +85,7 @@ export default function ComposeFAB() {
     setActiveTab("review");
     setPrefillQuote(undefined);
     setPrefillReview(undefined);
-    setPrefillHubId(undefined);
+    setPrefillHubId(currentHubId);
     setComposerOpen(true);
   }
 
