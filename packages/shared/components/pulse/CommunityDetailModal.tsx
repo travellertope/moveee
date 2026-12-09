@@ -618,9 +618,9 @@ export default function CommunityDetailModal({ item, onClose, onMentionClick, on
         }}>
           <div style={{ display: "flex", alignItems: "center" }}>
             {/* Light-mode logo — hidden in dark via CSS */}
-            <img src="/logo-black.png" alt="Moveee" className="cdm-logo cdm-logo--light" style={{ height: "22px", width: "auto", display: "block" }} />
+            <img src="/logo-dark.png" alt="Moveee" className="cdm-logo cdm-logo--light" style={{ height: "22px", width: "auto", display: "block" }} />
             {/* Dark-mode logo */}
-            <img src="/logo-white.png" alt="" aria-hidden="true" className="cdm-logo cdm-logo--dark" style={{ height: "22px", width: "auto", display: "none" }} />
+            <img src="/logo-light.png" alt="" aria-hidden="true" className="cdm-logo cdm-logo--dark" style={{ height: "22px", width: "auto", display: "none" }} />
           </div>
           <div style={{ display: "flex", gap: "0.5rem", alignItems: "center" }}>
             {isOwn && (
