@@ -349,12 +349,13 @@ export function HomeView({ reviews }: Props) {
 
   const allCards: CardItem[] = reviews.map(reviewToCard).filter((c) => c.title);
 
-  const cards: CardItem[] = chip.reviewType === null
+  const cards: CardItem[] = (chip.reviewType === null
     ? allCards
     : reviews
         .filter((r) => r.meta?._template_type === chip.reviewType)
         .map(reviewToCard)
-        .filter((c) => c.title);
+        .filter((c) => c.title)
+  ).slice(0, 6);
 
   useEffect(() => {
     if (reviews.length === 0) return;
