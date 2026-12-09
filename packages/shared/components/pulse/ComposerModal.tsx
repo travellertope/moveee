@@ -1315,7 +1315,9 @@ export default function ComposerModal({ open, onClose, onSuccess, initialTab = "
                         placeholder="Any notes about why you're adding this…"
                         value={reviewContent} onChange={e => setReviewContent(e.target.value)} rows={3} />
                     </div>
-                  ) : (
+                  ) : (composerEntryType === "book" && !bookStatus) ||
+                      (composerEntryType === "film" && !filmShelfStatus) ||
+                      (composerEntryType === "music" && !musicShelfStatus) ? null : (
                     <div className="cm-field">
                       <textarea className="cm-textarea"
                         placeholder={
