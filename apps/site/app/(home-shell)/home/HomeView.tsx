@@ -32,7 +32,8 @@ const CHIP_TYPE_FILTER: Partial<Record<Category, string>> = {
   Places: "place",
 };
 
-const CHIP_EXTERNAL_SOURCE: Partial<Record<Category, "tmdb" | "spotify" | "google_books" | "google_places">> = {
+const CHIP_EXTERNAL_SOURCE: Partial<Record<Category, "tmdb" | "spotify" | "google_books" | "google_places" | "all">> = {
+  All:    "all",
   Film:   "tmdb",
   Music:  "spotify",
   Books:  "google_books",
