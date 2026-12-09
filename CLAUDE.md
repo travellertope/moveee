@@ -53,7 +53,7 @@ stale history.
 | `apps/site` | **Moveee Magazine** + **Moveee** (connect routes) | `themoveee.com` |
 | `apps/mobile` | **Moveee** | iOS / Android |
 
-- `apps/site` is always called **Moveee Magazine** in user-facing copy, metadata, and JSON-LD.
+- `apps/site`'s **magazine section** (`/magazine/*`, `/literary/*`, `/commons/*`) uses **Moveee Magazine** as the brand suffix in titles, metadata, and JSON-LD. The **homepage** (`/`) and all community/connect routes (`/member`, `/feed`, `/events`, etc.) use just **Moveee** — not "Moveee Magazine".
 - `apps/mobile` is just **Moveee** — no sub-brand qualifier.
 - **`apps/connect` has been deleted.** All community/connect routes live under `apps/site/app/(connect)/`. Do NOT create or reference an `apps/connect` directory.
 - Never use "Moveee Connect" as a product name.

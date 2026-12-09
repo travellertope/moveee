@@ -4,7 +4,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "Moveee",
     short_name: "Moveee",
-    description: "Best in Culture — Moveee Magazine",
+    description: "Best in Culture — Moveee",
     start_url: "/feed",
     scope: "/",
     display: "standalone",
@@ -57,7 +57,7 @@ export default function manifest(): MetadataRoute.Manifest {
         sizes: "1200x630",
         type: "image/png",
         form_factor: "wide",
-        label: "Moveee Magazine — Best in Culture",
+        label: "Moveee — Best in Culture",
       },
     ],
   };

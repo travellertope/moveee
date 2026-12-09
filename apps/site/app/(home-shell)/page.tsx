@@ -7,22 +7,22 @@ import "./home/home.css";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Moveee Magazine — Best in Culture",
+  title: "Moveee — Best in Culture",
   description: "An independent magazine and community for people who live for culture — music, film, art, food, travel, and ideas.",
   alternates: { canonical: "https://themoveee.com/" },
   openGraph: {
-    title: "Moveee Magazine — Best in Culture",
+    title: "Moveee — Best in Culture",
     description: "An independent magazine and community for people who live for culture — music, film, art, food, travel, and ideas.",
     url: "https://themoveee.com/",
-    siteName: "Moveee Magazine",
+    siteName: "Moveee",
     type: "website",
-    images: [{ url: "/og-fallback.png", width: 1200, height: 630, alt: "Moveee Magazine" }],
+    images: [{ url: "/og-fallback.png", width: 1200, height: 630, alt: "Moveee" }],
   },
   twitter: {
     card: "summary_large_image",
     site: "@moveeemedia",
     creator: "@moveeemedia",
-    title: "Moveee Magazine — Best in Culture",
+    title: "Moveee — Best in Culture",
     description: "An independent magazine and community for people who live for culture — music, film, art, food, travel, and ideas.",
   },
 };
