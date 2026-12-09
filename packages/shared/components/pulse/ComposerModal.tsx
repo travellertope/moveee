@@ -53,7 +53,7 @@ const COMPOSER_ENTRY_TYPES: ComposerEntryType[] = ["film", "book", "music", "pla
 const ENTRY_TYPE_EMOJI: Record<ComposerEntryType, string> = {
   film: "🎬", book: "📖", music: "🎵", place: "📍", game: "🎮", art: "🎨",
 };
-const ENTRY_TYPE_ICON: Record<ComposerEntryType, React.ElementType> = {
+const ENTRY_TYPE_ICON: Record<ComposerEntryType, LucideIcon> = {
   film: Film, book: BookOpen, music: Music2, place: MapPin,
   game: Film, art: Palette,
 };
