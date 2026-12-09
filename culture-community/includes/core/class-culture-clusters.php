@@ -159,12 +159,13 @@ class Culture_Clusters {
             $cluster_id, $user_id
         ), ARRAY_A );
 
-        $is_member = (bool) ( $row && 'active' === $row['status'] );
+        $role      = $row ? $row['role'] : null;
+        $is_member = (bool) ( $row && ( 'active' === $row['status'] || 'host' === $role ) );
 
         return array(
             'isMember' => $is_member,
-            'role'     => $is_member ? $row['role'] : null,
-            'joinedAt' => $is_member ? $row['joined_at'] : null,
+            'role'     => $role,
+            'joinedAt' => $row ? $row['joined_at'] : null,
         );
     }
 
