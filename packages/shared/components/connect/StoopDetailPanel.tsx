@@ -383,14 +383,12 @@ export default function StoopDetailPanel({ clusterId, onBack }: Props) {
 
   if (loading) return (
     <div className="stoop-dp-root">
-      <button type="button" className="stoop-dp-back" onClick={onBack}>← Back to Stoop IRL</button>
       <div className="stoop-dp-loading">Loading stoop details…</div>
     </div>
   );
 
   if (error || !cluster) return (
     <div className="stoop-dp-root">
-      <button type="button" className="stoop-dp-back" onClick={onBack}>← Back to Stoop IRL</button>
       <div className="stoop-dp-error">
         <p>Could not load this Stoop.</p>
         <button type="button" className="stoop-dp-retry" onClick={onBack}>Go back</button>
@@ -418,9 +416,6 @@ export default function StoopDetailPanel({ clusterId, onBack }: Props) {
 
   return (
     <div className="stoop-dp-root">
-
-      {/* Back */}
-      <button type="button" className="stoop-dp-back" onClick={onBack}>← Back to Stoop IRL</button>
 
       {/* Cover */}
       <div
