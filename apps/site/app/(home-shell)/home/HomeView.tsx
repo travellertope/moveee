@@ -7,6 +7,7 @@ import dynamic from "next/dynamic";
 import { Film, Music, BookOpen, MapPin, LayoutGrid, Sparkles, ArrowRight } from "lucide-react";
 import DirectorySearch from "@/components/composer/DirectorySearch";
 import type { InitialEntry, ComposerEntryType } from "@/components/pulse/ComposerModal";
+import { notifyComposerSuccess } from "@/lib/composerBus";
 
 const ComposerModal = dynamic(() => import("@/components/pulse/ComposerModal"), { ssr: false });
 
@@ -555,7 +556,7 @@ export function HomeView({ reviews }: Props) {
         <ComposerModal
           open={composerOpen}
           onClose={() => { setComposerOpen(false); setComposerInitialEntry(null); }}
-          onSuccess={() => { setComposerOpen(false); setComposerInitialEntry(null); }}
+          onSuccess={() => { setComposerOpen(false); setComposerInitialEntry(null); notifyComposerSuccess("review"); }}
           initialEntry={composerInitialEntry ?? undefined}
         />
       )}

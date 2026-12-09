@@ -5,6 +5,7 @@ import { useSession } from "next-auth/react";
 import ComposerModal from "@/components/pulse/ComposerModal";
 import type { ComposerTab, InitialQuote, InitialReview } from "@/components/pulse/ComposerModal";
 import { onOpenComposer, notifyComposerSuccess } from "@/lib/composerBus";
+import PostSentToast from "./PostSentToast";
 // Ensure ComposerModal styles are present on every page this FAB is mounted on
 import "@/app/pulse-layout.css";
 import "./compose-fab.css";
@@ -169,6 +170,7 @@ export default function ComposeFAB() {
           notifyComposerSuccess(activeTab);
         }}
       />
+      <PostSentToast />
     </>
   );
 }
