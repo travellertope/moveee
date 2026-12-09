@@ -87,7 +87,7 @@ export default function ComposeFAB() {
 
   // The FAB button + modals only appear for logged-in users outside the homepage
   // (homepage has its own composer entry point; desktop hides the FAB via CSS)
-  const showFab = status === "authenticated" && pathname === "/feed";
+  const showFab = status === "authenticated" && (pathname === "/feed" || pathname.startsWith("/hub/"));
 
   return (
     <>
