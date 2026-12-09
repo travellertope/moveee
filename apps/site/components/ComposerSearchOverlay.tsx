@@ -219,8 +219,8 @@ export default function ComposerSearchOverlay({ open, onClose, onSelect }: Props
           <button type="button" className="sm-close" onClick={onClose} aria-label="Close">✕</button>
         </div>
 
-        {/* Type tabs — icons only on mobile via .cso-chip-label */}
-        <div style={{ display: "flex", gap: 6, padding: "12px 16px 0", overflowX: "auto", scrollbarWidth: "none" }}>
+        {/* Type tabs — sticky below input row; icons only on mobile via .cso-chip-label */}
+        <div className="cso-tabs-row">
           {ENTRY_TYPES.map(t => (
             <button
               key={t.value}
