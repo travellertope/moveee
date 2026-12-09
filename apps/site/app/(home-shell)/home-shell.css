@@ -2,5 +2,10 @@
 
 .hs-main {
   min-height: calc(100vh - 56px); /* below sticky header */
-  background: #ffffff;
+  background: #ffffff; /* override site cream --paper in light mode */
 }
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .hs-main { background: transparent; }
+}
+:root[data-theme="dark"] .hs-main { background: transparent; }
