@@ -22,6 +22,7 @@ function rrEntryToPost(entry: RecentlyReviewedEntry, type: "film" | "music" | "b
     community_author_name: review.reviewerName ?? "Someone",
     community_author_username: review.reviewerUsername ?? "",
     community_author_avatar: review.reviewerAvatar ?? null,
+    _review_count: entry.reviewCount ?? 0,
     reaction_love: 0, reaction_fire: 0, reaction_clap: 0,
   };
   if (type === "film") {
