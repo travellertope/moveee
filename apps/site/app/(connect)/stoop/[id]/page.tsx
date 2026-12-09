@@ -2,7 +2,7 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import StoopPageContent from "./StoopPageContent";
-import StoopsNearYouWidget from "@/components/pulse/StoopsNearYouWidget";
+import StoopSidebar from "./StoopSidebar";
 import "../../../connect-stoop.css";
 import "../../../pulse-layout.css";
 
@@ -34,12 +34,7 @@ export default async function StoopPage({ params }: { params: Promise<{ id: stri
 
         {/* Right sidebar */}
         <aside className="pulse-sidebar-right">
-          <StoopsNearYouWidget />
-          <div style={{ marginTop: "2rem", paddingTop: "1rem", borderTop: "1px solid var(--rule, #e8e2d8)" }}>
-            <p style={{ margin: 0, fontSize: "0.68rem", color: "var(--mute)", lineHeight: 1.7 }}>
-              © {new Date().getFullYear()} The Moveee. All Rights Reserved.
-            </p>
-          </div>
+          <StoopSidebar clusterId={clusterId} />
         </aside>
 
       </div>
