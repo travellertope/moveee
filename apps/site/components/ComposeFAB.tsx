@@ -4,8 +4,9 @@ import { useState, useEffect, useRef } from "react";
 import { useSession } from "next-auth/react";
 import { usePathname } from "next/navigation";
 import ComposerModal from "@/components/pulse/ComposerModal";
-import type { ComposerTab, InitialQuote, InitialReview } from "@/components/pulse/ComposerModal";
+import type { ComposerTab, InitialQuote, InitialReview, InitialEntry } from "@/components/pulse/ComposerModal";
 import { onOpenComposer, notifyComposerSuccess } from "@/lib/composerBus";
+import ComposerSearchOverlay from "./ComposerSearchOverlay";
 import PostSentToast from "./PostSentToast";
 // Ensure ComposerModal styles are present on every page this FAB is mounted on
 import "@/app/pulse-layout.css";
@@ -14,8 +15,10 @@ import "./compose-fab.css";
 export default function ComposeFAB() {
   const { status } = useSession();
   const pathname = usePathname();
+  const [searchOpen, setSearchOpen] = useState(false);
   const [composerOpen, setComposerOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<ComposerTab>("review");
+  const [prefillEntry, setPrefillEntry] = useState<InitialEntry | undefined>(undefined);
   const [prefillQuote, setPrefillQuote] = useState<InitialQuote | undefined>(undefined);
   const [prefillReview, setPrefillReview] = useState<InitialReview | undefined>(undefined);
   const [prefillHubId, setPrefillHubId] = useState<number | undefined>(undefined);
@@ -23,12 +26,15 @@ export default function ComposeFAB() {
   const lastYRef = useRef(0);
 
   // Listen to the global composer bus — any component site-wide can call
-  // openComposer(tab, { initialQuote, initialReview }) to open this modal.
+  // openComposer(tab, { initialQuote, initialReview }) to open this modal directly
+  // (bypasses the search overlay, since the caller already knows what tab they want).
   useEffect(() => onOpenComposer(({ tab, initialQuote, initialReview, hubId }) => {
     setActiveTab(tab);
+    setPrefillEntry(undefined);
     setPrefillQuote(initialQuote);
     setPrefillReview(initialReview);
     setPrefillHubId(hubId);
+    setSearchOpen(false);
     setComposerOpen(true);
     setHidden(false);
   }), []);
@@ -56,7 +62,14 @@ export default function ComposeFAB() {
     return () => document.removeEventListener("scroll", handler, true);
   }, []);
 
-  function open() {
+  function openSearch() {
+    setSearchOpen(true);
+    setHidden(false);
+  }
+
+  function handleSearchSelect(entry: InitialEntry) {
+    setSearchOpen(false);
+    setPrefillEntry(entry);
     setActiveTab("review");
     setPrefillQuote(undefined);
     setPrefillReview(undefined);
@@ -64,7 +77,15 @@ export default function ComposeFAB() {
     setComposerOpen(true);
   }
 
-  // The FAB button + modal only appear for logged-in users outside the homepage
+  function closeComposer() {
+    setComposerOpen(false);
+    setPrefillEntry(undefined);
+    setPrefillQuote(undefined);
+    setPrefillReview(undefined);
+    setPrefillHubId(undefined);
+  }
+
+  // The FAB button + modals only appear for logged-in users outside the homepage
   // (homepage has its own composer entry point; desktop hides the FAB via CSS)
   const showFab = status === "authenticated" && pathname !== "/";
 
@@ -75,7 +96,7 @@ export default function ComposeFAB() {
           <button
             type="button"
             className="cfab-btn"
-            onClick={open}
+            onClick={openSearch}
             aria-label="New post"
           >
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden>
@@ -87,19 +108,25 @@ export default function ComposeFAB() {
       )}
 
       {showFab && (
+        <ComposerSearchOverlay
+          open={searchOpen}
+          onClose={() => setSearchOpen(false)}
+          onSelect={handleSearchSelect}
+        />
+      )}
+
+      {showFab && (
         <ComposerModal
           open={composerOpen}
-          onClose={() => { setComposerOpen(false); setPrefillQuote(undefined); setPrefillReview(undefined); setPrefillHubId(undefined); }}
+          onClose={closeComposer}
           initialTab={activeTab}
+          initialEntry={prefillEntry}
           initialQuote={prefillQuote}
           initialReview={prefillReview}
           hubId={prefillHubId}
           hideTabs
           onSuccess={() => {
-            setComposerOpen(false);
-            setPrefillQuote(undefined);
-            setPrefillReview(undefined);
-            setPrefillHubId(undefined);
+            closeComposer();
             notifyComposerSuccess(activeTab);
           }}
         />
