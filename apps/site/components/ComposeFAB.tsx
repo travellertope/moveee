@@ -124,7 +124,7 @@ export default function ComposeFAB() {
           initialQuote={prefillQuote}
           initialReview={prefillReview}
           hubId={prefillHubId}
-          hideTabs
+          hideTabs={!prefillEntry}
           onSuccess={() => {
             closeComposer();
             notifyComposerSuccess(activeTab);
