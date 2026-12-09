@@ -1136,9 +1136,9 @@ class Culture_Clusters {
         if ( '' === trim( $message ) ) {
             return new WP_Error( 'empty_message', 'Message cannot be empty.' );
         }
-        // Verify membership.
+        // Verify membership (uses culture_cluster_members, not culture_clusters).
         $is_member = $wpdb->get_var( $wpdb->prepare(
-            "SELECT id FROM {$wpdb->prefix}culture_clusters WHERE cluster_id = %d AND user_id = %d AND status = 'active' LIMIT 1",
+            "SELECT id FROM {$wpdb->prefix}culture_cluster_members WHERE cluster_id = %d AND user_id = %d AND status = 'active' LIMIT 1",
             $cluster_id, $user_id
         ) );
         if ( ! $is_member ) {
