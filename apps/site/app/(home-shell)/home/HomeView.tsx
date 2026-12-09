@@ -69,6 +69,9 @@ type CardItem = {
   category: string;
   rating: number | null;
   reactions: number;
+  excerpt: string;
+  reviewer: string;
+  takesCount: number;
 };
 
 function reviewToCard(post: any): CardItem {
@@ -111,6 +114,10 @@ function reviewToCard(post: any): CardItem {
     Number(m.reaction_clap ?? 0);
 
   const dirSlug = m._linked_directory_slug as string | undefined;
+  const rawExcerpt = (post.excerpt?.rendered ?? post.content?.rendered ?? "") as string;
+  const excerpt = rawExcerpt.replace(/<[^>]+>/g, "").trim().slice(0, 200);
+  const reviewer = (m.community_author_name ?? "") as string;
+  const takesCount = Number(m._review_count ?? 0);
 
   return {
     key:      `rv-${post.id ?? post.slug}`,
@@ -122,6 +129,9 @@ function reviewToCard(post: any): CardItem {
     category,
     rating,
     reactions,
+    excerpt,
+    reviewer,
+    takesCount,
   };
 }
 
@@ -259,6 +269,7 @@ function Stars({ rating }: { rating: number }) {
 function DiscoveryCard({ item }: { item: CardItem }) {
   return (
     <Link href={item.href} className="hv-card">
+      {/* Image area — landscape h-48 like mockup */}
       <div className="hv-card-img">
         {item.coverUrl ? (
           <Image
@@ -272,14 +283,38 @@ function DiscoveryCard({ item }: { item: CardItem }) {
         ) : (
           <div className="hv-card-placeholder" aria-hidden="true" />
         )}
-        <div className="hv-card-overlay">
-          <span className="hv-card-cat">{item.category}</span>
+        <div className="hv-card-overlay" />
+        {/* Top-left: glass category badge */}
+        <span className="hv-card-cat-badge">{item.category}</span>
+        {/* Top-right: rating badge */}
+        {item.rating !== null && (
+          <span className="hv-card-rating-badge">★ {item.rating}</span>
+        )}
+        {/* Bottom: creator + title */}
+        <div className="hv-card-img-footer">
+          {item.creator && (
+            <p className="hv-card-img-creator">{item.category} · {item.creator}</p>
+          )}
+          <h3 className="hv-card-img-title">{item.title}</h3>
         </div>
       </div>
-      <div className="hv-card-body">
-        <p className="hv-card-creator">{item.creator}</p>
-        <h3 className="hv-card-title">{item.title}</h3>
-        {item.rating !== null && <Stars rating={item.rating} />}
+
+      {/* Body: quoted excerpt */}
+      {item.excerpt && (
+        <div className="hv-card-body">
+          <p className="hv-card-excerpt">"{item.excerpt}"</p>
+        </div>
+      )}
+
+      {/* Footer: reviewer + takes count */}
+      <div className="hv-card-footer">
+        <span className="hv-card-reviewer">{item.reviewer || "Community"}</span>
+        {item.takesCount > 0 && (
+          <span className="hv-card-takes">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            {item.takesCount.toLocaleString()} takes
+          </span>
+        )}
       </div>
     </Link>
   );
@@ -314,12 +349,13 @@ export function HomeView({ reviews }: Props) {
 
   const allCards: CardItem[] = reviews.map(reviewToCard).filter((c) => c.title);
 
-  const cards: CardItem[] = chip.reviewType === null
+  const cards: CardItem[] = (chip.reviewType === null
     ? allCards
     : reviews
         .filter((r) => r.meta?._template_type === chip.reviewType)
         .map(reviewToCard)
-        .filter((c) => c.title);
+        .filter((c) => c.title)
+  ).slice(0, 6);
 
   useEffect(() => {
     if (reviews.length === 0) return;
