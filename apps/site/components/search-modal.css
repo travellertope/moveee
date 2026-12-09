@@ -184,6 +184,10 @@
   font-size: 15px;
   background: var(--paper-deep);
 }
+.sm-result-icon--empty {
+  background: none;
+  color: var(--mute);
+}
 
 .sm-result-title {
   font-size: 13.5px;

@@ -60,9 +60,6 @@ interface Props {
   onSelect: (entry: InitialEntry) => void;
 }
 
-const EMOJI: Record<string, string> = {
-  film: "🎬", music: "🎵", book: "📚", place: "📍", art: "🎨", game: "🎮", all: "✦",
-};
 
 export default function ComposerSearchOverlay({ open, onClose, onSelect }: Props) {
   const [query, setQuery] = useState("");
@@ -244,7 +241,9 @@ export default function ComposerSearchOverlay({ open, onClose, onSelect }: Props
           ) : (
             <div className="sm-results" style={{ marginTop: 0, paddingTop: 0, borderTop: "none" }}>
               {/* Local directory hits */}
-              {localResults.map(r => (
+              {localResults.map(r => {
+                const FallbackIcon = ENTRY_TYPES.find(t => t.value === r.type)?.Icon ?? LayoutGrid;
+                return (
                 <button
                   key={`local-${r.id}`}
                   type="button"
@@ -255,14 +254,15 @@ export default function ComposerSearchOverlay({ open, onClose, onSelect }: Props
                   {r.thumbnail ? (
                     <img src={r.thumbnail} alt="" className="sm-result-icon" style={{ objectFit: "cover", borderRadius: "var(--radius-md, 4px)" }} />
                   ) : (
-                    <div className="sm-result-icon" style={{ fontSize: 13 }}>{EMOJI[r.type] ?? EMOJI.all}</div>
+                    <div className="sm-result-icon sm-result-icon--empty"><FallbackIcon size={15} strokeWidth={1.5} /></div>
                   )}
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <p className="sm-result-title">{r.title}</p>
                     {(r.about || r.city) && <p className="sm-result-meta">{r.about ?? r.city}</p>}
                   </div>
                 </button>
-              ))}
+                );
+              })}
 
               {/* External hits — grouped in "all" mode, flat otherwise */}
               {hasExternal && hasLocal && <div style={{ height: 1, background: "var(--rule, rgba(20,17,13,.1))", margin: "10px 0" }} />}
@@ -286,7 +286,7 @@ export default function ComposerSearchOverlay({ open, onClose, onSelect }: Props
 }
 
 function ExternalRow({ r, creating, onPick }: { r: ExternalResult; creating: string | null; onPick: (r: ExternalResult) => void }) {
-  const emoji = r._sourceKey ? (EMOJI[sourceKeyToEntryType(r._sourceKey)] ?? EMOJI.all) : EMOJI.all;
+  const FallbackIcon = ENTRY_TYPES.find(t => t.value === sourceKeyToEntryType(r._sourceKey))?.Icon ?? LayoutGrid;
   return (
     <button
       type="button"
@@ -298,7 +298,7 @@ function ExternalRow({ r, creating, onPick }: { r: ExternalResult; creating: str
       {r.coverUrl ? (
         <img src={r.coverUrl} alt="" className="sm-result-icon" style={{ objectFit: "cover", borderRadius: "var(--radius-md, 4px)" }} />
       ) : (
-        <div className="sm-result-icon" style={{ fontSize: 13 }}>{emoji}</div>
+        <div className="sm-result-icon sm-result-icon--empty"><FallbackIcon size={15} strokeWidth={1.5} /></div>
       )}
       <div style={{ flex: 1, minWidth: 0 }}>
         <p className="sm-result-title">{r.title}</p>
