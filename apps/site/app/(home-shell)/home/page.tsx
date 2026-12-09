@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { HomeView } from "./HomeView";
+import { fetchRecentlyReviewed, type RecentlyReviewedEntry } from "@/lib/fetchRecentlyReviewed";
 import "./home.css";
 
 export const dynamic = "force-dynamic";
@@ -10,32 +11,56 @@ export const metadata: Metadata = {
   description: "Discover trending culture — film, music, books, and places.",
 };
 
-const WP_BASE = `${process.env.NEXT_PUBLIC_WP_URL ?? "https://cms.themoveee.com"}/wp-json/wp/v2`;
-
-// Same meta_fields as unified-feed.ts so the meta shape matches what HomeView expects
-const META_FIELDS = "community_author_name,community_author_id,community_author_username,community_author_avatar,community_image_url,reaction_love,reaction_fire,reaction_clap,_template_type,_linked_directory_id,_linked_directory_slug,_star_rating,_location_name,_book_title,_book_author,_book_overall_rating,_book_cover_url,_music_title,_music_artist,_music_overall_rating,_music_cover_url,_film_title,_film_director,_film_overall_rating,_film_cover_url";
+// Transform a RecentlyReviewedEntry into the WP-post meta shape HomeView expects.
+// Card hrefs point to /directory/[slug] since we don't have the community post slug.
+function rrEntryToPost(entry: RecentlyReviewedEntry, type: "film" | "music" | "book" | "place"): any {
+  const review = entry.recentReview;
+  const meta: Record<string, unknown> = {
+    _template_type: `${type}-review`,
+    _linked_directory_id: entry.id,
+    _linked_directory_slug: entry.slug,
+    community_author_name: review.reviewerName ?? "Someone",
+    community_author_username: review.reviewerUsername ?? "",
+    community_author_avatar: review.reviewerAvatar ?? null,
+    reaction_love: 0, reaction_fire: 0, reaction_clap: 0,
+  };
+  if (type === "film") {
+    meta._film_title = entry.title;
+    meta._film_director = entry.creator ?? "";
+    meta._film_cover_url = entry.thumbnail ?? "";
+    meta._film_overall_rating = review.rating;
+  } else if (type === "music") {
+    meta._music_title = entry.title;
+    meta._music_artist = entry.creator ?? "";
+    meta._music_cover_url = entry.thumbnail ?? "";
+    meta._music_overall_rating = review.rating;
+  } else if (type === "book") {
+    meta._book_title = entry.title;
+    meta._book_author = entry.creator ?? "";
+    meta._book_cover_url = entry.thumbnail ?? "";
+    meta._book_overall_rating = review.rating;
+  } else {
+    meta._location_name = entry.title;
+    meta.community_image_url = entry.thumbnail ?? "";
+  }
+  return {
+    id: `dir-${entry.id}`,
+    slug: entry.slug,
+    meta,
+    content: { rendered: review.excerpt ?? "" },
+    excerpt: { rendered: review.excerpt ?? "" },
+    title: { rendered: entry.title },
+  };
+}
 
 export async function fetchHomeReviews(): Promise<any[]> {
-  try {
-    const res = await fetch(
-      `${WP_BASE}/community-posts?per_page=30&orderby=date&order=desc` +
-      `&_fields=id,slug,date,title,content,meta,comment_count` +
-      `&meta_fields=${META_FIELDS}`,
-      { next: { revalidate: 300, tags: ["community-posts"] } }
-    );
-    if (!res.ok) return [];
-    const posts: any[] = await res.json().catch(() => []);
-    // Filter to review posts. Prefer _template_type but fall back to checking
-    // review-specific meta fields — _template_type may be absent when the
-    // meta_fields REST param is not processed server-side.
-    return posts.filter((p) => {
-      const m = p.meta ?? {};
-      if (m._template_type) return String(m._template_type).endsWith("-review");
-      return !!(m._film_title || m._book_title || m._music_title || m._location_name);
-    });
-  } catch {
-    return [];
-  }
+  const data = await fetchRecentlyReviewed();
+  const posts: any[] = [];
+  for (const entry of data.film)  posts.push(rrEntryToPost(entry, "film"));
+  for (const entry of data.music) posts.push(rrEntryToPost(entry, "music"));
+  for (const entry of data.book)  posts.push(rrEntryToPost(entry, "book"));
+  for (const entry of data.place) posts.push(rrEntryToPost(entry, "place"));
+  return posts;
 }
 
 export default async function HomePage() {

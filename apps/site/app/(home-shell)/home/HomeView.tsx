@@ -110,10 +110,12 @@ function reviewToCard(post: any): CardItem {
     Number(m.reaction_fire ?? 0) +
     Number(m.reaction_clap ?? 0);
 
+  const dirSlug = m._linked_directory_slug as string | undefined;
+
   return {
     key:      `rv-${post.id ?? post.slug}`,
     slug:     post.slug,
-    href:     `/community/${post.slug}`,
+    href:     dirSlug ? `/directory/${dirSlug}` : `/community/${post.slug}`,
     title,
     creator,
     coverUrl,
