@@ -201,47 +201,6 @@
   border-color: #a8a29e;
 }
 
-/* Type selector button (left side of pill) */
-.hv-search-type-btn {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  padding: 0 10px 0 16px;
-  min-height: 48px;
-  background: none;
-  border: none;
-  cursor: pointer;
-  color: var(--ochre, #7a241c);
-  font-size: 0.78rem;
-  font-weight: 600;
-  letter-spacing: 0.01em;
-  white-space: nowrap;
-  flex-shrink: 0;
-  transition: color 0.15s;
-}
-
-.hv-search-type-btn:hover {
-  color: var(--ochre-deep, #5c1b15);
-}
-
-.hv-search-type-chevron {
-  transition: transform 0.15s;
-  opacity: 0.65;
-}
-
-.hv-search-type-chevron--open {
-  transform: rotate(180deg);
-}
-
-/* Vertical rule between type selector and text input */
-.hv-search-sep {
-  width: 1px;
-  height: 20px;
-  background: #e7e5e4;
-  flex-shrink: 0;
-  margin: 0 2px;
-}
-
 /* Wrapper so DirectorySearch fills remaining pill space */
 .hv-search-input-wrap {
   flex: 1;
@@ -262,7 +221,7 @@
   background: transparent;
   border: none;
   border-radius: 0;
-  padding: 0 20px 0 4px;
+  padding: 0 20px 0 20px;
   box-shadow: none;
   transition: none;
 }
@@ -312,43 +271,91 @@
   right: 0;
 }
 
-/* Type dropdown */
-.hv-search-type-dd {
-  position: absolute;
-  top: calc(100% + 8px);
-  left: 0;
-  min-width: 164px;
-  background: #ffffff;
-  border: 1px solid #e7e5e4;
-  border-radius: var(--radius-xl, 12px);
-  box-shadow: 0 4px 16px rgba(0,0,0,0.12);
-  z-index: 60;
-  overflow: hidden;
-  padding: 4px 0;
-}
+/* ── Dropdown sticky category tabs ── */
 
-.hv-search-type-option {
+.hv-search .composer-dir-tabs {
+  position: sticky;
+  top: 0;
   display: flex;
+  gap: 5px;
+  padding: 8px 10px;
+  background: #ffffff;
+  border-bottom: 1px solid #e7e5e4;
+  overflow-x: auto;
+  scrollbar-width: none;
+  z-index: 1;
+  flex-shrink: 0;
+}
+
+.hv-search .composer-dir-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.hv-search .composer-dir-tab {
+  display: inline-flex;
   align-items: center;
-  gap: 9px;
-  width: 100%;
-  padding: 9px 16px;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: var(--radius-full);
+  border: 1px solid #e7e5e4;
   background: none;
-  border: none;
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: #57534e;
   cursor: pointer;
-  font-size: 0.85rem;
-  color: var(--ink, #14110d);
-  text-align: left;
-  transition: background 0.1s;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: background 0.1s, border-color 0.1s, color 0.1s;
 }
 
-.hv-search-type-option:hover {
-  background: var(--paper, #f3ece0);
+.hv-search .composer-dir-tab:hover {
+  background: rgba(231, 229, 228, 0.6);
+  border-color: #d6d3d1;
 }
 
-.hv-search-type-option--active {
-  color: var(--ochre, #7a241c);
-  font-weight: 600;
+.hv-search .composer-dir-tab--active {
+  background: #1c1917;
+  border-color: #1c1917;
+  color: #ffffff;
+}
+
+/* Dark mode */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .hv-search .composer-dir-tabs {
+    background: #1c1917;
+    border-bottom-color: rgba(255, 255, 255, 0.08);
+  }
+  :root:not([data-theme="light"]) .hv-search .composer-dir-tab {
+    border-color: rgba(255, 255, 255, 0.12);
+    color: rgba(255, 255, 255, 0.65);
+  }
+  :root:not([data-theme="light"]) .hv-search .composer-dir-tab:hover {
+    background: rgba(255, 255, 255, 0.07);
+    border-color: rgba(255, 255, 255, 0.2);
+  }
+  :root:not([data-theme="light"]) .hv-search .composer-dir-tab--active {
+    background: rgba(255, 255, 255, 0.9);
+    border-color: rgba(255, 255, 255, 0.9);
+    color: #1c1917;
+  }
+}
+
+:root[data-theme="dark"] .hv-search .composer-dir-tabs {
+  background: #1c1917;
+  border-bottom-color: rgba(255, 255, 255, 0.08);
+}
+:root[data-theme="dark"] .hv-search .composer-dir-tab {
+  border-color: rgba(255, 255, 255, 0.12);
+  color: rgba(255, 255, 255, 0.65);
+}
+:root[data-theme="dark"] .hv-search .composer-dir-tab:hover {
+  background: rgba(255, 255, 255, 0.07);
+  border-color: rgba(255, 255, 255, 0.2);
+}
+:root[data-theme="dark"] .hv-search .composer-dir-tab--active {
+  background: rgba(255, 255, 255, 0.9);
+  border-color: rgba(255, 255, 255, 0.9);
+  color: #1c1917;
 }
 
 /* ── Section heading ── */
@@ -951,33 +958,12 @@
     border-color: rgba(255, 255, 255, 0.25);
     box-shadow: none;
   }
-  :root:not([data-theme="light"]) .hv-search-sep {
-    background: rgba(255, 255, 255, 0.15);
-  }
-  :root:not([data-theme="light"]) .hv-search-type-btn {
-    color: #c97e78;
-  }
   :root:not([data-theme="light"]) .hv-search .composer-dir-input {
     color: rgba(255, 255, 255, 0.85);
   }
   :root:not([data-theme="light"]) .hv-search .composer-dir-input::placeholder {
     color: rgba(255, 255, 255, 0.3);
   }
-  :root:not([data-theme="light"]) .hv-search-type-dd {
-    background: #1c1917;
-    border-color: rgba(255, 255, 255, 0.1);
-    box-shadow: 0 4px 20px rgba(0,0,0,0.5);
-  }
-  :root:not([data-theme="light"]) .hv-search-type-option {
-    color: rgba(255, 255, 255, 0.8);
-  }
-  :root:not([data-theme="light"]) .hv-search-type-option:hover {
-    background: rgba(255, 255, 255, 0.07);
-  }
-  :root:not([data-theme="light"]) .hv-search-type-option--active {
-    color: #c97e78;
-  }
-
   :root:not([data-theme="light"]) .hv-chip--cultured {
     background: rgba(245, 158, 11, 0.15);
     border-color: rgba(245, 158, 11, 0.35);
@@ -1013,33 +999,12 @@
   border-color: rgba(255, 255, 255, 0.25);
   box-shadow: none;
 }
-:root[data-theme="dark"] .hv-search-sep {
-  background: rgba(255, 255, 255, 0.15);
-}
-:root[data-theme="dark"] .hv-search-type-btn {
-  color: #c97e78;
-}
 :root[data-theme="dark"] .hv-search .composer-dir-input {
   color: rgba(255, 255, 255, 0.85);
 }
 :root[data-theme="dark"] .hv-search .composer-dir-input::placeholder {
   color: rgba(255, 255, 255, 0.3);
 }
-:root[data-theme="dark"] .hv-search-type-dd {
-  background: #1c1917;
-  border-color: rgba(255, 255, 255, 0.1);
-  box-shadow: 0 4px 20px rgba(0,0,0,0.5);
-}
-:root[data-theme="dark"] .hv-search-type-option {
-  color: rgba(255, 255, 255, 0.8);
-}
-:root[data-theme="dark"] .hv-search-type-option:hover {
-  background: rgba(255, 255, 255, 0.07);
-}
-:root[data-theme="dark"] .hv-search-type-option--active {
-  color: #c97e78;
-}
-
 :root[data-theme="dark"] .hv-chip--cultured {
   background: rgba(245, 158, 11, 0.15);
   border-color: rgba(245, 158, 11, 0.35);

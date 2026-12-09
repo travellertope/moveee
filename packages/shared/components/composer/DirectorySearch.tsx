@@ -47,6 +47,14 @@ interface ExternalResult {
   _sourceLabel?: string;
 }
 
+interface CategoryTab {
+  label: string;
+  typeFilter?: string;
+  externalSource?: "google_books" | "spotify" | "tmdb" | "google_places" | "all";
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  Icon: (props: { size?: number; className?: string }) => any;
+}
+
 interface Props {
   value: DirectoryResult | null;
   onChange: (entry: DirectoryResult | null) => void;
@@ -64,9 +72,16 @@ interface Props {
    * results immediately (e.g. artist name when opening Save a Line from an
    * album page). The user can still clear or change it. */
   initialQuery?: string;
+  /** When provided, renders a sticky category-filter tab row at the top of
+   * the results dropdown so users can switch type without closing the input. */
+  categories?: CategoryTab[];
+  /** The currently active category label (controlled by parent). */
+  selectedCategory?: string;
+  /** Called when the user clicks a tab inside the dropdown. */
+  onCategoryChange?: (label: string) => void;
 }
 
-export default function DirectorySearch({ value, onChange, typeFilter, placeholder, aboutFieldLabel, externalSource, initialQuery }: Props) {
+export default function DirectorySearch({ value, onChange, typeFilter, placeholder, aboutFieldLabel, externalSource, initialQuery, categories, selectedCategory, onCategoryChange }: Props) {
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<DirectoryResult[]>([]);
   const [open, setOpen] = useState(false);
@@ -317,6 +332,23 @@ export default function DirectorySearch({ value, onChange, typeFilter, placehold
       />
       {open && query.length >= 2 && !showCityInput && (
         <div className="composer-dir-dropdown">
+          {/* Sticky category tabs */}
+          {categories && categories.length > 0 && (
+            <div className="composer-dir-tabs">
+              {categories.map(({ label, Icon }) => (
+                <button
+                  key={label}
+                  type="button"
+                  className={`composer-dir-tab${selectedCategory === label ? " composer-dir-tab--active" : ""}`}
+                  onClick={() => onCategoryChange?.(label)}
+                >
+                  <Icon size={12} aria-hidden="true" />
+                  <span>{label}</span>
+                </button>
+              ))}
+            </div>
+          )}
+
           {loading && <div className="composer-dir-loading">Searching...</div>}
 
           {results.map((r) => (
