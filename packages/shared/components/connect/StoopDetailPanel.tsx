@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
+import { createPortal } from "react-dom";
 import Link from "next/link";
 import dynamic from "next/dynamic";
 
@@ -776,7 +777,7 @@ export default function StoopDetailPanel({ clusterId, onBack }: Props) {
       )}
 
       {/* ── Invite Modal ─────────────────────────────────────────────────── */}
-      {showInviteModal && (
+      {showInviteModal && typeof document !== "undefined" && createPortal(
         <div
           className="stoop-invite-overlay"
           onClick={(e) => { if (e.target === e.currentTarget) { setShowInviteModal(false); setInviteResult(null); setInviteError(""); } }}
@@ -875,7 +876,8 @@ export default function StoopDetailPanel({ clusterId, onBack }: Props) {
               </div>
             )}
           </div>
-        </div>
+        </div>,
+        document.body
       )}
 
     </div>
