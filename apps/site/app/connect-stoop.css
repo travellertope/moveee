@@ -1743,7 +1743,7 @@
    ═══════════════════════════════════════════════════ */
 
 .stoop-dp-root {
-  padding-bottom: 40px;
+  padding: 0 16px 40px;
 }
 
 /* Back button */
