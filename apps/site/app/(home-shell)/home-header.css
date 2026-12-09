@@ -14,8 +14,15 @@
   border-bottom: 1px solid rgba(0,0,0,0.06);
 }
 
-[data-theme="dark"] .hh-bar {
-  background: rgba(20, 17, 13, 0.85); /* --ink with alpha */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .hh-bar {
+    background: rgba(20, 17, 13, 0.92);
+    border-bottom-color: rgba(255,255,255,0.06);
+  }
+}
+:root[data-theme="dark"] .hh-bar {
+  background: rgba(20, 17, 13, 0.92);
+  border-bottom-color: rgba(255,255,255,0.06);
 }
 
 /* Nav links */
