@@ -1059,6 +1059,7 @@ export default function ComposerModal({ open, onClose, onSuccess, initialTab = "
 
         {/* Header */}
         <div className="cm-header">
+          <div />
           <div className="cm-header-title">
             <span className="cm-title">{editItem ? "Edit post" : "Create Post"}</span>
             {!editItem && hideTabs && <span className="cm-type-badge">{tabLabel}</span>}
@@ -1247,9 +1248,9 @@ export default function ComposerModal({ open, onClose, onSuccess, initialTab = "
                   {(composerEntryType === "place" ||
                     composerEntryType === "game" ||
                     composerEntryType === "art" ||
-                    (composerEntryType === "film"  && filmShelfStatus !== "Want to Watch") ||
+                    (composerEntryType === "film"  && filmShelfStatus === "Watched") ||
                     (composerEntryType === "book"  && bookStatus === "Finished") ||
-                    (composerEntryType === "music" && musicShelfStatus !== "Want to Listen")
+                    (composerEntryType === "music" && musicShelfStatus === "Listened")
                   ) && (
                     <div className="cm-field">
                       {composerEntryType === "place" ? (
