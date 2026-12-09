@@ -335,6 +335,12 @@ export default function StoopDetailPanel({ clusterId, onBack }: Props) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
   const [actionLoading, setActionLoading] = useState(false);
+  const [showInviteModal, setShowInviteModal] = useState(false);
+  const [inviteEmail, setInviteEmail] = useState("");
+  const [inviteMsg, setInviteMsg] = useState("");
+  const [inviteSending, setInviteSending] = useState(false);
+  const [inviteResult, setInviteResult] = useState<"sent" | "error" | null>(null);
+  const [inviteError, setInviteError] = useState("");
   const [actionError, setActionError] = useState("");
   const [activeTab, setActiveTab] = useState<TabId>("chat");
   const [coverUploading, setCoverUploading] = useState(false);
@@ -396,6 +402,31 @@ export default function StoopDetailPanel({ clusterId, onBack }: Props) {
       setActionError(data?.message || "Could not leave right now.");
     } catch { setActionError("Could not leave right now."); }
     finally { setActionLoading(false); }
+  }
+
+  async function handleSendInvite() {
+    const email = inviteEmail.trim();
+    if (!email || inviteSending) return;
+    setInviteSending(true); setInviteError(""); setInviteResult(null);
+    try {
+      const res = await fetch(`/api/cluster/${clusterId}/invite`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ recipientEmail: email, message: inviteMsg.trim() }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.sent) {
+        setInviteResult("sent");
+        setInviteEmail(""); setInviteMsg("");
+      } else {
+        setInviteError(data?.message || "Could not send invite. Try again.");
+        setInviteResult("error");
+      }
+    } catch {
+      setInviteError("Could not send invite. Try again.");
+      setInviteResult("error");
+    }
+    setInviteSending(false);
   }
 
   async function handleCoverUpload(e: React.ChangeEvent<HTMLInputElement>) {
@@ -697,8 +728,8 @@ export default function StoopDetailPanel({ clusterId, onBack }: Props) {
             </div>
             {isMember && (
               <button type="button"
-                style={{ padding: "6px 14px", borderRadius: 9999, background: "var(--ink, #14110d)", color: "#fff", fontSize: 12, fontWeight: 700, border: "none", cursor: "pointer" }}
-                onClick={() => { navigator.clipboard?.writeText(`${window.location.origin}/stoop/${clusterId}`).catch(() => {}); }}>
+                style={{ padding: "6px 14px", borderRadius: 9999, background: "var(--ochre, #7a241c)", color: "#fff", fontSize: 12, fontWeight: 700, border: "none", cursor: "pointer" }}
+                onClick={() => { setShowInviteModal(true); setInviteResult(null); setInviteEmail(""); setInviteMsg(""); setInviteError(""); }}>
                 + Invite
               </button>
             )}
@@ -741,6 +772,109 @@ export default function StoopDetailPanel({ clusterId, onBack }: Props) {
           ) : (
             <p style={{ textAlign: "center", fontSize: 13, color: "var(--mute)", padding: "24px 0" }}>No members yet — you&apos;re the first!</p>
           )}
+        </div>
+      )}
+
+      {/* ── Invite Modal ─────────────────────────────────────────────────── */}
+      {showInviteModal && (
+        <div
+          className="stoop-invite-overlay"
+          onClick={(e) => { if (e.target === e.currentTarget) { setShowInviteModal(false); setInviteResult(null); setInviteError(""); } }}
+          onKeyDown={(e) => { if (e.key === "Escape") { setShowInviteModal(false); setInviteResult(null); setInviteError(""); } }}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Invite someone to this Stoop"
+          tabIndex={-1}
+        >
+          <div className="stoop-invite-card">
+            {/* Header */}
+            <div className="stoop-invite-header">
+              <div>
+                <div className="stoop-invite-title">Invite to {cluster.name}</div>
+                {cluster.city && (
+                  <div className="stoop-invite-subtitle">{cluster.city}</div>
+                )}
+              </div>
+              <button
+                className="stoop-invite-close"
+                onClick={() => { setShowInviteModal(false); setInviteResult(null); setInviteError(""); }}
+                aria-label="Close"
+              >
+                ×
+              </button>
+            </div>
+
+            {inviteResult === "sent" ? (
+              /* Success state */
+              <div className="stoop-invite-success">
+                <div className="stoop-invite-success-icon">
+                  <svg width="40" height="40" viewBox="0 0 40 40" fill="none">
+                    <circle cx="20" cy="20" r="20" fill="rgba(122,36,28,0.08)" />
+                    <path d="M12 20l6 6 10-12" stroke="var(--ochre,#7a241c)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"/>
+                  </svg>
+                </div>
+                <div className="stoop-invite-success-text">
+                  Invite sent to <strong>{inviteEmail || "them"}</strong>!
+                </div>
+                <button
+                  className="stoop-invite-another"
+                  onClick={() => { setInviteEmail(""); setInviteMsg(""); setInviteResult(null); setInviteError(""); }}
+                >
+                  Send another invite
+                </button>
+              </div>
+            ) : (
+              /* Compose form */
+              <div className="stoop-invite-body">
+                <label className="stoop-invite-label" htmlFor="invite-email">
+                  To <span className="stoop-invite-required">*</span>
+                </label>
+                <input
+                  id="invite-email"
+                  type="email"
+                  className="stoop-invite-input"
+                  placeholder="friend@email.com"
+                  value={inviteEmail}
+                  onChange={(e) => setInviteEmail(e.target.value)}
+                  autoFocus
+                  autoComplete="email"
+                />
+
+                <label className="stoop-invite-label" htmlFor="invite-msg" style={{ marginTop: 16 }}>
+                  Personal message <span style={{ color: "var(--mute)", fontWeight: 400 }}>(optional)</span>
+                </label>
+                <textarea
+                  id="invite-msg"
+                  className="stoop-invite-textarea"
+                  placeholder={`Hey — I think you'd love this Stoop. We meet ${cluster.meetingDay ? `every ${capitalize(cluster.meetingDay)}` : "regularly"}${cluster.city ? ` in ${cluster.city}` : ""}. Hope to see you there!`}
+                  value={inviteMsg}
+                  onChange={(e) => setInviteMsg(e.target.value)}
+                  rows={3}
+                />
+
+                {inviteError && (
+                  <div className="stoop-invite-error">{inviteError}</div>
+                )}
+
+                <button
+                  className="stoop-invite-send"
+                  onClick={handleSendInvite}
+                  disabled={!inviteEmail.trim() || inviteSending}
+                >
+                  {inviteSending ? (
+                    <span className="stoop-invite-sending">Sending…</span>
+                  ) : (
+                    <>
+                      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" style={{ marginRight: 6 }}>
+                        <path d="M14.5 1.5L7 9M14.5 1.5L10 14l-3-5-5-3 12.5-4.5z" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+                      </svg>
+                      Send Invite
+                    </>
+                  )}
+                </button>
+              </div>
+            )}
+          </div>
         </div>
       )}
 
