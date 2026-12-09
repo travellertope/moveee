@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { Bell, Users } from "lucide-react";
 
 interface MyCluster {
   id: number;
@@ -38,51 +39,89 @@ export default function StoopReminderCard() {
     <Link
       href={`/stoop/${cluster.id}`}
       style={{
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "space-between",
-        gap: "1rem",
-        background: "var(--paper-deep, #f2f2f2)",
-        borderRadius: 12,
+        display: "block",
+        background: "var(--paper)",
+        border: "1px solid var(--rule)",
+        borderRadius: "12px",
         boxShadow: "0px 1px 3px rgba(20,17,13,0.08), 0px 1px 2px rgba(20,17,13,0.04)",
-        borderLeft: "4px solid var(--ochre, #7a241c)",
-        padding: "20px",
+        margin: "12px 16px",
+        padding: "1rem 1.25rem",
         textDecoration: "none",
-        marginBottom: "1.25rem",
+        position: "relative",
       }}
     >
-      <div style={{ display: "flex", alignItems: "center", gap: "0.9rem" }}>
+      {/* Reminder badge — top right */}
+      <span style={{
+        position: "absolute",
+        top: "0.85rem",
+        right: "1rem",
+        display: "flex",
+        alignItems: "center",
+        gap: "4px",
+        background: "var(--ochre, #7a241c)",
+        color: "#fff",
+        fontSize: "0.65rem",
+        fontWeight: 700,
+        letterSpacing: "0.06em",
+        textTransform: "uppercase",
+        padding: "2px 7px 2px 5px",
+        borderRadius: "9999px",
+        lineHeight: 1.5,
+      }}>
+        <Bell size={9} strokeWidth={2.5} />
+        Reminder
+      </span>
+
+      {/* Body row */}
+      <div style={{ display: "flex", alignItems: "center", gap: "0.9rem", paddingRight: "5.5rem" }}>
+        {/* Avatar icon */}
         <span style={{
           flexShrink: 0,
-          width: 48, height: 48,
+          width: 44,
+          height: 44,
           borderRadius: "50%",
-          background: "var(--paper, #ffffff)",
-          display: "flex", alignItems: "center", justifyContent: "center",
-          fontSize: "1.3rem",
+          background: "color-mix(in srgb, var(--ochre, #7a241c) 12%, transparent)",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          color: "var(--ochre, #7a241c)",
         }}>
-          🫂
+          <Users size={20} strokeWidth={1.75} />
         </span>
-        <div>
+
+        {/* Text + CTA */}
+        <div style={{ flex: 1, minWidth: 0 }}>
           <p style={{
-            margin: 0, fontFamily: "var(--font-serif, 'Fraunces', serif)",
-            fontWeight: 700, fontSize: "0.95rem", color: "var(--ink, #14110d)",
+            margin: 0,
+            fontFamily: "var(--font-serif, 'Fraunces', serif)",
+            fontWeight: 700,
+            fontSize: "0.95rem",
+            color: "var(--ink, #14110d)",
+            lineHeight: 1.3,
           }}>
             {cluster.name} meets today{cluster.meetingTime ? ` at ${cluster.meetingTime}` : ""}
           </p>
           <p style={{
-            margin: "0.25rem 0 0", fontSize: "0.8rem", color: "var(--ink-soft, #3a342b)",
+            margin: "0.25rem 0 0",
+            fontSize: "0.8rem",
+            color: "var(--mute, #7a7060)",
           }}>
             Check in when you arrive.
           </p>
         </div>
+
+        {/* View link */}
+        <span style={{
+          flexShrink: 0,
+          fontFamily: "var(--font-sans, 'DM Sans', sans-serif)",
+          fontSize: "0.85rem",
+          fontWeight: 700,
+          color: "var(--ochre, #7a241c)",
+          whiteSpace: "nowrap",
+        }}>
+          View →
+        </span>
       </div>
-      <span style={{
-        flexShrink: 0, fontFamily: "var(--font-sans, 'DM Sans', sans-serif)",
-        fontSize: "0.85rem", fontWeight: 700, color: "var(--ochre, #7a241c)",
-        whiteSpace: "nowrap",
-      }}>
-        View →
-      </span>
     </Link>
   );
 }
