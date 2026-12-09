@@ -526,6 +526,51 @@ function GalleryCarousel({ images, onTap }: { images: string[]; onTap: (index: n
     );
   }
 
+  // 2 images: fill the row side-by-side, no scrolling, no phantom space
+  if (count === 2) {
+    return (
+      <div style={{ marginBottom: "0.6rem", display: "grid", gridTemplateColumns: "1fr 1fr", gap: "6px" }}>
+        {images.map((img, i) => (
+          <div
+            key={i}
+            style={{
+              position: "relative",
+              aspectRatio: "1",
+              borderRadius: "8px",
+              overflow: "hidden",
+              border: "1px solid var(--rule)",
+              cursor: "zoom-in",
+            }}
+            onClick={() => onTap(i)}
+          >
+            <img
+              src={img}
+              alt=""
+              style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}
+              loading="lazy"
+            />
+            <div style={{
+              position: "absolute",
+              top: "6px",
+              right: "6px",
+              background: "rgba(0,0,0,0.55)",
+              color: "#fff",
+              fontSize: "10px",
+              fontWeight: 600,
+              lineHeight: 1,
+              padding: "3px 6px",
+              borderRadius: "9999px",
+              pointerEvents: "none",
+              letterSpacing: "0.02em",
+            }}>
+              {i + 1} / {count}
+            </div>
+          </div>
+        ))}
+      </div>
+    );
+  }
+
   return (
     <div style={{ marginBottom: "0.6rem" }}>
       {/* Scrollable strip — images slightly narrow so the next one peeks */}
