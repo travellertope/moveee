@@ -25,9 +25,14 @@ export async function fetchHomeReviews(): Promise<any[]> {
     );
     if (!res.ok) return [];
     const posts: any[] = await res.json().catch(() => []);
-    return posts.filter((p) =>
-      (p.meta?._template_type ?? "").endsWith("-review")
-    );
+    // Filter to review posts. Prefer _template_type but fall back to checking
+    // review-specific meta fields — _template_type may be absent when the
+    // meta_fields REST param is not processed server-side.
+    return posts.filter((p) => {
+      const m = p.meta ?? {};
+      if (m._template_type) return String(m._template_type).endsWith("-review");
+      return !!(m._film_title || m._book_title || m._music_title || m._location_name);
+    });
   } catch {
     return [];
   }

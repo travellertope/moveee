@@ -687,3 +687,95 @@
   padding: 1.5rem 0;
   margin: 0;
 }
+
+/* ── Dark mode overrides ─────────────────────────────────────────────────── */
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .hv-ticker {
+    background: rgba(255, 255, 255, 0.07);
+    border-color: rgba(255, 255, 255, 0.1);
+    box-shadow: none;
+  }
+  :root:not([data-theme="light"]) .hv-ticker:hover {
+    background: rgba(255, 255, 255, 0.1);
+    border-color: #f59e0b;
+    box-shadow: none;
+  }
+
+  :root:not([data-theme="light"]) .hv-search .composer-dir-search {
+    background: rgba(255, 255, 255, 0.07);
+    border-color: rgba(255, 255, 255, 0.1);
+    box-shadow: none;
+  }
+  :root:not([data-theme="light"]) .hv-search .composer-dir-search:hover {
+    background: rgba(255, 255, 255, 0.1);
+    box-shadow: none;
+  }
+  :root:not([data-theme="light"]) .hv-search .composer-dir-search:focus-within {
+    border-color: rgba(255, 255, 255, 0.25);
+    box-shadow: none;
+  }
+  :root:not([data-theme="light"]) .hv-search .composer-dir-search::before {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' opacity='0.4'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cline x1='21' y1='21' x2='16.65' y2='16.65'/%3E%3C/svg%3E");
+  }
+  :root:not([data-theme="light"]) .hv-search .composer-dir-input {
+    color: rgba(255, 255, 255, 0.85);
+  }
+  :root:not([data-theme="light"]) .hv-search .composer-dir-input::placeholder {
+    color: rgba(255, 255, 255, 0.3);
+  }
+
+  :root:not([data-theme="light"]) .hv-chip--cultured {
+    background: rgba(245, 158, 11, 0.15);
+    border-color: rgba(245, 158, 11, 0.35);
+    color: #fbbf24;
+  }
+  :root:not([data-theme="light"]) .hv-chip--cultured:hover {
+    background: rgba(245, 158, 11, 0.25);
+    color: #fbbf24;
+  }
+}
+
+:root[data-theme="dark"] .hv-ticker {
+  background: rgba(255, 255, 255, 0.07);
+  border-color: rgba(255, 255, 255, 0.1);
+  box-shadow: none;
+}
+:root[data-theme="dark"] .hv-ticker:hover {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: #f59e0b;
+  box-shadow: none;
+}
+
+:root[data-theme="dark"] .hv-search .composer-dir-search {
+  background: rgba(255, 255, 255, 0.07);
+  border-color: rgba(255, 255, 255, 0.1);
+  box-shadow: none;
+}
+:root[data-theme="dark"] .hv-search .composer-dir-search:hover {
+  background: rgba(255, 255, 255, 0.1);
+  box-shadow: none;
+}
+:root[data-theme="dark"] .hv-search .composer-dir-search:focus-within {
+  border-color: rgba(255, 255, 255, 0.25);
+  box-shadow: none;
+}
+:root[data-theme="dark"] .hv-search .composer-dir-search::before {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' opacity='0.4'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cline x1='21' y1='21' x2='16.65' y2='16.65'/%3E%3C/svg%3E");
+}
+:root[data-theme="dark"] .hv-search .composer-dir-input {
+  color: rgba(255, 255, 255, 0.85);
+}
+:root[data-theme="dark"] .hv-search .composer-dir-input::placeholder {
+  color: rgba(255, 255, 255, 0.3);
+}
+
+:root[data-theme="dark"] .hv-chip--cultured {
+  background: rgba(245, 158, 11, 0.15);
+  border-color: rgba(245, 158, 11, 0.35);
+  color: #fbbf24;
+}
+:root[data-theme="dark"] .hv-chip--cultured:hover {
+  background: rgba(245, 158, 11, 0.25);
+  color: #fbbf24;
+}
