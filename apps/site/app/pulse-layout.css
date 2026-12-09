@@ -712,7 +712,7 @@
 /* Header */
 .cm-header {
   padding: 14px 16px 13px;
-  border-bottom: 1px solid var(--rule, rgba(20,17,13,0.1));
+  border-bottom: 1px solid rgba(0,0,0,0.05);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -1393,7 +1393,7 @@
 /* Footer */
 .cm-footer {
   padding: 11px 16px;
-  border-top: 1px solid var(--rule, rgba(20,17,13,0.1));
+  border-top: 1px solid rgba(0,0,0,0.05);
   background: var(--paper-deep, #ece6d8);
   display: flex;
   align-items: center;
