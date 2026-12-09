@@ -729,9 +729,10 @@ export default function StoopDetailPanel({ clusterId, onBack }: Props) {
             </div>
             {isMember && (
               <button type="button"
-                style={{ padding: "6px 14px", borderRadius: 9999, background: "var(--ochre, #7a241c)", color: "#fff", fontSize: 12, fontWeight: 700, border: "none", cursor: "pointer" }}
+                style={{ display: "flex", alignItems: "center", gap: 5, padding: "9px 18px", minHeight: 40, borderRadius: 9999, background: "var(--ochre, #7a241c)", color: "#fff", fontSize: 13, fontWeight: 700, border: "none", cursor: "pointer", letterSpacing: "0.01em" }}
                 onClick={() => { setShowInviteModal(true); setInviteResult(null); setInviteEmail(""); setInviteMsg(""); setInviteError(""); }}>
-                + Invite
+                <svg width="13" height="13" viewBox="0 0 13 13" fill="none" aria-hidden="true"><path d="M6.5 1v11M1 6.5h11" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/></svg>
+                Invite
               </button>
             )}
           </div>
