@@ -711,7 +711,7 @@
 
 /* Header */
 .cm-header {
-  padding: 14px 16px 13px;
+  padding: 14px 16px 18px;
   border-bottom: 1px solid rgba(0,0,0,0.05);
   display: flex;
   align-items: center;
@@ -878,37 +878,6 @@
 }
 
 /* Progressive composer — pre-filled entry (from homepage / detail modal) */
-.cm-prefill-breadcrumb {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin-bottom: 10px;
-}
-.cm-prefill-crumb {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 4px 10px;
-  border-radius: var(--radius-full, 9999px);
-  background: var(--paper-deep, #ece6d8);
-  font-size: 0.75rem;
-  font-weight: 600;
-  color: var(--ink);
-  white-space: nowrap;
-}
-.cm-prefill-crumb--entry {
-  background: transparent;
-  border: 1px solid var(--rule);
-  font-weight: 500;
-  color: var(--ink-soft);
-  max-width: 180px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.cm-prefill-sep {
-  font-size: 0.85rem;
-  color: var(--mute);
-}
 .cm-prefill-card {
   display: flex;
   align-items: center;
@@ -948,19 +917,21 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.cm-prefill-change {
+.cm-prefill-type-pill {
   flex-shrink: 0;
-  padding: 5px 11px;
-  border-radius: var(--radius-md, 4px);
-  border: 1px solid var(--rule);
-  background: var(--paper, #f3ece0);
-  font-size: 0.75rem;
-  font-weight: 500;
-  color: var(--ink-soft);
-  cursor: pointer;
-  transition: border-color 0.15s;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: var(--radius-full, 9999px);
+  background: color-mix(in srgb, var(--ochre, #7a241c) 8%, transparent);
+  border: 1px solid color-mix(in srgb, var(--ochre, #7a241c) 18%, transparent);
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--ochre, #7a241c);
+  white-space: nowrap;
+  pointer-events: none;
 }
-.cm-prefill-change:hover { border-color: var(--ochre, #7a241c); color: var(--ink); }
 
 /* Progressive composer — intent selector */
 .cm-intent-row {
@@ -1392,7 +1363,7 @@
 
 /* Footer */
 .cm-footer {
-  padding: 11px 16px;
+  padding: 18px 16px 11px;
   border-top: 1px solid rgba(0,0,0,0.05);
   background: var(--paper-deep, #ece6d8);
   display: flex;
@@ -1401,7 +1372,7 @@
   gap: 10px;
   flex-shrink: 0;
 }
-@media (min-width: 600px) { .cm-footer { padding: 11px 24px; } }
+@media (min-width: 600px) { .cm-footer { padding: 18px 24px 11px; } }
 .cm-footer-left { display: flex; align-items: center; gap: 6px; }
 .cm-hub-chips { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
 .cm-hub-chip {
