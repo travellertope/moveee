@@ -39,6 +39,12 @@ interface ExternalResult {
   city?: string;
   lat?: number | null;
   lng?: number | null;
+  /** Set by /api/external/all/search to identify the sub-source (tmdb, spotify, etc.) */
+  _sourceKey?: "tmdb" | "spotify" | "google_books" | "google_places";
+  /** Set by /api/external/all/search — the entry_type to use for quick-create */
+  _sourceType?: string;
+  /** Set by /api/external/all/search — section header label shown in the dropdown */
+  _sourceLabel?: string;
 }
 
 interface Props {
@@ -53,7 +59,7 @@ interface Props {
    * directory and offers each result as a one-tap create (prefilled
    * title/about/cover, deduped server-side by external ID) — no manual
    * quick-create form needed for these. */
-  externalSource?: "google_books" | "spotify" | "tmdb" | "google_places";
+  externalSource?: "google_books" | "spotify" | "tmdb" | "google_places" | "all";
   /** Pre-populate the search input with this text so the user sees relevant
    * results immediately (e.g. artist name when opening Save a Line from an
    * album page). The user can still clear or change it. */
@@ -175,6 +181,9 @@ export default function DirectorySearch({ value, onChange, typeFilter, placehold
 
   async function selectExternal(r: ExternalResult) {
     if (!externalSource) return;
+    // For results from the "all" endpoint, use the tagged sub-source for
+    // API-specific enrichment (preview, credits, address handling).
+    const effectiveSource = r._sourceKey ?? externalSource;
     setCreatingExternalId(r.externalId);
     setExternalError("");
     try {
@@ -182,7 +191,7 @@ export default function DirectorySearch({ value, onChange, typeFilter, placehold
       // 30s preview clip is resolved lazily here, just for the picked
       // album, rather than fanning out one extra call per search result.
       let previewUrl: string | null = null;
-      if (externalSource === "spotify") {
+      if (effectiveSource === "spotify") {
         const previewRes = await fetch(`/api/external/spotify/preview?albumId=${encodeURIComponent(r.externalId)}`).catch(() => null);
         if (previewRes?.ok) previewUrl = (await previewRes.json())?.previewUrl ?? null;
       }
@@ -191,7 +200,7 @@ export default function DirectorySearch({ value, onChange, typeFilter, placehold
       // runtime are resolved lazily here, just for the picked film.
       let about = r.about;
       const infobox: Record<string, string> = { ...(r.infobox ?? {}) };
-      if (externalSource === "tmdb") {
+      if (effectiveSource === "tmdb") {
         const creditsRes = await fetch(`/api/external/tmdb/credits?movieId=${encodeURIComponent(r.externalId)}`).catch(() => null);
         if (creditsRes?.ok) {
           const creditsData = await creditsRes.json();
@@ -207,7 +216,7 @@ export default function DirectorySearch({ value, onChange, typeFilter, placehold
       let locationCity: string | undefined;
       let locationLat: number | undefined;
       let locationLng: number | undefined;
-      if (externalSource === "google_places") {
+      if (effectiveSource === "google_places") {
         if (r.about) infobox.address = r.about;
         locationCity = r.city || undefined;
         locationLat  = r.lat ?? undefined;
@@ -215,18 +224,22 @@ export default function DirectorySearch({ value, onChange, typeFilter, placehold
         about = undefined; // address is not a creator/author field
       }
 
+      // _sourceType is set by the "all" endpoint and carries the correct
+      // entry_type for quick-create. Fall back to typeFilter for single-source.
+      const entryType = r._sourceType || typeFilter || "place";
+
       const res = await fetch("/api/directory/quick-create", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           title: r.title,
-          entry_type: typeFilter || "place",
+          entry_type: entryType,
           about_label: aboutFieldLabel || undefined,
           about_value: about || undefined,
           city: locationCity,
           location_lat: locationLat,
           location_lng: locationLng,
-          external_source: externalSource,
+          external_source: effectiveSource,
           external_id: r.externalId,
           cover_image_url: r.coverUrl || undefined,
           preview_url: previewUrl || undefined,
@@ -240,7 +253,7 @@ export default function DirectorySearch({ value, onChange, typeFilter, placehold
           id: data.id,
           title: data.title,
           slug: data.slug,
-          type: typeFilter || "place",
+          type: entryType,
           thumbnail: r.coverUrl || null,
           about: data.about || r.about || undefined,
           previewUrl: data.previewUrl ?? previewUrl ?? null,
@@ -275,7 +288,22 @@ export default function DirectorySearch({ value, onChange, typeFilter, placehold
     externalSource === "google_books" ? "Google Books" :
     externalSource === "spotify" ? "iTunes" :
     externalSource === "google_places" ? "Google Maps" :
+    externalSource === "all" ? "All sources" :
     "TMDB";
+
+  // For "all" source: group results by their _sourceLabel so they render in
+  // labelled sections (Film, Music, Books, Places) instead of a flat list.
+  const groupedExternalResults: [string, ExternalResult[]][] =
+    externalSource === "all"
+      ? Array.from(
+          externalResults.reduce((map, r) => {
+            const lbl = r._sourceLabel ?? "Other";
+            if (!map.has(lbl)) map.set(lbl, []);
+            map.get(lbl)!.push(r);
+            return map;
+          }, new Map<string, ExternalResult[]>())
+        )
+      : [];
 
   return (
     <div className="composer-dir-search">
@@ -303,30 +331,61 @@ export default function DirectorySearch({ value, onChange, typeFilter, placehold
           ))}
 
           {externalSource && (externalLoading || externalResults.length > 0) && (
-            <div className="composer-dir-external-group">
-              <div className="composer-dir-external-label">From {externalSourceLabel}</div>
-              {externalLoading && <div className="composer-dir-loading">Searching...</div>}
-              {externalResults.map((r) => (
-                <button
-                  key={r.externalId}
-                  type="button"
-                  className="composer-dir-result"
-                  disabled={creatingExternalId === r.externalId}
-                  onClick={() => selectExternal(r)}
-                >
-                  {r.coverUrl && <img src={r.coverUrl} alt="" className="composer-dir-thumb" />}
-                  <span className="composer-dir-result-text">
-                    <span className="composer-dir-result-title">{r.title}</span>
-                    {(r.about || r.year) && (
-                      <span className="composer-dir-result-city">
-                        {[r.about, r.year].filter(Boolean).join(" · ")}
-                      </span>
-                    )}
-                  </span>
-                  {creatingExternalId === r.externalId && <span className="composer-dir-result-type">Adding…</span>}
-                </button>
-              ))}
-            </div>
+            externalSource === "all" ? (
+              <>
+                {externalLoading && <div className="composer-dir-loading">Searching all sources…</div>}
+                {groupedExternalResults.map(([label, groupItems]) => (
+                  <div key={label} className="composer-dir-external-group">
+                    <div className="composer-dir-external-label">{label}</div>
+                    {groupItems.map((r) => (
+                      <button
+                        key={r.externalId}
+                        type="button"
+                        className="composer-dir-result"
+                        disabled={creatingExternalId === r.externalId}
+                        onClick={() => selectExternal(r)}
+                      >
+                        {r.coverUrl && <img src={r.coverUrl} alt="" className="composer-dir-thumb" />}
+                        <span className="composer-dir-result-text">
+                          <span className="composer-dir-result-title">{r.title}</span>
+                          {(r.about || r.year) && (
+                            <span className="composer-dir-result-city">
+                              {[r.about, r.year].filter(Boolean).join(" · ")}
+                            </span>
+                          )}
+                        </span>
+                        {creatingExternalId === r.externalId && <span className="composer-dir-result-type">Adding…</span>}
+                      </button>
+                    ))}
+                  </div>
+                ))}
+              </>
+            ) : (
+              <div className="composer-dir-external-group">
+                <div className="composer-dir-external-label">From {externalSourceLabel}</div>
+                {externalLoading && <div className="composer-dir-loading">Searching...</div>}
+                {externalResults.map((r) => (
+                  <button
+                    key={r.externalId}
+                    type="button"
+                    className="composer-dir-result"
+                    disabled={creatingExternalId === r.externalId}
+                    onClick={() => selectExternal(r)}
+                  >
+                    {r.coverUrl && <img src={r.coverUrl} alt="" className="composer-dir-thumb" />}
+                    <span className="composer-dir-result-text">
+                      <span className="composer-dir-result-title">{r.title}</span>
+                      {(r.about || r.year) && (
+                        <span className="composer-dir-result-city">
+                          {[r.about, r.year].filter(Boolean).join(" · ")}
+                        </span>
+                      )}
+                    </span>
+                    {creatingExternalId === r.externalId && <span className="composer-dir-result-type">Adding…</span>}
+                  </button>
+                ))}
+              </div>
+            )
           )}
 
           {!loading && !externalLoading && (
