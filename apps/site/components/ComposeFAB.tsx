@@ -94,6 +94,7 @@ export default function ComposeFAB() {
           initialQuote={prefillQuote}
           initialReview={prefillReview}
           hubId={prefillHubId}
+          hideTabs
           onSuccess={() => {
             setComposerOpen(false);
             setPrefillQuote(undefined);
