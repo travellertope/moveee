@@ -221,6 +221,9 @@ export default async function ClusterPage({
               </div>
             </div>
 
+            {/* Content with side padding */}
+            <div style={{ padding: "0 16px" }}>
+
             {/* Action bar */}
             <div className="stoop-dp-action-bar">
               <div className="stoop-dp-stoop-avatar-wrap" style={{ marginTop: -28 }}>
@@ -389,6 +392,8 @@ export default async function ClusterPage({
                 <ClusterLeaveButton clusterId={cluster.id} />
               </div>
             )}
+
+            </div> {/* end content padding wrapper */}
 
           </div>
         </main>

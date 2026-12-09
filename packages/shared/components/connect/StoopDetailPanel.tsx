@@ -2,35 +2,11 @@
 
 import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import dynamic from "next/dynamic";
 
 const StoopChatterBox = dynamic(() => import("../pulse/StoopChatterBox"), { ssr: false });
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
-
-const AVATAR_COLORS = [
-  "#7a241c","#1976d2","#2e7d32","#b38238","#6b48a8","#8d6e63",
-  "#7b1fa2","#c2185b","#00695c","#37474f","#283593","#5d4037",
-];
-function avatarColor(id: number | string): string {
-  const s = String(id);
-  let h = 0;
-  for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
-  return AVATAR_COLORS[h % AVATAR_COLORS.length];
-}
-
-const COVER_GRADS = [
-  "linear-gradient(160deg, #1a0a08 0%, #7a241c 100%)",
-  "linear-gradient(160deg, #0e1420 0%, #1a3a6a 100%)",
-  "linear-gradient(160deg, #1a1400 0%, #6b4f12 100%)",
-  "linear-gradient(160deg, #0a1a0a 0%, #1b4d2e 100%)",
-  "linear-gradient(160deg, #140a1a 0%, #4a2068 100%)",
-  "linear-gradient(160deg, #0e0e14 0%, #2c3a4a 100%)",
-];
-function coverGrad(id: number): string {
-  return COVER_GRADS[id % COVER_GRADS.length];
-}
 
 const VENUE_LABEL: Record<string, string> = {
   home: "Home", cafe: "Café", coworking: "Coworking", other: "Venue",
@@ -40,12 +16,12 @@ function capitalize(s: string) {
   return s.length ? s.charAt(0).toUpperCase() + s.slice(1) : s;
 }
 
-// ── Gatherings ────────────────────────────────────────────────────────────────
-
 const DAY_INDEX: Record<string, number> = {
   sunday: 0, monday: 1, tuesday: 2, wednesday: 3,
   thursday: 4, friday: 5, saturday: 6,
 };
+
+// ── Gatherings ────────────────────────────────────────────────────────────────
 
 interface Gathering {
   id: string;
@@ -155,67 +131,89 @@ function StoopGatheringsSection({ clusterId, meetingDay, meetingTime, isMember, 
 
   if (!meetingDay && gatherings.length === 0) {
     return (
-      <div className="stoop-dp-section">
-        <h3 className="stoop-dp-section-heading">Upcoming Meetups</h3>
-        <p className="stoop-dp-empty-tab">No meetups scheduled yet.</p>
+      <div style={{ padding: "24px 0 8px", textAlign: "center", color: "var(--mute)", fontSize: "0.85rem" }}>
+        No meetups scheduled yet.
       </div>
     );
   }
 
   return (
-    <div className="stoop-dp-section">
-      <div className="stoop-gather-heading-row">
-        <h3 className="stoop-dp-section-heading">Upcoming Meetups</h3>
+    <div>
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 16 }}>
+        <h2 style={{ margin: 0, fontFamily: "var(--font-fraunces, Georgia, serif)", fontWeight: 700, fontSize: 20, color: "var(--ink)" }}>
+          Upcoming Sessions
+        </h2>
         {isHost && (
-          <button type="button" className="stoop-gather-add-btn" onClick={() => setShowAddForm(v => !v)}>
-            {showAddForm ? "Cancel" : "+ Add"}
+          <button type="button"
+            style={{ fontSize: 12, fontWeight: 700, color: "var(--ochre, #7a241c)", background: "none", border: "none", cursor: "pointer" }}
+            onClick={() => setShowAddForm(v => !v)}>
+            {showAddForm ? "Cancel" : "+ Propose Meetup"}
           </button>
         )}
       </div>
 
       {showAddForm && (
-        <form className="stoop-gather-add-form" onSubmit={handleAddGathering}>
-          <input type="date" className="stoop-gather-add-input" value={addDate} min={todayIso}
-            onChange={e => setAddDate(e.target.value)} required />
-          <input type="text" className="stoop-gather-add-input" placeholder="Meetup title"
-            value={addTitle} onChange={e => setAddTitle(e.target.value)} maxLength={120} required />
-          <input type="text" className="stoop-gather-add-input" placeholder="Short description (optional)"
-            value={addDesc} onChange={e => setAddDesc(e.target.value)} maxLength={280} />
-          {addError && <p className="stoop-gather-add-error">{addError}</p>}
-          <button type="submit" className="stoop-gather-save-btn" disabled={addSaving}>
+        <form onSubmit={handleAddGathering}
+          style={{ marginBottom: 16, padding: "14px 16px", background: "var(--paper, #f3ece0)", borderRadius: 12, display: "flex", flexDirection: "column", gap: 8 }}>
+          <input type="date" value={addDate} min={todayIso} onChange={e => setAddDate(e.target.value)} required
+            style={{ padding: "8px 12px", borderRadius: 8, border: "1px solid var(--rule, #e8e2d8)", fontSize: 13, fontFamily: "inherit", background: "#fff" }} />
+          <input type="text" placeholder="Meetup title" value={addTitle} onChange={e => setAddTitle(e.target.value)} maxLength={120} required
+            style={{ padding: "8px 12px", borderRadius: 8, border: "1px solid var(--rule, #e8e2d8)", fontSize: 13, fontFamily: "inherit", background: "#fff" }} />
+          <input type="text" placeholder="Short description (optional)" value={addDesc} onChange={e => setAddDesc(e.target.value)} maxLength={280}
+            style={{ padding: "8px 12px", borderRadius: 8, border: "1px solid var(--rule, #e8e2d8)", fontSize: 13, fontFamily: "inherit", background: "#fff" }} />
+          {addError && <p style={{ margin: 0, fontSize: 12, color: "var(--ochre, #7a241c)" }}>{addError}</p>}
+          <button type="submit" disabled={addSaving}
+            style={{ padding: "9px 16px", borderRadius: 9999, background: "var(--ochre, #7a241c)", color: "#fff", fontSize: 12, fontWeight: 700, border: "none", cursor: addSaving ? "not-allowed" : "pointer", opacity: addSaving ? 0.6 : 1 }}>
             {addSaving ? "Saving…" : "Save Meetup"}
           </button>
         </form>
       )}
 
-      <div className="stoop-gather-list">
-        {gatherings.map(g => {
+      <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+        {gatherings.map((g, idx) => {
           const myRsvp = rsvpState[g.id] ?? null;
           const busy = rsvpLoading[g.id];
+          const isNext = idx === 0;
+          const dateObj = g.isoDate ? new Date(g.isoDate + "T00:00:00") : null;
           return (
-            <div key={g.id} className="stoop-gather-row">
-              <div className="stoop-gather-info">
-                <span className="stoop-gather-date">{g.date}</span>
-                <span className="stoop-gather-title">{g.title}</span>
-                {(g.attendingCount ?? 0) > 0 && (
-                  <span className="stoop-gather-attending">{g.attendingCount} going</span>
-                )}
+            <div key={g.id}
+              style={{ padding: 16, borderRadius: 16, background: isNext ? "var(--paper, #f3ece0)" : "#fff", border: "1px solid rgba(21,20,18,0.1)", display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
+              <div style={{ display: "flex", alignItems: "flex-start", gap: 14, minWidth: 0 }}>
+                {/* Date block */}
+                <div style={{ width: 48, height: 48, borderRadius: 16, background: isNext ? "var(--ink, #14110d)" : "#e7e5e4", color: isNext ? "#fff" : "var(--ink)", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+                  <span style={{ fontFamily: "var(--font-jetbrains-mono, monospace)", fontSize: 9, fontWeight: 700, color: isNext ? "#fcd34d" : "#78716c", letterSpacing: "0.5px", textTransform: "uppercase", lineHeight: 1 }}>
+                    {dateObj ? dateObj.toLocaleDateString("en-US", { month: "short" }) : ""}
+                  </span>
+                  <span style={{ fontFamily: "var(--font-fraunces, Georgia, serif)", fontSize: 18, fontWeight: 700, lineHeight: 1 }}>
+                    {dateObj ? dateObj.getDate() : "?"}
+                  </span>
+                </div>
+                <div style={{ minWidth: 0 }}>
+                  {isNext && (
+                    <span style={{ display: "inline-block", fontSize: 10, fontWeight: 700, padding: "2px 8px", borderRadius: 9999, background: "#d1fae5", color: "#065f46", marginBottom: 4 }}>
+                      Next Session
+                    </span>
+                  )}
+                  <div style={{ fontSize: 14, fontWeight: 800, color: "var(--ink)", lineHeight: 1.2 }}>{g.title}</div>
+                  <div style={{ fontSize: 11, color: "#78716c", marginTop: 2 }}>{g.date}</div>
+                  {(g.attendingCount ?? 0) > 0 && <div style={{ fontSize: 11, color: "#78716c", marginTop: 1 }}>{g.attendingCount} going</div>}
+                </div>
               </div>
               {isMember ? (
-                <div className="stoop-gather-rsvp-btns">
-                  <button type="button"
-                    className={`stoop-gather-btn${myRsvp === "attending" ? " stoop-gather-btn--yes" : ""}`}
-                    onClick={() => handleRsvp(g.id, "attending")} disabled={busy}>
-                    {myRsvp === "attending" ? "Going ✓" : "Going"}
+                <div style={{ display: "flex", gap: 6, flexShrink: 0 }}>
+                  <button type="button" onClick={() => handleRsvp(g.id, "attending")} disabled={busy}
+                    style={{ padding: "8px 16px", borderRadius: 9999, fontSize: 12, fontWeight: 700, border: "none", cursor: busy ? "not-allowed" : "pointer", background: myRsvp === "attending" ? "#15803d" : "var(--ochre, #7a241c)", color: "#fff" }}>
+                    {myRsvp === "attending" ? "Going ✓" : "RSVP Going"}
                   </button>
-                  <button type="button"
-                    className={`stoop-gather-btn${myRsvp === "declined" ? " stoop-gather-btn--no" : ""}`}
-                    onClick={() => handleRsvp(g.id, "declined")} disabled={busy}>
-                    {myRsvp === "declined" ? "Can't Make It" : "Can't Go"}
-                  </button>
+                  {myRsvp === "attending" && (
+                    <button type="button" onClick={() => handleRsvp(g.id, "attending")} disabled={busy}
+                      style={{ padding: "8px 12px", borderRadius: 9999, fontSize: 11, fontWeight: 600, border: "1px solid var(--rule)", cursor: "pointer", background: "transparent", color: "var(--mute)" }}>
+                      Cancel
+                    </button>
+                  )}
                 </div>
               ) : (
-                <span className="stoop-gather-locked">Join to RSVP</span>
+                <span style={{ fontSize: 11, color: "var(--mute)", flexShrink: 0 }}>Join to RSVP</span>
               )}
             </div>
           );
@@ -244,6 +242,7 @@ interface Cluster {
   venueType: string;
   accessible: boolean;
   locationNote?: string;
+  description?: string;
   coverImageUrl?: string;
   avatarUrl?: string;
   tags?: string[];
@@ -261,19 +260,75 @@ interface ClusterMember {
   name: string;
   avatarUrl: string;
   role: string;
+  joinedAt?: string;
 }
 
-type TabId = "about" | "meetups" | "chat" | "members";
+type TabId = "chat" | "about" | "meetups" | "members";
 
 interface Props {
   clusterId: number;
   onBack: () => void;
 }
 
+// ── Shared SVGs ───────────────────────────────────────────────────────────────
+
+function IconMapPin({ color = "currentColor", size = 10 }: { color?: string; size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2.5" aria-hidden="true">
+      <path d="M12 22s8-7.58 8-13A8 8 0 1 0 4 9c0 5.42 8 13 8 13Z"/>
+      <circle cx="12" cy="9" r="2.5"/>
+    </svg>
+  );
+}
+
+function IconClock({ size = 14 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="#fcd34d" strokeWidth="2" aria-hidden="true">
+      <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+    </svg>
+  );
+}
+
+function IconUsers({ size = 14 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="#fcd34d" strokeWidth="2" aria-hidden="true">
+      <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+      <circle cx="9" cy="7" r="4"/>
+      <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+      <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+    </svg>
+  );
+}
+
+function IconImage({ size = 14 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true">
+      <rect x="3" y="3" width="18" height="18" rx="2"/>
+      <circle cx="8.5" cy="8.5" r="1.5"/>
+      <polyline points="21 15 16 10 5 21"/>
+    </svg>
+  );
+}
+
+function IconCrown({ size = 10 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path d="M5 16L3 5l5.5 5L12 4l3.5 6L21 5l-2 11H5z"/>
+    </svg>
+  );
+}
+
+function IconArrowRight({ size = 14 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true">
+      <path d="M5 12h14M12 5l7 7-7 7"/>
+    </svg>
+  );
+}
+
 // ── Main component ────────────────────────────────────────────────────────────
 
 export default function StoopDetailPanel({ clusterId, onBack }: Props) {
-  const router = useRouter();
   const [cluster, setCluster] = useState<Cluster | null>(null);
   const [status, setStatus] = useState<ClusterStatus | null>(null);
   const [members, setMembers] = useState<ClusterMember[]>([]);
@@ -283,9 +338,7 @@ export default function StoopDetailPanel({ clusterId, onBack }: Props) {
   const [actionError, setActionError] = useState("");
   const [activeTab, setActiveTab] = useState<TabId>("chat");
   const [coverUploading, setCoverUploading] = useState(false);
-  const [avatarUploading, setAvatarUploading] = useState(false);
   const coverInputRef = useRef<HTMLInputElement>(null);
-  const avatarInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -321,7 +374,7 @@ export default function StoopDetailPanel({ clusterId, onBack }: Props) {
     setActionLoading(true); setActionError("");
     try {
       const res = await fetch(`/api/cluster/${clusterId}/join`, { method: "POST" });
-      if (res.ok) { router.push(`/stoop/${clusterId}`); return; }
+      if (res.ok) { window.location.reload(); return; }
       const data = await res.json().catch(() => ({}));
       setActionError(data?.message || "Could not join right now.");
     } catch { setActionError("Could not join right now."); }
@@ -363,38 +416,19 @@ export default function StoopDetailPanel({ clusterId, onBack }: Props) {
     e.target.value = "";
   }
 
-  async function handleAvatarUpload(e: React.ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    setAvatarUploading(true);
-    const fd = new FormData();
-    fd.append("file", file);
-    fd.append("type", "avatar");
-    try {
-      const res = await fetch(`/api/cluster/${clusterId}/photo`, { method: "POST", body: fd });
-      if (res.ok) {
-        const data = await res.json();
-        setCluster(prev => prev ? { ...prev, avatarUrl: data.url } : prev);
-      }
-    } catch {}
-    setAvatarUploading(false);
-    e.target.value = "";
-  }
-
   if (loading) return (
-    <div className="stoop-dp-root">
-      <button type="button" className="stoop-dp-back" onClick={onBack}>← Back to Stoop IRL</button>
-      <div className="stoop-dp-loading">Loading stoop details…</div>
+    <div style={{ padding: "60px 20px", textAlign: "center", color: "var(--mute)", fontSize: "0.9rem" }}>
+      Loading stoop details…
     </div>
   );
 
   if (error || !cluster) return (
-    <div className="stoop-dp-root">
-      <button type="button" className="stoop-dp-back" onClick={onBack}>← Back to Stoop IRL</button>
-      <div className="stoop-dp-error">
-        <p>Could not load this Stoop.</p>
-        <button type="button" className="stoop-dp-retry" onClick={onBack}>Go back</button>
-      </div>
+    <div style={{ padding: "60px 20px", textAlign: "center" }}>
+      <p style={{ color: "var(--mute)", marginBottom: 16 }}>Could not load this Stoop.</p>
+      <button type="button" onClick={onBack}
+        style={{ padding: "9px 20px", borderRadius: 9999, background: "var(--ink)", color: "#fff", fontSize: 13, fontWeight: 700, border: "none", cursor: "pointer" }}>
+        Go back
+      </button>
     </div>
   );
 
@@ -405,281 +439,306 @@ export default function StoopDetailPanel({ clusterId, onBack }: Props) {
     ? `Every ${capitalize(cluster.meetingDay)}${cluster.meetingTime ? ` · ${cluster.meetingTime}` : ""}`
     : null;
   const venueLabel = cluster.venueType ? (VENUE_LABEL[cluster.venueType] ?? cluster.venueType) : null;
-  const locationDisplay = [cluster.street, cluster.city, cluster.country].filter(Boolean).join(", ");
-  const displayedMembers = members.slice(0, 24);
-  const extraCount = members.length > 24 ? members.length - 24 : 0;
+  const hostFirstName = cluster.hostName ? cluster.hostName.split(" ")[0] : "";
+  const hostInitial = cluster.hostName ? cluster.hostName.charAt(0).toUpperCase() : cluster.name.charAt(0).toUpperCase();
+  const locationLine = [cluster.street, cluster.city].filter(Boolean).join(", ");
 
   const TABS: { id: TabId; label: string }[] = [
-    { id: "chat",    label: "Chat" },
-    { id: "about",   label: "About" },
-    { id: "meetups", label: "Meetups" },
+    { id: "chat", label: "Chat" },
+    { id: "about", label: "About" },
+    { id: "meetups", label: `Meetups` },
     { id: "members", label: `Members${isMember && members.length > 0 ? ` (${members.length})` : ""}` },
   ];
 
+  const coverBg = cluster.coverImageUrl
+    ? `url(${cluster.coverImageUrl}) center/cover no-repeat`
+    : "linear-gradient(135deg, #0E1E32 0%, #132944 50%, #1E3B5A 100%)";
+
   return (
-    <div className="stoop-dp-root">
+    <div style={{ paddingBottom: 40 }}>
 
-      {/* Back */}
-      <button type="button" className="stoop-dp-back" onClick={onBack}>← Back to Stoop IRL</button>
+      {/* ── Hero Card ──────────────────────────────────────────────────────── */}
+      <div style={{ background: "#fff", borderRadius: 24, border: "1px solid rgba(21,20,18,0.1)", overflow: "hidden", boxShadow: "0 12px 32px -16px rgba(21,20,18,0.12)", marginBottom: 20 }}>
 
-      {/* Cover */}
-      <div
-        className="stoop-dp-cover"
-        style={cluster.coverImageUrl
-          ? { backgroundImage: `url(${cluster.coverImageUrl})`, backgroundSize: "cover", backgroundPosition: "center" }
-          : { background: coverGrad(cluster.id) }
-        }
-      >
-        <div className="stoop-dp-cover-dots" aria-hidden="true" />
+        {/* Cover banner */}
+        <div className="sdp-cover" style={{ position: "relative", background: coverBg, display: "flex", flexDirection: "column", justifyContent: "space-between", padding: "20px", color: "#fff" }}>
+          {/* Dot texture */}
+          <div aria-hidden="true" style={{ position: "absolute", inset: 0, opacity: 0.20, pointerEvents: "none", backgroundImage: "radial-gradient(#ffffff 1px, transparent 1px)", backgroundSize: "18px 18px" }} />
 
-        {isHost && (
-          <>
-            <input ref={coverInputRef} type="file" accept="image/*" style={{ display: "none" }}
-              onChange={handleCoverUpload} />
-            <button type="button" className="stoop-dp-cover-edit-btn"
-              onClick={() => coverInputRef.current?.click()} disabled={coverUploading}
-              title="Change cover photo">
-              {coverUploading
-                ? <span className="stoop-dp-cover-edit-spinner" />
-                : <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true">
-                    <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
-                    <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
-                  </svg>
-              }
-              Edit cover
-            </button>
-          </>
-        )}
-
-        <div className="stoop-dp-cover-content">
-          {cluster.city && (
-            <span className="stoop-dp-cover-badge">
-              <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true">
-                <path d="M12 22s8-7.58 8-13A8 8 0 1 0 4 9c0 5.42 8 13 8 13Z"/>
-                <circle cx="12" cy="9" r="2.5"/>
-              </svg>
-              {cluster.city}
-            </span>
-          )}
-          <h2 className="stoop-dp-title">{cluster.name}</h2>
-          <div className="stoop-dp-cover-meta-row">
-            {scheduleLabel && (
-              <span className="stoop-dp-schedule">
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-                  <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
-                </svg>
-                {scheduleLabel}{venueLabel && ` · ${venueLabel}`}
+          {/* Top row */}
+          <div style={{ position: "relative", zIndex: 1, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
+            {cluster.city && (
+              <span style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "4px 12px", borderRadius: 9999, background: "rgba(0,0,0,0.35)", backdropFilter: "blur(12px)", border: "1px solid rgba(255,255,255,0.15)", fontSize: 11, fontWeight: 700, letterSpacing: "0.06em" }}>
+                <IconMapPin color="#fcd34d" size={12} />
+                {cluster.city.toUpperCase()}
               </span>
             )}
-            <span className="stoop-dp-schedule">
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>
-                <path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
-              </svg>
-              {cluster.memberCount}{cluster.capacity > 0 ? ` / ${cluster.capacity}` : ""} member{cluster.memberCount !== 1 ? "s" : ""}
-            </span>
-          </div>
-        </div>
-      </div>
-
-      {/* Avatar + action bar */}
-      <div className="stoop-dp-action-bar">
-        <div className="stoop-dp-host-row">
-          <div className="stoop-dp-stoop-avatar-wrap">
-            {cluster.avatarUrl
-              ? <img src={cluster.avatarUrl} alt={cluster.name} className="stoop-dp-stoop-avatar-img" />
-              : <span className="stoop-dp-stoop-avatar-fallback" style={{ background: avatarColor(cluster.id) }} aria-hidden="true">
-                  {cluster.name.charAt(0).toUpperCase()}
-                </span>
-            }
             {isHost && (
               <>
-                <input ref={avatarInputRef} type="file" accept="image/*" style={{ display: "none" }}
-                  onChange={handleAvatarUpload} />
-                <button type="button" className="stoop-dp-avatar-edit-btn"
-                  onClick={() => avatarInputRef.current?.click()} disabled={avatarUploading}
-                  title="Change display photo" aria-label="Change display photo">
-                  {avatarUploading
-                    ? <span className="stoop-dp-cover-edit-spinner" style={{ width: 10, height: 10 }} />
-                    : <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true">
-                        <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
-                        <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
-                      </svg>
-                  }
+                <input ref={coverInputRef} type="file" accept="image/*" style={{ display: "none" }} onChange={handleCoverUpload} />
+                <button type="button" onClick={() => coverInputRef.current?.click()} disabled={coverUploading}
+                  style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "6px 12px", borderRadius: 9999, background: "rgba(0,0,0,0.45)", backdropFilter: "blur(12px)", border: "1px solid rgba(255,255,255,0.15)", fontSize: 12, fontWeight: 600, color: "#fff", cursor: coverUploading ? "not-allowed" : "pointer" }}>
+                  <IconImage size={14} />
+                  {coverUploading ? "Uploading…" : "Edit cover"}
                 </button>
               </>
             )}
           </div>
-          <div className="stoop-dp-host-info">
-            {cluster.hostName && (
-              <span className="stoop-dp-host-name">Hosted by {cluster.hostName.split(" ")[0]}</span>
-            )}
-            <span className="stoop-dp-member-count">
-              {cluster.memberCount}{cluster.capacity > 0 ? ` / ${cluster.capacity}` : ""} member{cluster.memberCount !== 1 ? "s" : ""}
-            </span>
-          </div>
-        </div>
 
-        <div className="stoop-dp-join-col">
-          {actionError && <p className="stoop-dp-action-error">{actionError}</p>}
-          {isHost ? (
-            <Link href={`/cluster/${clusterId}`} className="stoop-dp-btn stoop-dp-btn--primary">
-              Manage Stoop →
-            </Link>
-          ) : isMember ? (
-            <button type="button" className="stoop-dp-btn stoop-dp-btn--leave"
-              onClick={handleLeave} disabled={actionLoading}>
-              {actionLoading ? "Leaving…" : "Leave Stoop"}
-            </button>
-          ) : (
-            <button type="button"
-              className={`stoop-dp-btn${isFull ? " stoop-dp-btn--disabled" : " stoop-dp-btn--primary"}`}
-              onClick={handleJoin} disabled={actionLoading || isFull}>
-              {actionLoading ? "Joining…" : isFull ? "Stoop Full" : "Join Stoop →"}
-            </button>
-          )}
-        </div>
-      </div>
-
-      {/* Capacity bar */}
-      {cluster.capacity > 0 && (
-        <div className="stoop-dp-cap-row">
-          <div className="stoop-dp-cap-track">
-            <div className="stoop-dp-cap-fill"
-              style={{ width: `${Math.min(100, (cluster.memberCount / cluster.capacity) * 100)}%` }} />
-          </div>
-          <span className="stoop-dp-cap-label">
-            {cluster.capacity - cluster.memberCount > 0
-              ? `${cluster.capacity - cluster.memberCount} spot${cluster.capacity - cluster.memberCount === 1 ? "" : "s"} left`
-              : "Full"}
-          </span>
-        </div>
-      )}
-
-      {/* Tab nav */}
-      <div className="stoop-dp-tabs" role="tablist">
-        {TABS.map(t => (
-          <button key={t.id} type="button" role="tab" aria-selected={activeTab === t.id}
-            className={`stoop-dp-tab${activeTab === t.id ? " stoop-dp-tab--active" : ""}`}
-            onClick={() => setActiveTab(t.id)}>
-            {t.label}
-          </button>
-        ))}
-      </div>
-
-      {/* ── About ─────────────────────────────────────────── */}
-      {activeTab === "about" && (
-        <>
-          {(cluster.hostMechanism || (cluster.tags && cluster.tags.length > 0)) && (
-            <div className="stoop-dp-section">
-              <h3 className="stoop-dp-section-heading">About This Stoop</h3>
-              {cluster.tags && cluster.tags.length > 0 && (
-                <div className="stoop-dp-vibe-tags">
-                  {cluster.tags.map(tag => (
-                    <span key={tag} className="stoop-dp-vibe-tag">{tag}</span>
-                  ))}
-                </div>
+          {/* Bottom: name + schedule */}
+          <div style={{ position: "relative", zIndex: 1 }}>
+            <h1 style={{ margin: "0 0 8px", fontFamily: "var(--font-fraunces, Georgia, serif)", fontWeight: 700, fontSize: 24, lineHeight: 1.1, letterSpacing: "-0.01em" }}>
+              {cluster.name}
+            </h1>
+            <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 16, fontSize: 12, color: "rgba(226,232,240,0.9)", fontWeight: 500 }}>
+              {scheduleLabel && (
+                <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+                  <IconClock size={14} />
+                  {scheduleLabel}
+                </span>
               )}
-              {cluster.hostMechanism && <p className="stoop-dp-about">{cluster.hostMechanism}</p>}
+              <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+                <IconUsers size={14} />
+                {cluster.memberCount}{cluster.capacity > 0 ? ` / ${cluster.capacity}` : ""} member{cluster.memberCount !== 1 ? "s" : ""}
+              </span>
             </div>
-          )}
+          </div>
+        </div>
 
-          <div className="stoop-dp-section">
-            <h3 className="stoop-dp-section-heading">Meeting Spot</h3>
-            {isMember ? (
-              <div className="stoop-dp-address-unlocked">
-                <svg className="stoop-dp-unlock-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-                  <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
-                  <path d="M7 11V7a5 5 0 0 1 9.9-1"/>
-                </svg>
-                <div>
-                  <p className="stoop-dp-address-line">{locationDisplay || cluster.city || "Location TBC"}</p>
-                  {cluster.locationNote && <p className="stoop-dp-location-note">{cluster.locationNote}</p>}
-                  {cluster.accessible && <span className="stoop-dp-accessible-badge">♿ Accessible venue</span>}
-                </div>
+        {/* Action row */}
+        <div style={{ padding: "16px 24px", display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: 16, borderBottom: "1px solid rgba(21,20,18,0.1)" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
+            {/* Host avatar */}
+            <div style={{ position: "relative", flexShrink: 0 }}>
+              <div style={{ width: 44, height: 44, borderRadius: 16, background: "#162C46", color: "#fff", fontFamily: "var(--font-fraunces, Georgia, serif)", fontWeight: 700, fontSize: 18, display: "flex", alignItems: "center", justifyContent: "center", boxShadow: "0 1px 4px rgba(0,0,0,0.2)" }}>
+                {hostInitial}
               </div>
-            ) : (
-              <div className="stoop-dp-address-locked">
-                <svg className="stoop-dp-lock-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-                  <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
-                  <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
-                </svg>
-                <div>
-                  <p className="stoop-dp-locked-label">Exact address is members-only</p>
-                  <p className="stoop-dp-locked-sub">Join the Stoop to unlock the full meeting spot and host contact.</p>
-                </div>
+              <span style={{ position: "absolute", bottom: -4, right: -4, width: 16, height: 16, borderRadius: "50%", background: "var(--ochre, #7a241c)", color: "#fff", display: "flex", alignItems: "center", justifyContent: "center", boxShadow: "0 0 0 2px #fff" }} title="Stoop Host">
+                <IconCrown size={9} />
+              </span>
+            </div>
+
+            <div>
+              <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+                <span style={{ fontSize: 14, fontWeight: 800, color: "var(--ink)" }}>
+                  {hostFirstName ? `Hosted by ${hostFirstName}` : cluster.name}
+                </span>
+                {isHost && (
+                  <span style={{ fontSize: 10, fontWeight: 700, padding: "2px 8px", borderRadius: 9999, background: "rgba(122,36,28,0.1)", color: "var(--ochre, #7a241c)" }}>Host</span>
+                )}
               </div>
-            )}
+              {(locationLine || venueLabel) && (
+                <p style={{ margin: "2px 0 0", fontSize: 12, color: "#78716c" }}>
+                  {locationLine}{venueLabel ? ` · ${venueLabel}` : ""}
+                </p>
+              )}
+            </div>
           </div>
 
-          {scheduleLabel && (
-            <div className="stoop-dp-section">
-              <h3 className="stoop-dp-section-heading">Schedule</h3>
-              <div className="stoop-dp-schedule-card">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-                  <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
-                </svg>
-                <div>
-                  <p className="stoop-dp-schedule-label">{scheduleLabel}</p>
-                  {venueLabel && <p className="stoop-dp-schedule-venue">{venueLabel}</p>}
-                </div>
-              </div>
-            </div>
-          )}
-        </>
-      )}
+          {/* Action button */}
+          <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", gap: 6 }}>
+            {actionError && <p style={{ margin: 0, fontSize: 11, color: "var(--ochre, #7a241c)" }}>{actionError}</p>}
+            {isHost ? (
+              <Link href={`/cluster/${clusterId}`}
+                style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "8px 16px", borderRadius: 9999, background: "var(--ochre, #7a241c)", color: "#fff", fontSize: 12, fontWeight: 700, textDecoration: "none" }}>
+                Manage Stoop
+                <IconArrowRight size={14} />
+              </Link>
+            ) : isMember ? (
+              <button type="button" onClick={handleLeave} disabled={actionLoading}
+                style={{ padding: "8px 16px", borderRadius: 9999, background: "transparent", border: "1px solid var(--rule, #e8e2d8)", color: "var(--ink-soft)", fontSize: 12, fontWeight: 600, cursor: actionLoading ? "not-allowed" : "pointer" }}>
+                {actionLoading ? "Leaving…" : "Leave Stoop"}
+              </button>
+            ) : (
+              <button type="button" onClick={handleJoin} disabled={actionLoading || isFull}
+                style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "8px 16px", borderRadius: 9999, background: isFull ? "var(--rule, #e8e2d8)" : "var(--ochre, #7a241c)", color: isFull ? "var(--mute)" : "#fff", fontSize: 12, fontWeight: 700, border: "none", cursor: (actionLoading || isFull) ? "not-allowed" : "pointer" }}>
+                {actionLoading ? "Joining…" : isFull ? "Stoop Full" : "Join Stoop"}
+                {!isFull && !actionLoading && <IconArrowRight size={14} />}
+              </button>
+            )}
+          </div>
+        </div>
 
-      {/* ── Meetups ───────────────────────────────────────── */}
-      {activeTab === "meetups" && (
-        <StoopGatheringsSection
-          clusterId={clusterId}
-          meetingDay={cluster.meetingDay ?? ""}
-          meetingTime={cluster.meetingTime ?? ""}
-          isMember={isMember}
-          isHost={isHost}
-        />
-      )}
+        {/* Tab nav */}
+        <nav role="tablist" aria-label="Stoop sections"
+          style={{ background: "rgba(250,250,249,0.6)", display: "flex", overflowX: "auto", padding: "0 16px", scrollbarWidth: "none" as const }}>
+          {TABS.map(t => (
+            <button key={t.id} type="button" role="tab" aria-selected={activeTab === t.id}
+              onClick={() => setActiveTab(t.id)}
+              style={{ padding: "14px 12px", fontSize: 12, fontWeight: activeTab === t.id ? 800 : 600, color: activeTab === t.id ? "var(--ochre, #7a241c)" : "#78716c", borderTop: "none", borderLeft: "none", borderRight: "none", borderBottom: `2px solid ${activeTab === t.id ? "var(--ochre, #7a241c)" : "transparent"}`, background: "none", cursor: "pointer", whiteSpace: "nowrap" as const, flexShrink: 0, fontFamily: "inherit" }}>
+              {t.label}
+            </button>
+          ))}
+        </nav>
+      </div>
 
-      {/* ── Stoop Chat ────────────────────────────────────── */}
+      {/* ── Tab: Chat ─────────────────────────────────────────────────────────── */}
       {activeTab === "chat" && (
-        <div className="stoop-dp-section stoop-dp-section--chat">
+        <div style={{ background: "#fff", borderRadius: 24, border: "1px solid rgba(21,20,18,0.1)", padding: "16px 24px", boxShadow: "0 1px 4px rgba(21,20,18,0.06)" }}>
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", paddingBottom: 12, borderBottom: "1px solid #f5f5f4", marginBottom: 16 }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+              <span style={{ fontSize: 12, fontWeight: 800, color: "var(--ink)" }}>Stoop Room</span>
+              {cluster.city && <span style={{ fontSize: 11, color: "#a8a29e" }}>• {cluster.city} Circle</span>}
+            </div>
+            {isMember && (
+              <span style={{ display: "inline-flex", alignItems: "center", gap: 6, fontFamily: "var(--font-jetbrains-mono, monospace)", fontSize: 10, fontWeight: 700, color: "#065f46", background: "#ecfdf5", border: "1px solid rgba(167,243,208,0.8)", padding: "3px 10px", borderRadius: 9999, letterSpacing: "0.05em" }}>
+                <span style={{ width: 6, height: 6, borderRadius: "50%", background: "#22c55e", display: "inline-block" }} />
+                LIVE
+              </span>
+            )}
+          </div>
           <StoopChatterBox clusterId={clusterId} isMember={isMember} />
         </div>
       )}
 
-      {/* ── Members ───────────────────────────────────────── */}
-      {activeTab === "members" && (
-        <div className="stoop-dp-section">
-          <h3 className="stoop-dp-section-heading">Members</h3>
-          {isMember && members.length > 0 ? (
-            <div className="stoop-dp-member-pills">
-              {displayedMembers.map(m => (
-                <a key={m.id} href={m.username ? `/connect/${m.username}` : undefined}
-                  className="stoop-dp-member-pill"
-                  style={{ textDecoration: "none", cursor: m.username ? "pointer" : "default" }}>
-                  <span className="stoop-dp-member-pill-av" style={{ background: avatarColor(m.id) }} aria-hidden="true">
-                    {m.name.charAt(0).toUpperCase()}
-                  </span>
-                  {m.name.split(" ")[0]}
-                  {m.role === "host" && <span className="stoop-dp-member-role">(Host)</span>}
-                </a>
-              ))}
-              {extraCount > 0 && (
-                <span className="stoop-dp-member-pill stoop-dp-member-pill--more">+{extraCount} more</span>
+      {/* ── Tab: About ───────────────────────────────────────────────────────── */}
+      {activeTab === "about" && (
+        <div style={{ background: "#fff", borderRadius: 24, border: "1px solid rgba(21,20,18,0.1)", padding: "20px 24px", boxShadow: "0 1px 4px rgba(21,20,18,0.06)" }}>
+          <h2 style={{ margin: "0 0 8px", fontFamily: "var(--font-fraunces, Georgia, serif)", fontWeight: 700, fontSize: 20, color: "var(--ink)" }}>
+            About {cluster.name}
+          </h2>
+          <p style={{ margin: "0 0 20px", fontSize: 13, color: "#57534e", lineHeight: 1.65 }}>
+            {cluster.description
+              ? cluster.description
+              : `${cluster.city ? `A local culture circle in ${cluster.city}.` : "A local culture circle."}${scheduleLabel ? ` Meets ${scheduleLabel}.` : ""}`}
+          </p>
+
+          {/* Info grid */}
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(100px, 1fr))", gap: 12, marginBottom: 20 }}>
+            <div style={{ padding: 14, borderRadius: 16, background: "var(--paper, #f3ece0)", border: "1px solid rgba(21,20,18,0.05)" }}>
+              <div style={{ fontSize: 11, fontWeight: 700, color: "#a8a29e", marginBottom: 4 }}>Cadence</div>
+              <div style={{ fontSize: 12, fontWeight: 800, color: "var(--ink)", lineHeight: 1.3 }}>{scheduleLabel ?? "Not set"}</div>
+            </div>
+            <div style={{ padding: 14, borderRadius: 16, background: "var(--paper, #f3ece0)", border: "1px solid rgba(21,20,18,0.05)" }}>
+              <div style={{ fontSize: 11, fontWeight: 700, color: "#a8a29e", marginBottom: 4 }}>Neighborhood</div>
+              <div style={{ fontSize: 12, fontWeight: 800, color: "var(--ink)", lineHeight: 1.3 }}>{cluster.city || "Not set"}</div>
+              {isMember && cluster.street && (
+                <div style={{ fontSize: 11, color: "#78716c", marginTop: 2 }}>Exact spot shared in chat</div>
               )}
             </div>
+            <div style={{ padding: 14, borderRadius: 16, background: "var(--paper, #f3ece0)", border: "1px solid rgba(21,20,18,0.05)" }}>
+              <div style={{ fontSize: 11, fontWeight: 700, color: "#a8a29e", marginBottom: 4 }}>Circle Cap</div>
+              <div style={{ fontSize: 12, fontWeight: 800, color: "var(--ink)", lineHeight: 1.3 }}>
+                {cluster.capacity > 0 ? `${cluster.capacity} Members Max` : "Open"}
+              </div>
+              {cluster.capacity > 0 && (
+                <div style={{ fontSize: 11, color: "#78716c", marginTop: 2 }}>Kept small for real talk</div>
+              )}
+            </div>
+          </div>
+
+          {/* Tags */}
+          {cluster.tags && cluster.tags.length > 0 && (
+            <div style={{ marginBottom: 20 }}>
+              <div style={{ fontSize: 11, fontWeight: 700, textTransform: "uppercase" as const, letterSpacing: "0.5px", color: "var(--mute)", marginBottom: 8 }}>Stoop Vibe</div>
+              <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
+                {cluster.tags.map(tag => (
+                  <span key={tag} style={{ padding: "5px 11px", borderRadius: 9999, background: "var(--paper, #f3ece0)", border: "1px solid rgba(21,20,18,0.1)", fontSize: 11, fontWeight: 600, color: "#57534e" }}>{tag}</span>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Location note or lock */}
+          {cluster.locationNote && isMember && (
+            <div style={{ padding: "12px 14px", borderRadius: 12, background: "rgba(122,36,28,0.06)", borderLeft: "3px solid var(--ochre, #7a241c)", marginBottom: 20 }}>
+              <div style={{ fontSize: 10, fontWeight: 700, textTransform: "uppercase" as const, color: "var(--ochre, #7a241c)", marginBottom: 4 }}>Location Note</div>
+              <p style={{ margin: 0, fontSize: 13, color: "var(--ink)" }}>{cluster.locationNote}</p>
+            </div>
+          )}
+
+          {/* House etiquette */}
+          <div style={{ paddingTop: 8, borderTop: "1px solid #f5f5f4" }}>
+            <h3 style={{ margin: "0 0 8px", fontSize: 12, fontWeight: 800, color: "var(--ink)" }}>House Etiquette</h3>
+            <ul style={{ margin: 0, padding: 0, listStyle: "none", display: "flex", flexDirection: "column", gap: 6 }}>
+              {[
+                "Bring one film, book, song, or place you experienced that week.",
+                "Phones on silent once the roundtable kicks off.",
+                "Earn +25 Moveee IRL Rewards each session you check in.",
+                ...(cluster.accessible ? ["This venue has step-free access."] : []),
+              ].map((rule, i) => (
+                <li key={i} style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 12, color: "#57534e" }}>
+                  <span style={{ width: 6, height: 6, borderRadius: "50%", background: "var(--ochre, #7a241c)", flexShrink: 0 }} />
+                  {rule}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      )}
+
+      {/* ── Tab: Meetups ─────────────────────────────────────────────────────── */}
+      {activeTab === "meetups" && (
+        <div style={{ background: "#fff", borderRadius: 24, border: "1px solid rgba(21,20,18,0.1)", padding: "20px 24px", boxShadow: "0 1px 4px rgba(21,20,18,0.06)" }}>
+          <StoopGatheringsSection
+            clusterId={clusterId}
+            meetingDay={cluster.meetingDay ?? ""}
+            meetingTime={cluster.meetingTime ?? ""}
+            isMember={isMember}
+            isHost={isHost}
+          />
+        </div>
+      )}
+
+      {/* ── Tab: Members ─────────────────────────────────────────────────────── */}
+      {activeTab === "members" && (
+        <div style={{ background: "#fff", borderRadius: 24, border: "1px solid rgba(21,20,18,0.1)", padding: "20px 24px", boxShadow: "0 1px 4px rgba(21,20,18,0.06)" }}>
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 16 }}>
+            <div>
+              <h2 style={{ margin: "0 0 2px", fontFamily: "var(--font-fraunces, Georgia, serif)", fontWeight: 700, fontSize: 20, color: "var(--ink)" }}>
+                Circle Members
+              </h2>
+              {cluster.capacity > 0 && (
+                <p style={{ margin: 0, fontSize: 12, color: "#78716c" }}>
+                  {Math.max(0, cluster.capacity - cluster.memberCount)} spot{Math.max(0, cluster.capacity - cluster.memberCount) !== 1 ? "s" : ""} remaining in this {cluster.capacity}-person {cluster.city ? `${cluster.city} stoop` : "stoop"}.
+                </p>
+              )}
+            </div>
+            {isMember && (
+              <button type="button"
+                style={{ padding: "6px 14px", borderRadius: 9999, background: "var(--ink, #14110d)", color: "#fff", fontSize: 12, fontWeight: 700, border: "none", cursor: "pointer" }}
+                onClick={() => { navigator.clipboard?.writeText(`${window.location.origin}/stoop/${clusterId}`).catch(() => {}); }}>
+                + Invite
+              </button>
+            )}
+          </div>
+
+          {isMember && members.length > 0 ? (
+            <div style={{ borderTop: "1px solid #f5f5f4" }}>
+              {members.map(m => (
+                <a key={m.id} href={m.username ? `/connect/${m.username}` : undefined}
+                  style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "12px 0", borderBottom: "1px solid #f5f5f4", textDecoration: "none", cursor: m.username ? "pointer" : "default" }}>
+                  <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+                    <div style={{ width: 36, height: 36, borderRadius: 9999, background: m.role === "host" ? "#162C46" : "var(--rule, #e8e2d8)", color: m.role === "host" ? "#fff" : "var(--ink)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 12, fontWeight: 700, flexShrink: 0 }}>
+                      {m.name.charAt(0).toUpperCase()}{m.name.split(" ")[1]?.charAt(0).toUpperCase() ?? ""}
+                    </div>
+                    <div>
+                      <div style={{ display: "flex", alignItems: "center", gap: 7 }}>
+                        <span style={{ fontSize: 12, fontWeight: 800, color: "var(--ink)" }}>{m.name.split(" ")[0]}</span>
+                        {m.role === "host" && (
+                          <span style={{ fontSize: 10, fontWeight: 700, padding: "2px 8px", borderRadius: 9999, background: "rgba(122,36,28,0.1)", color: "var(--ochre, #7a241c)" }}>Host</span>
+                        )}
+                      </div>
+                      {m.joinedAt && (
+                        <div style={{ fontSize: 11, color: "#a8a29e", marginTop: 1 }}>
+                          {cluster.city ? `${cluster.city} · ` : ""}Joined {new Date(m.joinedAt).toLocaleDateString("en-US", { month: "short", year: "numeric" })}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                  {m.role === "host" && (
+                    <span style={{ fontSize: 10, fontFamily: "var(--font-jetbrains-mono, monospace)", color: "#a8a29e", letterSpacing: "0.5px" }}>FOUNDER</span>
+                  )}
+                </a>
+              ))}
+            </div>
           ) : !isMember ? (
-            <div className="stoop-dp-lock-section">
-              <svg className="stoop-dp-lock-section-icon" width="28" height="28" viewBox="0 0 24 24"
-                fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
-                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
-                <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
-              </svg>
-              <p className="stoop-dp-lock-section-title">Members only</p>
-              <p className="stoop-dp-lock-section-desc">Join this Stoop to see who else is in the crew.</p>
+            <div style={{ padding: "32px 20px", textAlign: "center", background: "var(--paper, #f3ece0)", borderRadius: 16 }}>
+              <p style={{ margin: "0 0 4px", fontSize: 12, fontWeight: 700, color: "var(--ink)" }}>Members only</p>
+              <p style={{ margin: 0, fontSize: 11, color: "var(--mute)" }}>Join this Stoop to see who else is in the crew.</p>
             </div>
           ) : (
-            <p className="stoop-dp-empty-tab">No members yet — you're the first!</p>
+            <p style={{ textAlign: "center", fontSize: 13, color: "var(--mute)", padding: "24px 0" }}>No members yet — you&apos;re the first!</p>
           )}
         </div>
       )}

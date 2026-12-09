@@ -1743,7 +1743,7 @@
    ═══════════════════════════════════════════════════ */
 
 .stoop-dp-root {
-  padding-bottom: 40px;
+  padding: 0 16px 40px;
 }
 
 /* Back button */
@@ -3031,4 +3031,19 @@
 .stoop-gather-save-btn:disabled {
   opacity: 0.5;
   cursor: default;
+}
+
+/* ── StoopDetailPanel (sdp-*) ──────────────────────────────────────────────── */
+
+.sdp-cover {
+  height: 176px;
+}
+@media (min-width: 640px) {
+  .sdp-cover {
+    height: 208px;
+    padding: 28px !important;
+  }
+  .sdp-cover h1 {
+    font-size: 36px !important;
+  }
 }

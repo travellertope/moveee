@@ -184,6 +184,10 @@
   font-size: 15px;
   background: var(--paper-deep);
 }
+.sm-result-icon--empty {
+  background: none;
+  color: var(--mute);
+}
 
 .sm-result-title {
   font-size: 13.5px;
@@ -199,7 +203,24 @@
   margin-top: 2px;
 }
 
+/* Composer search overlay — type-filter tab row, sticky below the input row */
+.cso-tabs-row {
+  display: flex;
+  gap: 6px;
+  padding: 10px 16px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  position: sticky;
+  top: 53px; /* input row: 16px padding-top + ~20px input + 16px padding-bottom + 1px border */
+  background: var(--paper);
+  z-index: 1;
+  border-bottom: 1px solid var(--rule, rgba(20,17,13,.08));
+}
+.cso-tabs-row::-webkit-scrollbar { display: none; }
+
 @media (max-width: 640px) {
   .sm-overlay { padding: 0; align-items: stretch; }
   .sm-modal { max-width: none; max-height: none; height: 100%; border-radius: 0; }
+  /* Composer search type chips — icon only on mobile */
+  .cso-chip-label { display: none; }
 }

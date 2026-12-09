@@ -24,15 +24,6 @@ const SECTION_HUB_SLUGS: Record<string, string> = {
   Design: "design", Tech: "tech",
 };
 
-const COMPOSER_PILLS: { tab: ComposerTab; label: string; sub: string; Icon: LucideIcon; bg: string; border: string }[] = [
-  { tab: "review",    label: "Log",       sub: "Rate & review",  Icon: Star,          bg: "rgba(179,130,56,.12)",  border: "rgba(179,130,56,.3)"  },
-  { tab: "update",    label: "Update",    sub: "Quick thought",  Icon: PenLine,        bg: "rgba(122,36,28,.12)",   border: "rgba(122,36,28,.3)"   },
-  { tab: "art",       label: "Project",   sub: "Showcase work",  Icon: Palette,        bg: "rgba(107,72,168,.12)",  border: "rgba(107,72,168,.3)"  },
-  { tab: "poll",      label: "Poll",      sub: "Ask the feed",   Icon: BarChart2,      bg: "rgba(45,106,79,.12)",   border: "rgba(45,106,79,.3)"   },
-  { tab: "quote",     label: "Quote",     sub: "Memorable line", Icon: MessageSquare,  bg: "rgba(13,115,119,.12)",  border: "rgba(13,115,119,.3)"  },
-  { tab: "itinerary", label: "Itinerary", sub: "Curated route",  Icon: Map,            bg: "rgba(45,106,79,.12)",   border: "rgba(45,106,79,.3)"   },
-  { tab: "event",     label: "Event",     sub: "Drop a date",    Icon: CalendarDays,   bg: "rgba(192,57,43,.12)",   border: "rgba(192,57,43,.3)"   },
-];
 
 const DIR_TYPE_ICON: Record<string, LucideIcon> = {
   person: User, place: Building2, food: UtensilsCrossed, book: BookOpen, film: Film,
@@ -380,41 +371,6 @@ export default function PulseFeed({ initialItems }: PulseFeedProps) {
             </div>
           )}
 
-          {/* Composer launcher */}
-          {session?.user && (
-            <div className="cql-box">
-              <div className="cql-header">
-                <div className="cql-header-left">
-                  <div className="composer-box-avatar">
-                    {(session.user as any)?.avatarUrl ? (
-                      <img src={(session.user as any).avatarUrl} alt="" />
-                    ) : (
-                      (session.user?.name ?? (session.user as any)?.displayName ?? "?")
-                        .split(" ").slice(0, 2).map((w: string) => w[0]).join("").toUpperCase()
-                    )}
-                  </div>
-                  <span className="cql-prompt">Start a post</span>
-                </div>
-                <span className="cql-nudge">Tap a format</span>
-              </div>
-              <div className="cql-pills">
-                {COMPOSER_PILLS.map((pill) => (
-                  <button
-                    key={pill.tab}
-                    type="button"
-                    className="cql-pill"
-                    onClick={() => openComposer(pill.tab)}
-                  >
-                    <span className="cql-pill-icon" style={{ background: pill.bg, borderColor: pill.border }}><pill.Icon size={14} strokeWidth={2} /></span>
-                    <span className="cql-pill-text">
-                      <span className="cql-pill-label">{pill.label}</span>
-                      <span className="cql-pill-sub">{pill.sub}</span>
-                    </span>
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
           {newPostBanner && (
             <div
               role="status"
