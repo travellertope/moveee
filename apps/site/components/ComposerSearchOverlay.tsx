@@ -1,24 +1,36 @@
 "use client";
 
 import { useState, useEffect, useRef, useCallback } from "react";
-import { Film, Music, BookOpen, MapPin, Gamepad2, Palette } from "lucide-react";
+import { LayoutGrid, Film, Music, BookOpen, MapPin, Gamepad2, Palette } from "lucide-react";
 import type { ComposerEntryType, InitialEntry } from "@/components/pulse/ComposerModal";
 import "./search-modal.css";
 
+type SearchType = ComposerEntryType | "all";
+
 const ENTRY_TYPES: {
-  value: ComposerEntryType;
+  value: SearchType;
   label: string;
   Icon: React.ComponentType<{ size?: number }>;
   placeholder: string;
+  hint: string;
   externalSource: string | null;
 }[] = [
-  { value: "film",  label: "Film",  Icon: Film,     placeholder: "Search films…",        externalSource: "tmdb"         },
-  { value: "music", label: "Music", Icon: Music,    placeholder: "Search albums & tracks…", externalSource: "spotify"   },
-  { value: "book",  label: "Book",  Icon: BookOpen, placeholder: "Search books…",        externalSource: "google_books" },
-  { value: "place", label: "Place", Icon: MapPin,   placeholder: "Search places…",       externalSource: "google_places"},
-  { value: "art",   label: "Art",   Icon: Palette,  placeholder: "Search artworks…",     externalSource: null           },
-  { value: "game",  label: "Game",  Icon: Gamepad2, placeholder: "Search games…",        externalSource: null           },
+  { value: "all",   label: "All",   Icon: LayoutGrid, placeholder: "Search films, music, books…", hint: "Search films, music, books, places and more.",       externalSource: "all"          },
+  { value: "film",  label: "Film",  Icon: Film,       placeholder: "Search films…",               hint: "Search the directory and TMDB.",                    externalSource: "tmdb"         },
+  { value: "music", label: "Music", Icon: Music,      placeholder: "Search albums & tracks…",     hint: "Search the directory and Spotify.",                 externalSource: "spotify"      },
+  { value: "book",  label: "Book",  Icon: BookOpen,   placeholder: "Search books…",               hint: "Search the directory and Google Books.",            externalSource: "google_books" },
+  { value: "place", label: "Place", Icon: MapPin,     placeholder: "Search places…",              hint: "Search the directory and Google Places.",           externalSource: "google_places"},
+  { value: "art",   label: "Art",   Icon: Palette,    placeholder: "Search artworks…",            hint: "Search the community art directory.",               externalSource: null           },
+  { value: "game",  label: "Game",  Icon: Gamepad2,   placeholder: "Search games…",               hint: "Search the community games directory.",             externalSource: null           },
 ];
+
+function sourceKeyToEntryType(key?: string): ComposerEntryType {
+  if (key === "tmdb") return "film";
+  if (key === "spotify") return "music";
+  if (key === "google_books") return "book";
+  if (key === "google_places") return "place";
+  return "film";
+}
 
 interface LocalResult {
   id: number;
@@ -39,6 +51,7 @@ interface ExternalResult {
   coverUrl?: string | null;
   _sourceKey?: string;
   _sourceType?: string;
+  _sourceLabel?: string;
 }
 
 interface Props {
@@ -47,9 +60,13 @@ interface Props {
   onSelect: (entry: InitialEntry) => void;
 }
 
+const EMOJI: Record<string, string> = {
+  film: "🎬", music: "🎵", book: "📚", place: "📍", art: "🎨", game: "🎮", all: "✦",
+};
+
 export default function ComposerSearchOverlay({ open, onClose, onSelect }: Props) {
   const [query, setQuery] = useState("");
-  const [entryType, setEntryType] = useState<ComposerEntryType>("film");
+  const [searchType, setSearchType] = useState<SearchType>("all");
   const [localResults, setLocalResults] = useState<LocalResult[]>([]);
   const [externalResults, setExternalResults] = useState<ExternalResult[]>([]);
   const [loading, setLoading] = useState(false);
@@ -59,7 +76,7 @@ export default function ComposerSearchOverlay({ open, onClose, onSelect }: Props
   const localTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const extTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const currentType = ENTRY_TYPES.find(t => t.value === entryType)!;
+  const currentType = ENTRY_TYPES.find(t => t.value === searchType)!;
 
   useEffect(() => {
     if (open) {
@@ -76,24 +93,28 @@ export default function ComposerSearchOverlay({ open, onClose, onSelect }: Props
     return () => document.removeEventListener("keydown", handler);
   }, [open, onClose]);
 
-  // Reset on open
   useEffect(() => {
     if (open) {
       setQuery("");
       setLocalResults([]);
       setExternalResults([]);
-      setEntryType("film");
+      setSearchType("all");
     }
   }, [open]);
 
-  const search = useCallback((q: string, type: ComposerEntryType, extSrc: string | null) => {
+  const search = useCallback((q: string, type: SearchType, extSrc: string | null) => {
     if (localTimer.current) clearTimeout(localTimer.current);
     if (extTimer.current) clearTimeout(extTimer.current);
-    if (q.length < 2) { setLocalResults([]); setExternalResults([]); setLoading(false); setExternalLoading(false); return; }
-
+    if (q.length < 2) {
+      setLocalResults([]); setExternalResults([]);
+      setLoading(false); setExternalLoading(false);
+      return;
+    }
     setLoading(true);
     localTimer.current = setTimeout(() => {
-      fetch(`/api/directory/search?q=${encodeURIComponent(q)}&type=${type}`)
+      const params = new URLSearchParams({ q });
+      if (type !== "all") params.set("type", type);
+      fetch(`/api/directory/search?${params}`)
         .then(r => r.ok ? r.json() : [])
         .then(data => setLocalResults(Array.isArray(data) ? data : []))
         .catch(() => setLocalResults([]))
@@ -115,10 +136,12 @@ export default function ComposerSearchOverlay({ open, onClose, onSelect }: Props
   }, []);
 
   useEffect(() => {
-    search(query, entryType, currentType.externalSource);
-  }, [query, entryType]); // eslint-disable-line react-hooks/exhaustive-deps
+    search(query, searchType, currentType.externalSource);
+  }, [query, searchType]); // eslint-disable-line react-hooks/exhaustive-deps
 
   function pickLocal(r: LocalResult) {
+    const entryType: ComposerEntryType =
+      (["film","music","book","place","art","game"].includes(r.type) ? r.type : "film") as ComposerEntryType;
     onSelect({
       entryType,
       entry: { id: r.id, title: r.title, slug: r.slug, thumbnail: r.thumbnail, city: r.city, about: r.about, previewUrl: r.previewUrl ?? null },
@@ -127,6 +150,8 @@ export default function ComposerSearchOverlay({ open, onClose, onSelect }: Props
 
   async function pickExternal(r: ExternalResult) {
     setCreating(r.externalId);
+    const entryType: ComposerEntryType =
+      searchType !== "all" ? (searchType as ComposerEntryType) : sourceKeyToEntryType(r._sourceKey);
     try {
       const res = await fetch("/api/directory/quick-create", {
         method: "POST",
@@ -157,7 +182,19 @@ export default function ComposerSearchOverlay({ open, onClose, onSelect }: Props
 
   const hasLocal = localResults.length > 0;
   const hasExternal = externalResults.length > 0;
-  const isEmpty = query.length >= 2 && !loading && !externalLoading && !hasLocal && !hasExternal;
+  const isBusy = loading || externalLoading;
+  const isEmpty = query.length >= 2 && !isBusy && !hasLocal && !hasExternal;
+
+  // Group external results by _sourceLabel when in "all" mode
+  const groupedExternal: { label: string; items: ExternalResult[] }[] = [];
+  if (searchType === "all" && hasExternal) {
+    for (const r of externalResults) {
+      const label = r._sourceLabel ?? "External";
+      const existing = groupedExternal.find(g => g.label === label);
+      if (existing) existing.items.push(r);
+      else groupedExternal.push({ label, items: [r] });
+    }
+  }
 
   return (
     <div
@@ -165,7 +202,7 @@ export default function ComposerSearchOverlay({ open, onClose, onSelect }: Props
       onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
     >
       <div className="sm-modal" role="dialog" aria-modal="true" aria-label="Find something to post about">
-        {/* Search input row */}
+        {/* Search input */}
         <div className="sm-input-row">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden>
             <circle cx="11" cy="11" r="7" /><path d="M21 21l-4.3-4.3" />
@@ -182,32 +219,32 @@ export default function ComposerSearchOverlay({ open, onClose, onSelect }: Props
           <button type="button" className="sm-close" onClick={onClose} aria-label="Close">✕</button>
         </div>
 
-        {/* Type tabs */}
+        {/* Type tabs — icons only on mobile via .cso-chip-label */}
         <div style={{ display: "flex", gap: 6, padding: "12px 16px 0", overflowX: "auto", scrollbarWidth: "none" }}>
           {ENTRY_TYPES.map(t => (
             <button
               key={t.value}
               type="button"
-              className={`sm-chip${entryType === t.value ? " active" : ""}`}
-              onClick={() => { setEntryType(t.value); setQuery(""); }}
-              style={{ flexShrink: 0 }}
+              className={`sm-chip${searchType === t.value ? " active" : ""}`}
+              onClick={() => { setSearchType(t.value); setQuery(""); }}
+              style={{ flexShrink: 0, gap: 5 }}
             >
-              <t.Icon size={12} />
-              {t.label}
+              <t.Icon size={13} />
+              <span className="cso-chip-label">{t.label}</span>
             </button>
           ))}
         </div>
 
-        {/* Results */}
+        {/* Results area */}
         <div className="sm-body">
           {query.length < 2 ? (
-            <p className="sm-hint">Type to search the directory and {currentType.externalSource ? "external catalogues" : "the community"}.</p>
+            <p className="sm-hint">{currentType.hint}</p>
           ) : isEmpty ? (
             <p className="sm-hint">No results for "{query}" — try a different spelling.</p>
           ) : (
             <div className="sm-results" style={{ marginTop: 0, paddingTop: 0, borderTop: "none" }}>
               {/* Local directory hits */}
-              {hasLocal && localResults.map(r => (
+              {localResults.map(r => (
                 <button
                   key={`local-${r.id}`}
                   type="button"
@@ -218,56 +255,56 @@ export default function ComposerSearchOverlay({ open, onClose, onSelect }: Props
                   {r.thumbnail ? (
                     <img src={r.thumbnail} alt="" className="sm-result-icon" style={{ objectFit: "cover", borderRadius: "var(--radius-md, 4px)" }} />
                   ) : (
-                    <div className="sm-result-icon" style={{ fontSize: 13 }}>
-                      {entryType === "film" ? "🎬" : entryType === "music" ? "🎵" : entryType === "book" ? "📚" : entryType === "place" ? "📍" : entryType === "art" ? "🎨" : "🎮"}
-                    </div>
+                    <div className="sm-result-icon" style={{ fontSize: 13 }}>{EMOJI[r.type] ?? EMOJI.all}</div>
                   )}
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <p className="sm-result-title">{r.title}</p>
-                    {r.about && <p className="sm-result-meta">{r.about}</p>}
+                    {(r.about || r.city) && <p className="sm-result-meta">{r.about ?? r.city}</p>}
                   </div>
                 </button>
               ))}
 
-              {/* External catalogue hits */}
-              {hasExternal && (
-                <>
-                  {hasLocal && <div style={{ height: 1, background: "var(--rule, rgba(20,17,13,.1))", margin: "10px 0" }} />}
-                  {externalResults.map(r => (
-                    <button
-                      key={`ext-${r.externalId}`}
-                      type="button"
-                      className="sm-result-row"
-                      style={{ width: "100%", background: "none", border: "none", cursor: creating === r.externalId ? "wait" : "pointer", textAlign: "left", opacity: creating === r.externalId ? 0.5 : 1 }}
-                      onClick={() => { if (!creating) pickExternal(r); }}
-                      disabled={!!creating}
-                    >
-                      {r.coverUrl ? (
-                        <img src={r.coverUrl} alt="" className="sm-result-icon" style={{ objectFit: "cover", borderRadius: "var(--radius-md, 4px)" }} />
-                      ) : (
-                        <div className="sm-result-icon" style={{ fontSize: 13 }}>
-                          {entryType === "film" ? "🎬" : entryType === "music" ? "🎵" : entryType === "book" ? "📚" : entryType === "place" ? "📍" : entryType === "art" ? "🎨" : "🎮"}
-                        </div>
-                      )}
-                      <div style={{ flex: 1, minWidth: 0 }}>
-                        <p className="sm-result-title">{r.title}</p>
-                        <p className="sm-result-meta">{[r.about, r.year].filter(Boolean).join(" · ")}</p>
-                      </div>
-                      {creating === r.externalId && (
-                        <span style={{ fontSize: 11, color: "var(--mute)", flexShrink: 0 }}>Adding…</span>
-                      )}
-                    </button>
-                  ))}
-                </>
-              )}
+              {/* External hits — grouped in "all" mode, flat otherwise */}
+              {hasExternal && hasLocal && <div style={{ height: 1, background: "var(--rule, rgba(20,17,13,.1))", margin: "10px 0" }} />}
 
-              {(loading || externalLoading) && (
-                <p className="sm-hint" style={{ marginTop: 10 }}>Searching…</p>
-              )}
+              {searchType === "all" ? groupedExternal.map(group => (
+                <div key={group.label}>
+                  <p className="sm-filter-label" style={{ marginTop: hasLocal || groupedExternal.indexOf(group) > 0 ? 14 : 0 }}>{group.label}</p>
+                  {group.items.map(r => <ExternalRow key={r.externalId} r={r} creating={creating} onPick={pickExternal} />)}
+                </div>
+              )) : externalResults.map(r => (
+                <ExternalRow key={r.externalId} r={r} creating={creating} onPick={pickExternal} />
+              ))}
+
+              {isBusy && <p className="sm-hint" style={{ marginTop: 10 }}>Searching…</p>}
             </div>
           )}
         </div>
       </div>
     </div>
+  );
+}
+
+function ExternalRow({ r, creating, onPick }: { r: ExternalResult; creating: string | null; onPick: (r: ExternalResult) => void }) {
+  const emoji = r._sourceKey ? (EMOJI[sourceKeyToEntryType(r._sourceKey)] ?? EMOJI.all) : EMOJI.all;
+  return (
+    <button
+      type="button"
+      className="sm-result-row"
+      style={{ width: "100%", background: "none", border: "none", cursor: creating === r.externalId ? "wait" : "pointer", textAlign: "left", opacity: creating === r.externalId ? 0.5 : 1 }}
+      onClick={() => { if (!creating) onPick(r); }}
+      disabled={!!creating}
+    >
+      {r.coverUrl ? (
+        <img src={r.coverUrl} alt="" className="sm-result-icon" style={{ objectFit: "cover", borderRadius: "var(--radius-md, 4px)" }} />
+      ) : (
+        <div className="sm-result-icon" style={{ fontSize: 13 }}>{emoji}</div>
+      )}
+      <div style={{ flex: 1, minWidth: 0 }}>
+        <p className="sm-result-title">{r.title}</p>
+        <p className="sm-result-meta">{[r.about, r.year].filter(Boolean).join(" · ")}</p>
+      </div>
+      {creating === r.externalId && <span style={{ fontSize: 11, color: "var(--mute)", flexShrink: 0 }}>Adding…</span>}
+    </button>
   );
 }

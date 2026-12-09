@@ -202,4 +202,6 @@
 @media (max-width: 640px) {
   .sm-overlay { padding: 0; align-items: stretch; }
   .sm-modal { max-width: none; max-height: none; height: 100%; border-radius: 0; }
+  /* Composer search type chips — icon only on mobile */
+  .cso-chip-label { display: none; }
 }
