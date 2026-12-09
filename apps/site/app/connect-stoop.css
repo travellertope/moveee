@@ -2487,35 +2487,9 @@
 }
 
 /* Chatter live dot */
-.stoop-chatter-header-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 12px;
-}
-.stoop-chatter-live-dot {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  font-size: 10px;
-  font-weight: 700;
-  color: var(--mute, #888);
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-}
-.stoop-chatter-live-dot-inner {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: #3d9e3d;
-  display: inline-block;
-}
 @keyframes stoop-live-pulse {
   0%, 100% { opacity: 1; transform: scale(1); }
   50% { opacity: 0.5; transform: scale(1.4); }
-}
-.stoop-chatter-live-dot--pulse .stoop-chatter-live-dot-inner {
-  animation: stoop-live-pulse 0.6s ease-in-out 3;
 }
 
 /* Responsive */
@@ -2536,12 +2510,62 @@
 .stoop-chatter-root {
   /* inherits stoop-dp-section padding */
 }
-.stoop-chatter-loading,
-.stoop-chatter-empty {
+.stoop-chatter-loading {
   font-size: 12px;
   color: var(--mute);
   padding: 12px 0 4px;
   line-height: 1.5;
+}
+
+.stoop-chatter-empty-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 28px 20px 24px;
+  margin: 4px 0 12px;
+  border-radius: 16px;
+  background: var(--paper, #f3ece0);
+  border: 1.5px dashed rgba(21,20,18,0.15);
+  gap: 6px;
+}
+.stoop-chatter-empty-heading {
+  margin: 4px 0 0;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.4;
+}
+.stoop-chatter-empty-sub {
+  margin: 0;
+  font-size: 12px;
+  color: var(--mute);
+  line-height: 1.5;
+  max-width: 320px;
+}
+.stoop-chatter-starters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+  margin-top: 6px;
+}
+.stoop-chatter-starter-btn {
+  padding: 7px 14px;
+  border-radius: 9999px;
+  border: 1.5px solid rgba(21,20,18,0.14);
+  background: #fff;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ink);
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+  font-family: inherit;
+}
+.stoop-chatter-starter-btn:hover {
+  border-color: var(--ochre, #7a241c);
+  color: var(--ochre, #7a241c);
+  background: rgba(122,36,28,0.04);
 }
 
 .stoop-chatter-list {

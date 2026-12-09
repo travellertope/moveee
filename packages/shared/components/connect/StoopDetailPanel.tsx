@@ -587,7 +587,8 @@ export default function StoopDetailPanel({ clusterId, onBack }: Props) {
               </span>
             )}
           </div>
-          <StoopChatterBox clusterId={clusterId} isMember={isMember || isHost} />
+          <StoopChatterBox clusterId={clusterId} isMember={isMember || isHost}
+            meetingDay={cluster.meetingDay} meetingTime={cluster.meetingTime} city={cluster.city} />
         </div>
       )}
 
