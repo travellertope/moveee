@@ -1363,7 +1363,7 @@
 
 /* Footer */
 .cm-footer {
-  padding: 18px 16px 11px;
+  padding: 18px 16px 22px;
   border-top: 1px solid rgba(0,0,0,0.05);
   background: var(--paper-deep, #ece6d8);
   display: flex;
@@ -1372,7 +1372,7 @@
   gap: 10px;
   flex-shrink: 0;
 }
-@media (min-width: 600px) { .cm-footer { padding: 18px 24px 11px; } }
+@media (min-width: 600px) { .cm-footer { padding: 18px 24px 22px; } }
 .cm-footer-left { display: flex; align-items: center; gap: 6px; }
 .cm-hub-chips { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
 .cm-hub-chip {
