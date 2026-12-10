@@ -135,19 +135,16 @@
   .prf-info-identity { order: 3; flex: 0 0 100%; padding-bottom: 0; }
 }
 
-/* ── Badge shelf — horizontal scroll row of coloured pill chips ── */
+/* ── Badge shelf — wrapping row of icon-only pill chips ── */
 .prf-badge-shelf {
   display: flex;
   flex-direction: row;
-  flex-wrap: nowrap;
+  flex-wrap: wrap;
   gap: 8px;
-  overflow-x: auto;
-  -webkit-overflow-scrolling: touch;
-  scrollbar-width: none;
-  padding-bottom: 0;
-  margin-bottom: 14px;
+  overflow: visible;
+  padding-bottom: 4px;
+  margin-bottom: 10px;
 }
-.prf-badge-shelf::-webkit-scrollbar { display: none; }
 
 
 .prf-badge-pill {

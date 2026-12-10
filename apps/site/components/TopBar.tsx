@@ -14,7 +14,6 @@ import "./top-bar.css";
 const NAV_MAIN = [
   { href: "/feed",          label: "Feed"      },
   { href: "/connect/stoop", label: "Stoop"     },
-  { href: "/events",        label: "Events"    },
   { href: "/games/trivia",  label: "Trivia"    },
 ] as const;
 
@@ -131,7 +130,7 @@ export default function TopBar() {
                 onClick={() => setSpacesOpen(v => !v)}
                 aria-expanded={spacesOpen}
               >
-                Spaces
+                Hubs
                 <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ transform: spacesOpen ? "rotate(180deg)" : undefined, transition: "transform 0.15s" }}><path d="M6 9l6 6 6-6" /></svg>
               </button>
               {spacesOpen && (

@@ -168,17 +168,6 @@ export default async function HubPage({ params }: { params: Promise<{ slug: stri
 
         <main className="pulse-timeline">
           <div className="pulse-timeline-inner">
-            {/* Back link */}
-            <div style={{ padding: "0.85rem 1.25rem 0.65rem", display: "flex", alignItems: "center" }}>
-              <Link href="/hub" style={{
-                color: "#7a6f5c", fontSize: "0.72rem", textDecoration: "none",
-                letterSpacing: "0.08em", textTransform: "uppercase",
-                display: "inline-flex", alignItems: "center", gap: "0.3rem",
-              }}>
-                ← Hubs
-              </Link>
-            </div>
-
             {/* Hub hero card */}
             <article style={{
               background: "var(--paper, #fff)",
@@ -420,12 +409,12 @@ export default async function HubPage({ params }: { params: Promise<{ slug: stri
               marginBottom: "1rem",
             }}>
               <p style={{
-                color: "#7a6f5c", fontSize: "0.6rem", fontWeight: 700,
+                color: "var(--mute, #7a6f5c)", fontSize: "0.6rem", fontWeight: 700,
                 letterSpacing: "0.15em", textTransform: "uppercase", marginBottom: "0.45rem",
               }}>
                 About Moveee
               </p>
-              <p style={{ color: "#3a342b", fontSize: "0.78rem", lineHeight: 1.55, margin: "0 0 0.85rem" }}>
+              <p style={{ color: "var(--ink-soft, #3a342b)", fontSize: "0.78rem", lineHeight: 1.55, margin: "0 0 0.85rem" }}>
                 Village square for culture loving creatives, entrepreneurs, professionals.
               </p>
               <Link href="/hub" style={{
