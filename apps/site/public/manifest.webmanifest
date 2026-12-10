@@ -2,7 +2,7 @@
   "name": "Moveee",
   "short_name": "Moveee",
   "description": "Connect to Culture — post, discover, and earn for your taste.",
-  "start_url": "/feed",
+  "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait-primary",

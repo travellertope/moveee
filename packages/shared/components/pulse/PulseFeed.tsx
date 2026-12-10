@@ -13,7 +13,7 @@ import StoopReminderCard from "./StoopReminderCard";
 import { type ComposerTab } from "./ComposerModal";
 import { openComposer, onComposerSuccess } from "@/lib/composerBus";
 import StoopsNearYouWidget from "./StoopsNearYouWidget";
-import { Star, PenLine, Palette, BarChart2, MessageSquare, Map, CalendarDays, Flame, User, Building2, UtensilsCrossed, BookOpen, Film, Music2, Waves, Lightbulb, Shirt, Tv, Sparkles, type LucideIcon } from "lucide-react";
+import { Star, PenLine, Palette, BarChart2, MessageSquare, Map, CalendarDays, Flame } from "lucide-react";
 import "@/app/pulse-layout.css";
 import "@/app/stoop.css";
 
@@ -25,10 +25,10 @@ const SECTION_HUB_SLUGS: Record<string, string> = {
 };
 
 
-const DIR_TYPE_ICON: Record<string, LucideIcon> = {
-  person: User, place: Building2, food: UtensilsCrossed, book: BookOpen, film: Film,
-  genre: Music2, movement: Waves, artwork: Palette, concept: Lightbulb,
-  fashion: Shirt, "tv-series": Tv,
+const TYPE_LABEL: Record<string, string> = {
+  person: "Person", place: "Place", food: "Food", book: "Book", film: "Film",
+  genre: "Genre", movement: "Movement", artwork: "Artwork", concept: "Concept",
+  fashion: "Fashion", "tv-series": "TV Series", music: "Music", sport: "Sport",
 };
 
 const TEMPLATE_TABS = [
@@ -561,6 +561,28 @@ export default function PulseFeed({ initialItems }: PulseFeedProps) {
           {/* Stoops Near You */}
           <StoopsNearYouWidget />
 
+          {/* Personalised feed hint — first item when visible */}
+          {hasInterests && !forYou && !followingFilter && (
+            <div className="pulse-foryou-hint">
+              <p style={{ fontWeight: 700, color: "var(--ink)", marginBottom: 6 }}>
+                Personalised feed ready
+              </p>
+              <p>Switch to Trending to see content ranked by your interests.</p>
+              <button
+                type="button"
+                onClick={handleForYou}
+                style={{
+                  background: "var(--ochre)", color: "#fff", border: "none",
+                  borderRadius: 999, padding: "8px 10px", width: "100%",
+                  fontSize: "0.7rem", fontWeight: 600, cursor: "pointer",
+                  fontFamily: "inherit", letterSpacing: ".06em", marginTop: 8,
+                }}
+              >
+                Trending →
+              </button>
+            </div>
+          )}
+
           {/* Trending Now */}
           {trendingDirectory.length > 0 && (
             <div className="pf-sidebar-section">
@@ -570,14 +592,19 @@ export default function PulseFeed({ initialItems }: PulseFeedProps) {
                   <h3 className="pf-section-title">Trending Now</h3>
                 </div>
               </div>
-              {trendingDirectory.map(entry => (
+              {trendingDirectory.map((entry, i) => (
                 <Link key={entry.id} href={`/directory/${entry.slug}`} className="pf-trending-card">
-                  <div className="pf-trending-emoji">{(() => { const I = DIR_TYPE_ICON[entry.type] ?? Sparkles; return <I size={15} strokeWidth={1.5} />; })()}</div>
-                  <div style={{ minWidth: 0 }}>
+                  <span className="pf-trending-rank">{i + 1}</span>
+                  <div style={{ minWidth: 0, flex: 1 }}>
                     <p className="pf-trending-name">{entry.title}</p>
-                    {entry.reviewCount > 0 && (
-                      <p className="pf-trending-meta">{entry.reviewCount} post{entry.reviewCount !== 1 ? "s" : ""}</p>
-                    )}
+                    <div className="pf-trending-foot">
+                      {TYPE_LABEL[entry.type] && (
+                        <span className="pf-trending-type">{TYPE_LABEL[entry.type]}</span>
+                      )}
+                      {entry.reviewCount > 0 && (
+                        <span className="pf-trending-meta">{entry.reviewCount} post{entry.reviewCount !== 1 ? "s" : ""}</span>
+                      )}
+                    </div>
                   </div>
                 </Link>
               ))}
@@ -599,28 +626,6 @@ export default function PulseFeed({ initialItems }: PulseFeedProps) {
               ))}
             </div>
           </div>
-
-          {/* Trending hint for users with interests who are on All Posts */}
-          {hasInterests && !forYou && !followingFilter && (
-            <div className="pulse-foryou-hint">
-              <p style={{ fontWeight: 700, color: "var(--ink)", marginBottom: 6 }}>
-                Personalised feed ready
-              </p>
-              <p>Switch to Trending to see content ranked by your interests.</p>
-              <button
-                type="button"
-                onClick={handleForYou}
-                style={{
-                  background: "var(--ochre)", color: "#fff", border: "none",
-                  borderRadius: 999, padding: "8px 10px", width: "100%",
-                  fontSize: "0.7rem", fontWeight: 600, cursor: "pointer",
-                  fontFamily: "inherit", letterSpacing: ".06em", marginTop: 8,
-                }}
-              >
-                Trending →
-              </button>
-            </div>
-          )}
 
           <div style={{ marginTop: "2rem", paddingTop: "1rem", borderTop: "1px solid var(--rule, #e8e2d8)" }}>
             <p style={{ margin: 0, fontSize: "0.68rem", color: "var(--mute)", lineHeight: 1.7 }}>

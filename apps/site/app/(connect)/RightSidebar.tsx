@@ -39,7 +39,7 @@ export default async function RightSidebar() {
             {hubs.map((hub) => (
               <li key={hub.id} className="rsb-hub-item">
                 <Link href={`/hub/${hub.slug}`} className="rsb-hub-name">
-                  #{hub.name}
+                  #{hub.name.replace(/^#/, "")}
                 </Link>
                 <span className="rsb-hub-meta">
                   {hub.memberCount > 0

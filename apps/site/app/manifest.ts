@@ -5,7 +5,7 @@ export default function manifest(): MetadataRoute.Manifest {
     name: "Moveee",
     short_name: "Moveee",
     description: "Best in Culture — Moveee",
-    start_url: "/feed",
+    start_url: "/",
     scope: "/",
     display: "standalone",
     orientation: "portrait-primary",

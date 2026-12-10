@@ -137,8 +137,9 @@
 @media (max-width: 540px) {
   .prf-avatar-circle { width: 72px !important; height: 72px !important; }
   .prf-info-row { flex-wrap: wrap; margin-top: -24px; gap: 10px; }
-  .prf-info-actions { order: 2; margin-left: auto; align-self: flex-start; padding-top: 2px; padding-bottom: 0; }
   .prf-info-identity { order: 3; flex: 0 0 100%; padding-bottom: 0; }
+  /* margin-top: 24px cancels the row's -24px offset, placing buttons exactly at the cover-bottom edge */
+  .prf-info-actions { order: 2; margin-left: auto; align-self: flex-start; margin-top: 24px; padding-bottom: 0; }
 }
 
 /* ── Badge shelf — wrapping row of icon-only pill chips ── */
