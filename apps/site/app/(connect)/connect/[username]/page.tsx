@@ -142,13 +142,12 @@ export default async function PublicProfilePage(
 
               {/* Info section */}
               <div style={{ padding: "0 1.5rem 1.5rem" }}>
-                {/* Avatar + actions row */}
+                {/* Header row: avatar | info block | actions */}
                 <div style={{
-                  display: "flex", alignItems: "flex-end",
-                  justifyContent: "space-between", flexWrap: "wrap",
-                  marginTop: "-36px", marginBottom: "0.9rem", gap: "0.5rem",
+                  display: "flex", gap: "12px", alignItems: "flex-end",
+                  marginTop: "-36px", marginBottom: "0.9rem",
                 }}>
-                  {/* Avatar — client component handles upload modal + onError fallback */}
+                  {/* Avatar */}
                   <AvatarClient
                     initialAvatarUrl={profile.avatar_url || null}
                     displayName={profile.display_name}
@@ -156,8 +155,73 @@ export default async function PublicProfilePage(
                     isOwnProfile={!!isOwnProfile}
                   />
 
-                  {/* Action cluster — right-aligned compact pills + icon buttons */}
-                  <div style={{ display: "flex", alignItems: "center", gap: "6px", paddingBottom: "2px" }}>
+                  {/* Info: name, handle, occupation, badges — fills remaining space */}
+                  <div style={{ flex: 1, minWidth: 0, paddingBottom: "4px" }}>
+                    <div style={{ marginBottom: "0.2rem" }}>
+                      <h1 style={{
+                        display: "flex", alignItems: "center", gap: "0.4rem", flexWrap: "wrap",
+                        fontSize: "clamp(1rem, 2.5vw, 1.4rem)",
+                        fontFamily: "var(--font-fraunces), serif",
+                        fontWeight: 700, letterSpacing: "-0.02em",
+                        color: "var(--ink)", margin: 0, lineHeight: 1.15,
+                      }}>
+                        {profile.display_name}
+                        {isPatron && (
+                          <span style={{
+                            display: "inline-flex", alignItems: "center", gap: "4px",
+                            background: "#fae4e1", color: "#c6452c",
+                            border: "1px solid #f5bcb5",
+                            fontSize: "10px", fontWeight: 700,
+                            padding: "2px 8px", borderRadius: "9999px",
+                            letterSpacing: "0.04em",
+                            fontFamily: "var(--font-inter), 'Inter', sans-serif",
+                            verticalAlign: "middle",
+                          }}>
+                            👑 PRO
+                          </span>
+                        )}
+                        {isLit && (
+                          <span style={{
+                            display: "inline-flex", alignItems: "center", gap: "4px",
+                            background: "#f3eeff", color: "#6b3fa0",
+                            border: "1px solid #d9c8f5",
+                            fontSize: "10px", fontWeight: 700,
+                            padding: "2px 8px", borderRadius: "9999px",
+                            letterSpacing: "0.04em",
+                            fontFamily: "var(--font-inter), 'Inter', sans-serif",
+                            verticalAlign: "middle",
+                          }}>
+                            📖 LIT
+                          </span>
+                        )}
+                        {profile.reputation_tier !== "member" && (
+                          <span className="prf-rep-tier-inline">{repLabel}</span>
+                        )}
+                      </h1>
+                    </div>
+
+                    {/* Handle · location · occupation */}
+                    <p style={{
+                      fontSize: "0.75rem",
+                      color: "var(--mute, #7a6f5c)", margin: "0 0 0.4rem",
+                      display: "flex", flexWrap: "wrap", gap: "0.3rem", alignItems: "center",
+                      fontFamily: "var(--font-inter), 'Inter', sans-serif",
+                    }}>
+                      <span style={{ color: "var(--ochre, #7a241c)", fontWeight: 600 }}>@{profile.username}</span>
+                      {locationParts.length > 0 && (
+                        <><span style={{ opacity: 0.4 }}>•</span><span>{locationParts.join(", ")}</span></>
+                      )}
+                      {profile.occupation && (
+                        <><span style={{ opacity: 0.4 }}>•</span><span>{profile.occupation}</span></>
+                      )}
+                    </p>
+
+                    {/* Badge shelf — horizontal scroll */}
+                    <BadgeShelf badges={profile.badges} />
+                  </div>
+
+                  {/* Actions — top-right, aligned to bottom */}
+                  <div style={{ display: "flex", alignItems: "center", gap: "6px", paddingBottom: "4px", flexShrink: 0 }}>
                     {isOwnProfile ? (
                       <Link href="/member/settings" className="prf-follow-pill prf-follow-pill--edit">
                         Edit Profile
@@ -171,79 +235,6 @@ export default async function PublicProfilePage(
                     <ShareButton url={profileUrl} name={profile.display_name} />
                   </div>
                 </div>
-
-                {/* Name + tier badges + badge shelf — left/right two-col layout */}
-                <div style={{ display: "flex", gap: "0.75rem", alignItems: "flex-start", marginBottom: "0.3rem" }}>
-                <div style={{ flex: 1, minWidth: 0 }}>
-                <div style={{ marginBottom: "0.3rem" }}>
-                  <h1 style={{
-                    display: "flex", alignItems: "center", gap: "0.4rem", flexWrap: "wrap",
-                    fontSize: "clamp(1.2rem, 3vw, 1.6rem)",
-                    fontFamily: "var(--font-fraunces), serif",
-                    fontWeight: 700, letterSpacing: "-0.02em",
-                    color: "var(--ink)", margin: 0, lineHeight: 1.15,
-                  }}>
-                    {profile.display_name}
-                    {isPatron && (
-                      <span style={{
-                        display: "inline-flex", alignItems: "center", gap: "4px",
-                        background: "#fae4e1", color: "#c6452c",
-                        border: "1px solid #f5bcb5",
-                        fontSize: "10px", fontWeight: 700,
-                        padding: "2px 8px",
-                        borderRadius: "9999px",
-                        letterSpacing: "0.04em",
-                        fontFamily: "var(--font-inter), 'Inter', sans-serif",
-                        verticalAlign: "middle",
-                      }}>
-                        👑 PRO
-                      </span>
-                    )}
-                    {isLit && (
-                      <span style={{
-                        display: "inline-flex", alignItems: "center", gap: "4px",
-                        background: "#f3eeff", color: "#6b3fa0",
-                        border: "1px solid #d9c8f5",
-                        fontSize: "10px", fontWeight: 700,
-                        padding: "2px 8px",
-                        borderRadius: "9999px",
-                        letterSpacing: "0.04em",
-                        fontFamily: "var(--font-inter), 'Inter', sans-serif",
-                        verticalAlign: "middle",
-                      }}>
-                        📖 LIT
-                      </span>
-                    )}
-                    {profile.reputation_tier !== "member" && (
-                      <span className="prf-rep-tier-inline">{repLabel}</span>
-                    )}
-                  </h1>
-                </div>
-
-                {/* Handle · location · occupation */}
-                <p style={{
-                  fontSize: "0.78rem",
-                  color: "var(--mute, #7a6f5c)", margin: "0 0 0.3rem",
-                  display: "flex", flexWrap: "wrap", gap: "0.35rem", alignItems: "center",
-                  fontFamily: "var(--font-inter), 'Inter', sans-serif",
-                }}>
-                  <span style={{ color: "var(--ochre, #7a241c)", fontWeight: 600 }}>@{profile.username}</span>
-                  {locationParts.length > 0 && (
-                    <><span style={{ opacity: 0.4 }}>•</span><span>{locationParts.join(", ")}</span></>
-                  )}
-                  {profile.occupation && (
-                    <><span style={{ opacity: 0.4 }}>•</span><span>{profile.occupation}</span></>
-                  )}
-                </p>
-                </div>{/* end left col */}
-
-                {/* Badge shelf — right column */}
-                {profile.badges && profile.badges.length > 0 && (
-                  <div className="prf-badge-col">
-                    <BadgeShelf badges={profile.badges} />
-                  </div>
-                )}
-                </div>{/* end two-col row */}
 
                 {/* Bio — 2-line clamp with expand toggle */}
                 {profile.bio && <BioClamped bio={profile.bio} />}
