@@ -140,9 +140,6 @@ export default async function PublicProfilePage(
                   isOwnProfile={!!isOwnProfile}
                   coverHeight={80}
                 />
-                {profile.reputation_tier !== "member" && (
-                  <span className="prf-cover-tier-badge">{repLabel}</span>
-                )}
               </div>
 
               {/* Info section */}
@@ -159,6 +156,9 @@ export default async function PublicProfilePage(
 
                   {/* Name + handle + occupation */}
                   <div className="prf-info-identity">
+                    {profile.reputation_tier !== "member" && (
+                      <span className="prf-rep-tier-tag">{repLabel}</span>
+                    )}
                     <div style={{ marginBottom: "0.2rem" }}>
                       <h1 style={{
                         display: "flex", alignItems: "center", gap: "0.4rem", flexWrap: "wrap",

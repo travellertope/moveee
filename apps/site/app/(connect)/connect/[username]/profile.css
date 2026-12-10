@@ -3,6 +3,12 @@
    prf = profile namespace
    ═══════════════════════════════════════════════════ */
 
+/* ── Avatar circle (sized via CSS so media queries can override) ── */
+.prf-avatar-circle {
+  width: 128px;
+  height: 128px;
+}
+
 /* ── New card-based avatar ── */
 .prf-avatar-new {
   width: 88px;
@@ -129,9 +135,9 @@
   flex-shrink: 0;
 }
 @media (max-width: 540px) {
-  .prf-avatar-new { width: 60px !important; height: 60px !important; font-size: 20px !important; }
-  .prf-info-row { flex-wrap: wrap; margin-top: -20px; gap: 8px; }
-  .prf-info-actions { order: 2; margin-left: auto; align-self: flex-start; padding-top: 4px; padding-bottom: 0; }
+  .prf-avatar-circle { width: 72px !important; height: 72px !important; }
+  .prf-info-row { flex-wrap: wrap; margin-top: -24px; gap: 10px; }
+  .prf-info-actions { order: 2; margin-left: auto; align-self: flex-start; padding-top: 2px; padding-bottom: 0; }
   .prf-info-identity { order: 3; flex: 0 0 100%; padding-bottom: 0; }
 }
 
@@ -888,25 +894,17 @@
 
 /* ── Compact header redesign ── */
 
-/* Cover-photo tier badge (absolute overlay, bottom-left of cover) */
-.prf-cover-tier-badge {
-  position: absolute;
-  bottom: 8px;
-  left: 12px;
-  padding: 2px 10px 2px 8px;
-  border-radius: var(--radius-full, 9999px);
+/* Reputation tier tag — sits above the display name, inside the identity column */
+.prf-rep-tier-tag {
+  display: inline-block;
   font-family: var(--font-inter), 'Inter', sans-serif;
   font-size: 9px;
   font-weight: 800;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
-  background: rgba(20, 17, 13, 0.62);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
-  color: #fff;
+  color: var(--ochre, #7a241c);
+  margin-bottom: 5px;
   line-height: 1;
-  pointer-events: none;
-  user-select: none;
 }
 
 /* Inline rep tier pill (beside name in h1) — kept for any legacy use */

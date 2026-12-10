@@ -48,8 +48,7 @@ export default function AvatarClient({ initialAvatarUrl, displayName, initial, i
   return (
     <>
       <div style={{ position: "relative", flexShrink: 0 }}>
-        <div style={{
-          width: "128px", height: "128px",
+        <div className="prf-avatar-circle" style={{
           borderRadius: "50%",
           border: "4px solid var(--paper, #f3ece0)",
           boxShadow: "0 2px 12px rgba(20,17,13,0.15)",
