@@ -743,7 +743,7 @@ export default function StoopDetailPanel({ clusterId, onBack }: Props) {
                 <a key={m.id} href={m.username ? `/connect/${m.username}` : undefined}
                   style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "12px 0", borderBottom: "1px solid #f5f5f4", textDecoration: "none", cursor: m.username ? "pointer" : "default" }}>
                   <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-                    <div style={{ width: 36, height: 36, borderRadius: 9999, background: m.role === "host" ? "#162C46" : "var(--rule, #e8e2d8)", color: m.role === "host" ? "#fff" : "var(--ink)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 12, fontWeight: 700, flexShrink: 0 }}>
+                    <div style={{ width: 36, height: 36, borderRadius: 12, background: m.role === "host" ? "#162C46" : "var(--rule, #e8e2d8)", color: m.role === "host" ? "#fff" : "var(--ink)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 12, fontWeight: 700, flexShrink: 0 }}>
                       {m.name.charAt(0).toUpperCase()}{m.name.split(" ")[1]?.charAt(0).toUpperCase() ?? ""}
                     </div>
                     <div>

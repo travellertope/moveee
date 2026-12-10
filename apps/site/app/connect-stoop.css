@@ -223,7 +223,7 @@
 .ys-avatar {
   width: 30px;
   height: 30px;
-  border-radius: 50%;
+  border-radius: 12px;
   border: 2px solid var(--ink);
   margin-left: -8px;
   display: flex;
@@ -255,7 +255,7 @@
   flex: 0 0 260px;
   width: 260px;
   border: 1px solid var(--rule, #e8e2d8);
-  border-radius: var(--radius-lg, 6px);
+  border-radius: var(--radius-xl, 12px);
   background: var(--paper, #fff);
   box-shadow: var(--shadow-card);
   padding: 18px;
@@ -324,7 +324,7 @@
 .stoop-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; margin-bottom: 8px; }
 .stoop-g-card {
   border: 1px solid var(--rule, #e8e2d8);
-  border-radius: var(--radius-lg, 6px);
+  border-radius: var(--radius-xl, 12px);
   background: var(--paper, #fff);
   box-shadow: var(--shadow-card);
   padding: 20px;
@@ -358,7 +358,7 @@
 .stoop-g-host-av {
   width: 22px;
   height: 22px;
-  border-radius: 50%;
+  border-radius: 8px;
   background: var(--gold);
   color: #fff;
   font-size: 10px;
@@ -561,7 +561,7 @@
 .stoop-member-av {
   width: 34px;
   height: 34px;
-  border-radius: 50%;
+  border-radius: 12px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1060,9 +1060,9 @@
 }
 
 .stoop-my-name {
-  font-family: var(--font-inter), 'Inter', sans-serif;
+  font-family: var(--font-fraunces, Georgia, serif);
   font-size: 26px;
-  font-weight: 400;
+  font-weight: 700;
   margin: 0 0 8px;
   color: var(--paper);
 }
@@ -1140,7 +1140,7 @@
 .stoop-card-host-av {
   width: 22px;
   height: 22px;
-  border-radius: 50%;
+  border-radius: 8px;
   color: #fff;
   font-family: var(--font-inter), 'Inter', sans-serif;
   font-size: 10px;
@@ -1858,7 +1858,7 @@
 .stoop-dp-host-av {
   width: 38px;
   height: 38px;
-  border-radius: var(--radius-full, 999px);
+  border-radius: 12px;
   display: flex;
   align-items: center;
   justify-content: center;
