@@ -134,11 +134,16 @@ export default async function PublicProfilePage(
               margin: "1rem 1.25rem 0",
             }}>
               {/* Cover photo — compact 80px height */}
-              <CoverPhotoClient
-                initialCoverUrl={profile.cover_photo_url || null}
-                isOwnProfile={!!isOwnProfile}
-                coverHeight={80}
-              />
+              <div style={{ position: "relative" }}>
+                <CoverPhotoClient
+                  initialCoverUrl={profile.cover_photo_url || null}
+                  isOwnProfile={!!isOwnProfile}
+                  coverHeight={80}
+                />
+                {profile.reputation_tier !== "member" && (
+                  <span className="prf-cover-tier-badge">{repLabel}</span>
+                )}
+              </div>
 
               {/* Info section */}
               <div style={{ padding: "0 1.5rem 1.5rem" }}>
@@ -177,7 +182,8 @@ export default async function PublicProfilePage(
                             fontFamily: "var(--font-inter), 'Inter', sans-serif",
                             verticalAlign: "middle",
                           }}>
-                            👑 PRO
+                            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M11.562 3.266a.5.5 0 0 1 .876 0L15 8l4.303-1.401a.5.5 0 0 1 .632.634L18.5 11.5l3.234 1.962a.5.5 0 0 1-.234.838L18 15l1.077 5.767a.5.5 0 0 1-.803.49L12 17.077l-6.274 4.18a.5.5 0 0 1-.803-.49L6 15l-3.5-1.7a.5.5 0 0 1-.234-.838L5.5 10.5 4.065 7.233a.5.5 0 0 1 .632-.634L9 8z"/></svg>
+                            PRO
                           </span>
                         )}
                         {isLit && (
@@ -191,11 +197,9 @@ export default async function PublicProfilePage(
                             fontFamily: "var(--font-inter), 'Inter', sans-serif",
                             verticalAlign: "middle",
                           }}>
-                            📖 LIT
+                            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+                            LIT
                           </span>
-                        )}
-                        {profile.reputation_tier !== "member" && (
-                          <span className="prf-rep-tier-inline">{repLabel}</span>
                         )}
                       </h1>
                     </div>
