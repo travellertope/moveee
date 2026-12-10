@@ -13,7 +13,7 @@
 
   /* Connect uses a pure-white paper (magazine uses warm #faf7f2) — scoped to
      cw-shell below so magazine pages keep their warm tones. */
-  --bg-page-connect: #ffffff;
+  --bg-page-connect: #ffffff; /* full-viewport body background for connect pages */
 
   /* Feed card type-badge accents — not defined by magazine globals.css */
   --cat-pulse-bg: #fef3e2;
@@ -52,7 +52,7 @@
 /* The magazine globals.css sets body { background-image: radial-gradient(...) } which
    bleeds into the outer left/right gutters outside the .cw-shell layout grid. */
 body:has(.cw-shell) {
-  background: #f7f8fb;
+  background: #ffffff;
   background-image: none;
 }
 [data-theme="dark"] body:has(.cw-shell) {
