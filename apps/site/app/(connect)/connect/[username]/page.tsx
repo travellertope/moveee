@@ -142,10 +142,10 @@ export default async function PublicProfilePage(
 
               {/* Info section */}
               <div style={{ padding: "0 1.5rem 1.5rem" }}>
-                {/* Header row: avatar | info block | actions */}
+                {/* Row 1: avatar | name + handle + occupation | actions */}
                 <div style={{
                   display: "flex", gap: "12px", alignItems: "flex-end",
-                  marginTop: "-36px", marginBottom: "0.9rem",
+                  marginTop: "-36px", marginBottom: "0.5rem",
                 }}>
                   {/* Avatar */}
                   <AvatarClient
@@ -155,12 +155,12 @@ export default async function PublicProfilePage(
                     isOwnProfile={!!isOwnProfile}
                   />
 
-                  {/* Info: name, handle, occupation, badges — fills remaining space */}
+                  {/* Name + handle + occupation */}
                   <div style={{ flex: 1, minWidth: 0, paddingBottom: "4px" }}>
                     <div style={{ marginBottom: "0.2rem" }}>
                       <h1 style={{
                         display: "flex", alignItems: "center", gap: "0.4rem", flexWrap: "wrap",
-                        fontSize: "clamp(1rem, 2.5vw, 1.4rem)",
+                        fontSize: "clamp(1.1rem, 2.5vw, 1.5rem)",
                         fontFamily: "var(--font-fraunces), serif",
                         fontWeight: 700, letterSpacing: "-0.02em",
                         color: "var(--ink)", margin: 0, lineHeight: 1.15,
@@ -199,11 +199,9 @@ export default async function PublicProfilePage(
                         )}
                       </h1>
                     </div>
-
-                    {/* Handle · location · occupation */}
                     <p style={{
                       fontSize: "0.75rem",
-                      color: "var(--mute, #7a6f5c)", margin: "0 0 0.4rem",
+                      color: "var(--mute, #7a6f5c)", margin: 0,
                       display: "flex", flexWrap: "wrap", gap: "0.3rem", alignItems: "center",
                       fontFamily: "var(--font-inter), 'Inter', sans-serif",
                     }}>
@@ -215,12 +213,9 @@ export default async function PublicProfilePage(
                         <><span style={{ opacity: 0.4 }}>•</span><span>{profile.occupation}</span></>
                       )}
                     </p>
-
-                    {/* Badge shelf — horizontal scroll */}
-                    <BadgeShelf badges={profile.badges} />
                   </div>
 
-                  {/* Actions — top-right, aligned to bottom */}
+                  {/* Actions */}
                   <div style={{ display: "flex", alignItems: "center", gap: "6px", paddingBottom: "4px", flexShrink: 0 }}>
                     {isOwnProfile ? (
                       <Link href="/member/settings" className="prf-follow-pill prf-follow-pill--edit">
@@ -235,6 +230,9 @@ export default async function PublicProfilePage(
                     <ShareButton url={profileUrl} name={profile.display_name} />
                   </div>
                 </div>
+
+                {/* Row 2: badge shelf — full-width horizontal scroll */}
+                <BadgeShelf badges={profile.badges} />
 
                 {/* Bio — 2-line clamp with expand toggle */}
                 {profile.bio && <BioClamped bio={profile.bio} />}
