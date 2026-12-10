@@ -491,10 +491,19 @@ export default function DirectoryEntryContent({
                   canView ? (
                     <div>
                       <h2 className="dd-section-label">{typeSlug === "person" ? "About" : "Synopsis"}</h2>
-                      <div
-                        className="de-body dir-single-body"
-                        dangerouslySetInnerHTML={{ __html: sanitizeHtml(entry.content) }}
-                      />
+                      {!aboutExpanded ? (
+                        <>
+                          <p className="dd-overview-body">{excerpt || contentPlainText.slice(0, 300)}</p>
+                          <button type="button" className="de-m-more-btn" onClick={() => setAboutExpanded(true)}>
+                            More
+                          </button>
+                        </>
+                      ) : (
+                        <div
+                          className="de-body dir-single-body"
+                          dangerouslySetInnerHTML={{ __html: sanitizeHtml(entry.content) }}
+                        />
+                      )}
                     </div>
                   ) : (
                     <ContentGate

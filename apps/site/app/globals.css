@@ -1575,9 +1575,9 @@ h1, h2, h3, h4 {
   display: flex;
   flex-wrap: wrap;
   gap: 14px 20px;
-  background: var(--paper, #fff);
-  border: 1px solid var(--rule, rgba(224,216,206,0.5));
-  border-radius: 6px;
+  background: var(--paper-deep, #ece6d8);
+  border: none;
+  border-radius: var(--radius-xl, 12px);
   padding: 12px;
 }
 .composer-multi-rating .composer-star-rating { flex: 1 1 130px; }

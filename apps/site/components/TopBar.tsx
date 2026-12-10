@@ -14,7 +14,6 @@ import "./top-bar.css";
 const NAV_MAIN = [
   { href: "/feed",          label: "Feed"      },
   { href: "/connect/stoop", label: "Stoop"     },
-  { href: "/events",        label: "Events"    },
   { href: "/games/trivia",  label: "Trivia"    },
 ] as const;
 
@@ -35,9 +34,9 @@ export default function TopBar() {
   const pathname = usePathname();
   const [searchOpen, setSearchOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
-  const [spacesOpen, setSpacesOpen] = useState(false);
+  const [hubsOpen, setHubsOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
-  const spacesRef = useRef<HTMLDivElement>(null);
+  const hubsRef = useRef<HTMLDivElement>(null);
   const user = session?.user as any;
 
   function isActive(href: string) {
@@ -72,17 +71,17 @@ export default function TopBar() {
     return () => document.removeEventListener("mousedown", handleClick);
   }, [menuOpen]);
 
-  // Close spaces dropdown on outside click
+  // Close hubs dropdown on outside click
   useEffect(() => {
-    if (!spacesOpen) return;
+    if (!hubsOpen) return;
     function handleClick(e: MouseEvent) {
-      if (spacesRef.current && !spacesRef.current.contains(e.target as Node)) {
-        setSpacesOpen(false);
+      if (hubsRef.current && !hubsRef.current.contains(e.target as Node)) {
+        setHubsOpen(false);
       }
     }
     document.addEventListener("mousedown", handleClick);
     return () => document.removeEventListener("mousedown", handleClick);
-  }, [spacesOpen]);
+  }, [hubsOpen]);
 
   function openMobileNav() {
     window.dispatchEvent(new Event("moveee:open-mobile-nav"));
@@ -123,21 +122,21 @@ export default function TopBar() {
               Magazine
               <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 17L17 7" /><path d="M7 7h10v10" /></svg>
             </a>
-            {/* Spaces dropdown */}
-            <div className="tb-spaces-wrap" ref={spacesRef}>
+            {/* Hubs dropdown */}
+            <div className="tb-hubs-wrap" ref={hubsRef}>
               <button
                 type="button"
-                className={`tb-nav-link tb-spaces-btn${spacesOpen ? " active" : ""}`}
-                onClick={() => setSpacesOpen(v => !v)}
-                aria-expanded={spacesOpen}
+                className={`tb-nav-link tb-hubs-btn${hubsOpen ? " active" : ""}`}
+                onClick={() => setHubsOpen(v => !v)}
+                aria-expanded={hubsOpen}
               >
-                Spaces
-                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ transform: spacesOpen ? "rotate(180deg)" : undefined, transition: "transform 0.15s" }}><path d="M6 9l6 6 6-6" /></svg>
+                Hubs
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ transform: hubsOpen ? "rotate(180deg)" : undefined, transition: "transform 0.15s" }}><path d="M6 9l6 6 6-6" /></svg>
               </button>
-              {spacesOpen && (
-                <div className="tb-spaces-menu" role="menu">
+              {hubsOpen && (
+                <div className="tb-hubs-menu" role="menu">
                   {HUB_SPACES.map((hub) => (
-                    <Link key={hub.slug} href={`/hub/${hub.slug}`} className="tb-spaces-hub-row" role="menuitem" onClick={() => setSpacesOpen(false)}>
+                    <Link key={hub.slug} href={`/hub/${hub.slug}`} className="tb-hubs-hub-row" role="menuitem" onClick={() => setHubsOpen(false)}>
                       <span className="tb-hub-dot" style={{ background: hub.color }} />
                       {hub.label}
                     </Link>
@@ -166,15 +165,6 @@ export default function TopBar() {
             </button>
 
             <NotificationBell />
-
-            {status === "authenticated" && (
-              <button type="button" className="tb-new-post-btn" onClick={() => openComposer("update")}>
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true">
-                  <path d="M12 5v14M5 12h14" />
-                </svg>
-                New Post
-              </button>
-            )}
 
             {status === "authenticated" && user ? (
               <div className="tb-user-wrap" ref={menuRef}>

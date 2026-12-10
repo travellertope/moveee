@@ -1188,7 +1188,7 @@ export default function ComposerModal({ open, onClose, onSuccess, initialTab = "
                 <>
                   {composerEntryType === "film" && (
                     <div className="cm-field">
-                      <label className="cm-label">Status</label>
+                      <label className="cm-label">Have you seen it?</label>
                       <div className="cm-review-pills">
                         {["Want to Watch", "Watched"].map(s => (
                           <button key={s} type="button"
@@ -1201,7 +1201,7 @@ export default function ComposerModal({ open, onClose, onSuccess, initialTab = "
                   )}
                   {composerEntryType === "book" && (
                     <div className="cm-field">
-                      <label className="cm-label">Reading status</label>
+                      <label className="cm-label">Have you read it?</label>
                       <div className="cm-review-pills">
                         {["Want to Read", "Reading", "Finished"].map(s => (
                           <button key={s} type="button"
@@ -1214,7 +1214,7 @@ export default function ComposerModal({ open, onClose, onSuccess, initialTab = "
                   )}
                   {composerEntryType === "music" && (
                     <div className="cm-field">
-                      <label className="cm-label">Status</label>
+                      <label className="cm-label">Have you listened?</label>
                       <div className="cm-review-pills">
                         {["Want to Listen", "Listened"].map(s => (
                           <button key={s} type="button"
@@ -1428,7 +1428,7 @@ export default function ComposerModal({ open, onClose, onSuccess, initialTab = "
                   {/* Book status */}
                   {revSubtype === "book" && (
                     <div className="cm-field">
-                      <label className="cm-label">Reading status</label>
+                      <label className="cm-label">Have you read it?</label>
                       <div className="cm-review-pills">
                         {BOOK_STATUSES.map(s => (
                           <button
@@ -1445,7 +1445,7 @@ export default function ComposerModal({ open, onClose, onSuccess, initialTab = "
                   {/* Music shelf status selector */}
                   {revSubtype === "music" && (
                     <div className="cm-field">
-                      <label className="cm-label">Status</label>
+                      <label className="cm-label">Have you listened?</label>
                       <div className="cm-review-pills">
                         {["Want to Listen", "Listened"].map(s => (
                           <button
@@ -1462,7 +1462,7 @@ export default function ComposerModal({ open, onClose, onSuccess, initialTab = "
                   {/* Film shelf status selector */}
                   {revSubtype === "film" && (
                     <div className="cm-field">
-                      <label className="cm-label">Status</label>
+                      <label className="cm-label">Have you seen it?</label>
                       <div className="cm-review-pills">
                         {["Want to Watch", "Watched"].map(s => (
                           <button

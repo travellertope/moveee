@@ -3913,6 +3913,9 @@ select.mem-field-input { cursor: pointer; }
 .pf-pin-text { font-family: 'Inter', sans-serif; font-size: 13.5px; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 .pf-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
   font-family: var(--font-inter), 'Inter', sans-serif;
   font-size: 9.5px;
   letter-spacing: .08em;
@@ -3931,7 +3934,7 @@ select.mem-field-input { cursor: pointer; }
 .pf-btn--danger { color: var(--error); }
 .pf-btn--icon { padding: 6px 10px; }
 .pf-add-btn { margin-top: 12px; }
-.pf-btn svg { vertical-align: middle; margin-right: 5px; }
+.pf-btn svg { flex-shrink: 0; }
 
 .pf-item-row { display: flex; gap: 12px; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--rule); }
 .pf-item-row:last-child { border-bottom: none; }

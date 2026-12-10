@@ -466,7 +466,7 @@ export function HomeView({ reviews }: Props) {
         </div>
 
         {/* Tagline */}
-        <p className="hv-tagline">Discover, review, and talk about the culture moving right now.</p>
+        <p className="hv-tagline">Discuss and earn rewards for the culture you consume.</p>
 
         {/* Search bar */}
         <div className="hv-search">

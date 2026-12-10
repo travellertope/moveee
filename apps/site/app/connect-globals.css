@@ -278,13 +278,14 @@ body:has(.cw-shell) {
   width: 300px;
   flex-shrink: 0;
   padding-top: 24px;
-  display: flex;
   flex-direction: column;
   gap: 16px;
 }
 @media (min-width: 1180px) {
   .cw-shell-aside { display: flex; }
 }
+/* Pages that render their own pulse-layout sidebar don't need the layout-level one */
+.cw-shell:has(.pulse-sidebar-right) .cw-shell-aside { display: none !important; }
 .rsb-card {
   background: var(--paper, #fff);
   border: 1px solid var(--rule, rgba(20,17,13,0.1));

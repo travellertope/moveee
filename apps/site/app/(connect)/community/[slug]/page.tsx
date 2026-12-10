@@ -253,8 +253,8 @@ export default async function CommunityPostPage({
               />
             ) : (
             <article style={{
-              background: "#fff",
-              border: "1px solid rgba(20,17,13,0.09)",
+              background: "var(--paper, #fff)",
+              border: "1px solid var(--rule, rgba(20,17,13,0.09))",
               borderRadius: "12px",
               boxShadow: "0 1px 4px rgba(20,17,13,0.06)",
               padding: "1.25rem 1.5rem",
@@ -415,14 +415,14 @@ export default async function CommunityPostPage({
           {/* ── Right sidebar ── */}
           <aside className="pulse-sidebar-right">
             <div style={{ padding: "1.25rem 1rem" }}>
-              <div style={{ background: "#fff", border: "1px solid rgba(20,17,13,0.09)", borderRadius: "12px", padding: "0.85rem", boxShadow: "0 1px 3px rgba(20,17,13,0.05)" }}>
+              <div style={{ background: "var(--paper, #fff)", border: "1px solid var(--rule, rgba(20,17,13,0.09))", borderRadius: "12px", padding: "0.85rem", boxShadow: "0 1px 3px rgba(20,17,13,0.05)" }}>
                 <p style={{
-                  color: "#7a6f5c", fontSize: "0.6rem", fontWeight: 700,
+                  color: "var(--mute, #7a6f5c)", fontSize: "0.6rem", fontWeight: 700,
                   letterSpacing: "0.15em", textTransform: "uppercase", marginBottom: "0.45rem",
                 }}>
                   About Moveee
                 </p>
-                <p style={{ color: "#3a342b", fontSize: "0.78rem", lineHeight: 1.55, margin: "0 0 0.85rem" }}>
+                <p style={{ color: "var(--ink-soft, #3a342b)", fontSize: "0.78rem", lineHeight: 1.55, margin: "0 0 0.85rem" }}>
                   Village square for culture loving creatives, entrepreneurs, professionals.
                 </p>
                 {loggedIn ? (
