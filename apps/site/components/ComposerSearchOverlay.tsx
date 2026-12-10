@@ -212,6 +212,7 @@ export default function ComposerSearchOverlay({ open, onClose, onSelect }: Props
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             autoComplete="off"
+            autoFocus
           />
           <button type="button" className="sm-close" onClick={onClose} aria-label="Close">✕</button>
         </div>
@@ -234,9 +235,7 @@ export default function ComposerSearchOverlay({ open, onClose, onSelect }: Props
 
         {/* Results area */}
         <div className="sm-body">
-          {query.length < 2 ? (
-            <p className="sm-hint">{currentType.hint}</p>
-          ) : isEmpty ? (
+          {query.length < 2 ? null : isEmpty ? (
             <p className="sm-hint">No results for "{query}" — try a different spelling.</p>
           ) : (
             <div className="sm-results" style={{ marginTop: 0, paddingTop: 0, borderTop: "none" }}>
