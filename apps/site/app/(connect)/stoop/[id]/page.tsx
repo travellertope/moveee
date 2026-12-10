@@ -47,11 +47,11 @@ export default async function StoopPage({ params }: { params: Promise<{ id: stri
   }
 
   return (
-    <div style={{ background: "var(--feed-bg, #f7f8fb)" }}>
+    <div style={{ background: "#fff" }}>
       <div className="pulse-layout pulse-layout--feed">
 
         {/* Center — Stoop Detail */}
-        <main className="pulse-timeline">
+        <main className="pulse-timeline" style={{ paddingTop: 16 }}>
           <div className="pulse-timeline-inner">
             <StoopPageContent clusterId={clusterId} />
           </div>

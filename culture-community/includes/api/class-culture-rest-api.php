@@ -2243,6 +2243,15 @@ class Culture_REST_API {
             'permission_callback' => array( __CLASS__, 'api_key_permission' ),
         ) );
 
+        register_rest_route( 'culture/v1', '/cluster/(?P<id>\d+)', array(
+            'methods'             => 'PATCH',
+            'callback'            => array( __CLASS__, 'handle_cluster_update' ),
+            'permission_callback' => array( __CLASS__, 'api_key_permission' ),
+            'args'                => array(
+                'user_id' => array( 'required' => true, 'type' => 'integer', 'sanitize_callback' => 'absint' ),
+            ),
+        ) );
+
         register_rest_route( 'culture/v1', '/cluster/(?P<id>\d+)/status', array(
             'methods'             => 'GET',
             'callback'            => array( __CLASS__, 'handle_cluster_status' ),
@@ -2267,6 +2276,17 @@ class Culture_REST_API {
             'permission_callback' => array( __CLASS__, 'api_key_permission' ),
             'args'                => array(
                 'user_id' => array( 'required' => true, 'type' => 'integer', 'sanitize_callback' => 'absint' ),
+            ),
+        ) );
+
+        register_rest_route( 'culture/v1', '/cluster/(?P<id>\d+)/invite', array(
+            'methods'             => 'POST',
+            'callback'            => array( __CLASS__, 'handle_cluster_invite' ),
+            'permission_callback' => array( __CLASS__, 'api_key_permission' ),
+            'args'                => array(
+                'sender_id'       => array( 'required' => true, 'type' => 'integer', 'sanitize_callback' => 'absint' ),
+                'recipient_email' => array( 'required' => true, 'type' => 'string', 'sanitize_callback' => 'sanitize_email' ),
+                'message'         => array( 'required' => false, 'type' => 'string', 'sanitize_callback' => 'sanitize_textarea_field' ),
             ),
         ) );
 
@@ -3180,6 +3200,75 @@ class Culture_REST_API {
         return rest_ensure_response( $cluster );
     }
 
+    public static function handle_cluster_update( $request ) {
+        $cluster_id = (int) $request->get_param( 'id' );
+        $user_id    = (int) $request->get_param( 'user_id' );
+
+        $cluster = Culture_Clusters::get_cluster( $cluster_id );
+        if ( ! $cluster ) {
+            return new WP_Error( 'not_found', 'Cluster not found.', array( 'status' => 404 ) );
+        }
+
+        // Only the host may update cluster details.
+        if ( (int) $cluster['hostId'] !== $user_id ) {
+            return new WP_Error( 'forbidden', 'Only the host can update this Stoop.', array( 'status' => 403 ) );
+        }
+
+        global $wpdb;
+        $table = $wpdb->prefix . 'culture_clusters';
+
+        $fields = array();
+
+        $name = $request->get_param( 'name' );
+        if ( ! empty( $name ) ) {
+            $fields['cluster_name'] = sanitize_text_field( $name );
+            // Keep the WP post title in sync.
+            $post_id = $wpdb->get_var( $wpdb->prepare(
+                "SELECT post_id FROM {$table} WHERE id = %d", $cluster_id
+            ) );
+            if ( $post_id ) {
+                wp_update_post( array( 'ID' => (int) $post_id, 'post_title' => sanitize_text_field( $name ) ) );
+            }
+        }
+
+        $meeting_day = $request->get_param( 'meetingDay' );
+        if ( null !== $meeting_day ) {
+            $fields['meeting_day'] = sanitize_text_field( strtolower( $meeting_day ) );
+        }
+
+        $meeting_time = $request->get_param( 'meetingTime' );
+        if ( null !== $meeting_time ) {
+            $fields['meeting_time'] = sanitize_text_field( $meeting_time );
+        }
+
+        $location = $request->get_param( 'location' );
+        if ( null !== $location ) {
+            // Expect "Street, City" — split on first comma.
+            $parts = array_map( 'trim', explode( ',', $location, 2 ) );
+            $fields['street']  = isset( $parts[0] ) ? sanitize_text_field( $parts[0] ) : '';
+            $fields['city']    = isset( $parts[1] ) ? sanitize_text_field( $parts[1] ) : '';
+        }
+
+        $accessible = $request->get_param( 'accessible' );
+        if ( null !== $accessible ) {
+            $fields['accessible'] = $accessible ? 1 : 0;
+        }
+
+        $location_note = $request->get_param( 'locationNote' );
+        if ( null !== $location_note ) {
+            $fields['location_note'] = sanitize_text_field( $location_note );
+        }
+
+        if ( empty( $fields ) ) {
+            return rest_ensure_response( array( 'updated' => false, 'message' => 'No fields to update.' ) );
+        }
+
+        $wpdb->update( $table, $fields, array( 'id' => $cluster_id ) );
+
+        $updated = Culture_Clusters::get_cluster( $cluster_id );
+        return rest_ensure_response( array( 'updated' => true, 'cluster' => $updated ) );
+    }
+
     public static function handle_cluster_status( $request ) {
         $user_id    = (int) $request->get_param( 'user_id' );
         $cluster_id = (int) $request->get_param( 'id' );
@@ -3205,6 +3294,61 @@ class Culture_REST_API {
         Culture_Clusters::leave( $cluster_id, $user_id );
 
         return rest_ensure_response( Culture_Clusters::get_member_status( $cluster_id, $user_id ) );
+    }
+
+    public static function handle_cluster_invite( $request ) {
+        $cluster_id      = (int) $request->get_param( 'id' );
+        $sender_id       = (int) $request->get_param( 'sender_id' );
+        $recipient_email = $request->get_param( 'recipient_email' );
+        $personal_msg    = trim( (string) $request->get_param( 'message' ) );
+
+        if ( ! is_email( $recipient_email ) ) {
+            return new WP_Error( 'invalid_email', 'Please enter a valid email address.', array( 'status' => 400 ) );
+        }
+
+        $cluster = Culture_Clusters::get_cluster( $cluster_id );
+        if ( ! $cluster ) {
+            return new WP_Error( 'not_found', 'Stoop not found.', array( 'status' => 404 ) );
+        }
+
+        $sender      = get_userdata( $sender_id );
+        $sender_name = $sender ? $sender->display_name : 'A friend';
+        $stoop_name  = $cluster['name'] ?? 'a Stoop';
+        $stoop_city  = ! empty( $cluster['city'] ) ? " in {$cluster['city']}" : '';
+        $invite_url  = home_url( "/stoop/{$cluster_id}" );
+        $admin_email = get_option( 'admin_email' );
+        $site_name   = get_option( 'blogname', 'Moveee' );
+
+        $subject = "{$sender_name} invited you to {$stoop_name} on Moveee";
+
+        $personal_block = $personal_msg
+            ? "<p style=\"font-style:italic;color:#555;border-left:3px solid #7a241c;padding-left:12px;margin:16px 0;\">\"{$personal_msg}\"</p>"
+            : '';
+
+        $body = "
+<html><body style=\"font-family:sans-serif;color:#14110d;max-width:560px;margin:0 auto;padding:24px;\">
+  <p style=\"font-size:18px;font-weight:700;margin-bottom:4px;\">{$sender_name} invited you to join their Stoop</p>
+  <p style=\"color:#78716c;margin-bottom:20px;\">{$stoop_name}{$stoop_city} — a small, intimate weekly gathering on Moveee.</p>
+  {$personal_block}
+  <a href=\"{$invite_url}\" style=\"display:inline-block;padding:12px 28px;background:#7a241c;color:#fff;text-decoration:none;border-radius:9999px;font-weight:700;font-size:14px;margin-bottom:24px;\">View the Stoop →</a>
+  <p style=\"font-size:12px;color:#a8a29e;\">Or copy this link: {$invite_url}</p>
+  <hr style=\"border:none;border-top:1px solid #e8e2d8;margin:24px 0;\"/>
+  <p style=\"font-size:11px;color:#a8a29e;\">Sent via {$site_name}. If you didn't expect this, you can ignore it.</p>
+</body></html>";
+
+        $headers = array(
+            'Content-Type: text/html; charset=UTF-8',
+            "From: {$site_name} <{$admin_email}>",
+            "Reply-To: {$sender_name} <{$sender->user_email}>",
+        );
+
+        $sent = wp_mail( $recipient_email, $subject, $body, $headers );
+
+        if ( ! $sent ) {
+            return new WP_Error( 'mail_failed', 'Could not send the invite email. Please try again.', array( 'status' => 500 ) );
+        }
+
+        return rest_ensure_response( array( 'sent' => true, 'recipient' => $recipient_email ) );
     }
 
     public static function handle_cluster_election_start( $request ) {

@@ -97,13 +97,19 @@ export default function ComposeFAB() {
     setPrefillHubId(undefined);
   }
 
-  // The FAB button + modals only appear for logged-in users outside the homepage
-  // (homepage has its own composer entry point; desktop hides the FAB via CSS)
-  const showFab = status === "authenticated" && (pathname === "/feed" || pathname.startsWith("/hub/")) && !searchOpen && !composerOpen;
+  // Mount modals on all pages where composing can be triggered (feed, hubs, profiles)
+  const mountModals = status === "authenticated" && (
+    pathname === "/feed" ||
+    pathname.startsWith("/hub/") ||
+    pathname.startsWith("/connect/")
+  );
+  // FAB button only shows on feed + hub pages, and hides while a modal is open
+  const showFabBtn = mountModals && !searchOpen && !composerOpen &&
+    (pathname === "/feed" || pathname.startsWith("/hub/"));
 
   return (
     <>
-      {showFab && (
+      {showFabBtn && (
         <div className={["cfab-wrap", hidden ? "cfab-wrap--hidden" : ""].filter(Boolean).join(" ")}>
           <button
             type="button"
@@ -119,7 +125,7 @@ export default function ComposeFAB() {
         </div>
       )}
 
-      {showFab && (
+      {mountModals && (
         <ComposerSearchOverlay
           open={searchOpen}
           onClose={() => setSearchOpen(false)}
@@ -127,7 +133,7 @@ export default function ComposeFAB() {
         />
       )}
 
-      {showFab && (
+      {mountModals && (
         <ComposerModal
           open={composerOpen}
           onClose={closeComposer}

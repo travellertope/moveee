@@ -20,8 +20,7 @@
 .toolbar-shell {
   width: 100%;
   background: transparent;
-  border-bottom: 1px solid transparent;
-  transition: background 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+  transition: background 0.3s ease, box-shadow 0.3s ease;
 }
 /* Very subtle top gradient gives logo/links contrast over lighter areas of
    dark-hero photos without washing out the full header area */
@@ -30,7 +29,6 @@
 }
 .site-toolbar.is-solid .toolbar-shell {
   background: var(--paper);
-  border-bottom-color: var(--rule);
   box-shadow: 0 1px 16px rgba(20, 17, 13, 0.07);
 }
 

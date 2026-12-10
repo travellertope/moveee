@@ -24,7 +24,7 @@ export default async function ConnectPage() {
     <div>
       {/* ── PULSE FEED ── */}
       <section id="feed" className="mco-feed-section">
-        <Suspense fallback={<div className="mco-feed-loading">Loading feed…</div>}>
+        <Suspense fallback={<div className="mco-feed-loading" aria-label="Loading feed" />}>
           <PulseFeed initialItems={items} />
         </Suspense>
       </section>

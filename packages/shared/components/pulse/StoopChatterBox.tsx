@@ -48,11 +48,19 @@ function mapMessage(m: any): ChatterMessage {
 interface Props {
   clusterId: number;
   isMember: boolean;
+  meetingDay?: string;
+  meetingTime?: string;
+  city?: string;
 }
 
 const POLL_INTERVAL_MS = 15_000;
 
-export default function StoopChatterBox({ clusterId, isMember }: Props) {
+const STARTERS = [
+  "Excited for this week's session!",
+  "What should we unpack first?",
+];
+
+export default function StoopChatterBox({ clusterId, isMember, meetingDay, meetingTime, city }: Props) {
   const [messages, setMessages] = useState<ChatterMessage[]>([]);
   const [loading, setLoading] = useState(true);
   const [text, setText] = useState("");
@@ -186,25 +194,36 @@ export default function StoopChatterBox({ clusterId, isMember }: Props) {
     if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); handlePost(); }
   }
 
+  function handleStarter(msg: string) {
+    setText(msg);
+  }
+
+  const dayLabel = meetingDay ? meetingDay.charAt(0).toUpperCase() + meetingDay.slice(1) : null;
+  const subtext = dayLabel
+    ? `Share what you're bringing to ${dayLabel}${meetingTime ? `'s ${meetingTime}` : ""} session${city ? ` in ${city}` : ""}.`
+    : "Share what you're bringing to this week's session.";
+
   return (
     <div className="stoop-chatter-root">
-      <div className="stoop-chatter-header-row">
-        <h3 className="stoop-dp-section-heading" style={{ margin: 0 }}>Stoop Chat</h3>
-        {isMember && (
-          <span className={`stoop-chatter-live-dot${liveIndicator ? " stoop-chatter-live-dot--pulse" : ""}`}
-            title="Live — updates every 15s" aria-label="Live chat">
-            <span className="stoop-chatter-live-dot-inner" />
-            Live
-          </span>
-        )}
-      </div>
-
       {loading ? (
         <p className="stoop-chatter-loading">Loading chat…</p>
       ) : messages.length === 0 ? (
-        <p className="stoop-chatter-empty">
-          {isMember ? "No messages yet — kick off the conversation!" : "Join this Stoop to see and send messages."}
-        </p>
+        <div className="stoop-chatter-empty-card">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="var(--ochre,#7a241c)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+          </svg>
+          <p className="stoop-chatter-empty-heading">No messages yet — kick off the conversation!</p>
+          {isMember && <p className="stoop-chatter-empty-sub">{subtext}</p>}
+          {isMember && (
+            <div className="stoop-chatter-starters">
+              {STARTERS.map(s => (
+                <button key={s} type="button" className="stoop-chatter-starter-btn" onClick={() => handleStarter(s)}>
+                  "{s}"
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
       ) : (
         <div className="stoop-chatter-list">
           {messages.map(msg => (
