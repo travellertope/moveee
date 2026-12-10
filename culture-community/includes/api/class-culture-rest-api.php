@@ -2243,6 +2243,15 @@ class Culture_REST_API {
             'permission_callback' => array( __CLASS__, 'api_key_permission' ),
         ) );
 
+        register_rest_route( 'culture/v1', '/cluster/(?P<id>\d+)', array(
+            'methods'             => 'PATCH',
+            'callback'            => array( __CLASS__, 'handle_cluster_update' ),
+            'permission_callback' => array( __CLASS__, 'api_key_permission' ),
+            'args'                => array(
+                'user_id' => array( 'required' => true, 'type' => 'integer', 'sanitize_callback' => 'absint' ),
+            ),
+        ) );
+
         register_rest_route( 'culture/v1', '/cluster/(?P<id>\d+)/status', array(
             'methods'             => 'GET',
             'callback'            => array( __CLASS__, 'handle_cluster_status' ),
@@ -3189,6 +3198,75 @@ class Culture_REST_API {
             return new WP_Error( 'not_found', 'Cluster not found.', array( 'status' => 404 ) );
         }
         return rest_ensure_response( $cluster );
+    }
+
+    public static function handle_cluster_update( $request ) {
+        $cluster_id = (int) $request->get_param( 'id' );
+        $user_id    = (int) $request->get_param( 'user_id' );
+
+        $cluster = Culture_Clusters::get_cluster( $cluster_id );
+        if ( ! $cluster ) {
+            return new WP_Error( 'not_found', 'Cluster not found.', array( 'status' => 404 ) );
+        }
+
+        // Only the host may update cluster details.
+        if ( (int) $cluster['hostId'] !== $user_id ) {
+            return new WP_Error( 'forbidden', 'Only the host can update this Stoop.', array( 'status' => 403 ) );
+        }
+
+        global $wpdb;
+        $table = $wpdb->prefix . 'culture_clusters';
+
+        $fields = array();
+
+        $name = $request->get_param( 'name' );
+        if ( ! empty( $name ) ) {
+            $fields['cluster_name'] = sanitize_text_field( $name );
+            // Keep the WP post title in sync.
+            $post_id = $wpdb->get_var( $wpdb->prepare(
+                "SELECT post_id FROM {$table} WHERE id = %d", $cluster_id
+            ) );
+            if ( $post_id ) {
+                wp_update_post( array( 'ID' => (int) $post_id, 'post_title' => sanitize_text_field( $name ) ) );
+            }
+        }
+
+        $meeting_day = $request->get_param( 'meetingDay' );
+        if ( null !== $meeting_day ) {
+            $fields['meeting_day'] = sanitize_text_field( strtolower( $meeting_day ) );
+        }
+
+        $meeting_time = $request->get_param( 'meetingTime' );
+        if ( null !== $meeting_time ) {
+            $fields['meeting_time'] = sanitize_text_field( $meeting_time );
+        }
+
+        $location = $request->get_param( 'location' );
+        if ( null !== $location ) {
+            // Expect "Street, City" — split on first comma.
+            $parts = array_map( 'trim', explode( ',', $location, 2 ) );
+            $fields['street']  = isset( $parts[0] ) ? sanitize_text_field( $parts[0] ) : '';
+            $fields['city']    = isset( $parts[1] ) ? sanitize_text_field( $parts[1] ) : '';
+        }
+
+        $accessible = $request->get_param( 'accessible' );
+        if ( null !== $accessible ) {
+            $fields['accessible'] = $accessible ? 1 : 0;
+        }
+
+        $location_note = $request->get_param( 'locationNote' );
+        if ( null !== $location_note ) {
+            $fields['location_note'] = sanitize_text_field( $location_note );
+        }
+
+        if ( empty( $fields ) ) {
+            return rest_ensure_response( array( 'updated' => false, 'message' => 'No fields to update.' ) );
+        }
+
+        $wpdb->update( $table, $fields, array( 'id' => $cluster_id ) );
+
+        $updated = Culture_Clusters::get_cluster( $cluster_id );
+        return rest_ensure_response( array( 'updated' => true, 'cluster' => $updated ) );
     }
 
     public static function handle_cluster_status( $request ) {
