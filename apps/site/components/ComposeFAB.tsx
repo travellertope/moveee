@@ -37,10 +37,9 @@ export default function ComposeFAB() {
       .catch(() => setCurrentHubId(undefined));
   }, [pathname]);
 
-  // Listen to the global composer bus — any component site-wide can call
-  // openComposer(tab, { initialQuote, initialReview }) to open this modal directly
-  // (bypasses the search overlay, since the caller already knows what tab they want).
+  // Listen to the global composer bus (auth-only: non-auth users can't compose directly)
   useEffect(() => onOpenComposer(({ tab, initialQuote, initialReview, hubId }) => {
+    if (status !== "authenticated") return;
     setActiveTab(tab);
     setPrefillEntry(undefined);
     setPrefillQuote(initialQuote);
@@ -49,7 +48,36 @@ export default function ComposeFAB() {
     setSearchOpen(false);
     setComposerOpen(true);
     setHidden(false);
-  }), []);
+  }), [status]);
+
+  // After Google/Apple sign-in redirect, resume any pending composer entry stored
+  // in sessionStorage by ComposerSearchOverlay before the redirect.
+  useEffect(() => {
+    if (status !== "authenticated") return;
+    try {
+      const raw = sessionStorage.getItem("csoPendingEntry");
+      if (!raw) return;
+      sessionStorage.removeItem("csoPendingEntry");
+      const data = JSON.parse(raw);
+      if (data.kind === "local" && data.id) {
+        handleSearchSelect({
+          entryType: data.entryType,
+          entry: { id: data.id, title: data.title, slug: data.slug ?? "", thumbnail: data.thumbnail ?? null, about: data.about ?? undefined, city: data.city ?? undefined },
+        });
+      } else if (data.kind === "external" && data.externalId) {
+        fetch("/api/directory/quick-create", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ title: data.title, type: data._sourceType ?? data.entryType, about: data.about ?? "", thumbnail: data.coverUrl ?? null, externalId: data.externalId, sourceKey: data._sourceKey ?? null }),
+        })
+          .then(r => r.ok ? r.json() : null)
+          .then(created => {
+            if (created) handleSearchSelect({ entryType: data.entryType, entry: { id: created.id, title: data.title, slug: created.slug ?? "", thumbnail: data.coverUrl ?? null, about: data.about ?? undefined } });
+          })
+          .catch(() => {});
+      }
+    } catch { /* ignore */ }
+  }, [status]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Hide FAB on scroll-down, reveal on scroll-up
   useEffect(() => {
@@ -97,14 +125,18 @@ export default function ComposeFAB() {
     setPrefillHubId(undefined);
   }
 
-  // Mount modals on all pages where composing can be triggered (feed, hubs, profiles)
-  const mountModals = status === "authenticated" && (
+  const onComposePage =
     pathname === "/feed" ||
     pathname.startsWith("/hub/") ||
-    pathname.startsWith("/connect/")
-  );
-  // FAB button only shows on feed + hub pages, and hides while a modal is open
-  const showFabBtn = mountModals && !searchOpen && !composerOpen &&
+    pathname.startsWith("/connect/");
+  const isAuthed = status === "authenticated";
+
+  // Search overlay is available to everyone on compose pages (gate fires inside the overlay)
+  const mountSearch = onComposePage;
+  // Composer modal still requires auth
+  const mountComposer = isAuthed && onComposePage;
+  // FAB shows for all users on feed + hub pages, hides while a modal is open
+  const showFabBtn = onComposePage && !searchOpen && !composerOpen &&
     (pathname === "/feed" || pathname.startsWith("/hub/"));
 
   return (
@@ -125,7 +157,7 @@ export default function ComposeFAB() {
         </div>
       )}
 
-      {mountModals && (
+      {mountSearch && (
         <ComposerSearchOverlay
           open={searchOpen}
           onClose={() => setSearchOpen(false)}
@@ -133,7 +165,7 @@ export default function ComposeFAB() {
         />
       )}
 
-      {mountModals && (
+      {mountComposer && (
         <ComposerModal
           open={composerOpen}
           onClose={closeComposer}
