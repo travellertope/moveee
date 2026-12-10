@@ -70,7 +70,7 @@ body:has(.cw-shell) {
   --font-fraunces: var(--font-inter), "Inter", sans-serif;
 
   /* Connect-specific background (pure white, not warm paper) */
-  --bg-page: #f7f8fb;
+  --bg-page: #ffffff;
   --paper: #ffffff;
   --paper-warm: #ffffff;
   --paper-deep: #f2f2f2;
@@ -275,7 +275,7 @@ body:has(.cw-shell) {
 /* ── Right widget sidebar ── */
 .cw-shell-aside {
   display: none;
-  width: 264px;
+  width: 300px;
   flex-shrink: 0;
   padding-top: 24px;
   display: flex;
