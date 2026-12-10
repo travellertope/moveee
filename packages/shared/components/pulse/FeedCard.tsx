@@ -1052,6 +1052,25 @@ export default function FeedCard({
                     </span>
                   );
                 })()}
+                {item.templateType === "post" && item.linkedDirectorySlug && (() => {
+                  const entryTitle = item.filmTitle || item.bookTitle || item.musicTitle || item.artworkTitle || item.gameTitle || item.locationName;
+                  if (!entryTitle) return null;
+                  return (
+                    <Link
+                      href={`/directory/${item.linkedDirectorySlug}`}
+                      onClick={(e) => e.stopPropagation()}
+                      style={{
+                        fontSize: "0.6rem", fontWeight: 500,
+                        padding: "2px 7px", borderRadius: "4px",
+                        background: "rgba(122,36,28,0.08)", color: "var(--ochre, #7a241c)",
+                        whiteSpace: "nowrap", fontFamily: "var(--font-sans), sans-serif",
+                        textDecoration: "none",
+                      }}
+                    >
+                      {entryTitle}
+                    </Link>
+                  );
+                })()}
                 {(item.hubName || item.hubSlug || (item.communityTag && !item.hubId)) && (() => {
                   const tagLabel = item.hubName || item.communityTag;
                   const tagSlug  = item.hubSlug || item.communityTag?.toLowerCase();

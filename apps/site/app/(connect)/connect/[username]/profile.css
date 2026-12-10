@@ -122,6 +122,21 @@
 }
 .prf-badge-shelf::-webkit-scrollbar { display: none; }
 
+/* Right-column badge shelf — wrapping pills instead of horizontal scroll */
+.prf-badge-col {
+  flex-shrink: 0;
+  max-width: 160px;
+}
+.prf-badge-col .prf-badge-shelf {
+  flex-wrap: wrap;
+  overflow: visible;
+  overflow-x: visible;
+  margin-bottom: 0;
+}
+@media (max-width: 480px) {
+  .prf-badge-col { max-width: 130px; }
+}
+
 .prf-badge-pill {
   position: relative;
   display: inline-flex;

@@ -280,6 +280,7 @@ function MultiImageUpload({ gallery, onUpload, onRemove, max = 10 }: {
 export default function ComposerModal({ open, onClose, onSuccess, initialTab = "review", hubId, initialQuote, initialReview, initialEntry, editItem, hideTabs }: Props) {
   const { data: session } = useSession();
   const [activeTab, setActiveTab] = useState<ComposerTab>(initialTab);
+  useEffect(() => { if (open) setActiveTab(initialTab); }, [open, initialTab]);
 
   // Update
   const [updContent, setUpdContent] = useState("");

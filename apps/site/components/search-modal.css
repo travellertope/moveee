@@ -214,7 +214,6 @@
   top: 53px; /* input row: 16px padding-top + ~20px input + 16px padding-bottom + 1px border */
   background: var(--paper);
   z-index: 1;
-  border-bottom: 1px solid var(--rule, rgba(20,17,13,.08));
 }
 .cso-tabs-row::-webkit-scrollbar { display: none; }
 

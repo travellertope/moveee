@@ -118,6 +118,8 @@ export interface FeedItem {
   filmRatingPacing?: number;
   filmFavLine?: string;
   filmGenres?: string[];
+  artworkTitle?: string;
+  gameTitle?: string;
   // event template + RSVP (community posts)
   eventPostTitle?: string;  // WP post title = the event name (item.title holds body text)
   ticketUrl?: string;
@@ -306,6 +308,8 @@ export async function getCommunityPosts(): Promise<FeedItem[]> {
       filmFavLine: m._film_fav_line || undefined,
       filmGenres: m._film_genres ? (typeof m._film_genres === "string" ? (() => { try { return JSON.parse(m._film_genres); } catch { return undefined; } })() : m._film_genres) : undefined,
       filmCoverUrl: m._film_cover_url || undefined,
+      artworkTitle: m._artwork_title || undefined,
+      gameTitle: m._game_title || undefined,
       // Event template (community-organiser events)
       eventPostTitle: ((post.community_event_meta != null || m._template_type === "event") && post.title?.rendered)
         ? decodeHtml(post.title.rendered.replace(/<[^>]+>/g, ""))

@@ -172,7 +172,9 @@ export default async function PublicProfilePage(
                   </div>
                 </div>
 
-                {/* Name + tier badges inline */}
+                {/* Name + tier badges + badge shelf — left/right two-col layout */}
+                <div style={{ display: "flex", gap: "0.75rem", alignItems: "flex-start", marginBottom: "0.3rem" }}>
+                <div style={{ flex: 1, minWidth: 0 }}>
                 <div style={{ marginBottom: "0.3rem" }}>
                   <h1 style={{
                     display: "flex", alignItems: "center", gap: "0.4rem", flexWrap: "wrap",
@@ -221,7 +223,7 @@ export default async function PublicProfilePage(
                 {/* Handle · location · occupation */}
                 <p style={{
                   fontSize: "0.78rem",
-                  color: "var(--mute, #7a6f5c)", margin: "0 0 0.7rem",
+                  color: "var(--mute, #7a6f5c)", margin: "0 0 0.3rem",
                   display: "flex", flexWrap: "wrap", gap: "0.35rem", alignItems: "center",
                   fontFamily: "var(--font-inter), 'Inter', sans-serif",
                 }}>
@@ -233,9 +235,15 @@ export default async function PublicProfilePage(
                     <><span style={{ opacity: 0.4 }}>•</span><span>{profile.occupation}</span></>
                   )}
                 </p>
+                </div>{/* end left col */}
 
-                {/* Badge shelf */}
-                <BadgeShelf badges={profile.badges} />
+                {/* Badge shelf — right column */}
+                {profile.badges && profile.badges.length > 0 && (
+                  <div className="prf-badge-col">
+                    <BadgeShelf badges={profile.badges} />
+                  </div>
+                )}
+                </div>{/* end two-col row */}
 
                 {/* Bio — 2-line clamp with expand toggle */}
                 {profile.bio && <BioClamped bio={profile.bio} />}
