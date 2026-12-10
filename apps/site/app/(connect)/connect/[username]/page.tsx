@@ -200,10 +200,11 @@ export default async function PublicProfilePage(
                       </h1>
                     </div>
                     <p style={{
-                      fontSize: "0.75rem",
-                      color: "var(--mute, #7a6f5c)", margin: 0,
-                      display: "flex", flexWrap: "wrap", gap: "0.3rem", alignItems: "center",
+                      fontSize: "0.7rem",
+                      color: "var(--mute, #7a6f5c)", margin: "0.15rem 0 0",
+                      display: "flex", flexWrap: "wrap", gap: "0.25rem", alignItems: "center",
                       fontFamily: "var(--font-inter), 'Inter', sans-serif",
+                      lineHeight: 1.4,
                     }}>
                       <span style={{ color: "var(--ochre, #7a241c)", fontWeight: 600 }}>@{profile.username}</span>
                       {locationParts.length > 0 && (
