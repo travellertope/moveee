@@ -186,16 +186,34 @@
   flex-direction: column;
   z-index: 300;
 }
+.tb-user-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px 14px 8px;
+}
+.tb-user-profile-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-md);
+  color: var(--mute);
+  flex-shrink: 0;
+  transition: background 0.12s, color 0.12s;
+}
+.tb-user-profile-icon:hover { background: var(--paper-deep); color: var(--ink); }
 .tb-user-name {
   font-size: 13px;
   font-weight: 700;
   color: var(--ink);
-  padding: 4px 10px 2px;
 }
 .tb-user-tier {
   font-size: 11px;
   color: var(--mute);
-  padding: 0 10px 6px;
+  margin-top: 1px;
 }
 .tb-user-divider { height: 1px; background: var(--rule); margin: 4px 0; }
 

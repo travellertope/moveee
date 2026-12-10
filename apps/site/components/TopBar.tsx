@@ -195,12 +195,18 @@ export default function TopBar() {
                 </button>
                 {menuOpen && (
                   <div className="tb-user-menu" role="menu">
-                    <div className="tb-user-name">{user.displayName || user.name}</div>
-                    <div className="tb-user-tier">{user.tier === "patron" ? "Moveee Pro" : "Moveee Citizen"}</div>
+                    <div className="tb-user-header">
+                      <div>
+                        <div className="tb-user-name">{user.displayName || user.name}</div>
+                        <div className="tb-user-tier">{user.tier === "patron" ? "Moveee Pro" : "Moveee Citizen"}</div>
+                      </div>
+                      {user?.username && (
+                        <a href={`https://themoveee.com/connect/${user.username}`} target="_blank" rel="noopener noreferrer" className="tb-user-profile-icon" aria-label="View public profile">
+                          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /><polyline points="15 3 21 3 21 9" /><line x1="10" y1="14" x2="21" y2="3" /></svg>
+                        </a>
+                      )}
+                    </div>
                     <div className="tb-user-divider" />
-                    {user?.username && (
-                      <a href={`https://themoveee.com/connect/${user.username}`} target="_blank" rel="noopener noreferrer" className="tb-user-item tb-user-item--profile" role="menuitem" onClick={() => setMenuOpen(false)}>View public profile ↗</a>
-                    )}
                     <Link href="/member" className="tb-user-item" role="menuitem" onClick={() => setMenuOpen(false)}>My Dashboard</Link>
                     {user?.username && (
                       <Link href={`/connect/${user.username}?tab=shelf`} className="tb-user-item" role="menuitem" onClick={() => setMenuOpen(false)}>My Shelf</Link>
