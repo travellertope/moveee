@@ -16,7 +16,7 @@ export default function PostSentToast() {
     return onComposerSuccess(() => {
       if (timerRef.current) clearTimeout(timerRef.current);
       setVisible(true);
-      timerRef.current = setTimeout(() => setVisible(false), 4000);
+      timerRef.current = setTimeout(() => setVisible(false), 5000);
     });
   }, []);
 
