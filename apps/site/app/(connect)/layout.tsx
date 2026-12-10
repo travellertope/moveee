@@ -6,6 +6,7 @@ import PwaInstallPrompt from "@/components/PwaInstallPrompt";
 import PullToRefresh from "@/components/PullToRefresh";
 import NavigationLoader from "@/components/NavigationLoader";
 import QuoteShareProvider from "@/components/QuoteShareProvider";
+import RightSidebar from "./RightSidebar";
 import "../connect-globals.css";
 import "../connect-member.css";
 
@@ -23,6 +24,7 @@ export default function ConnectLayout({
           <div className="cw-shell-content">
             <main>{children}</main>
           </div>
+          <RightSidebar />
         </div>
         <GlobalAuthModal />
         <PwaInstallPrompt />
