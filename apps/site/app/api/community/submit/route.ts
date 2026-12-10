@@ -391,6 +391,15 @@ export async function POST(req: NextRequest) {
           _art_overall_rating: Math.max(1, Math.min(5, Number(art_overall_rating) || 0)),
           ...(artwork_image_url && { _artwork_image_url: artwork_image_url }),
         }),
+        // For "discuss it" posts (templateType === "post") that link a directory entry,
+        // save the entry title fields so FeedCard can display the linked item.
+        ...(templateType === "post" && linked_directory_id != null && {
+          ...(film_title?.trim()    && { _film_title:    film_title.trim() }),
+          ...(book_title?.trim()    && { _book_title:    book_title.trim() }),
+          ...(music_title?.trim()   && { _music_title:   music_title.trim() }),
+          ...(artwork_title?.trim() && { _artwork_title: artwork_title.trim() }),
+          ...(game_title?.trim()    && { _game_title:    game_title.trim() }),
+        }),
         ...(templateType === "event" && {
           _event_date:                event_date || "",
           _event_end_date:            event_end_date?.trim() || "",

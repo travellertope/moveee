@@ -3,8 +3,7 @@
 import Link from "next/link";
 import { useSession, signOut } from "next-auth/react";
 import { usePathname } from "next/navigation";
-import { useState, useEffect, useRef } from "react";
-import NotificationBell from "@/components/NotificationBell";
+import { useState, useEffect } from "react";
 import { useTheme } from "@/context/ThemeContext";
 import "./connect-header.css";
 
@@ -84,26 +83,12 @@ export default function ConnectHeader() {
   const { theme, toggleTheme } = useTheme();
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [railMenuOpen, setRailMenuOpen] = useState(false);
-  const railUserMenuRef = useRef<HTMLDivElement>(null);
   const user = session?.user as any;
 
   const handleSignOut = async () => {
     try { await fetch("/api/auth/clear-cookies", { method: "POST" }); } catch {}
     signOut({ callbackUrl: "/login" });
   };
-
-  // Close rail dropdown on outside click
-  useEffect(() => {
-    if (!railMenuOpen) return;
-    function handleClick(e: MouseEvent) {
-      if (railUserMenuRef.current && !railUserMenuRef.current.contains(e.target as Node)) {
-        setRailMenuOpen(false);
-      }
-    }
-    document.addEventListener("mousedown", handleClick);
-    return () => document.removeEventListener("mousedown", handleClick);
-  }, [railMenuOpen]);
 
   // Close mobile nav on route change
   useEffect(() => { setMobileOpen(false); }, [pathname]);
@@ -126,123 +111,8 @@ export default function ConnectHeader() {
     return pathname.startsWith(href);
   }
 
-  const userMenuItems = (closeMenu: () => void) => (
-    <>
-      <div className="ch-user-name">{user?.displayName || user?.name}</div>
-      <div className="ch-user-tier">
-        {user?.tier === "patron" ? "Moveee Pro" : "Moveee Citizen"}
-      </div>
-      <div className="ch-user-divider" />
-      {user?.username && (
-        <a
-          href={`https://themoveee.com/connect/${user.username}`}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="ch-user-item ch-user-item--profile"
-          role="menuitem"
-          onClick={closeMenu}
-        >
-          View public profile ↗
-        </a>
-      )}
-      <Link href="/member" className="ch-user-item" role="menuitem" onClick={closeMenu}>My Dashboard</Link>
-      {user?.username && (
-        <Link href={`/connect/${user.username}?tab=shelf`} className="ch-user-item" role="menuitem" onClick={closeMenu}>My Shelf</Link>
-      )}
-      {user?.username && (
-        <Link href={`/connect/${user.username}?tab=portfolio`} className="ch-user-item" role="menuitem" onClick={closeMenu}>My Portfolio</Link>
-      )}
-      <Link href="/member/wallet" className="ch-user-item" role="menuitem" onClick={closeMenu}>Wallet</Link>
-      <Link href="/member/analytics" className="ch-user-item" role="menuitem" onClick={closeMenu}>Analytics</Link>
-      <Link href="/member/analytics#referrals" className="ch-user-item" role="menuitem" onClick={closeMenu}>Referrals</Link>
-      {user?.tier === "patron" && (
-        <Link href="/member/events" className="ch-user-item" role="menuitem" onClick={closeMenu}>My Events</Link>
-      )}
-      <Link href="/member/settings" className="ch-user-item" role="menuitem" onClick={closeMenu}>Settings</Link>
-      {user?.isVendor && (
-        <Link href="/vendor/dashboard" className="ch-user-item" role="menuitem" onClick={closeMenu}>Vendor Dashboard</Link>
-      )}
-      <div className="ch-user-divider" />
-      <button className="ch-user-item ch-user-item--danger" role="menuitem" onClick={handleSignOut}>Sign out</button>
-    </>
-  );
-
   return (
     <>
-      {/* ══════════════ Desktop left rail (≥860px) ══════════════ */}
-      <aside className="ch-rail" aria-label="Main navigation">
-        <div className="ch-rail-section-label">Menu</div>
-        <nav className="ch-rail-nav">
-          {NAV_MAIN.map((item) => (
-            <Link key={item.href} href={item.href} className={`ch-rail-link${isActive(item.href) ? " active" : ""}`}>
-              <RailIcon name={item.icon} /> {item.label}
-            </Link>
-          ))}
-          <a href={SITE_URL} target="_blank" rel="noopener noreferrer" className="ch-rail-link ch-rail-link--ext">
-            <RailIcon name="magazine" /> Magazine <ExternalArrow />
-          </a>
-        </nav>
-
-        <div className="ch-rail-hubs-scroll">
-          <div className="ch-rail-section-label ch-rail-section-label--spaced">Hubs</div>
-          <div className="ch-rail-nav">
-            {HUB_SPACES.map((hub) => (
-              <Link key={hub.slug} href={`/hub/${hub.slug}`} className={`ch-rail-link ch-rail-hub-link${pathname.startsWith(`/hub/${hub.slug}`) ? " active" : ""}`}>
-                <span className="ch-rail-hub-dot" style={{ background: hub.color }} />
-                # {hub.label}
-              </Link>
-            ))}
-          </div>
-        </div>
-
-        <div className="ch-rail-bottom">
-          {status === "authenticated" && user && (
-            <>
-              <div className="ch-rail-section-label ch-rail-section-label--spaced">My Space</div>
-              <nav className="ch-rail-nav">
-                {NAV_PERSONAL.map((item) => (
-                  <Link key={item.href} href={item.href} className={`ch-rail-link${isActive(item.href) ? " active" : ""}`}>
-                    <RailIcon name={item.icon} /> {item.label}
-                  </Link>
-                ))}
-              </nav>
-            </>
-          )}
-
-          <button type="button" onClick={toggleTheme} className="ch-rail-link ch-rail-theme-toggle">
-            {theme === "dark" ? (
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" /></svg>
-            ) : (
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" /></svg>
-            )}
-            {theme === "dark" ? "Light mode" : "Dark mode"}
-          </button>
-
-          {status === "authenticated" && user ? (
-            <div className="ch-rail-user-wrap" ref={railUserMenuRef}>
-              <button type="button" className="ch-rail-user" onClick={() => setRailMenuOpen((v) => !v)} aria-expanded={railMenuOpen}>
-                <span className="ch-rail-user-avatar">
-                  {user.avatarUrl ? (
-                    <img src={user.avatarUrl} alt="" className="ch-avatar-img" />
-                  ) : (
-                    <span className="ch-avatar-initial">{(user.name || user.username || "M").charAt(0).toUpperCase()}</span>
-                  )}
-                </span>
-                <span className="ch-rail-user-info">
-                  <span className="ch-rail-user-name">{user.displayName || user.name}</span>
-                  <span className="ch-rail-user-tier">{user.tier === "patron" ? "Moveee Pro" : "Moveee Citizen"}</span>
-                </span>
-              </button>
-              {railMenuOpen && (
-                <div className="ch-user-menu ch-user-menu--rail" role="menu">
-                  {userMenuItems(() => setRailMenuOpen(false))}
-                </div>
-              )}
-            </div>
-          ) : null}
-        </div>
-      </aside>
-
       {/* Mobile overlay */}
       <div className={`ch-mobile-overlay${mobileOpen ? " open" : ""}`} aria-hidden="true" onClick={() => setMobileOpen(false)} />
 

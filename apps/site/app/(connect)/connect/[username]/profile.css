@@ -122,6 +122,7 @@
 }
 .prf-badge-shelf::-webkit-scrollbar { display: none; }
 
+
 .prf-badge-pill {
   position: relative;
   display: inline-flex;
