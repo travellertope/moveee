@@ -23,21 +23,46 @@ interface PinnedPost {
   tag: string;
 }
 
-const TYPE_EMOJI: Record<string, string> = {
-  lookbook: "🖼️", writing: "✍️", video: "🎬",
-  audio: "🎵", design: "🎨", link: "🔗",
-};
 const TYPE_LABEL: Record<string, string> = {
   lookbook: "Lookbook", writing: "Writing", video: "Video",
   audio: "Audio", design: "Design", link: "Link",
 };
 
-const PINNED_BADGE: Record<string, { label: string; emoji: string; cls: string }> = {
-  "project":           { label: "Project",  emoji: "🎨", cls: "prf-pinned-badge--showcase" },
-  "cultural-take": { label: "Cultural Take", emoji: "🔥", cls: "prf-pinned-badge--take" },
-  "hidden-gem": { label: "Place", emoji: "💎", cls: "prf-pinned-badge--gem" },
-  "food-review": { label: "Food Review", emoji: "🍽️", cls: "prf-pinned-badge--food" },
+const PINNED_BADGE: Record<string, { label: string; cls: string }> = {
+  "project":       { label: "Project",      cls: "prf-pinned-badge--showcase" },
+  "cultural-take": { label: "Cultural Take", cls: "prf-pinned-badge--take" },
+  "hidden-gem":    { label: "Place",         cls: "prf-pinned-badge--gem" },
+  "food-review":   { label: "Food Review",   cls: "prf-pinned-badge--food" },
 };
+
+function IconBrush({ size = 15 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M12 20h9" />
+      <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z" />
+    </svg>
+  );
+}
+
+function IconPin({ size = 13 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <line x1="12" y1="17" x2="12" y2="22" />
+      <path d="M5 17h14v-1.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V6h1a2 2 0 0 0 0-4H8a2 2 0 0 0 0 4h1v4.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24z" />
+    </svg>
+  );
+}
+
+function TypeIcon({ type }: { type: string }) {
+  const s = { width: 28, height: 28, strokeWidth: 1.6, stroke: "currentColor", fill: "none", strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
+  if (type === "writing")  return <svg viewBox="0 0 24 24" {...s}><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>;
+  if (type === "video")    return <svg viewBox="0 0 24 24" {...s}><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>;
+  if (type === "audio")    return <svg viewBox="0 0 24 24" {...s}><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>;
+  if (type === "design")   return <svg viewBox="0 0 24 24" {...s}><circle cx="13.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="10.5" r="2.5"/><circle cx="8.5" cy="7.5" r="2.5"/><circle cx="6.5" cy="12.5" r="2.5"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg>;
+  if (type === "link")     return <svg viewBox="0 0 24 24" {...s}><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>;
+  // lookbook / fallback
+  return <svg viewBox="0 0 24 24" {...s}><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/></svg>;
+}
 
 interface Props {
   username: string;
@@ -111,7 +136,7 @@ export default function PortfolioTab({ username, unlocked, reputationTier, isOwn
             Keep contributing to unlock it.
           </p>
           <button type="button" className="pf-btn pf-add-btn" style={{ marginTop: 12 }} onClick={() => openComposer("art")}>
-            🎨 Post a Project
+            <IconBrush /> Post a Project
           </button>
         </div>
       );
@@ -142,7 +167,7 @@ export default function PortfolioTab({ username, unlocked, reputationTier, isOwn
           <p className="prf-portfolio-gate-title">Your portfolio is empty</p>
           <p className="prf-portfolio-gate-desc">Post a project and it will appear here automatically.</p>
           <button type="button" className="pf-btn pf-add-btn" style={{ marginTop: 12 }} onClick={() => openComposer("art")}>
-            🎨 Post a Project
+            <IconBrush /> Post a Project
           </button>
         </div>
       );
@@ -156,7 +181,7 @@ export default function PortfolioTab({ username, unlocked, reputationTier, isOwn
       {isOwnProfile && (
         <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 16, flexWrap: "wrap" }}>
           <button type="button" className="pf-btn pf-add-btn" onClick={() => openComposer("art")}>
-            🎨 Post a Project
+            <IconBrush /> Post a Project
           </button>
           <button type="button" className="pf-btn" onClick={openPicker}>
             + Pin a project
@@ -242,7 +267,7 @@ function PinnedPostCard({ post, canUnpin, pinning, onUnpin }: {
   pinning?: boolean;
   onUnpin?: () => void;
 }) {
-  const badge = PINNED_BADGE[post.template_type] ?? { label: post.tag || post.template_type, emoji: "📌", cls: "prf-pinned-badge--default" };
+  const badge = PINNED_BADGE[post.template_type] ?? { label: post.tag || post.template_type, cls: "prf-pinned-badge--default" };
   return (
     <div className="prf-portfolio-card prf-pinned-card" style={{ position: "relative" }}>
       {canUnpin && (
@@ -257,8 +282,8 @@ function PinnedPostCard({ post, canUnpin, pinning, onUnpin }: {
         </button>
       )}
       <a href={`/community/${post.slug}`} style={{ display: "contents", textDecoration: "none", color: "inherit" }}>
-        <span className="prf-pinned-pin">📌</span>
-        <span className={`prf-pinned-badge ${badge.cls}`}>{badge.emoji} {badge.label}</span>
+        <span className="prf-pinned-pin"><IconPin /></span>
+        <span className={`prf-pinned-badge ${badge.cls}`}>{badge.label}</span>
         {post.image_url && (
           <img src={post.image_url} alt={post.tag || "Community post"} className="prf-portfolio-thumb" />
         )}
@@ -280,7 +305,7 @@ function PortfolioCard({ item, onClick }: { item: PortfolioItem; onClick: () => 
         <img src={thumb} alt={item.title} className="prf-portfolio-thumb" />
       ) : (
         <div className="prf-portfolio-thumb-placeholder">
-          {TYPE_EMOJI[item.type] ?? "📁"}
+          <TypeIcon type={item.type} />
         </div>
       )}
       <div className="prf-portfolio-card-body">

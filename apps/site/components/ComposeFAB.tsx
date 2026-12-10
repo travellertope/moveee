@@ -97,10 +97,15 @@ export default function ComposeFAB() {
     setPrefillHubId(undefined);
   }
 
-  // Only show on pages where composing makes sense and for logged-in users
-  const isComposePage = status === "authenticated" && (pathname === "/feed" || pathname.startsWith("/hub/"));
-  // FAB button hides while a modal is open (and on scroll-down); modals render independently
-  const showFabBtn = isComposePage && !searchOpen && !composerOpen;
+  // Mount modals on all pages where composing can be triggered (feed, hubs, profiles)
+  const mountModals = status === "authenticated" && (
+    pathname === "/feed" ||
+    pathname.startsWith("/hub/") ||
+    pathname.startsWith("/connect/")
+  );
+  // FAB button only shows on feed + hub pages, and hides while a modal is open
+  const showFabBtn = mountModals && !searchOpen && !composerOpen &&
+    (pathname === "/feed" || pathname.startsWith("/hub/"));
 
   return (
     <>
@@ -120,7 +125,7 @@ export default function ComposeFAB() {
         </div>
       )}
 
-      {isComposePage && (
+      {mountModals && (
         <ComposerSearchOverlay
           open={searchOpen}
           onClose={() => setSearchOpen(false)}
@@ -128,7 +133,7 @@ export default function ComposeFAB() {
         />
       )}
 
-      {isComposePage && (
+      {mountModals && (
         <ComposerModal
           open={composerOpen}
           onClose={closeComposer}

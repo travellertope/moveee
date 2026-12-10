@@ -3931,6 +3931,7 @@ select.mem-field-input { cursor: pointer; }
 .pf-btn--danger { color: var(--error); }
 .pf-btn--icon { padding: 6px 10px; }
 .pf-add-btn { margin-top: 12px; }
+.pf-btn svg { vertical-align: middle; margin-right: 5px; }
 
 .pf-item-row { display: flex; gap: 12px; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--rule); }
 .pf-item-row:last-child { border-bottom: none; }
