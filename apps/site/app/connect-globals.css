@@ -52,7 +52,7 @@
 /* The magazine globals.css sets body { background-image: radial-gradient(...) } which
    bleeds into the outer left/right gutters outside the .cw-shell layout grid. */
 body:has(.cw-shell) {
-  background: var(--bg-page-connect, #ffffff);
+  background: #f7f8fb;
   background-image: none;
 }
 [data-theme="dark"] body:has(.cw-shell) {
@@ -83,7 +83,6 @@ body:has(.cw-shell) {
   font-size: 15px;
   line-height: 1.55;
   -webkit-font-smoothing: antialiased;
-  background: var(--bg-page, #f7f8fb);
   color: var(--ink);
 }
 

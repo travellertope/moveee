@@ -208,13 +208,13 @@ export default function TopBar() {
                     {user?.username && (
                       <Link href={`/connect/${user.username}?tab=portfolio`} className="tb-user-item" role="menuitem" onClick={() => setMenuOpen(false)}>My Portfolio</Link>
                     )}
-                    <Link href="/member/wallet" className="tb-user-item" role="menuitem" onClick={() => setMenuOpen(false)}>Wallet</Link>
-                    <Link href="/member/analytics" className="tb-user-item" role="menuitem" onClick={() => setMenuOpen(false)}>Analytics</Link>
-                    <Link href="/member/analytics#referrals" className="tb-user-item" role="menuitem" onClick={() => setMenuOpen(false)}>Referrals</Link>
                     <Link href="/member/bookmarks" className="tb-user-item" role="menuitem" onClick={() => setMenuOpen(false)}>My Bookmarks</Link>
                     {user?.tier === "patron" && (
                       <Link href="/member/events" className="tb-user-item" role="menuitem" onClick={() => setMenuOpen(false)}>My Events</Link>
                     )}
+                    <Link href="/member/wallet" className="tb-user-item" role="menuitem" onClick={() => setMenuOpen(false)}>My Wallet</Link>
+                    <Link href="/member/analytics" className="tb-user-item" role="menuitem" onClick={() => setMenuOpen(false)}>Analytics</Link>
+                    <Link href="/member/analytics#referrals" className="tb-user-item" role="menuitem" onClick={() => setMenuOpen(false)}>Referrals</Link>
                     <Link href="/member/settings" className="tb-user-item" role="menuitem" onClick={() => setMenuOpen(false)}>Settings</Link>
                     {user?.isVendor && (
                       <Link href="/vendor/dashboard" className="tb-user-item" role="menuitem" onClick={() => setMenuOpen(false)}>Vendor Dashboard</Link>
