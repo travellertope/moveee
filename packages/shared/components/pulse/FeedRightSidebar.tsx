@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
-import { User, Building2, UtensilsCrossed, BookOpen, Film, Music2, Waves, Palette, Lightbulb, Shirt, Tv, Sparkles, Flame, type LucideIcon } from "lucide-react";
+import { Flame } from "lucide-react";
 
 const HUB_SLUGS: Record<string, string> = {
   Music: "music", Fashion: "fashion", Art: "art", Film: "film", Food: "food",
@@ -10,10 +10,10 @@ const HUB_SLUGS: Record<string, string> = {
   Design: "design", Tech: "tech",
 };
 
-const DIR_TYPE_ICON: Record<string, LucideIcon> = {
-  person: User, place: Building2, food: UtensilsCrossed, book: BookOpen, film: Film,
-  genre: Music2, movement: Waves, artwork: Palette, concept: Lightbulb,
-  fashion: Shirt, "tv-series": Tv,
+const TYPE_LABEL: Record<string, string> = {
+  film: "Film", "tv-series": "TV", music: "Music", book: "Book",
+  place: "Place", food: "Food", art: "Art", game: "Game",
+  person: "Person", artwork: "Art", genre: "Genre",
 };
 
 interface DirectoryEntry {
@@ -54,14 +54,19 @@ export default function FeedRightSidebar() {
               <h3 className="pf-section-title">{trendingLabel}</h3>
             </div>
           </div>
-          {trending.map((entry) => (
+          {trending.map((entry, i) => (
             <Link key={entry.id} href={`/directory/${entry.slug}`} className="pf-trending-card">
-              <div className="pf-trending-emoji">{(() => { const I = DIR_TYPE_ICON[entry.type] ?? Sparkles; return <I size={15} strokeWidth={1.5} />; })()}</div>
-              <div style={{ minWidth: 0 }}>
+              <span className="pf-trending-rank">{i + 1}</span>
+              <div style={{ minWidth: 0, flex: 1 }}>
                 <p className="pf-trending-name">{entry.title}</p>
-                {entry.reviewCount > 0 && (
-                  <p className="pf-trending-meta">{entry.reviewCount} post{entry.reviewCount !== 1 ? "s" : ""}</p>
-                )}
+                <div className="pf-trending-foot">
+                  {TYPE_LABEL[entry.type] && (
+                    <span className="pf-trending-type">{TYPE_LABEL[entry.type]}</span>
+                  )}
+                  {entry.reviewCount > 0 && (
+                    <span className="pf-trending-meta">{entry.reviewCount} post{entry.reviewCount !== 1 ? "s" : ""}</span>
+                  )}
+                </div>
               </div>
             </Link>
           ))}
