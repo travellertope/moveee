@@ -8,7 +8,6 @@ import { useTheme } from "@/context/ThemeContext";
 import "./home-header.css";
 
 const NAV = [
-  { href: "/home",                        label: "Home"    },
   { href: "/feed",                        label: "Feed",   dot: true },
   { href: "/magazine/series/culture-edits", label: "Lists"   },
   { href: "/hub",                         label: "Hubs"    },
@@ -75,7 +74,7 @@ export default function HomeHeader() {
           <Link
             key={n.href}
             href={n.href}
-            className={`hh-nav-link${pathname === n.href || (n.href !== "/home" && pathname.startsWith(n.href)) ? " hh-nav-link--active" : ""}`}
+            className={`hh-nav-link${pathname === n.href || pathname.startsWith(n.href) ? " hh-nav-link--active" : ""}`}
           >
             {n.label}
             {"dot" in n && n.dot && <span className="hh-nav-dot" aria-hidden="true" />}
