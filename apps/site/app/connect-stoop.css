@@ -3495,7 +3495,7 @@
   height: 6px;
   background: var(--paper, #f3ece0);
   border-radius: var(--radius-full, 9999px);
-  overflow: visible;
+  overflow: hidden;
 }
 
 .clu-manage-progress-fill {

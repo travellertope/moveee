@@ -13,7 +13,7 @@
 
   /* Connect uses a pure-white paper (magazine uses warm #faf7f2) — scoped to
      cw-shell below so magazine pages keep their warm tones. */
-  --bg-page-connect: #ffffff;
+  --bg-page-connect: #ffffff; /* full-viewport body background for connect pages */
 
   /* Feed card type-badge accents — not defined by magazine globals.css */
   --cat-pulse-bg: #fef3e2;
@@ -52,7 +52,7 @@
 /* The magazine globals.css sets body { background-image: radial-gradient(...) } which
    bleeds into the outer left/right gutters outside the .cw-shell layout grid. */
 body:has(.cw-shell) {
-  background: var(--bg-page-connect, #ffffff);
+  background: #ffffff;
   background-image: none;
 }
 [data-theme="dark"] body:has(.cw-shell) {
@@ -70,7 +70,7 @@ body:has(.cw-shell) {
   --font-fraunces: var(--font-inter), "Inter", sans-serif;
 
   /* Connect-specific background (pure white, not warm paper) */
-  --bg-page: #f7f8fb;
+  --bg-page: #ffffff;
   --paper: #ffffff;
   --paper-warm: #ffffff;
   --paper-deep: #f2f2f2;
@@ -83,7 +83,6 @@ body:has(.cw-shell) {
   font-size: 15px;
   line-height: 1.55;
   -webkit-font-smoothing: antialiased;
-  background: var(--bg-page, #f7f8fb);
   color: var(--ink);
 }
 
@@ -261,20 +260,22 @@ body:has(.cw-shell) {
 .cw-shell-content { min-width: 0; }
 @media (min-width: 860px) {
   .cw-shell {
-    display: block;
+    display: flex;
+    gap: 24px;
+    align-items: flex-start;
     max-width: 1280px;
     margin: 0 auto;
     padding: 0 32px;
     width: 100%;
     box-sizing: border-box;
   }
-  .cw-shell-content { min-width: 0; }
+  .cw-shell-content { min-width: 0; flex: 1; }
 }
 
 /* ── Right widget sidebar ── */
 .cw-shell-aside {
   display: none;
-  width: 264px;
+  width: 300px;
   flex-shrink: 0;
   padding-top: 24px;
   display: flex;
