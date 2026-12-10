@@ -25,14 +25,14 @@ export default function Error({
         </h1>
         <p className="nf-desc">
           We hit an unexpected snag loading this page. Our team has been
-          notified. Please try again or head back to the magazine.
+          notified. Please try again or head back to your feed.
         </p>
         <div className="nf-actions">
           <button className="nf-btn primary" onClick={reset}>
             Try again
           </button>
-          <Link href="/magazine" className="nf-btn">
-            Explore Magazine
+          <Link href="/feed" className="nf-btn">
+            Explore Moveee
           </Link>
         </div>
       </div>
