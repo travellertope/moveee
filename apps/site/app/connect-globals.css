@@ -261,16 +261,14 @@ body:has(.cw-shell) {
 .cw-shell-content { min-width: 0; }
 @media (min-width: 860px) {
   .cw-shell {
-    display: flex;
-    align-items: flex-start;
-    gap: 24px;
+    display: block;
     max-width: 1280px;
     margin: 0 auto;
     padding: 0 32px;
     width: 100%;
     box-sizing: border-box;
   }
-  .cw-shell-content { flex: 1; min-width: 0; }
+  .cw-shell-content { min-width: 0; }
 }
 
 /* ── Right widget sidebar ── */
@@ -413,20 +411,11 @@ body:has(.cw-shell) {
   border-color: var(--rule);
 }
 
-/* Hide the left nav rail on pages that add .hide-sidebar to <body> */
-body.hide-sidebar .cw-shell { display: block !important; }
-body.hide-sidebar .ch-rail  { display: none  !important; }
-body.hide-sidebar .cw-shell-aside { display: none !important; }
-/* .cw-shell's own max-width: 1280px + padding: 0 32px (desktop, above)
-   still applied even with display: block — on a viewport wider than
-   ~1344px that left a visible gutter at the sides where body's own
-   background (var(--bg-page-connect), a cool off-white) showed through
-   instead of the hide-sidebar page's own full-bleed background, a subtly
-   different shade from its content. Currently only used by the event
-   detail page's .evt-page-bg, which needs to span the full viewport. */
+/* Hide shell padding on full-bleed pages (e.g. event detail .evt-page-bg) */
 @media (min-width: 860px) {
   body.hide-sidebar .cw-shell { max-width: none; padding: 0; }
 }
+body.hide-sidebar .cw-shell-aside { display: none !important; }
 
 /* ── Utility: hide scrollbar on carousels ── */
 .hide-scrollbar {
@@ -435,45 +424,4 @@ body.hide-sidebar .cw-shell-aside { display: none !important; }
 }
 .hide-scrollbar::-webkit-scrollbar {
   display: none;
-}
-
-/* ── Pages where the left nav rail is hidden ──────────────────────────────
-   These are immersive single-item views, focused forms, or sections with
-   their own internal navigation that make the rail redundant.
-   directory/[slug] is handled in directory.css.
-   ──────────────────────────────────────────────────────────────────────── */
-
-/* Single-item detail pages sharing pulse-layout--feed:
-   community/[slug], connect/[username], stoop/[id], pulse/[slug] */
-.cw-shell:has(.pulse-layout--feed) .ch-rail { display: none !important; }
-
-/* events/[slug] */
-.cw-shell:has(.evt-shell) .ch-rail { display: none !important; }
-
-/* events/submit form */
-.cw-shell:has(.evt-submit-page) .ch-rail { display: none !important; }
-
-/* hub/create form */
-.cw-shell:has(.hfc-page) .ch-rail { display: none !important; }
-
-/* directory/submit form */
-.cw-shell:has(.dir-submit-wrap) .ch-rail { display: none !important; }
-
-/* member/settings (all subpages share .sett-page) */
-.cw-shell:has(.sett-page) .ch-rail { display: none !important; }
-
-/* vendor dashboard and all vendor subpages */
-.cw-shell:has(.vd-page) .ch-rail { display: none !important; }
-
-/* When rail is hidden, let the content column expand */
-@media (min-width: 860px) {
-  .cw-shell:has(.pulse-layout--feed),
-  .cw-shell:has(.evt-shell),
-  .cw-shell:has(.evt-submit-page),
-  .cw-shell:has(.hfc-page),
-  .cw-shell:has(.dir-submit-wrap),
-  .cw-shell:has(.sett-page),
-  .cw-shell:has(.vd-page) {
-    max-width: 1100px;
-  }
 }
