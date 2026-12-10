@@ -1,5 +1,6 @@
 "use client";
 
+import { useState, useEffect, useRef } from "react";
 import type { ReactNode } from "react";
 
 const BADGE_LABELS: Record<string, string> = {
@@ -135,20 +136,45 @@ const BADGE_COLORS: Record<string, BadgeColor> = {
 };
 
 export default function BadgeShelf({ badges }: { badges: string[] }) {
+  const [activeBadge, setActiveBadge] = useState<string | null>(null);
+  const shelfRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!activeBadge) return;
+    function handleOutsideClick(e: MouseEvent) {
+      if (shelfRef.current && !shelfRef.current.contains(e.target as Node)) {
+        setActiveBadge(null);
+      }
+    }
+    document.addEventListener("click", handleOutsideClick);
+    return () => document.removeEventListener("click", handleOutsideClick);
+  }, [activeBadge]);
+
   if (badges.length === 0) return null;
 
   return (
-    <div className="prf-badge-shelf">
+    <div className="prf-badge-shelf" ref={shelfRef}>
       {badges.map(badge => {
         const label = BADGE_LABELS[badge] ?? badge.replace(/_/g, " ");
         const icon = BADGE_ICON[badge] ?? <Ico d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z" />;
         const description = BADGE_DESCRIPTIONS[badge] ?? label;
         const color: BadgeColor = BADGE_COLORS[badge] ?? "blue";
+        const isActive = activeBadge === badge;
         return (
-          <div key={badge} className={`prf-badge-pill prf-badge-pill--${color}`}>
+          <div
+            key={badge}
+            className={`prf-badge-pill prf-badge-pill--${color}`}
+            role="button"
+            tabIndex={0}
+            data-active={isActive ? "true" : undefined}
+            onClick={() => setActiveBadge(isActive ? null : badge)}
+            onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setActiveBadge(isActive ? null : badge); } }}
+          >
             <span className="prf-badge-pill-emoji">{icon}</span>
-            <span className="prf-badge-pill-label">{label}</span>
-            <div className="prf-badge-pill-tooltip">{description}</div>
+            <div className="prf-badge-pill-tooltip">
+              <div className="prf-badge-tip-name">{label}</div>
+              <div className="prf-badge-tip-desc">{description}</div>
+            </div>
           </div>
         );
       })}

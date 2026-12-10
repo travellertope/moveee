@@ -108,6 +108,33 @@
   border: 1px solid rgba(197,73,31,.2);
 }
 
+/* ── Info row — avatar + identity + actions ── */
+.prf-info-row {
+  display: flex;
+  gap: 12px;
+  align-items: flex-end;
+  margin-top: -36px;
+  margin-bottom: 0.5rem;
+}
+.prf-info-identity {
+  flex: 1;
+  min-width: 0;
+  padding-bottom: 4px;
+}
+.prf-info-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding-bottom: 4px;
+  flex-shrink: 0;
+}
+@media (max-width: 540px) {
+  .prf-avatar-new { width: 60px !important; height: 60px !important; font-size: 20px !important; }
+  .prf-info-row { flex-wrap: wrap; margin-top: -20px; gap: 8px; }
+  .prf-info-actions { order: 2; margin-left: auto; align-self: flex-start; padding-top: 4px; padding-bottom: 0; }
+  .prf-info-identity { order: 3; flex: 0 0 100%; padding-bottom: 0; }
+}
+
 /* ── Badge shelf — horizontal scroll row of coloured pill chips ── */
 .prf-badge-shelf {
   display: flex;
@@ -127,8 +154,8 @@
   position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 6px 12px;
+  gap: 4px;
+  padding: 6px 8px;
   border-radius: var(--radius-xl, 12px);
   border: 1px solid currentColor;
   font-family: var(--font-inter), 'Inter', sans-serif;
@@ -136,15 +163,14 @@
   font-weight: 600;
   white-space: nowrap;
   flex-shrink: 0;
-  cursor: default;
+  cursor: pointer;
   transition: filter .15s;
 }
 .prf-badge-pill:hover { filter: brightness(.92); }
 
 .prf-badge-pill-emoji { display: flex; align-items: center; line-height: 1; }
-.prf-badge-pill-label { line-height: 1; }
 
-/* Hover tooltip */
+/* Hover / tap tooltip */
 .prf-badge-pill-tooltip {
   position: absolute;
   bottom: calc(100% + 8px);
@@ -153,19 +179,20 @@
   background: #14110d;
   color: #f3ece0;
   font-family: var(--font-inter), 'Inter', sans-serif;
-  font-size: 11px;
-  font-weight: 400;
-  padding: 6px 10px;
+  padding: 7px 11px;
   border-radius: var(--radius-lg, 6px);
   white-space: normal;
   text-align: center;
-  max-width: 180px;
+  min-width: 110px;
+  max-width: 190px;
   opacity: 0;
   pointer-events: none;
   transition: opacity .12s;
   z-index: 50;
-  box-shadow: 0 4px 12px rgba(20,17,13,.2);
+  box-shadow: 0 4px 12px rgba(20,17,13,.25);
 }
+.prf-badge-tip-name { font-weight: 700; font-size: 11px; margin-bottom: 2px; }
+.prf-badge-tip-desc { font-weight: 400; font-size: 10px; opacity: 0.72; line-height: 1.4; }
 .prf-badge-pill-tooltip::after {
   content: '';
   position: absolute;
@@ -174,7 +201,8 @@
   border: 5px solid transparent;
   border-top-color: #14110d;
 }
-.prf-badge-pill:hover .prf-badge-pill-tooltip { opacity: 1; }
+.prf-badge-pill:hover .prf-badge-pill-tooltip { opacity: 1; pointer-events: auto; }
+.prf-badge-pill[data-active="true"] .prf-badge-pill-tooltip { opacity: 1; pointer-events: auto; }
 
 /* Color variants */
 .prf-badge-pill--amber  { background: #fffbeb; border-color: #fbbf24; color: #92400e; }

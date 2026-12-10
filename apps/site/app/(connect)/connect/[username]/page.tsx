@@ -148,10 +148,7 @@ export default async function PublicProfilePage(
               {/* Info section */}
               <div style={{ padding: "0 1.5rem 1.5rem" }}>
                 {/* Row 1: avatar | name + handle + occupation | actions */}
-                <div style={{
-                  display: "flex", gap: "12px", alignItems: "flex-end",
-                  marginTop: "-36px", marginBottom: "0.5rem",
-                }}>
+                <div className="prf-info-row">
                   {/* Avatar */}
                   <AvatarClient
                     initialAvatarUrl={profile.avatar_url || null}
@@ -161,7 +158,7 @@ export default async function PublicProfilePage(
                   />
 
                   {/* Name + handle + occupation */}
-                  <div style={{ flex: 1, minWidth: 0, paddingBottom: "4px" }}>
+                  <div className="prf-info-identity">
                     <div style={{ marginBottom: "0.2rem" }}>
                       <h1 style={{
                         display: "flex", alignItems: "center", gap: "0.4rem", flexWrap: "wrap",
@@ -221,7 +218,7 @@ export default async function PublicProfilePage(
                   </div>
 
                   {/* Actions */}
-                  <div style={{ display: "flex", alignItems: "center", gap: "6px", paddingBottom: "4px", flexShrink: 0 }}>
+                  <div className="prf-info-actions">
                     {isOwnProfile ? (
                       <Link href="/member/settings" className="prf-follow-pill prf-follow-pill--edit">
                         Edit Profile
