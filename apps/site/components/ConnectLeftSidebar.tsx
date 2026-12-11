@@ -18,16 +18,6 @@ const NAV_MAIN = [
   { href: "/games/trivia",  label: "Trivia",    icon: "games"  },
 ] as const;
 
-const HUB_SPACES = [
-  { slug: "music",      label: "Music",      color: "#10b981" },
-  { slug: "fashion",    label: "Fashion",    color: "#3b82f6" },
-  { slug: "art",        label: "Art",        color: "#a855f7" },
-  { slug: "literature", label: "Literature", color: "#f59e0b" },
-  { slug: "film",       label: "Film",       color: "#ef4444" },
-  { slug: "food",       label: "Food",       color: "#f97316" },
-  { slug: "travel",     label: "Travel",     color: "#06b6d4" },
-  { slug: "tech",       label: "Tech",       color: "#6366f1" },
-] as const;
 
 interface PageCta { label: string; event?: "compose"; href?: string }
 
@@ -78,8 +68,6 @@ function SidebarIcon({ name }: { name: string }) {
       return <svg {...p} strokeWidth={2.2} viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" /></svg>;
     case "bell":
       return <svg {...p} viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" /><path d="M13.73 21a2 2 0 0 1-3.46 0" /></svg>;
-    case "chevron-down":
-      return <svg {...p} strokeWidth={2} viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9" /></svg>;
     default:
       return null;
   }
@@ -90,7 +78,6 @@ export default function ConnectLeftSidebar() {
   const pathname = usePathname();
   const router = useRouter();
   const { theme, toggleTheme } = useTheme();
-  const [hubsOpen, setHubsOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [notifCount, setNotifCount] = useState(0);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -202,26 +189,6 @@ export default function ConnectLeftSidebar() {
             </svg>
           </a>
         </nav>
-
-        {/* Hubs section */}
-        <button
-          type="button"
-          className={`clsb-hubs-toggle${hubsOpen ? " open" : ""}`}
-          onClick={() => setHubsOpen(v => !v)}
-        >
-          Hubs
-          <span className="clsb-hubs-toggle-chevron"><SidebarIcon name="chevron-down" /></span>
-        </button>
-        {hubsOpen && (
-          <div className="clsb-hubs-list">
-            {HUB_SPACES.map((hub) => (
-              <Link key={hub.slug} href={`/hub/${hub.slug}`} className="clsb-hub-link">
-                <span className="clsb-hub-dot" style={{ background: hub.color }} />
-                {hub.label}
-              </Link>
-            ))}
-          </div>
-        )}
 
         {/* Page-contextual CTA */}
         <button type="button" className="clsb-create-btn" onClick={handlePageCta}>
