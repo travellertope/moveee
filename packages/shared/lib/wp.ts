@@ -2983,6 +2983,17 @@ export const GET_DIRECTORY_ENTRIES_BY_INTEREST = `
   ${DIRECTORY_FIELDS_FRAGMENT}
 `;
 
+export const GET_DIRECTORY_SLUGS_FOR_SITEMAP = `
+  query GetDirectorySlugsForSitemap($first: Int) {
+    cultureDirectories(first: $first, where: { status: PUBLISH }) {
+      nodes {
+        slug
+        modified
+      }
+    }
+  }
+`;
+
 const QUOTE_FIELDS_FRAGMENT = `
   fragment QuoteFields on CultureQuote {
     id

@@ -6,6 +6,7 @@ import {
   getNewslettersWithFallback,
   GET_JOURNEYS,
   GET_FILTERS,
+  GET_DIRECTORY_SLUGS_FOR_SITEMAP,
   isLiteraryPost,
   LITERARY_GENRES,
   isCommonsPost,
@@ -29,12 +30,13 @@ async function fetchSlugs<T extends { slug: string }>(
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [articles, products, newsletters, journeys, filters] = await Promise.all([
+  const [articles, products, newsletters, journeys, filters, directorySlugs] = await Promise.all([
     fetchSlugs(GET_STORIES, { first: 500 }, (d) => d?.posts?.nodes ?? []),
     fetchSlugs(GET_PRODUCTS, { first: 500 }, (d) => d?.products?.nodes ?? []),
     getNewslettersWithFallback(200, { revalidate: 3600 }).catch(() => []),
     fetchSlugs(GET_JOURNEYS, { first: 100 }, (d) => d?.cultureJourneys?.nodes ?? []),
     getWPData(GET_FILTERS, {}, { revalidate: 3600 }).catch(() => null),
+    fetchSlugs(GET_DIRECTORY_SLUGS_FOR_SITEMAP, { first: 2000 }, (d) => d?.cultureDirectories?.nodes ?? []),
   ]);
   const countries: { slug: string }[] = filters?.countries?.nodes ?? [];
 
@@ -140,6 +142,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.6,
   }));
 
+  const directoryUrls: MetadataRoute.Sitemap = directorySlugs.map((e: { slug: string; modified?: string }) => ({
+    url: `${BASE}/directory/${e.slug}`,
+    lastModified: e.modified ? new Date(e.modified) : new Date(),
+    changeFrequency: "monthly" as const,
+    priority: 0.7,
+  }));
+
   return [
     ...staticPages,
     ...literaryGenreUrls,
@@ -152,5 +161,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...newsletterUrls,
     ...journeyUrls,
     ...countryUrls,
+    ...directoryUrls,
   ];
 }
