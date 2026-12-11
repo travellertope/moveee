@@ -12,12 +12,10 @@
   .clsb-sidebar {
     display: flex;
     flex-direction: column;
-    justify-content: space-between;
     width: 224px;
     flex-shrink: 0;
     position: sticky;
     top: 24px;
-    height: calc(100vh - 48px);
     gap: 10px;
   }
 }
@@ -32,11 +30,7 @@
   display: flex;
   flex-direction: column;
   gap: 2px;
-  flex: 1;
-  overflow-y: auto;
-  scrollbar-width: none;
 }
-.clsb-nav-card::-webkit-scrollbar { display: none; }
 
 /* Brand wordmark */
 .clsb-brand {
@@ -212,6 +206,7 @@
 /* Drop-up: same visual as tb-user-menu but opens upward */
 .clsb-dropup {
   position: absolute;
+  top: auto !important;   /* override tb-user-menu's top: calc(100% + 8px) */
   bottom: calc(100% + 8px);
   left: 0;
   right: 0;
