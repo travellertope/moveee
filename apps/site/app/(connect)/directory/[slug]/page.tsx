@@ -30,11 +30,13 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   if (!entry) return { title: { absolute: "Culture Directory | Moveee" } };
   const imageUrl = entry.featuredImage?.node?.sourceUrl || "/og-fallback.png";
   const desc = entry.excerpt?.replace(/<[^>]*>/g, "").slice(0, 160);
+  const cleanTitle = entry.title?.replace(/<[^>]*>/g, "") ?? entry.title;
   return {
-    title: { absolute: `${entry.title} | Culture Directory | Moveee` },
+    title: { absolute: `${cleanTitle} | Culture Directory | Moveee` },
     description: desc,
-    openGraph: { title: entry.title, description: desc, images: [{ url: imageUrl, width: 1200, height: 630 }] },
-    twitter: { card: "summary_large_image", title: entry.title, description: desc, images: [imageUrl] },
+    alternates: { canonical: `https://themoveee.com/directory/${slug}` },
+    openGraph: { title: cleanTitle, description: desc, images: [{ url: imageUrl, width: 1200, height: 630 }], url: `https://themoveee.com/directory/${slug}` },
+    twitter: { card: "summary_large_image", title: cleanTitle, description: desc, images: [imageUrl] },
   };
 }
 
@@ -294,37 +296,140 @@ export default async function DirectoryEntryPage({ params }: { params: Promise<{
     interests.slice(0, 4).forEach((t: any) => tagPills.push(t.name));
   }
 
+  const canonicalUrl = `https://themoveee.com/directory/${slug}`;
+  const pageTitle = entry.title?.replace(/<[^>]*>/g, "") ?? "";
+  const pageDesc = entry.excerpt?.replace(/<[^>]*>/g, "").slice(0, 300) ?? "";
+  const pageImage = img ?? undefined;
+  const ratingValue = entry.averageRating ?? communitySummary?.average_rating;
+  const ratingCount = entry.communityReviewCount ?? communitySummary?.total_posts ?? 0;
+
+  const aggregateRating =
+    ratingValue && ratingCount > 0
+      ? { "@type": "AggregateRating", ratingValue: Number(ratingValue).toFixed(1), bestRating: "5", worstRating: "1", ratingCount }
+      : undefined;
+
+  let jsonLd: Record<string, unknown> | null = null;
+
+  if (typeSlug === "book") {
+    jsonLd = {
+      "@context": "https://schema.org",
+      "@type": "Book",
+      name: pageTitle,
+      description: pageDesc,
+      ...(pageImage ? { image: pageImage } : {}),
+      ...(infobox["author"] ? { author: { "@type": "Person", name: infobox["author"] } } : {}),
+      ...(infobox["yearPublished"] ? { datePublished: infobox["yearPublished"] } : {}),
+      ...(infobox["publisher"] ? { publisher: { "@type": "Organization", name: infobox["publisher"] } } : {}),
+      ...(infobox["isbn"] ? { isbn: infobox["isbn"] } : {}),
+      ...(infobox["language"] ? { inLanguage: infobox["language"] } : {}),
+      ...(aggregateRating ? { aggregateRating } : {}),
+      url: canonicalUrl,
+    };
+  } else if (typeSlug === "film") {
+    jsonLd = {
+      "@context": "https://schema.org",
+      "@type": "Movie",
+      name: pageTitle,
+      description: pageDesc,
+      ...(pageImage ? { image: pageImage } : {}),
+      ...(infobox["director"] ? { director: { "@type": "Person", name: infobox["director"] } } : {}),
+      ...(infobox["year"] ? { dateCreated: infobox["year"] } : {}),
+      ...(infobox["language"] ? { inLanguage: infobox["language"] } : {}),
+      ...(castNames.length > 0 ? { actor: castNames.map(n => ({ "@type": "Person", name: n })) } : {}),
+      ...(aggregateRating ? { aggregateRating } : {}),
+      url: canonicalUrl,
+    };
+  } else if (typeSlug === "album") {
+    jsonLd = {
+      "@context": "https://schema.org",
+      "@type": "MusicAlbum",
+      name: pageTitle,
+      description: pageDesc,
+      ...(pageImage ? { image: pageImage } : {}),
+      ...(infobox["artist"] ? { byArtist: { "@type": "MusicGroup", name: infobox["artist"] } } : {}),
+      ...(infobox["year"] ? { datePublished: infobox["year"] } : {}),
+      ...(aggregateRating ? { aggregateRating } : {}),
+      url: canonicalUrl,
+    };
+  } else if (typeSlug === "tv-series") {
+    jsonLd = {
+      "@context": "https://schema.org",
+      "@type": "TVSeries",
+      name: pageTitle,
+      description: pageDesc,
+      ...(pageImage ? { image: pageImage } : {}),
+      ...(infobox["creator"] ? { creator: { "@type": "Person", name: infobox["creator"] } } : {}),
+      ...(infobox["years"] || infobox["year"] ? { dateCreated: infobox["years"] || infobox["year"] } : {}),
+      ...(infobox["language"] ? { inLanguage: infobox["language"] } : {}),
+      ...(aggregateRating ? { aggregateRating } : {}),
+      url: canonicalUrl,
+    };
+  } else if (typeSlug === "person") {
+    jsonLd = {
+      "@context": "https://schema.org",
+      "@type": "Person",
+      name: pageTitle,
+      description: pageDesc,
+      ...(pageImage ? { image: pageImage } : {}),
+      ...(infobox["nationality"] ? { nationality: { "@type": "Country", name: infobox["nationality"] } } : {}),
+      ...(infobox["born"] ? { birthDate: infobox["born"] } : {}),
+      ...(infobox["died"] ? { deathDate: infobox["died"] } : {}),
+      ...(infobox["occupation"] ? { jobTitle: infobox["occupation"] } : {}),
+      ...(websiteUrl ? { sameAs: [websiteUrl] } : {}),
+      url: canonicalUrl,
+    };
+  } else if (typeSlug === "place") {
+    jsonLd = {
+      "@context": "https://schema.org",
+      "@type": infobox["address"] ? "LocalBusiness" : "Place",
+      name: pageTitle,
+      description: pageDesc,
+      ...(pageImage ? { image: pageImage } : {}),
+      ...(infobox["address"] ? { address: infobox["address"] } : {}),
+      ...(websiteUrl ? { url: websiteUrl } : { url: canonicalUrl }),
+      ...(aggregateRating ? { aggregateRating } : {}),
+    };
+  }
+
   return (
-    <DirectoryEntryContent
-      entry={entry}
-      typeSlug={typeSlug}
-      typeLabel={typeLabel}
-      img={img}
-      coverAspect={coverAspect}
-      creatorLine={creatorLine}
-      quoteAuthorName={quoteAuthorName}
-      tagPills={tagPills}
-      infoboxFields={infoboxFields}
-      infobox={infobox}
-      interests={interests}
-      works={works}
-      personWorks={personWorks}
-      communityPosts={communityPosts}
-      communitySummary={communitySummary}
-      directoryQuotes={directoryQuotes}
-      directoryEvents={directoryEvents}
-      relatedEntries={relatedEntries}
-      slug={slug}
-      quoteLinkRole={quoteLinkRole}
-      quoteLinkType={quoteLinkType}
-      isLoggedIn={isLoggedIn}
-      canView={canView}
-      accessLevel={accessLevel}
-      websiteUrl={websiteUrl}
-      instagramHandle={instagramHandle}
-      twitterHandle={twitterHandle}
-      date={date}
-      castSlugs={castSlugs}
-    />
+    <>
+      {jsonLd && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        />
+      )}
+      <DirectoryEntryContent
+        entry={entry}
+        typeSlug={typeSlug}
+        typeLabel={typeLabel}
+        img={img}
+        coverAspect={coverAspect}
+        creatorLine={creatorLine}
+        quoteAuthorName={quoteAuthorName}
+        tagPills={tagPills}
+        infoboxFields={infoboxFields}
+        infobox={infobox}
+        interests={interests}
+        works={works}
+        personWorks={personWorks}
+        communityPosts={communityPosts}
+        communitySummary={communitySummary}
+        directoryQuotes={directoryQuotes}
+        directoryEvents={directoryEvents}
+        relatedEntries={relatedEntries}
+        slug={slug}
+        quoteLinkRole={quoteLinkRole}
+        quoteLinkType={quoteLinkType}
+        isLoggedIn={isLoggedIn}
+        canView={canView}
+        accessLevel={accessLevel}
+        websiteUrl={websiteUrl}
+        instagramHandle={instagramHandle}
+        twitterHandle={twitterHandle}
+        date={date}
+        castSlugs={castSlugs}
+      />
+    </>
   );
 }
