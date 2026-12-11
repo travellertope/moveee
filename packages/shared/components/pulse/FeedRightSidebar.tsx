@@ -10,6 +10,17 @@ const HUB_SLUGS: Record<string, string> = {
   Design: "design", Tech: "tech",
 };
 
+const HUB_COLORS: Record<string, string> = {
+  music: "#10b981", fashion: "#3b82f6", art: "#a855f7", literature: "#f59e0b",
+  film: "#ef4444", food: "#f97316", travel: "#06b6d4", tech: "#6366f1",
+  sport: "#84cc16", design: "#ec4899", ideas: "#14b8a6", beauty: "#f43f5e",
+  culture: "#7a241c", politics: "#8b5cf6", health: "#22c55e", business: "#f59e0b",
+};
+const FALLBACK_COLORS = ["#10b981","#3b82f6","#a855f7","#f59e0b","#ef4444","#f97316","#06b6d4","#6366f1"];
+function hubColor(slug: string, idx: number): string {
+  return HUB_COLORS[slug] ?? FALLBACK_COLORS[idx % FALLBACK_COLORS.length];
+}
+
 const TYPE_LABEL: Record<string, string> = {
   film: "Film", "tv-series": "TV", music: "Music", book: "Book",
   place: "Place", food: "Food", art: "Art", game: "Game",
@@ -79,9 +90,10 @@ export default function FeedRightSidebar() {
             <h3 className="pf-section-title">Explore Hubs</h3>
           </div>
         </div>
-        <div className="pf-hub-chips">
-          {Object.entries(HUB_SLUGS).map(([name, slug]) => (
-            <Link key={slug} href={`/hub/${slug}`} className="pf-hub-chip">
+        <div className="rsb-hub-cloud">
+          {Object.entries(HUB_SLUGS).map(([name, slug], idx) => (
+            <Link key={slug} href={`/hub/${slug}`} className="rsb-hub-pill"
+              style={{ "--hub-color": hubColor(slug, idx) } as React.CSSProperties}>
               #{name}
             </Link>
           ))}
