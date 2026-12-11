@@ -3,7 +3,7 @@
 import React, { useState, useRef, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
-import { Flag, MapPin } from "lucide-react";
+import { Flag, MapPin, Film, BookOpen } from "lucide-react";
 import Link from "next/link";
 import HashtagText from "@/components/pulse/HashtagText";
 import ReactionBar from "@/components/pulse/ReactionBar";
@@ -567,24 +567,30 @@ export default function CommunityPostClient({
 
       {/* Music review */}
       {templateType === "music-review" && musicTitle && (
-        <CardLink slug={linkedDirectorySlug}>
-        <div style={{ background: "var(--paper-deep, #f8f6f2)", border: "1px solid rgba(20,17,13,0.08)", borderRadius: "var(--radius-xl,12px)", padding: "14px", marginBottom: "1rem", cursor: linkedDirectorySlug ? "pointer" : undefined }}>
-          <div style={{ display: "flex", alignItems: "flex-start", gap: "12px", marginBottom: "10px" }}>
-            <div onClick={(e) => { e.stopPropagation(); e.preventDefault(); }}>
-              <AudioPreviewButton src={musicPreviewUrl} coverUrl={musicCoverUrl} size={100} />
+        <div style={{ marginBottom: "1rem" }}>
+          <div style={{ display: "inline-flex", alignItems: "center", gap: "10px", padding: "4px 14px 4px 4px", borderRadius: "var(--radius-xl,12px)", background: "var(--paper-deep,#f8f6f2)", border: "1px solid var(--rule)", maxWidth: "100%", overflow: "hidden" }}>
+            <div onClick={(e) => { e.stopPropagation(); e.preventDefault(); }} style={{ flexShrink: 0 }}>
+              <AudioPreviewButton src={musicPreviewUrl} coverUrl={musicCoverUrl} size={56} />
             </div>
-            <div style={{ flex: 1, minWidth: 0 }}>
-              <div style={{ fontWeight: 700, fontSize: "0.95rem", color: "#14110d" }}>{musicTitle}</div>
-              {musicArtist && <div style={{ fontSize: "0.82rem", color: "#7a6f5c" }}>{musicArtist}</div>}
-              {musicOverallRating && (
-                <div style={{ fontSize: "0.85rem", color: "#b38238", marginTop: "4px" }}>
-                  {"★".repeat(musicOverallRating)}{"☆".repeat(5 - musicOverallRating)}
+            {linkedDirectorySlug ? (
+              <Link href={`/directory/${linkedDirectorySlug}`} style={{ flex: 1, minWidth: 0, textDecoration: "none", color: "inherit", display: "flex", alignItems: "center", gap: "8px" }}>
+                <div style={{ minWidth: 0, flex: 1 }}>
+                  <div style={{ fontWeight: 700, fontSize: "0.88rem", color: "var(--ink,#14110d)", lineHeight: 1.3, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{musicTitle}</div>
+                  {musicArtist && <div style={{ fontSize: "0.74rem", color: "var(--mute,#7a6f5c)" }}>{musicArtist}</div>}
+                  {musicOverallRating && <div style={{ fontSize: "0.8rem", color: "var(--ochre,#7a241c)" }}>{"★".repeat(musicOverallRating)}{"☆".repeat(5 - musicOverallRating)}</div>}
                 </div>
-              )}
-            </div>
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" style={{ color: "var(--mute,#7a6f5c)", flexShrink: 0 }}><path d="M7 17L17 7M17 7H7M17 7V17"/></svg>
+              </Link>
+            ) : (
+              <div style={{ minWidth: 0, flex: 1 }}>
+                <div style={{ fontWeight: 700, fontSize: "0.88rem", color: "var(--ink,#14110d)", lineHeight: 1.3, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{musicTitle}</div>
+                {musicArtist && <div style={{ fontSize: "0.74rem", color: "var(--mute,#7a6f5c)" }}>{musicArtist}</div>}
+                {musicOverallRating && <div style={{ fontSize: "0.8rem", color: "var(--ochre,#7a241c)" }}>{"★".repeat(musicOverallRating)}{"☆".repeat(5 - musicOverallRating)}</div>}
+              </div>
+            )}
           </div>
-          {musicOverallRating && (
-            <div style={{ display: "flex", flexDirection: "column", gap: "3px", fontSize: "0.78rem", color: "#7a6f5c", marginBottom: musicFavLyric ? "10px" : 0 }}>
+          {musicOverallRating && (musicRatingProduction != null || musicRatingLyrics != null || musicRatingReplay != null || musicRatingVibe != null) && (
+            <div style={{ display: "flex", flexDirection: "column", gap: "3px", fontSize: "0.78rem", color: "#7a6f5c", marginTop: "6px", marginBottom: musicFavLyric ? "10px" : 0 }}>
               {musicRatingProduction != null && <span>Production {"★".repeat(musicRatingProduction)}{"☆".repeat(5 - musicRatingProduction)}</span>}
               {musicRatingLyrics != null && <span>Lyrics {"★".repeat(musicRatingLyrics)}{"☆".repeat(5 - musicRatingLyrics)}</span>}
               {musicRatingReplay != null && <span>Replay {"★".repeat(musicRatingReplay)}{"☆".repeat(5 - musicRatingReplay)}</span>}
@@ -602,29 +608,26 @@ export default function CommunityPostClient({
             </div>
           )}
         </div>
-        </CardLink>
       )}
 
       {/* Book review */}
       {templateType === "book-review" && bookTitle && (
-        <CardLink slug={linkedDirectorySlug}>
-        <div style={{ background: "var(--paper-deep, #f8f6f2)", border: "1px solid rgba(20,17,13,0.08)", borderRadius: "var(--radius-xl,12px)", padding: "14px", marginBottom: "1rem", cursor: linkedDirectorySlug ? "pointer" : undefined }}>
-          <div style={{ display: "flex", alignItems: "flex-start", gap: "12px", marginBottom: "10px" }}>
-            {bookCoverUrl && (
-              <img src={bookCoverUrl} alt={bookTitle} style={{ width: 78, height: 110, borderRadius: "var(--radius-md,4px)", objectFit: "cover", flexShrink: 0 }} loading="lazy" />
-            )}
-            <div style={{ flex: 1, minWidth: 0 }}>
-              <div style={{ fontWeight: 700, fontSize: "0.95rem", color: "#14110d" }}>{bookTitle}</div>
-              {bookAuthor && <div style={{ fontSize: "0.82rem", color: "#7a6f5c" }}>{bookAuthor}</div>}
-              {bookOverallRating && (
-                <div style={{ fontSize: "0.85rem", color: "#b38238", marginTop: "4px" }}>
-                  {"★".repeat(bookOverallRating)}{"☆".repeat(5 - bookOverallRating)}
-                </div>
-              )}
+        <div style={{ marginBottom: "1rem" }}>
+          <CardLink slug={linkedDirectorySlug}>
+          <div style={{ display: "inline-flex", alignItems: "center", gap: "10px", padding: "8px 14px 8px 8px", borderRadius: "var(--radius-xl,12px)", background: "var(--paper-deep,#f8f6f2)", border: "1px solid var(--rule)", maxWidth: "100%", overflow: "hidden", cursor: linkedDirectorySlug ? "pointer" : undefined }}>
+            <div style={{ flexShrink: 0, width: 36, height: 50, borderRadius: "var(--radius-md,4px)", overflow: "hidden", background: "rgba(20,17,13,0.07)", display: "flex", alignItems: "center", justifyContent: "center" }}>
+              {bookCoverUrl ? <img src={bookCoverUrl} alt={bookTitle} style={{ width: "100%", height: "100%", objectFit: "cover" }} loading="lazy" /> : <BookOpen size={16} style={{ color: "var(--mute)" }} />}
             </div>
+            <div style={{ minWidth: 0, flex: 1 }}>
+              <div style={{ fontWeight: 700, fontSize: "0.88rem", color: "var(--ink,#14110d)", lineHeight: 1.3, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{bookTitle}</div>
+              {bookAuthor && <div style={{ fontSize: "0.74rem", color: "var(--mute,#7a6f5c)" }}>by {bookAuthor}</div>}
+              {bookOverallRating && <div style={{ fontSize: "0.8rem", color: "var(--ochre,#7a241c)" }}>{"★".repeat(bookOverallRating)}{"☆".repeat(5 - bookOverallRating)}</div>}
+            </div>
+            {linkedDirectorySlug && <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" style={{ color: "var(--mute,#7a6f5c)", flexShrink: 0 }}><path d="M7 17L17 7M17 7H7M17 7V17"/></svg>}
           </div>
-          {bookOverallRating && (
-            <div style={{ display: "flex", flexDirection: "column", gap: "3px", fontSize: "0.78rem", color: "#7a6f5c", marginBottom: bookFavQuote ? "10px" : 0 }}>
+          </CardLink>
+          {bookOverallRating && (bookRatingWriting != null || bookRatingStory != null || bookRatingCharacters != null || bookRatingPacing != null) && (
+            <div style={{ display: "flex", flexDirection: "column", gap: "3px", fontSize: "0.78rem", color: "#7a6f5c", marginTop: "6px", marginBottom: bookFavQuote ? "10px" : 0 }}>
               {bookRatingWriting != null && <span>Writing {"★".repeat(bookRatingWriting)}{"☆".repeat(5 - bookRatingWriting)}</span>}
               {bookRatingStory != null && <span>Story {"★".repeat(bookRatingStory)}{"☆".repeat(5 - bookRatingStory)}</span>}
               {bookRatingCharacters != null && <span>Characters {"★".repeat(bookRatingCharacters)}{"☆".repeat(5 - bookRatingCharacters)}</span>}
@@ -642,29 +645,26 @@ export default function CommunityPostClient({
             </div>
           )}
         </div>
-        </CardLink>
       )}
 
       {/* Film review */}
       {templateType === "film-review" && filmTitle && (
-        <CardLink slug={linkedDirectorySlug}>
-        <div style={{ background: "var(--paper-deep, #f8f6f2)", border: "1px solid rgba(20,17,13,0.08)", borderRadius: "var(--radius-xl,12px)", padding: "14px", marginBottom: "1rem", cursor: linkedDirectorySlug ? "pointer" : undefined }}>
-          <div style={{ display: "flex", alignItems: "flex-start", gap: "12px", marginBottom: "10px" }}>
-            {filmCoverUrl && (
-              <img src={filmCoverUrl} alt={filmTitle} style={{ width: 78, height: 110, borderRadius: "var(--radius-md,4px)", objectFit: "cover", flexShrink: 0 }} loading="lazy" />
-            )}
-            <div style={{ flex: 1, minWidth: 0 }}>
-              <div style={{ fontWeight: 700, fontSize: "0.95rem", color: "#14110d" }}>{filmTitle}</div>
-              {filmDirector && <div style={{ fontSize: "0.82rem", color: "#7a6f5c" }}>Dir. {filmDirector}</div>}
-              {filmOverallRating && (
-                <div style={{ fontSize: "0.85rem", color: "#b38238", marginTop: "4px" }}>
-                  {"★".repeat(filmOverallRating)}{"☆".repeat(5 - filmOverallRating)}
-                </div>
-              )}
+        <div style={{ marginBottom: "1rem" }}>
+          <CardLink slug={linkedDirectorySlug}>
+          <div style={{ display: "inline-flex", alignItems: "center", gap: "10px", padding: "8px 14px 8px 8px", borderRadius: "var(--radius-xl,12px)", background: "var(--paper-deep,#f8f6f2)", border: "1px solid var(--rule)", maxWidth: "100%", overflow: "hidden", cursor: linkedDirectorySlug ? "pointer" : undefined }}>
+            <div style={{ flexShrink: 0, width: 36, height: 50, borderRadius: "var(--radius-md,4px)", overflow: "hidden", background: "rgba(20,17,13,0.07)", display: "flex", alignItems: "center", justifyContent: "center" }}>
+              {filmCoverUrl ? <img src={filmCoverUrl} alt={filmTitle} style={{ width: "100%", height: "100%", objectFit: "cover" }} loading="lazy" /> : <Film size={16} style={{ color: "var(--mute)" }} />}
             </div>
+            <div style={{ minWidth: 0, flex: 1 }}>
+              <div style={{ fontWeight: 700, fontSize: "0.88rem", color: "var(--ink,#14110d)", lineHeight: 1.3, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{filmTitle}</div>
+              {filmDirector && <div style={{ fontSize: "0.74rem", color: "var(--mute,#7a6f5c)" }}>Dir. {filmDirector}</div>}
+              {filmOverallRating && <div style={{ fontSize: "0.8rem", color: "var(--ochre,#7a241c)" }}>{"★".repeat(filmOverallRating)}{"☆".repeat(5 - filmOverallRating)}</div>}
+            </div>
+            {linkedDirectorySlug && <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" style={{ color: "var(--mute,#7a6f5c)", flexShrink: 0 }}><path d="M7 17L17 7M17 7H7M17 7V17"/></svg>}
           </div>
-          {filmOverallRating && (
-            <div style={{ display: "flex", flexDirection: "column", gap: "3px", fontSize: "0.78rem", color: "#7a6f5c", marginBottom: filmFavLine ? "10px" : 0 }}>
+          </CardLink>
+          {filmOverallRating && (filmRatingStory != null || filmRatingActing != null || filmRatingVisuals != null || filmRatingPacing != null) && (
+            <div style={{ display: "flex", flexDirection: "column", gap: "3px", fontSize: "0.78rem", color: "#7a6f5c", marginTop: "6px", marginBottom: filmFavLine ? "10px" : 0 }}>
               {filmRatingStory != null && <span>Story {"★".repeat(filmRatingStory)}{"☆".repeat(5 - filmRatingStory)}</span>}
               {filmRatingActing != null && <span>Acting {"★".repeat(filmRatingActing)}{"☆".repeat(5 - filmRatingActing)}</span>}
               {filmRatingVisuals != null && <span>Visuals {"★".repeat(filmRatingVisuals)}{"☆".repeat(5 - filmRatingVisuals)}</span>}
@@ -682,7 +682,6 @@ export default function CommunityPostClient({
             </div>
           )}
         </div>
-        </CardLink>
       )}
 
       {/* Poll */}
