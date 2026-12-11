@@ -796,7 +796,7 @@ export default function FeedCard({
           {item.linkedDirectorySlug && (() => {
             const entryTitle = item.quoteSource || item.filmTitle || item.bookTitle || item.musicTitle || item.locationName;
             if (!entryTitle) return null;
-            const thumbUrl = item.filmCoverUrl || item.bookCoverUrl || item.musicCoverUrl;
+            const thumbUrl = item.filmCoverUrl || item.bookCoverUrl || item.musicCoverUrl || item.linkedDirectoryCoverUrl;
             const isFilm   = !!item.filmTitle;
             const isBook   = !!item.bookTitle;
             const isMusic  = !!item.musicTitle;
@@ -1200,7 +1200,7 @@ export default function FeedCard({
                 const isBook  = !!item.bookTitle;
                 const isMusic = !!item.musicTitle;
                 const entryLabel = isFilm ? "Film" : isBook ? "Book" : isMusic ? "Music" : item.artworkTitle ? "Artwork" : item.gameTitle ? "Game" : "Place";
-                const thumbUrl  = item.filmCoverUrl || item.bookCoverUrl || item.musicCoverUrl;
+                const thumbUrl  = item.filmCoverUrl || item.bookCoverUrl || item.musicCoverUrl || item.linkedDirectoryCoverUrl;
                 const thumbH    = (isFilm || isBook) ? 78 : 56;
                 const thumbW    = 56;
                 const entrySubtitle = item.filmDirector || item.bookAuthor || item.musicArtist;

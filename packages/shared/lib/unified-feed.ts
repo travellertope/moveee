@@ -70,6 +70,7 @@ export interface FeedItem {
   templateType?: string;
   linkedDirectoryId?: number;
   linkedDirectorySlug?: string;
+  linkedDirectoryCoverUrl?: string;
   starRating?: number;
   locationName?: string;
   pollOptions?: { text: string; votes: number }[];
@@ -260,6 +261,7 @@ export async function getCommunityPosts(): Promise<FeedItem[]> {
       templateType: (post.community_event_meta != null ? "event" : null) ?? m._template_type ?? "post",
       linkedDirectoryId: m._linked_directory_id ? Number(m._linked_directory_id) : undefined,
       linkedDirectorySlug: (m._linked_directory_slug as string) || undefined,
+      linkedDirectoryCoverUrl: (m._linked_directory_cover_url as string) || undefined,
       starRating: m._star_rating ? Number(m._star_rating) : undefined,
       locationName: m._location_name || undefined,
       pollOptions: m._poll_options ? (typeof m._poll_options === "string" ? (() => { try { return JSON.parse(m._poll_options); } catch { return undefined; } })() : m._poll_options) : undefined,

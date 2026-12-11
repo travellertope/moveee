@@ -273,6 +273,19 @@ class Culture_REST_API {
                 }
             }
         }
+        // Discuss posts (templateType "post") linked to a directory entry don't
+        // use a template-specific cover key. Save a generic _linked_directory_cover_url
+        // so the feed card can show the entry's thumbnail instead of a fallback emoji.
+        if ( $directory_id > 0 && 'post' === $template ) {
+            $existing_cover = get_post_meta( $post_id, '_linked_directory_cover_url', true );
+            if ( ! $existing_cover ) {
+                $cover = get_the_post_thumbnail_url( $directory_id, 'thumbnail' )
+                       ?: get_post_meta( $directory_id, '_external_cover_url', true );
+                if ( $cover ) {
+                    update_post_meta( $post_id, '_linked_directory_cover_url', esc_url_raw( $cover ) );
+                }
+            }
+        }
 
         // ── Portfolio: auto-pin project posts ─────────────────────────────
         if ( 'project' === $template ) {
