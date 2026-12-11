@@ -5,6 +5,7 @@ import { useSession } from "next-auth/react";
 import { usePathname, useRouter } from "next/navigation";
 import { useState, useEffect } from "react";
 import { openComposerSearch } from "@/lib/composerBus";
+import { openSearchModal } from "@/lib/searchModalBus";
 import "./connect-left-sidebar.css";
 
 const SITE_URL = "https://themoveee.com";
@@ -99,7 +100,7 @@ export default function ConnectLeftSidebar() {
   }
 
   function handleSearch() {
-    router.push("/discover");
+    openSearchModal();
   }
 
   return (
