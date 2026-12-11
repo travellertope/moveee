@@ -511,21 +511,20 @@ export default function CommunityPostClient({
         const isMusic = !!musicTitle;
         const entryLabel = isFilm ? "Film" : isBook ? "Book" : isMusic ? "Music" : "Place";
         const thumbUrl  = filmCoverUrl || bookCoverUrl || musicCoverUrl;
-        const thumbH    = (isFilm || isBook) ? 62 : 50;
-        const thumbW    = (isFilm || isBook) ? 44 : 50;
+        const thumbH    = (isFilm || isBook) ? 50 : 40;
+        const thumbW    = (isFilm || isBook) ? 36 : 40;
         const entrySubtitle = filmDirector || bookAuthor || musicArtist;
         return (
           <Link
             href={`/directory/${linkedDirectorySlug}`}
             style={{
-              display: "flex", alignItems: "center", gap: "10px",
-              background: "rgba(255,255,255,0.75)",
-              borderRadius: "var(--radius-lg, 6px)",
-              padding: "10px",
-              marginBottom: "1rem",
-              textDecoration: "none",
-              color: "inherit",
-              borderLeft: "2.5px solid var(--ochre, #7a241c)",
+              display: "inline-flex", alignItems: "center", gap: "10px",
+              padding: "8px 14px 8px 8px",
+              borderRadius: "var(--radius-xl, 12px)",
+              background: "var(--paper-deep, #f3ece0)",
+              border: "1px solid var(--rule, rgba(20,17,13,0.1))",
+              textDecoration: "none", color: "inherit",
+              marginBottom: "1rem", maxWidth: "100%", overflow: "hidden",
             }}
           >
             <div style={{
@@ -535,17 +534,13 @@ export default function CommunityPostClient({
               background: "rgba(20,17,13,0.07)",
               display: "flex", alignItems: "center", justifyContent: "center",
             }}>
-              {thumbUrl
-                ? <img src={thumbUrl} alt="" style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
-                : <span style={{ fontSize: isFilm ? "24px" : isBook ? "22px" : isMusic ? "20px" : "18px" }}>
-                    {isFilm ? "🎬" : isBook ? "📖" : isMusic ? "🎵" : "📍"}
-                  </span>}
+              {thumbUrl && <img src={thumbUrl} alt="" style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />}
             </div>
-            <div style={{ flex: 1, minWidth: 0 }}>
-              <div style={{ fontSize: "0.6rem", fontWeight: 700, letterSpacing: "0.06em", textTransform: "uppercase", color: "var(--ochre, #7a241c)", marginBottom: "2px" }}>
+            <div style={{ minWidth: 0, flex: 1 }}>
+              <div style={{ fontSize: "0.6rem", fontWeight: 700, letterSpacing: "0.06em", textTransform: "uppercase", color: "var(--ochre, #7a241c)", marginBottom: "1px" }}>
                 {entryLabel}
               </div>
-              <div style={{ fontWeight: 700, fontSize: "0.88rem", color: "var(--ink, #14110d)", lineHeight: 1.25, marginBottom: "2px", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+              <div style={{ fontWeight: 700, fontSize: "0.88rem", color: "var(--ink, #14110d)", lineHeight: 1.25, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
                 {entryTitle}
               </div>
               {entrySubtitle && (
@@ -554,8 +549,8 @@ export default function CommunityPostClient({
                 </div>
               )}
             </div>
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" style={{ color: "var(--mute, #9b9289)", flexShrink: 0 }}>
-              <path d="M5 12h14M12 5l7 7-7 7"/>
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" style={{ color: "var(--mute, #9b9289)", flexShrink: 0 }}>
+              <path d="M7 17L17 7M17 7H7M17 7V17"/>
             </svg>
           </Link>
         );

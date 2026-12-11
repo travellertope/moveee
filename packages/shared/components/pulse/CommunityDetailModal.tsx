@@ -821,23 +821,22 @@ export default function CommunityDetailModal({ item, onClose, onMentionClick, on
             const isBook  = !!item.bookTitle;
             const isMusic = !!item.musicTitle;
             const entryLabel = isFilm ? "Film" : isBook ? "Book" : isMusic ? "Music" : item.artworkTitle ? "Artwork" : item.gameTitle ? "Game" : "Place";
-            const thumbUrl  = item.filmCoverUrl || item.bookCoverUrl || item.musicCoverUrl;
-            const thumbH    = (isFilm || isBook) ? 62 : 50;
-            const thumbW    = (isFilm || isBook) ? 44 : 50;
+            const thumbUrl  = item.filmCoverUrl || item.bookCoverUrl || item.musicCoverUrl || item.linkedDirectoryCoverUrl;
+            const thumbH    = (isFilm || isBook) ? 50 : 40;
+            const thumbW    = (isFilm || isBook) ? 36 : 40;
             const entrySubtitle = item.filmDirector || item.bookAuthor || item.musicArtist;
             return (
               <Link
                 href={`/directory/${item.linkedDirectorySlug}`}
                 onClick={(e) => e.stopPropagation()}
                 style={{
-                  display: "flex", alignItems: "center", gap: "10px",
-                  background: "rgba(255,255,255,0.75)",
-                  borderRadius: "var(--radius-lg)",
-                  padding: "10px",
-                  marginBottom: "0.75rem",
-                  textDecoration: "none",
-                  color: "inherit",
-                  borderLeft: "2.5px solid var(--ochre, #7a241c)",
+                  display: "inline-flex", alignItems: "center", gap: "10px",
+                  padding: "8px 14px 8px 8px",
+                  borderRadius: "var(--radius-xl)",
+                  background: "var(--paper-deep)",
+                  border: "1px solid var(--rule)",
+                  textDecoration: "none", color: "inherit",
+                  marginBottom: "0.75rem", maxWidth: "100%", overflow: "hidden",
                 }}
               >
                 <div style={{
@@ -849,15 +848,13 @@ export default function CommunityDetailModal({ item, onClose, onMentionClick, on
                 }}>
                   {thumbUrl
                     ? <img src={thumbUrl} alt="" style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
-                    : <span style={{ fontSize: isFilm ? "24px" : isBook ? "22px" : isMusic ? "20px" : "18px" }}>
-                        {isFilm ? "🎬" : isBook ? "📖" : isMusic ? "🎵" : item.artworkTitle ? "🖼️" : item.gameTitle ? "🎮" : "📍"}
-                      </span>}
+                    : null}
                 </div>
-                <div style={{ flex: 1, minWidth: 0 }}>
-                  <div style={{ fontSize: "0.6rem", fontWeight: 700, letterSpacing: "0.06em", textTransform: "uppercase", color: "var(--ochre, #7a241c)", marginBottom: "2px" }}>
+                <div style={{ minWidth: 0, flex: 1 }}>
+                  <div style={{ fontSize: "0.6rem", fontWeight: 700, letterSpacing: "0.06em", textTransform: "uppercase", color: "var(--ochre)", marginBottom: "1px" }}>
                     {entryLabel}
                   </div>
-                  <div style={{ fontWeight: 700, fontSize: "0.88rem", color: "var(--ink)", lineHeight: 1.25, marginBottom: "2px", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+                  <div style={{ fontWeight: 700, fontSize: "0.88rem", color: "var(--ink)", lineHeight: 1.25, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
                     {entryTitle}
                   </div>
                   {entrySubtitle && (
@@ -866,8 +863,8 @@ export default function CommunityDetailModal({ item, onClose, onMentionClick, on
                     </div>
                   )}
                 </div>
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" style={{ color: "var(--mute)", flexShrink: 0 }}>
-                  <path d="M5 12h14M12 5l7 7-7 7"/>
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" style={{ color: "var(--mute)", flexShrink: 0 }}>
+                  <path d="M7 17L17 7M17 7H7M17 7V17"/>
                 </svg>
               </Link>
             );

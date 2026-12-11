@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
 import Link from "next/link";
 import dynamic from "next/dynamic";
-import { MessageCircle, Flag, Map, Gem, BarChart2, Palette, MessageSquare, CalendarDays, Tag, MapPin, PenLine, Film, Trash2, type LucideIcon } from "lucide-react";
+import { MessageCircle, Flag, Map, Gem, BarChart2, Palette, MessageSquare, CalendarDays, Tag, MapPin, PenLine, Film, BookOpen, Music, Trash2, type LucideIcon } from "lucide-react";
 import type { FeedItem } from "@/lib/unified-feed";
 import ReactionBar from "./ReactionBar";
 import HashtagText from "./HashtagText";
@@ -800,18 +800,25 @@ export default function FeedCard({
             const isFilm   = !!item.filmTitle;
             const isBook   = !!item.bookTitle;
             const isMusic  = !!item.musicTitle;
-            const thumbH   = (isFilm || isBook) ? 78 : 56;
-            const thumbW   = 56;
+            const thumbH   = (isFilm || isBook) ? 50 : 40;
+            const thumbW   = (isFilm || isBook) ? 36 : 40;
             const entrySubtitle = item.filmDirector || item.bookAuthor || item.musicArtist;
             const entryLabel = isFilm ? "Film" : isBook ? "Book" : isMusic ? "Music" : item.locationName ? "Place" : "Entry";
+            const FallbackIcon = isFilm ? Film : isBook ? BookOpen : isMusic ? Music : MapPin;
             return (
-              <div style={{
-                display: "flex", alignItems: "flex-start", gap: "12px",
-                backgroundColor: "var(--paper-deep)",
-                borderRadius: "var(--radius-lg)",
-                padding: "10px",
-                marginBottom: "12px",
-              }}>
+              <Link
+                href={`/directory/${item.linkedDirectorySlug}`}
+                onClick={(e) => e.stopPropagation()}
+                style={{
+                  display: "inline-flex", alignItems: "center", gap: "10px",
+                  padding: "6px 12px 6px 6px",
+                  borderRadius: "var(--radius-xl)",
+                  background: "var(--paper-deep)",
+                  border: "1px solid var(--rule)",
+                  textDecoration: "none", color: "inherit",
+                  marginBottom: "12px", maxWidth: "100%", overflow: "hidden",
+                }}
+              >
                 <div style={{
                   flexShrink: 0, width: thumbW, height: thumbH,
                   borderRadius: "var(--radius-md)",
@@ -821,15 +828,13 @@ export default function FeedCard({
                 }}>
                   {thumbUrl
                     ? <img src={thumbUrl} alt="" style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
-                    : <span style={{ fontSize: "22px" }}>
-                        {isFilm ? "🎬" : isBook ? "📖" : isMusic ? "🎵" : item.locationName ? "📍" : "✦"}
-                      </span>}
+                    : <FallbackIcon size={16} strokeWidth={1.5} style={{ color: "var(--mute)" }} />}
                 </div>
-                <div style={{ flex: 1, minWidth: 0 }}>
-                  <div style={{ fontSize: "0.6rem", fontWeight: 700, letterSpacing: "0.06em", textTransform: "uppercase", color: "var(--ochre, #7a241c)", marginBottom: "2px" }}>
+                <div style={{ minWidth: 0, flex: 1 }}>
+                  <div style={{ fontSize: "0.6rem", fontWeight: 700, letterSpacing: "0.06em", textTransform: "uppercase", color: "var(--ochre)", marginBottom: "1px" }}>
                     {entryLabel}
                   </div>
-                  <div style={{ fontWeight: 700, fontSize: "0.88rem", color: "var(--ink)", lineHeight: 1.25, marginBottom: "2px", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+                  <div style={{ fontWeight: 700, fontSize: "0.85rem", color: "var(--ink)", lineHeight: 1.25, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
                     {entryTitle}
                   </div>
                   {entrySubtitle && (
@@ -838,7 +843,10 @@ export default function FeedCard({
                     </div>
                   )}
                 </div>
-              </div>
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" style={{ color: "var(--mute)", flexShrink: 0 }}>
+                  <path d="M7 17L17 7M17 7H7M17 7V17"/>
+                </svg>
+              </Link>
             );
           })()}
 
@@ -1201,17 +1209,24 @@ export default function FeedCard({
                 const isMusic = !!item.musicTitle;
                 const entryLabel = isFilm ? "Film" : isBook ? "Book" : isMusic ? "Music" : item.artworkTitle ? "Artwork" : item.gameTitle ? "Game" : "Place";
                 const thumbUrl  = item.filmCoverUrl || item.bookCoverUrl || item.musicCoverUrl || item.linkedDirectoryCoverUrl;
-                const thumbH    = (isFilm || isBook) ? 78 : 56;
-                const thumbW    = 56;
+                const thumbH    = (isFilm || isBook) ? 50 : 40;
+                const thumbW    = (isFilm || isBook) ? 36 : 40;
                 const entrySubtitle = item.filmDirector || item.bookAuthor || item.musicArtist;
+                const FallbackIcon = isFilm ? Film : isBook ? BookOpen : isMusic ? Music : item.artworkTitle ? Palette : MapPin;
                 return (
-                  <div style={{
-                    display: "flex", alignItems: "flex-start", gap: "12px",
-                    backgroundColor: "var(--paper-deep)",
-                    borderRadius: "var(--radius-lg)",
-                    padding: "10px",
-                    marginBottom: "0.75rem",
-                  }}>
+                  <Link
+                    href={`/directory/${item.linkedDirectorySlug}`}
+                    onClick={(e) => e.stopPropagation()}
+                    style={{
+                      display: "inline-flex", alignItems: "center", gap: "10px",
+                      padding: "6px 12px 6px 6px",
+                      borderRadius: "var(--radius-xl)",
+                      background: "var(--paper-deep)",
+                      border: "1px solid var(--rule)",
+                      textDecoration: "none", color: "inherit",
+                      marginBottom: "0.75rem", maxWidth: "100%", overflow: "hidden",
+                    }}
+                  >
                     <div style={{
                       flexShrink: 0, width: thumbW, height: thumbH,
                       borderRadius: "var(--radius-md)",
@@ -1221,15 +1236,13 @@ export default function FeedCard({
                     }}>
                       {thumbUrl
                         ? <img src={thumbUrl} alt="" style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
-                        : <span style={{ fontSize: "22px" }}>
-                            {isFilm ? "🎬" : isBook ? "📖" : isMusic ? "🎵" : item.artworkTitle ? "🖼️" : item.gameTitle ? "🎮" : "📍"}
-                          </span>}
+                        : <FallbackIcon size={16} strokeWidth={1.5} style={{ color: "var(--mute)" }} />}
                     </div>
-                    <div style={{ flex: 1, minWidth: 0 }}>
-                      <div style={{ fontSize: "0.6rem", fontWeight: 700, letterSpacing: "0.06em", textTransform: "uppercase", color: "var(--ochre, #7a241c)", marginBottom: "2px" }}>
+                    <div style={{ minWidth: 0, flex: 1 }}>
+                      <div style={{ fontSize: "0.6rem", fontWeight: 700, letterSpacing: "0.06em", textTransform: "uppercase", color: "var(--ochre)", marginBottom: "1px" }}>
                         {entryLabel}
                       </div>
-                      <div style={{ fontWeight: 700, fontSize: "0.88rem", color: "var(--ink)", lineHeight: 1.25, marginBottom: "2px", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+                      <div style={{ fontWeight: 700, fontSize: "0.85rem", color: "var(--ink)", lineHeight: 1.25, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
                         {entryTitle}
                       </div>
                       {entrySubtitle && (
@@ -1238,23 +1251,26 @@ export default function FeedCard({
                         </div>
                       )}
                     </div>
-                  </div>
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" style={{ color: "var(--mute)", flexShrink: 0 }}>
+                      <path d="M7 17L17 7M17 7H7M17 7V17"/>
+                    </svg>
+                  </Link>
                 );
               })()}
 
               {/* Info card — music review */}
               {item.templateType === "music-review" && (item.musicTitle || item.musicCoverUrl) && (
-                <div style={{ display: "flex", gap: "12px", marginBottom: "0.75rem", backgroundColor: "var(--paper-deep)", borderRadius: "var(--radius-lg)", padding: "10px", alignItems: "flex-start" }}>
+                <div style={{ display: "inline-flex", alignItems: "center", gap: "10px", padding: "4px 12px 4px 4px", borderRadius: "var(--radius-xl)", background: "var(--paper-deep)", border: "1px solid var(--rule)", marginBottom: "0.75rem", maxWidth: "100%", overflow: "hidden" }}>
                   <div onClick={(e) => { e.stopPropagation(); e.preventDefault(); }}>
-                    <AudioPreviewButton src={item.musicPreviewUrl} coverUrl={item.musicCoverUrl} size={72} />
+                    <AudioPreviewButton src={item.musicPreviewUrl} coverUrl={item.musicCoverUrl} size={48} />
                   </div>
-                  <div style={{ flex: 1, minWidth: 0 }}>
-                    {item.musicTitle && <div style={{ fontWeight: 700, fontSize: "0.95rem", color: "var(--ink)", lineHeight: 1.3, marginBottom: "2px" }}>{item.musicTitle}</div>}
-                    {item.musicArtist && <div style={{ fontSize: "0.8rem", color: "var(--mute)", marginBottom: "6px" }}>{item.musicArtist}</div>}
+                  <div style={{ minWidth: 0, flex: 1 }}>
+                    {item.musicTitle && <div style={{ fontWeight: 700, fontSize: "0.9rem", color: "var(--ink)", lineHeight: 1.25, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{item.musicTitle}</div>}
+                    {item.musicArtist && <div style={{ fontSize: "0.75rem", color: "var(--mute)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{item.musicArtist}</div>}
                     {item.musicOverallRating != null && (
-                      <div style={{ fontSize: "0.88rem", color: "var(--gold)", letterSpacing: "1px" }}>
+                      <div style={{ fontSize: "0.82rem", color: "var(--gold)", letterSpacing: "0.5px", marginTop: "2px" }}>
                         {"★".repeat(item.musicOverallRating)}{"☆".repeat(5 - item.musicOverallRating)}
-                        <span style={{ fontSize: "0.72rem", color: "var(--mute)", marginLeft: "6px" }}>{item.musicOverallRating}/5</span>
+                        <span style={{ fontSize: "0.68rem", color: "var(--mute)", marginLeft: "4px" }}>{item.musicOverallRating}/5</span>
                       </div>
                     )}
                   </div>
@@ -1263,41 +1279,41 @@ export default function FeedCard({
 
               {/* Info card — book review */}
               {item.templateType === "book-review" && (item.bookTitle || item.bookCoverUrl) && (
-                <div style={{ display: "flex", gap: "12px", marginBottom: "0.75rem", backgroundColor: "var(--paper-deep)", borderRadius: "var(--radius-lg)", padding: "10px", alignItems: "flex-start" }}>
-                  <div style={{ width: 56, height: 78, borderRadius: "var(--radius-md)", overflow: "hidden", flexShrink: 0, background: "rgba(20,17,13,0.07)", display: "flex", alignItems: "center", justifyContent: "center" }}>
+                <div style={{ display: "inline-flex", alignItems: "center", gap: "10px", padding: "6px 12px 6px 6px", borderRadius: "var(--radius-xl)", background: "var(--paper-deep)", border: "1px solid var(--rule)", marginBottom: "0.75rem", maxWidth: "100%", overflow: "hidden" }}>
+                  <div style={{ flexShrink: 0, width: 36, height: 50, borderRadius: "var(--radius-md)", overflow: "hidden", background: "rgba(20,17,13,0.07)", display: "flex", alignItems: "center", justifyContent: "center" }}>
                     {item.bookCoverUrl
                       ? <img src={item.bookCoverUrl} alt="" style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
-                      : <span style={{ fontSize: "28px" }}>📚</span>}
+                      : <BookOpen size={18} strokeWidth={1.5} style={{ color: "var(--mute)" }} />}
                   </div>
-                  <div style={{ flex: 1, minWidth: 0 }}>
-                    {item.bookTitle && <div style={{ fontWeight: 700, fontSize: "0.95rem", color: "var(--ink)", lineHeight: 1.3, marginBottom: "2px" }}>{item.bookTitle}</div>}
-                    {item.bookAuthor && <div style={{ fontSize: "0.8rem", color: "var(--mute)", marginBottom: "6px" }}>{item.bookAuthor}</div>}
+                  <div style={{ minWidth: 0, flex: 1 }}>
+                    {item.bookTitle && <div style={{ fontWeight: 700, fontSize: "0.9rem", color: "var(--ink)", lineHeight: 1.25, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{item.bookTitle}</div>}
+                    {item.bookAuthor && <div style={{ fontSize: "0.75rem", color: "var(--mute)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{item.bookAuthor}</div>}
                     {item.bookOverallRating != null && (
-                      <div style={{ fontSize: "0.88rem", color: "var(--gold)", letterSpacing: "1px" }}>
+                      <div style={{ fontSize: "0.82rem", color: "var(--gold)", letterSpacing: "0.5px", marginTop: "2px" }}>
                         {"★".repeat(item.bookOverallRating)}{"☆".repeat(5 - item.bookOverallRating)}
-                        <span style={{ fontSize: "0.72rem", color: "var(--mute)", marginLeft: "6px" }}>{item.bookOverallRating}/5</span>
+                        <span style={{ fontSize: "0.68rem", color: "var(--mute)", marginLeft: "4px" }}>{item.bookOverallRating}/5</span>
                       </div>
                     )}
-                    {item.bookStatus && <div style={{ fontSize: "0.72rem", color: "var(--mute)", marginTop: "4px" }}>{item.bookStatus}</div>}
+                    {item.bookStatus && <div style={{ fontSize: "0.68rem", color: "var(--mute)", marginTop: "1px" }}>{item.bookStatus}</div>}
                   </div>
                 </div>
               )}
 
               {/* Info card — film review */}
               {item.templateType === "film-review" && (item.filmTitle || item.filmCoverUrl) && (
-                <div style={{ display: "flex", gap: "12px", marginBottom: "0.75rem", backgroundColor: "var(--paper-deep)", borderRadius: "var(--radius-lg)", padding: "10px", alignItems: "flex-start" }}>
-                  <div style={{ width: 56, height: 78, borderRadius: "var(--radius-md)", overflow: "hidden", flexShrink: 0, background: "rgba(20,17,13,0.07)", display: "flex", alignItems: "center", justifyContent: "center" }}>
+                <div style={{ display: "inline-flex", alignItems: "center", gap: "10px", padding: "6px 12px 6px 6px", borderRadius: "var(--radius-xl)", background: "var(--paper-deep)", border: "1px solid var(--rule)", marginBottom: "0.75rem", maxWidth: "100%", overflow: "hidden" }}>
+                  <div style={{ flexShrink: 0, width: 36, height: 50, borderRadius: "var(--radius-md)", overflow: "hidden", background: "rgba(20,17,13,0.07)", display: "flex", alignItems: "center", justifyContent: "center" }}>
                     {item.filmCoverUrl
                       ? <img src={item.filmCoverUrl} alt="" style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
-                      : <Film size={28} strokeWidth={1.5} style={{ color: "var(--mute)" }} />}
+                      : <Film size={18} strokeWidth={1.5} style={{ color: "var(--mute)" }} />}
                   </div>
-                  <div style={{ flex: 1, minWidth: 0 }}>
-                    {item.filmTitle && <div style={{ fontWeight: 700, fontSize: "0.95rem", color: "var(--ink)", lineHeight: 1.3, marginBottom: "2px" }}>{item.filmTitle}</div>}
-                    {item.filmDirector && <div style={{ fontSize: "0.8rem", color: "var(--mute)", marginBottom: "6px" }}>{item.filmDirector}</div>}
+                  <div style={{ minWidth: 0, flex: 1 }}>
+                    {item.filmTitle && <div style={{ fontWeight: 700, fontSize: "0.9rem", color: "var(--ink)", lineHeight: 1.25, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{item.filmTitle}</div>}
+                    {item.filmDirector && <div style={{ fontSize: "0.75rem", color: "var(--mute)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{item.filmDirector}</div>}
                     {item.filmOverallRating != null && (
-                      <div style={{ fontSize: "0.88rem", color: "var(--gold)", letterSpacing: "1px" }}>
+                      <div style={{ fontSize: "0.82rem", color: "var(--gold)", letterSpacing: "0.5px", marginTop: "2px" }}>
                         {"★".repeat(item.filmOverallRating)}{"☆".repeat(5 - item.filmOverallRating)}
-                        <span style={{ fontSize: "0.72rem", color: "var(--mute)", marginLeft: "6px" }}>{item.filmOverallRating}/5</span>
+                        <span style={{ fontSize: "0.68rem", color: "var(--mute)", marginLeft: "4px" }}>{item.filmOverallRating}/5</span>
                       </div>
                     )}
                   </div>
@@ -1306,27 +1322,21 @@ export default function FeedCard({
 
               {/* Info card — food review (only when a photo is attached) */}
               {item.templateType === "food-review" && item.image && (
-                <div style={{ display: "flex", gap: "12px", marginBottom: "0.75rem", backgroundColor: "var(--paper-deep)", borderRadius: "var(--radius-lg)", padding: "10px", alignItems: "flex-start" }}>
-                  <div style={{ width: 76, height: 76, borderRadius: "var(--radius-md)", overflow: "hidden", flexShrink: 0 }}>
+                <div style={{ display: "inline-flex", alignItems: "center", gap: "10px", padding: "6px 12px 6px 6px", borderRadius: "var(--radius-xl)", background: "var(--paper-deep)", border: "1px solid var(--rule)", marginBottom: "0.75rem", maxWidth: "100%", overflow: "hidden" }}>
+                  <div style={{ flexShrink: 0, width: 44, height: 44, borderRadius: "var(--radius-md)", overflow: "hidden" }}>
                     <img src={item.image} alt="" style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
                   </div>
-                  <div style={{ flex: 1, minWidth: 0 }}>
-                    {item.foodDishName && <div style={{ fontWeight: 700, fontSize: "0.95rem", color: "var(--ink)", lineHeight: 1.3, marginBottom: "6px" }}>{item.foodDishName}</div>}
-                    <div style={{ display: "flex", flexDirection: "column", gap: "3px" }}>
+                  <div style={{ minWidth: 0, flex: 1 }}>
+                    {item.foodDishName && <div style={{ fontWeight: 700, fontSize: "0.9rem", color: "var(--ink)", lineHeight: 1.25, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", marginBottom: "2px" }}>{item.foodDishName}</div>}
+                    <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
                       {item.foodRatingTaste != null && (
-                        <div style={{ fontSize: "0.78rem", color: "var(--mute)" }}>
-                          Taste <span style={{ color: "var(--gold)" }}>{"★".repeat(item.foodRatingTaste)}{"☆".repeat(5 - item.foodRatingTaste)}</span>
-                        </div>
+                        <span style={{ fontSize: "0.75rem", color: "var(--mute)" }}>Taste <span style={{ color: "var(--gold)" }}>{"★".repeat(item.foodRatingTaste)}{"☆".repeat(5 - item.foodRatingTaste)}</span></span>
                       )}
                       {item.foodRatingValue != null && (
-                        <div style={{ fontSize: "0.78rem", color: "var(--mute)" }}>
-                          Value <span style={{ color: "var(--gold)" }}>{"★".repeat(item.foodRatingValue)}{"☆".repeat(5 - item.foodRatingValue)}</span>
-                        </div>
+                        <span style={{ fontSize: "0.75rem", color: "var(--mute)" }}>Value <span style={{ color: "var(--gold)" }}>{"★".repeat(item.foodRatingValue)}{"☆".repeat(5 - item.foodRatingValue)}</span></span>
                       )}
                       {item.foodRatingVibe != null && (
-                        <div style={{ fontSize: "0.78rem", color: "var(--mute)" }}>
-                          Vibe <span style={{ color: "var(--gold)" }}>{"★".repeat(item.foodRatingVibe)}{"☆".repeat(5 - item.foodRatingVibe)}</span>
-                        </div>
+                        <span style={{ fontSize: "0.75rem", color: "var(--mute)" }}>Vibe <span style={{ color: "var(--gold)" }}>{"★".repeat(item.foodRatingVibe)}{"☆".repeat(5 - item.foodRatingVibe)}</span></span>
                       )}
                     </div>
                   </div>
