@@ -1,5 +1,6 @@
 import { ThemeProvider } from "@/context/ThemeContext";
 import ConnectHeader from "@/components/ConnectHeader";
+import ConnectLeftSidebar from "@/components/ConnectLeftSidebar";
 import TopBar from "@/components/TopBar";
 import GlobalAuthModal from "@/components/GlobalAuthModal";
 import PwaInstallPrompt from "@/components/PwaInstallPrompt";
@@ -21,6 +22,7 @@ export default function ConnectLayout({
         <TopBar />
         <div className="cw-shell">
           <ConnectHeader />
+          <ConnectLeftSidebar />
           <div className="cw-shell-content">
             <main>{children}</main>
           </div>

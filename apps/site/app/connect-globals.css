@@ -271,6 +271,12 @@ body:has(.cw-shell) {
   }
   .cw-shell-content { min-width: 0; flex: 1; }
 }
+/* Desktop — left sidebar is visible, TopBar is hidden */
+@media (min-width: 1024px) {
+  .tb-bar { display: none; }
+  .cw-shell { padding-top: 24px; }
+  .cw-shell-content { max-width: 630px; }
+}
 
 /* ── Right widget sidebar ── */
 .cw-shell-aside {

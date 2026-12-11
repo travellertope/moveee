@@ -5,7 +5,7 @@ import { useSession } from "next-auth/react";
 import { usePathname } from "next/navigation";
 import ComposerModal from "@/components/pulse/ComposerModal";
 import type { ComposerTab, InitialQuote, InitialReview, InitialEntry } from "@/components/pulse/ComposerModal";
-import { onOpenComposer, notifyComposerSuccess } from "@/lib/composerBus";
+import { onOpenComposer, onOpenComposerSearch, notifyComposerSuccess } from "@/lib/composerBus";
 import ComposerSearchOverlay from "./ComposerSearchOverlay";
 import PostSentToast from "./PostSentToast";
 // Ensure ComposerModal styles are present on every page this FAB is mounted on
@@ -26,6 +26,12 @@ export default function ComposeFAB() {
   const [currentHubId, setCurrentHubId] = useState<number | undefined>(undefined);
   const lastYRef = useRef(0);
 
+  const onComposePage =
+    pathname === "/feed" ||
+    pathname.startsWith("/hub/") ||
+    pathname.startsWith("/connect/");
+  const isAuthed = status === "authenticated";
+
   // Resolve hub slug → hub ID whenever we're on a hub page
   useEffect(() => {
     const match = pathname.match(/^\/hub\/([^/]+)/);
@@ -36,6 +42,24 @@ export default function ComposeFAB() {
       .then(data => setCurrentHubId(data?.id ?? undefined))
       .catch(() => setCurrentHubId(undefined));
   }, [pathname]);
+
+  // Left sidebar "Create Post" fires this event to open the search overlay
+  useEffect(() => onOpenComposerSearch(() => {
+    if (!onComposePage) return;
+    openSearch();
+  }), [onComposePage]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // After navigating to /feed from the sidebar "Create Post" on a non-compose page,
+  // auto-open the search overlay once the feed mounts.
+  useEffect(() => {
+    if (!onComposePage) return;
+    try {
+      if (sessionStorage.getItem("csoAutoOpen")) {
+        sessionStorage.removeItem("csoAutoOpen");
+        openSearch();
+      }
+    } catch {}
+  }, [onComposePage]);
 
   // Listen to the global composer bus (auth-only: non-auth users can't compose directly)
   useEffect(() => onOpenComposer(({ tab, initialQuote, initialReview, hubId }) => {
@@ -124,12 +148,6 @@ export default function ComposeFAB() {
     setPrefillReview(undefined);
     setPrefillHubId(undefined);
   }
-
-  const onComposePage =
-    pathname === "/feed" ||
-    pathname.startsWith("/hub/") ||
-    pathname.startsWith("/connect/");
-  const isAuthed = status === "authenticated";
 
   // Search overlay is available to everyone on compose pages (gate fires inside the overlay on pick)
   const mountSearch = onComposePage;
