@@ -28,6 +28,7 @@ interface Cluster {
   category?: string;
   role?: string;
   coverImageUrl?: string | null;
+  avatarUrl?: string | null;
 }
 
 interface ClusterMember {
@@ -1239,9 +1240,11 @@ function StoopCard({
           <div className="stoop-card-host">
             <span
               className="stoop-card-host-av"
-              style={{ background: avatarColor(cluster.hostId || cluster.id) }}
+              style={cluster.avatarUrl ? { background: "transparent", overflow: "hidden", padding: 0 } : { background: avatarColor(cluster.hostId || cluster.id) }}
             >
-              {cluster.hostName.charAt(0).toUpperCase()}
+              {cluster.avatarUrl
+                ? <img src={cluster.avatarUrl} alt="" style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
+                : cluster.hostName.charAt(0).toUpperCase()}
             </span>
             <span className="stoop-card-host-label">Host: {cluster.hostName.split(" ")[0]}</span>
           </div>

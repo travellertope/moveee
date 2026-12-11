@@ -346,6 +346,8 @@ export default function StoopDetailPanel({ clusterId, onBack }: Props) {
   const [activeTab, setActiveTab] = useState<TabId>("chat");
   const [coverUploading, setCoverUploading] = useState(false);
   const coverInputRef = useRef<HTMLInputElement>(null);
+  const [avatarUploading, setAvatarUploading] = useState(false);
+  const avatarInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -448,6 +450,24 @@ export default function StoopDetailPanel({ clusterId, onBack }: Props) {
     e.target.value = "";
   }
 
+  async function handleAvatarUpload(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setAvatarUploading(true);
+    const fd = new FormData();
+    fd.append("file", file);
+    fd.append("type", "avatar");
+    try {
+      const res = await fetch(`/api/cluster/${clusterId}/photo`, { method: "POST", body: fd });
+      if (res.ok) {
+        const data = await res.json();
+        setCluster(prev => prev ? { ...prev, avatarUrl: data.url } : prev);
+      }
+    } catch {}
+    setAvatarUploading(false);
+    e.target.value = "";
+  }
+
   if (loading) return (
     <div style={{ padding: "60px 20px", textAlign: "center", color: "var(--mute)", fontSize: "0.9rem" }}>
       Loading stoop details…
@@ -540,10 +560,16 @@ export default function StoopDetailPanel({ clusterId, onBack }: Props) {
         {/* Action row */}
         <div style={{ padding: "16px 24px", display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: 16, borderBottom: "1px solid rgba(21,20,18,0.1)" }}>
           <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
-            {/* Host avatar */}
+            {/* Stoop avatar */}
             <div style={{ position: "relative", flexShrink: 0 }}>
-              <div style={{ width: 44, height: 44, borderRadius: 16, background: "#162C46", color: "#fff", fontFamily: "var(--font-fraunces, Georgia, serif)", fontWeight: 700, fontSize: 18, display: "flex", alignItems: "center", justifyContent: "center", boxShadow: "0 1px 4px rgba(0,0,0,0.2)" }}>
-                {hostInitial}
+              <input ref={avatarInputRef} type="file" accept="image/*" style={{ display: "none" }} onChange={handleAvatarUpload} />
+              <div
+                onClick={isHost ? () => avatarInputRef.current?.click() : undefined}
+                title={isHost ? (avatarUploading ? "Uploading…" : "Change stoop picture") : undefined}
+                style={{ width: 44, height: 44, borderRadius: 16, background: cluster.avatarUrl ? "transparent" : "#162C46", color: "#fff", fontFamily: "var(--font-fraunces, Georgia, serif)", fontWeight: 700, fontSize: 18, display: "flex", alignItems: "center", justifyContent: "center", boxShadow: "0 1px 4px rgba(0,0,0,0.2)", overflow: "hidden", cursor: isHost ? "pointer" : "default", opacity: avatarUploading ? 0.6 : 1 }}>
+                {cluster.avatarUrl
+                  ? <img src={cluster.avatarUrl} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+                  : hostInitial}
               </div>
               <span style={{ position: "absolute", bottom: -4, right: -4, width: 16, height: 16, borderRadius: "50%", background: "var(--ochre, #7a241c)", color: "#fff", display: "flex", alignItems: "center", justifyContent: "center", boxShadow: "0 0 0 2px #fff" }} title="Stoop Host">
                 <IconCrown size={9} />
