@@ -27,6 +27,7 @@ interface Cluster {
   accessible: boolean;
   category?: string;
   role?: string;
+  coverImageUrl?: string | null;
 }
 
 interface ClusterMember {
@@ -98,7 +99,7 @@ function clusterCategory(c: Cluster & { category?: string }): string {
   return c.category || "general";
 }
 
-/* Deterministic cover gradients (no cover photo in DB yet) */
+/* Deterministic cover gradients — fallback when no cover photo is set */
 const COVER_GRADS = [
   "linear-gradient(160deg, #1a0a08 0%, #7a241c 100%)",
   "linear-gradient(160deg, #0e1420 0%, #1a3a6a 100%)",
@@ -1222,8 +1223,12 @@ function StoopCard({
 
   return (
     <div className="stoop-card" onClick={onSelect} style={{ cursor: "pointer" }}>
-      {/* Cover photo — gradient until clusters have imageUrl */}
-      <div className="stoop-card-cover" style={{ background: coverGrad(cluster.id) }}>
+      {/* Cover photo — real image if set, gradient fallback otherwise */}
+      <div className="stoop-card-cover" style={{
+        background: cluster.coverImageUrl
+          ? `url(${cluster.coverImageUrl}) center/cover no-repeat`
+          : coverGrad(cluster.id),
+      }}>
         {dateBadge && <span className="stoop-card-date-badge">{dateBadge}</span>}
         <div className="stoop-card-cover-dots" aria-hidden="true" />
       </div>
