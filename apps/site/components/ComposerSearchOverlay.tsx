@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef, useCallback, FormEvent } from "react";
 import { LayoutGrid, Film, Music, BookOpen, MapPin, Gamepad2, Palette } from "lucide-react";
 import { useSession, signIn } from "next-auth/react";
+import { useRouter } from "next/navigation";
 import type { ComposerEntryType, InitialEntry } from "@/components/pulse/ComposerModal";
 import "./search-modal.css";
 
@@ -69,6 +70,7 @@ interface Props {
 export default function ComposerSearchOverlay({ open, onClose, onSelect }: Props) {
   const { status } = useSession();
   const isAuthed = status === "authenticated";
+  const router = useRouter();
 
   const [query, setQuery] = useState("");
   const [searchType, setSearchType] = useState<SearchType>("all");
@@ -223,46 +225,6 @@ export default function ComposerSearchOverlay({ open, onClose, onSelect }: Props
     }
   }
 
-  // Resume the pending pick after sign-in (bypasses auth check since sign-in just completed)
-  async function resumeAfterSignIn() {
-    if (!gated) return;
-    const g = gated;
-    setGated(null);
-
-    if (g.kind === "local") {
-      onSelect({
-        entryType: g.entryType,
-        entry: { id: g.r.id, title: g.r.title, slug: g.r.slug, thumbnail: g.r.thumbnail, city: g.r.city, about: g.r.about, previewUrl: g.r.previewUrl ?? null },
-      });
-    } else {
-      setCreating(g.r.externalId);
-      try {
-        const res = await fetch("/api/directory/quick-create", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            title: g.r.title,
-            type: g.r._sourceType ?? g.entryType,
-            about: g.r.about ?? "",
-            thumbnail: g.r.coverUrl ?? null,
-            externalId: g.r.externalId,
-            sourceKey: g.r._sourceKey ?? null,
-          }),
-        });
-        if (!res.ok) throw new Error("failed");
-        const created = await res.json();
-        onSelect({
-          entryType: g.entryType,
-          entry: { id: created.id, title: g.r.title, slug: created.slug ?? "", thumbnail: g.r.coverUrl ?? null, about: g.r.about },
-        });
-      } catch {
-        // silent
-      } finally {
-        setCreating(null);
-      }
-    }
-  }
-
   // ── Gate: magic-code flow ──────────────────────────────────────────────────
 
   async function gateSendCode(addr: string, isResend = false) {
@@ -318,7 +280,19 @@ export default function ComposerSearchOverlay({ open, onClose, onSelect }: Props
       }
       const result = await signIn("credentials", { otpVerifiedJwt: vData.token, redirect: false });
       if (result?.error) { setGateError("Sign-in failed — try again."); return; }
-      await resumeAfterSignIn();
+      // Store the pending pick for ComposeFAB to resume once useSession() updates —
+      // same mechanism as Google sign-in, avoiding a race where mountComposer is still
+      // false when we try to open the modal.
+      const g = gated!;
+      try {
+        const payload = g.kind === "local"
+          ? { kind: "local", entryType: g.entryType, id: g.r.id, title: g.r.title, slug: g.r.slug, thumbnail: g.r.thumbnail ?? null, about: g.r.about ?? null, city: g.r.city ?? null }
+          : { kind: "external", entryType: g.entryType, externalId: g.r.externalId, title: g.r.title, coverUrl: g.r.coverUrl ?? null, about: g.r.about ?? null, _sourceType: g.r._sourceType ?? null, _sourceKey: g.r._sourceKey ?? null };
+        sessionStorage.setItem("csoPendingEntry", JSON.stringify(payload));
+      } catch {}
+      setGated(null);
+      onClose();
+      router.refresh();
     } catch {
       setGateError("Couldn't reach the server — check your connection.");
     } finally {

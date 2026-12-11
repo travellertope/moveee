@@ -271,6 +271,42 @@ body:has(.cw-shell) {
   }
   .cw-shell-content { min-width: 0; flex: 1; }
 }
+/* Desktop — left sidebar is visible, TopBar is hidden */
+@media (min-width: 1024px) {
+  .tb-bar { display: none; }
+  .cw-shell {
+    padding-top: 24px;
+    /* Override topbar-height for all sticky children — no TopBar at this breakpoint */
+    --topbar-height: 24px;
+  }
+  /* Default content column cap: 630px for pages without their own right sidebar */
+  .cw-shell-content { max-width: 630px; }
+
+  /* Pages with their own right sidebar need full available width */
+  .cw-shell:has(.pulse-sidebar-right) .cw-shell-content,
+  .cw-shell:has(.dd-layout) .cw-shell-content,
+  .cw-shell:has(.evt-timeline-wrap) .cw-shell-content,
+  .cw-shell:has(.vd-shell) .cw-shell-content {
+    max-width: none;
+  }
+
+  /* Events page: remove its own side padding — the shell already provides padding */
+  .cw-shell-content .evt-timeline-wrap {
+    padding-left: 0;
+    padding-right: 0;
+  }
+
+  /* Events right rail: inherit topbar-height for consistent sticky offset */
+  .cw-shell-content .evt-timeline-sidebar {
+    top: var(--topbar-height, 24px);
+  }
+
+  /* General right sidebar: sticky at the same offset */
+  .cw-shell-aside {
+    position: sticky;
+    top: 24px;
+  }
+}
 
 /* ── Right widget sidebar ── */
 .cw-shell-aside {

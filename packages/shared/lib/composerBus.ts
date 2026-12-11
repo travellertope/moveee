@@ -7,6 +7,7 @@ import type { ComposerTab, InitialQuote, InitialReview } from "@/components/puls
 
 const OPEN_EVENT = "moveee:open-composer";
 const SUCCESS_EVENT = "moveee:composer-success";
+const OPEN_SEARCH_EVENT = "moveee:open-composer-search";
 
 export interface ComposerOpenPayload {
   tab: ComposerTab;
@@ -33,4 +34,13 @@ export function onComposerSuccess(handler: (tab: ComposerTab) => void): () => vo
   const listener = (e: Event) => handler((e as CustomEvent<{ tab: ComposerTab }>).detail.tab);
   window.addEventListener(SUCCESS_EVENT, listener);
   return () => window.removeEventListener(SUCCESS_EVENT, listener);
+}
+
+export function openComposerSearch(): void {
+  window.dispatchEvent(new Event(OPEN_SEARCH_EVENT));
+}
+
+export function onOpenComposerSearch(handler: () => void): () => void {
+  window.addEventListener(OPEN_SEARCH_EVENT, handler);
+  return () => window.removeEventListener(OPEN_SEARCH_EVENT, handler);
 }
