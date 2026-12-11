@@ -12,17 +12,6 @@ export const metadata: Metadata = {
 export default function TriviaPage() {
   return (
     <div className="game-page">
-      {/* Slim nav bar */}
-      <nav className="game-page__nav">
-        <div className="container-custom game-page__nav-inner">
-          <Link href="/games" className="game-page__back">
-            ← Games
-          </Link>
-          <span className="game-page__nav-sep">/</span>
-          <span className="game-page__nav-title">Culture Trivia</span>
-        </div>
-      </nav>
-
       <TriviaGame />
     </div>
   );

@@ -32,11 +32,7 @@
   display: flex;
   flex-direction: column;
   gap: 2px;
-  flex: 1;
-  overflow-y: auto;
-  scrollbar-width: none;
 }
-.clsb-nav-card::-webkit-scrollbar { display: none; }
 
 /* Brand wordmark */
 .clsb-brand {
@@ -132,56 +128,7 @@
 .clsb-nav-link--external:hover { color: var(--ink-soft); }
 .clsb-nav-ext-arrow { margin-left: auto; flex-shrink: 0; }
 
-/* Hubs section */
-.clsb-hubs-toggle {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 10px;
-  width: 100%;
-  border: none;
-  background: none;
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
-  color: var(--mute);
-  cursor: pointer;
-  font-family: var(--font-inter), 'Inter', sans-serif;
-  margin-top: 10px;
-  border-radius: var(--radius-lg, 6px);
-  transition: color 0.12s, background 0.12s;
-}
-.clsb-hubs-toggle:hover { color: var(--ink); background: var(--paper-deep, #ede7d9); }
-.clsb-hubs-toggle-chevron { margin-left: auto; transition: transform 0.15s; flex-shrink: 0; }
-.clsb-hubs-toggle.open .clsb-hubs-toggle-chevron { transform: rotate(180deg); }
-
-.clsb-hubs-list {
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
-}
-.clsb-hub-link {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  padding: 6px 10px 6px 14px;
-  border-radius: var(--radius-lg, 6px);
-  text-decoration: none;
-  font-size: 0.8125rem;
-  color: var(--ink-soft);
-  font-family: var(--font-inter), 'Inter', sans-serif;
-  transition: background 0.12s, color 0.12s;
-}
-.clsb-hub-link:hover { background: var(--paper-deep, #ede7d9); color: var(--ink); }
-.clsb-hub-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: var(--radius-full, 9999px);
-  flex-shrink: 0;
-}
-
-/* Create Post CTA */
+/* Page-contextual CTA */
 .clsb-create-btn {
   display: flex;
   align-items: center;
@@ -212,6 +159,7 @@
 /* Drop-up: same visual as tb-user-menu but opens upward */
 .clsb-dropup {
   position: absolute;
+  top: auto !important;   /* override tb-user-menu's top: calc(100% + 8px) */
   bottom: calc(100% + 8px);
   left: 0;
   right: 0;
