@@ -3,6 +3,8 @@ import { getServerSession } from "next-auth/next";
 import { authOptions } from "@/lib/auth";
 import EventCheckinClient from "./EventCheckinClient";
 
+export const metadata = { title: { absolute: "Event Check-in | Moveee" } };
+
 export default async function EventCheckinPage({
   searchParams,
 }: {

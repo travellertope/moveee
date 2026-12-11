@@ -12,6 +12,26 @@ import "../../../connect-member.css";
 
 export const dynamic = "force-dynamic";
 
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  try {
+    const res = await fetch(`${WP_URL}/wp-json/culture/v1/hub/slug/${slug}`, {
+      headers: { Authorization: `Bearer ${API_SECRET}` },
+      cache: "no-store",
+    });
+    if (res.ok) {
+      const hub = await res.json();
+      if (hub?.name) {
+        return {
+          title: { absolute: `#${hub.name} Hub | Moveee` },
+          description: hub.description || `Explore the #${hub.name} hub on Moveee.`,
+        };
+      }
+    }
+  } catch {}
+  return { title: { absolute: "Hub | Moveee" } };
+}
+
 const WP_URL = process.env.NEXT_PUBLIC_WP_URL ?? "https://cms.themoveee.com";
 const API_SECRET = process.env.CULTURE_API_SECRET ?? "";
 

@@ -7,6 +7,23 @@ import "../../../connect-stoop.css";
 
 export const dynamic = "force-dynamic";
 
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  try {
+    const res = await fetch(`${WP_URL}/wp-json/culture/v1/cluster/${id}`, {
+      headers: { Authorization: `Bearer ${API_SECRET}` },
+      cache: "no-store",
+    });
+    if (res.ok) {
+      const cluster = await res.json();
+      if (cluster?.name) {
+        return { title: { absolute: `${cluster.name} | Stoop | Moveee` } };
+      }
+    }
+  } catch {}
+  return { title: { absolute: "Stoop | Moveee" } };
+}
+
 const WP_URL = process.env.NEXT_PUBLIC_WP_URL ?? "https://cms.themoveee.com";
 const API_SECRET = process.env.CULTURE_API_SECRET ?? "";
 
