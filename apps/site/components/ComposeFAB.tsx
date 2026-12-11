@@ -103,6 +103,10 @@ export default function ComposeFAB() {
   }, []);
 
   function openSearch() {
+    if (status !== "authenticated") {
+      window.location.href = `/login?redirect=${encodeURIComponent(pathname)}`;
+      return;
+    }
     setSearchOpen(true);
     setHidden(false);
   }
@@ -131,9 +135,8 @@ export default function ComposeFAB() {
     pathname.startsWith("/connect/");
   const isAuthed = status === "authenticated";
 
-  // Search overlay is available to everyone on compose pages (gate fires inside the overlay)
-  const mountSearch = onComposePage;
-  // Composer modal still requires auth
+  // Both overlays require auth — FAB redirects to login for unauthenticated users
+  const mountSearch = isAuthed && onComposePage;
   const mountComposer = isAuthed && onComposePage;
   // FAB shows for all users on feed + hub pages, hides while a modal is open
   const showFabBtn = onComposePage && !searchOpen && !composerOpen &&
