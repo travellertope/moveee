@@ -805,19 +805,13 @@ export default function FeedCard({
             const entrySubtitle = item.filmDirector || item.bookAuthor || item.musicArtist;
             const entryLabel = isFilm ? "Film" : isBook ? "Book" : isMusic ? "Music" : item.locationName ? "Place" : "Entry";
             return (
-              <Link
-                href={`/directory/${item.linkedDirectorySlug}`}
-                onClick={(e) => e.stopPropagation()}
-                style={{
-                  display: "flex", alignItems: "flex-start", gap: "12px",
-                  backgroundColor: "var(--paper-deep)",
-                  borderRadius: "var(--radius-lg)",
-                  padding: "10px",
-                  marginBottom: "12px",
-                  textDecoration: "none",
-                  color: "inherit",
-                }}
-              >
+              <div style={{
+                display: "flex", alignItems: "flex-start", gap: "12px",
+                backgroundColor: "var(--paper-deep)",
+                borderRadius: "var(--radius-lg)",
+                padding: "10px",
+                marginBottom: "12px",
+              }}>
                 <div style={{
                   flexShrink: 0, width: thumbW, height: thumbH,
                   borderRadius: "var(--radius-md)",
@@ -844,10 +838,7 @@ export default function FeedCard({
                     </div>
                   )}
                 </div>
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" style={{ color: "var(--mute)", flexShrink: 0, marginTop: 4 }}>
-                  <path d="M5 12h14M12 5l7 7-7 7"/>
-                </svg>
-              </Link>
+              </div>
             );
           })()}
 
@@ -1211,22 +1202,16 @@ export default function FeedCard({
                 const entryLabel = isFilm ? "Film" : isBook ? "Book" : isMusic ? "Music" : item.artworkTitle ? "Artwork" : item.gameTitle ? "Game" : "Place";
                 const thumbUrl  = item.filmCoverUrl || item.bookCoverUrl || item.musicCoverUrl;
                 const thumbH    = (isFilm || isBook) ? 78 : 56;
-                const thumbW    = (isFilm || isBook) ? 56 : 56;
+                const thumbW    = 56;
                 const entrySubtitle = item.filmDirector || item.bookAuthor || item.musicArtist;
                 return (
-                  <Link
-                    href={`/directory/${item.linkedDirectorySlug}`}
-                    onClick={(e) => e.stopPropagation()}
-                    style={{
-                      display: "flex", alignItems: "flex-start", gap: "12px",
-                      backgroundColor: "var(--paper-deep)",
-                      borderRadius: "var(--radius-lg)",
-                      padding: "10px",
-                      marginBottom: "0.75rem",
-                      textDecoration: "none",
-                      color: "inherit",
-                    }}
-                  >
+                  <div style={{
+                    display: "flex", alignItems: "flex-start", gap: "12px",
+                    backgroundColor: "var(--paper-deep)",
+                    borderRadius: "var(--radius-lg)",
+                    padding: "10px",
+                    marginBottom: "0.75rem",
+                  }}>
                     <div style={{
                       flexShrink: 0, width: thumbW, height: thumbH,
                       borderRadius: "var(--radius-md)",
@@ -1253,10 +1238,7 @@ export default function FeedCard({
                         </div>
                       )}
                     </div>
-                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" style={{ color: "var(--mute)", flexShrink: 0, marginTop: 4 }}>
-                      <path d="M5 12h14M12 5l7 7-7 7"/>
-                    </svg>
-                  </Link>
+                  </div>
                 );
               })()}
 
