@@ -37,7 +37,7 @@ interface Hub { id: number; name: string; slug: string; }
 async function fetchHubs(): Promise<Hub[]> {
   try {
     const res = await fetch(
-      `${WP_URL}/wp-json/culture/v1/hub/discover?sort=popular&per_page=24`,
+      `${WP_URL}/wp-json/culture/v1/hub/discover?sort=popular&per_page=12`,
       { headers: { Authorization: `Bearer ${API_SECRET}` }, next: { revalidate: 900 } }
     );
     if (!res.ok) return [];
