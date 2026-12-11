@@ -108,7 +108,10 @@ export default function ConnectLeftSidebar() {
       <div className="clsb-nav-card">
         {/* Brand wordmark */}
         <div className="clsb-brand">
-          moveee<span className="clsb-brand-dot">.</span>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/logo-dark.png" alt="Moveee" height={20} className="clsb-logo clsb-logo--light" />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/logo-light.png" alt="" aria-hidden="true" height={20} className="clsb-logo clsb-logo--dark" />
         </div>
 
         {/* Search trigger */}

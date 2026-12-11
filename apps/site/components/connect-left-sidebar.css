@@ -40,16 +40,26 @@
 
 /* Brand wordmark */
 .clsb-brand {
-  font-size: 1.1875rem;
-  font-weight: 800;
-  letter-spacing: -0.03em;
   margin-bottom: 14px;
-  font-family: var(--font-inter), 'Inter', sans-serif;
-  color: var(--ink);
-  line-height: 1;
   padding: 0 4px;
+  display: block;
+  line-height: 0;
 }
-.clsb-brand-dot { color: var(--ochre, #7a241c); }
+.clsb-logo {
+  display: block;
+  width: auto;
+  max-width: 120px;
+}
+.clsb-logo--dark { display: none; }
+
+@media (prefers-color-scheme: dark) {
+  .clsb-logo--light { display: none; }
+  .clsb-logo--dark  { display: block; }
+}
+:root[data-theme="dark"] .clsb-logo--light { display: none; }
+:root[data-theme="dark"] .clsb-logo--dark  { display: block; }
+:root[data-theme="light"] .clsb-logo--light { display: block; }
+:root[data-theme="light"] .clsb-logo--dark  { display: none; }
 
 /* Search trigger */
 .clsb-search-trigger {
