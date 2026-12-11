@@ -205,6 +205,19 @@
 
 /* ── Bottom user pill ── */
 
+.clsb-user-pill-wrap {
+  position: relative;
+}
+
+/* Drop-up: same visual as tb-user-menu but opens upward */
+.clsb-dropup {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 0;
+  right: 0;
+  min-width: 200px;
+}
+
 .clsb-user-pill {
   display: flex;
   align-items: center;
@@ -213,11 +226,27 @@
   border: 1px solid var(--rule, rgba(20,17,13,0.1));
   border-radius: var(--radius-full, 9999px);
   padding: 7px 10px 7px 7px;
-  text-decoration: none;
-  transition: border-color 0.15s, background 0.15s;
   min-width: 0;
+  transition: border-color 0.15s;
 }
-.clsb-user-pill:hover { border-color: var(--ochre); }
+.clsb-user-pill:has(.clsb-pill-identity:focus-visible),
+.clsb-user-pill-wrap:has(.clsb-dropup) .clsb-user-pill { border-color: var(--ochre); }
+
+/* The clickable avatar+name section */
+.clsb-pill-identity {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex: 1;
+  min-width: 0;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+  text-align: left;
+  border-radius: var(--radius-full, 9999px);
+}
+.clsb-pill-identity:hover .clsb-user-name { color: var(--ochre); }
 
 .clsb-avatar {
   width: 30px;
