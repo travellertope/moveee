@@ -441,6 +441,9 @@ export async function POST(req: NextRequest) {
   if (postStatus === "publish") {
     revalidatePath("/feed");
     revalidateTag("community-posts", {} as any);
+    if (linked_directory_slug?.trim()) {
+      revalidatePath(`/directory/${linked_directory_slug.trim()}`);
+    }
   }
 
   return NextResponse.json({

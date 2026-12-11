@@ -3271,7 +3271,7 @@ export async function getDirectoryPosts(directoryId: number): Promise<DirectoryP
   try {
     const res = await fetch(
       `${WP_BASE_URL}/wp-json/culture/v1/directory/${directoryId}/posts`,
-      { next: { revalidate: 60 } }
+      { cache: "no-store" }
     );
     if (!res.ok) return empty;
     return await res.json();
