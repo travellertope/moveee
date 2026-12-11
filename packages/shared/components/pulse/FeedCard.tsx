@@ -792,7 +792,7 @@ export default function FeedCard({
             </p>
           )}
 
-          {/* Entry attachment card — quote linked to a directory entry */}
+          {/* Info card — quote linked to a directory entry */}
           {item.linkedDirectorySlug && (() => {
             const entryTitle = item.quoteSource || item.filmTitle || item.bookTitle || item.musicTitle || item.locationName;
             if (!entryTitle) return null;
@@ -800,25 +800,18 @@ export default function FeedCard({
             const isFilm   = !!item.filmTitle;
             const isBook   = !!item.bookTitle;
             const isMusic  = !!item.musicTitle;
-            const thumbH   = (isFilm || isBook) ? 62 : 50;
-            const thumbW   = (isFilm || isBook) ? 44 : 50;
+            const thumbH   = (isFilm || isBook) ? 78 : 56;
+            const thumbW   = 56;
             const entrySubtitle = item.filmDirector || item.bookAuthor || item.musicArtist;
             const entryLabel = isFilm ? "Film" : isBook ? "Book" : isMusic ? "Music" : item.locationName ? "Place" : "Entry";
             return (
-              <Link
-                href={`/directory/${item.linkedDirectorySlug}`}
-                onClick={(e) => e.stopPropagation()}
-                style={{
-                  display: "flex", alignItems: "center", gap: "10px",
-                  background: "rgba(255,255,255,0.75)",
-                  borderRadius: "var(--radius-lg)",
-                  padding: "10px",
-                  marginBottom: "12px",
-                  textDecoration: "none",
-                  color: "inherit",
-                  borderLeft: "2.5px solid var(--ochre, #7a241c)",
-                }}
-              >
+              <div style={{
+                display: "flex", alignItems: "flex-start", gap: "12px",
+                backgroundColor: "var(--paper-deep)",
+                borderRadius: "var(--radius-lg)",
+                padding: "10px",
+                marginBottom: "12px",
+              }}>
                 <div style={{
                   flexShrink: 0, width: thumbW, height: thumbH,
                   borderRadius: "var(--radius-md)",
@@ -828,7 +821,7 @@ export default function FeedCard({
                 }}>
                   {thumbUrl
                     ? <img src={thumbUrl} alt="" style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
-                    : <span style={{ fontSize: "20px" }}>
+                    : <span style={{ fontSize: "22px" }}>
                         {isFilm ? "🎬" : isBook ? "📖" : isMusic ? "🎵" : item.locationName ? "📍" : "✦"}
                       </span>}
                 </div>
@@ -845,10 +838,7 @@ export default function FeedCard({
                     </div>
                   )}
                 </div>
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" style={{ color: "var(--mute)", flexShrink: 0 }}>
-                  <path d="M5 12h14M12 5l7 7-7 7"/>
-                </svg>
-              </Link>
+              </div>
             );
           })()}
 
@@ -1202,7 +1192,7 @@ export default function FeedCard({
                 })()}
               </div>
 
-              {/* Entry attachment card — discuss posts (templateType "post") with a linked directory entry */}
+              {/* Info card — discuss posts linked to a directory entry */}
               {item.templateType === "post" && item.linkedDirectorySlug && (() => {
                 const entryTitle = item.filmTitle || item.bookTitle || item.musicTitle || item.artworkTitle || item.gameTitle || item.locationName;
                 if (!entryTitle) return null;
@@ -1211,24 +1201,17 @@ export default function FeedCard({
                 const isMusic = !!item.musicTitle;
                 const entryLabel = isFilm ? "Film" : isBook ? "Book" : isMusic ? "Music" : item.artworkTitle ? "Artwork" : item.gameTitle ? "Game" : "Place";
                 const thumbUrl  = item.filmCoverUrl || item.bookCoverUrl || item.musicCoverUrl;
-                const thumbH    = (isFilm || isBook) ? 62 : 50;
-                const thumbW    = (isFilm || isBook) ? 44 : 50;
+                const thumbH    = (isFilm || isBook) ? 78 : 56;
+                const thumbW    = 56;
                 const entrySubtitle = item.filmDirector || item.bookAuthor || item.musicArtist;
                 return (
-                  <Link
-                    href={`/directory/${item.linkedDirectorySlug}`}
-                    onClick={(e) => e.stopPropagation()}
-                    style={{
-                      display: "flex", alignItems: "center", gap: "10px",
-                      background: "rgba(255,255,255,0.75)",
-                      borderRadius: "var(--radius-lg)",
-                      padding: "10px",
-                      marginBottom: "0.75rem",
-                      textDecoration: "none",
-                      color: "inherit",
-                      borderLeft: "2.5px solid var(--ochre, #7a241c)",
-                    }}
-                  >
+                  <div style={{
+                    display: "flex", alignItems: "flex-start", gap: "12px",
+                    backgroundColor: "var(--paper-deep)",
+                    borderRadius: "var(--radius-lg)",
+                    padding: "10px",
+                    marginBottom: "0.75rem",
+                  }}>
                     <div style={{
                       flexShrink: 0, width: thumbW, height: thumbH,
                       borderRadius: "var(--radius-md)",
@@ -1238,7 +1221,7 @@ export default function FeedCard({
                     }}>
                       {thumbUrl
                         ? <img src={thumbUrl} alt="" style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
-                        : <span style={{ fontSize: isFilm ? "24px" : isBook ? "22px" : isMusic ? "20px" : "18px" }}>
+                        : <span style={{ fontSize: "22px" }}>
                             {isFilm ? "🎬" : isBook ? "📖" : isMusic ? "🎵" : item.artworkTitle ? "🖼️" : item.gameTitle ? "🎮" : "📍"}
                           </span>}
                     </div>
@@ -1255,10 +1238,7 @@ export default function FeedCard({
                         </div>
                       )}
                     </div>
-                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" style={{ color: "var(--mute)", flexShrink: 0 }}>
-                      <path d="M5 12h14M12 5l7 7-7 7"/>
-                    </svg>
-                  </Link>
+                  </div>
                 );
               })()}
 
@@ -1266,7 +1246,7 @@ export default function FeedCard({
               {item.templateType === "music-review" && (item.musicTitle || item.musicCoverUrl) && (
                 <div style={{ display: "flex", gap: "12px", marginBottom: "0.75rem", backgroundColor: "var(--paper-deep)", borderRadius: "var(--radius-lg)", padding: "10px", alignItems: "flex-start" }}>
                   <div onClick={(e) => { e.stopPropagation(); e.preventDefault(); }}>
-                    <AudioPreviewButton src={item.musicPreviewUrl} coverUrl={item.musicCoverUrl} size={100} />
+                    <AudioPreviewButton src={item.musicPreviewUrl} coverUrl={item.musicCoverUrl} size={72} />
                   </div>
                   <div style={{ flex: 1, minWidth: 0 }}>
                     {item.musicTitle && <div style={{ fontWeight: 700, fontSize: "0.95rem", color: "var(--ink)", lineHeight: 1.3, marginBottom: "2px" }}>{item.musicTitle}</div>}
@@ -1284,7 +1264,7 @@ export default function FeedCard({
               {/* Info card — book review */}
               {item.templateType === "book-review" && (item.bookTitle || item.bookCoverUrl) && (
                 <div style={{ display: "flex", gap: "12px", marginBottom: "0.75rem", backgroundColor: "var(--paper-deep)", borderRadius: "var(--radius-lg)", padding: "10px", alignItems: "flex-start" }}>
-                  <div style={{ width: 78, height: 110, borderRadius: "var(--radius-md)", overflow: "hidden", flexShrink: 0, background: "rgba(20,17,13,0.07)", display: "flex", alignItems: "center", justifyContent: "center" }}>
+                  <div style={{ width: 56, height: 78, borderRadius: "var(--radius-md)", overflow: "hidden", flexShrink: 0, background: "rgba(20,17,13,0.07)", display: "flex", alignItems: "center", justifyContent: "center" }}>
                     {item.bookCoverUrl
                       ? <img src={item.bookCoverUrl} alt="" style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
                       : <span style={{ fontSize: "28px" }}>📚</span>}
@@ -1306,7 +1286,7 @@ export default function FeedCard({
               {/* Info card — film review */}
               {item.templateType === "film-review" && (item.filmTitle || item.filmCoverUrl) && (
                 <div style={{ display: "flex", gap: "12px", marginBottom: "0.75rem", backgroundColor: "var(--paper-deep)", borderRadius: "var(--radius-lg)", padding: "10px", alignItems: "flex-start" }}>
-                  <div style={{ width: 78, height: 110, borderRadius: "var(--radius-md)", overflow: "hidden", flexShrink: 0, background: "rgba(20,17,13,0.07)", display: "flex", alignItems: "center", justifyContent: "center" }}>
+                  <div style={{ width: 56, height: 78, borderRadius: "var(--radius-md)", overflow: "hidden", flexShrink: 0, background: "rgba(20,17,13,0.07)", display: "flex", alignItems: "center", justifyContent: "center" }}>
                     {item.filmCoverUrl
                       ? <img src={item.filmCoverUrl} alt="" style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
                       : <Film size={28} strokeWidth={1.5} style={{ color: "var(--mute)" }} />}
@@ -1327,7 +1307,7 @@ export default function FeedCard({
               {/* Info card — food review (only when a photo is attached) */}
               {item.templateType === "food-review" && item.image && (
                 <div style={{ display: "flex", gap: "12px", marginBottom: "0.75rem", backgroundColor: "var(--paper-deep)", borderRadius: "var(--radius-lg)", padding: "10px", alignItems: "flex-start" }}>
-                  <div style={{ width: 100, height: 100, borderRadius: "var(--radius-md)", overflow: "hidden", flexShrink: 0 }}>
+                  <div style={{ width: 76, height: 76, borderRadius: "var(--radius-md)", overflow: "hidden", flexShrink: 0 }}>
                     <img src={item.image} alt="" style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
                   </div>
                   <div style={{ flex: 1, minWidth: 0 }}>
