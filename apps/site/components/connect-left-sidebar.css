@@ -105,12 +105,11 @@
   transition: background 0.12s, color 0.12s;
   position: relative;
 }
-.clsb-nav-link:hover { background: var(--paper-deep, #ede7d9); color: var(--ink); }
+.clsb-nav-link:hover { color: var(--ink); }
 
 .clsb-nav-link.active {
   color: var(--ink);
   font-weight: 600;
-  background: var(--paper-deep, #ede7d9);
 }
 .clsb-nav-link.active::before {
   content: '';

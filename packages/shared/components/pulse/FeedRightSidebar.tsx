@@ -1,8 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
 import Link from "next/link";
-import { Flame } from "lucide-react";
 
 const HUB_SLUGS: Record<string, string> = {
   Music: "music", Fashion: "fashion", Art: "art", Film: "film", Food: "food",
@@ -21,69 +19,9 @@ function hubColor(slug: string, idx: number): string {
   return HUB_COLORS[slug] ?? FALLBACK_COLORS[idx % FALLBACK_COLORS.length];
 }
 
-const TYPE_LABEL: Record<string, string> = {
-  film: "Film", "tv-series": "TV", music: "Music", book: "Book",
-  place: "Place", food: "Food", art: "Art", game: "Game",
-  person: "Person", artwork: "Art", genre: "Genre",
-};
-
-interface DirectoryEntry {
-  id: number;
-  title: string;
-  slug: string;
-  type: string;
-  reviewCount: number;
-}
-
 export default function FeedRightSidebar() {
-  const [trending, setTrending] = useState<DirectoryEntry[]>([]);
-  const [trendingLabel, setTrendingLabel] = useState("Trending Now");
-
-  useEffect(() => {
-    fetch("/api/directory/browse?sort=trending&per_page=3")
-      .then((r) => (r.ok ? r.json() : null))
-      .then((data) => {
-        const entries = data?.entries ?? [];
-        if (entries.length > 0) { setTrending(entries); return; }
-        return fetch("/api/directory/browse?sort=recent&per_page=3")
-          .then((r) => (r.ok ? r.json() : null))
-          .then((d) => {
-            setTrending(d?.entries ?? []);
-            setTrendingLabel("New in the Directory");
-          });
-      })
-      .catch(() => {});
-  }, []);
-
   return (
     <>
-      {trending.length > 0 && (
-        <div className="pf-sidebar-section">
-          <div className="pf-section-header">
-            <div className="pf-section-title-row">
-              <span className="pf-section-icon"><Flame size={15} strokeWidth={2} /></span>
-              <h3 className="pf-section-title">{trendingLabel}</h3>
-            </div>
-          </div>
-          {trending.map((entry, i) => (
-            <Link key={entry.id} href={`/directory/${entry.slug}`} className="pf-trending-card">
-              <span className="pf-trending-rank">{i + 1}</span>
-              <div style={{ minWidth: 0, flex: 1 }}>
-                <p className="pf-trending-name">{entry.title}</p>
-                <div className="pf-trending-foot">
-                  {TYPE_LABEL[entry.type] && (
-                    <span className="pf-trending-type">{TYPE_LABEL[entry.type]}</span>
-                  )}
-                  {entry.reviewCount > 0 && (
-                    <span className="pf-trending-meta">{entry.reviewCount} post{entry.reviewCount !== 1 ? "s" : ""}</span>
-                  )}
-                </div>
-              </div>
-            </Link>
-          ))}
-        </div>
-      )}
-
       <div className="pf-sidebar-section">
         <div className="pf-section-header">
           <div className="pf-section-title-row">
