@@ -2421,7 +2421,7 @@ class Culture_Directory_Tools {
 				}
 			}
 			$params = array(
-				'titles'        => array_slice( $titles, 0, 3000 ),
+				'titles'        => array_slice( $titles, 0, 10000 ),
 				'entry_type'    => $entry_type,
 				'extra_terms'   => $extra_terms,
 				'skip_existing' => ! empty( $raw_params['skip_existing'] ),
@@ -3593,7 +3593,7 @@ class Culture_Directory_Tools {
 				var catsProcessed = 0;
 				var stopped    = false;
 				var MAX_DEPTH  = 3;
-				var MAX_TITLES = 3000;
+				var MAX_TITLES = 10000;
 
 				$sp.show();
 				$prog.show();
