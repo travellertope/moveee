@@ -2,7 +2,11 @@
 
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { useSession } from 'next-auth/react';
 import { Search, X, Loader2, ArrowUpRight } from 'lucide-react';
+
+const AUTH_REQUIRED_TYPES = new Set(['Hub', 'Community', 'Pulse']);
 
 interface SearchResult {
   id: string;
@@ -51,6 +55,8 @@ const TAB_LABELS: Record<Tab, string> = {
 };
 
 export default function SearchOverlay({ isOpen, onClose }: Props) {
+  const { status } = useSession();
+  const isLoggedIn = status === 'authenticated';
   const [query, setQuery]       = useState('');
   const [results, setResults]   = useState<SearchResults | null>(null);
   const [loading, setLoading]   = useState(false);
@@ -214,7 +220,7 @@ export default function SearchOverlay({ isOpen, onClose }: Props) {
         {hasResults && (
           <div className="search-results search-results--flat">
             {displayItems.slice(0, activeTab === 'all' ? 14 : 10).map(item => (
-              <FlatResultItem key={`${item._type}-${item.id}`} item={item} onClose={onClose} />
+              <FlatResultItem key={`${item._type}-${item.id}`} item={item} onClose={onClose} isLoggedIn={isLoggedIn} />
             ))}
           </div>
         )}
@@ -231,12 +237,39 @@ export default function SearchOverlay({ isOpen, onClose }: Props) {
 
 /* ─── Flat result item ───────────────────────────────────── */
 
-function FlatResultItem({ item, onClose }: { item: SearchResult; onClose: () => void }) {
+function FlatResultItem({ item, onClose, isLoggedIn }: { item: SearchResult; onClose: () => void; isLoggedIn: boolean }) {
+  const router = useRouter();
   const isProduct = item._isProduct;
   const title  = isProduct ? item.name : item.title;
   const imgSrc = isProduct ? item.image?.sourceUrl : item.featuredImage?.node?.sourceUrl;
   const meta   = isProduct ? item.price : item.meta;
   const href   = `${item._basePath}/${item.slug}`;
+
+  const needsAuth = !isLoggedIn && AUTH_REQUIRED_TYPES.has(item._type ?? '');
+
+  if (needsAuth) {
+    const handleClick = () => {
+      onClose();
+      router.push(`/login?next=${encodeURIComponent(href)}`);
+    };
+    return (
+      <button type="button" className="search-result-item" onClick={handleClick} style={{ width: '100%', textAlign: 'left', background: 'none', border: 'none', padding: 0, cursor: 'pointer' }}>
+      {imgSrc ? (
+        <div className="search-result-thumb">
+          <img src={imgSrc} alt={title ?? ''} />
+        </div>
+      ) : (
+        <div className="search-result-thumb search-result-thumb--empty" />
+      )}
+      <div className="search-result-body">
+        <p className="search-result-title">{title}</p>
+        {meta && <p className="search-result-meta">{meta}</p>}
+      </div>
+      <span className="search-result-type">{item._type}</span>
+      <ArrowUpRight size={14} strokeWidth={1.5} className="search-result-arrow" />
+      </button>
+    );
+  }
 
   return (
     <Link href={href} className="search-result-item" onClick={onClose}>
